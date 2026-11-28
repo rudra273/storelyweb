@@ -25,7 +25,7 @@ test('an unknown, empty or tampered role gets nothing', () => {
 
 test('staff never see reports, expenses, team, activity or settings in the menu', () => {
   const labels = visibleGroups('staff', true).flatMap(g => g.items.map(i => i.label))
-  expect(labels).toEqual(['Dashboard', 'Invoices', 'Customers', 'Products', 'Subscription'])
+  expect(labels).toEqual(['Dashboard', 'Invoices', 'Customers', 'Items', 'Subscription'])
 })
 
 test('owners see every group, and a shop without access only the dashboard and subscription', () => {

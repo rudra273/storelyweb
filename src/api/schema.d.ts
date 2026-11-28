@@ -1582,6 +1582,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/products/bulk-tax": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Tax On Many Products
+         * @description Set the same taxability, GST and cess on many items in one transaction. Exempt and
+         *     non-GST items store 0% GST and cess. Saved bills keep the tax they were sold with.
+         */
+        post: operations["set_tax_on_many_products_v1_shops__shop_id__products_bulk_tax_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/products/export": {
         parameters: {
             query?: never;
@@ -1593,6 +1614,27 @@ export interface paths {
         get: operations["export_products_v1_shops__shop_id__products_export_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/products/generate-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Product Code
+         * @description A fresh 13-digit barcode-ready code no item of the shop uses (as code or barcode).
+         *     Nothing is reserved: save the item with it to keep it.
+         */
+        post: operations["generate_product_code_v1_shops__shop_id__products_generate_code_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2539,6 +2581,16 @@ export interface components {
         BillLine: {
             /** Amount */
             amount: string;
+            /**
+             * Cess
+             * @default 0
+             */
+            cess: string;
+            /**
+             * Cess Percent
+             * @default 0
+             */
+            cess_percent: string;
             /** Cgst */
             cgst: string;
             /** Cost */
@@ -2567,6 +2619,17 @@ export interface components {
             hsn_code: string | null;
             /** Igst */
             igst: string;
+            /**
+             * Item Type
+             * @default product
+             * @enum {string}
+             */
+            item_type: "product" | "service";
+            /**
+             * Line Cess
+             * @default 0
+             */
+            line_cess: string;
             /** Line Gst */
             line_gst: string;
             /** Line Taxable Value */
@@ -2589,6 +2652,12 @@ export interface components {
             subtotal: string;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
+            /**
+             * Tax Type
+             * @default taxable
+             * @enum {string}
+             */
+            tax_type: "taxable" | "exempt" | "none";
             /** Taxable Value */
             taxable_value: string;
             /** Unit */
@@ -2634,6 +2703,11 @@ export interface components {
             cancel_reason: string | null;
             /** Cancelled */
             cancelled: boolean;
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: string;
             /** Cgst Amount */
             cgst_amount: string;
             /** Created At */
@@ -2829,6 +2903,31 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /**
+         * BulkTaxIn
+         * @description Set taxability, GST and cess on many items at once: the picked items (ids), every
+         *     item in a category, or the picked items within that category (both given).
+         */
+        BulkTaxIn: {
+            /** Category Uuid */
+            category_uuid?: string | null;
+            /** Cess Percent */
+            cess_percent?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
+            /** Ids */
+            ids?: string[] | null;
+            /**
+             * Tax Type
+             * @enum {string}
+             */
+            tax_type: "taxable" | "exempt" | "none";
+        };
+        /** BulkTaxOut */
+        BulkTaxOut: {
+            /** Updated */
+            updated: number;
+        };
         /** CancelIn */
         CancelIn: {
             /** Reason */
@@ -2915,6 +3014,8 @@ export interface components {
          *     then name, unit_price and gst_percent are given and no stock is moved.
          */
         CartItem: {
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Cost */
             cost?: number | string | null;
             /**
@@ -2940,6 +3041,8 @@ export interface components {
             quantity: number | string;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
             /** Unit */
             unit?: string | null;
             /** Unit Price */
@@ -2947,34 +3050,53 @@ export interface components {
         };
         /** CategoryIn */
         CategoryIn: {
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Hsn Code */
             hsn_code?: string | null;
             /** Name */
             name: string;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
         };
         /** CategoryOut */
         CategoryOut: {
+            /** Cess Percent */
+            cess_percent?: string | null;
             /** Gst Percent */
             gst_percent: string | null;
             /** Hsn Code */
             hsn_code: string | null;
+            /** Items Updated */
+            items_updated?: number | null;
             /** Name */
             name: string;
             /** Product Count */
             product_count?: number | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
             /** Uuid */
             uuid: string;
         };
         /** CategoryPatch */
         CategoryPatch: {
+            /**
+             * Apply Tax To Items
+             * @default false
+             */
+            apply_tax_to_items: boolean;
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Hsn Code */
             hsn_code?: string | null;
             /** Name */
             name?: string | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
         };
         /** CategoryRevenue */
         CategoryRevenue: {
@@ -3674,6 +3796,11 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** GeneratedCodeOut */
+        GeneratedCodeOut: {
+            /** Code */
+            code: string;
         };
         /** Gstr1 */
         Gstr1: {
@@ -4652,6 +4779,11 @@ export interface components {
             /** Balance Due */
             balance_due: number | string;
             cart: components["schemas"]["CartIn"];
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: number | string;
             /** Cgst Amount */
             cgst_amount: number | string;
             /**
@@ -4697,6 +4829,11 @@ export interface components {
         };
         /** NativeSalePostLine */
         NativeSalePostLine: {
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: number | string;
             /**
              * Discount Amount
              * @default 0
@@ -4757,6 +4894,11 @@ export interface components {
             /** Balance Due */
             balance_due: number | string;
             cart: components["schemas"]["CartIn"];
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: number | string;
             /** Cgst Amount */
             cgst_amount: number | string;
             /** Discount Amount */
@@ -4850,6 +4992,11 @@ export interface components {
         };
         /** NativeSaleRecordedLine */
         NativeSaleRecordedLine: {
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: number | string;
             /**
              * Discount Amount
              * @default 0
@@ -5255,6 +5402,11 @@ export interface components {
         };
         /** Preview */
         Preview: {
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: string;
             /** Cgst Amount */
             cgst_amount: string;
             /** Discount Amount */
@@ -5313,6 +5465,16 @@ export interface components {
             /** Amount */
             amount: string;
             /**
+             * Cess
+             * @default 0
+             */
+            cess: string;
+            /**
+             * Cess Percent
+             * @default 0
+             */
+            cess_percent: string;
+            /**
              * Discount Amount
              * @default 0
              */
@@ -5330,6 +5492,12 @@ export interface components {
             discount_value: string;
             /** Gst */
             gst: string;
+            /**
+             * Item Type
+             * @default product
+             * @enum {string}
+             */
+            item_type: "product" | "service";
             /** Name */
             name: string;
             /** Product Uuid */
@@ -5338,6 +5506,12 @@ export interface components {
             quantity: string;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
+            /**
+             * Tax Type
+             * @default taxable
+             * @enum {string}
+             */
+            tax_type: "taxable" | "exempt" | "none";
             /** Taxable Value */
             taxable_value: string;
             /** Unit Price */
@@ -5362,6 +5536,8 @@ export interface components {
         PricePreviewIn: {
             /** Category Uuid */
             category_uuid?: string | null;
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Overhead Cost */
@@ -5377,11 +5553,18 @@ export interface components {
             purchase_price?: number | string | null;
             /** Selling Price */
             selling_price?: number | string | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
         };
         /** PricePreviewOut */
         PricePreviewOut: {
             /** Category Name */
             category_name: string | null;
+            /**
+             * Cess Percent
+             * @default 0
+             */
+            cess_percent: string;
             /** Cost Known */
             cost_known: boolean;
             /** Gst Percent */
@@ -5414,6 +5597,12 @@ export interface components {
             purchase_price: string;
             /** Selling Price */
             selling_price: string;
+            /**
+             * Tax Type
+             * @default taxable
+             * @enum {string}
+             */
+            tax_type: "taxable" | "exempt" | "none";
             /** Total Cost */
             total_cost: string;
         };
@@ -5423,10 +5612,14 @@ export interface components {
             barcode?: string | null;
             /** Category Uuid */
             category_uuid?: string | null;
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Hsn Code */
             hsn_code?: string | null;
+            /** Item Type */
+            item_type?: ("product" | "service") | null;
             /** Mrp Price */
             mrp_price?: number | string | null;
             /** Name */
@@ -5449,6 +5642,8 @@ export interface components {
             selling_price?: number | string | null;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
             /** Track Stock */
             track_stock?: boolean | null;
             /** Unit Uuid */
@@ -5472,10 +5667,21 @@ export interface components {
             category_name: string | null;
             /** Category Uuid */
             category_uuid: string | null;
+            /**
+             * Cess Percent
+             * @default 0
+             */
+            cess_percent: string;
             /** Gst Percent */
             gst_percent: string | null;
             /** Hsn Code */
             hsn_code: string | null;
+            /**
+             * Item Type
+             * @default product
+             * @enum {string}
+             */
+            item_type: "product" | "service";
             /** Low Stock */
             low_stock: boolean;
             /** Mrp Price */
@@ -5505,6 +5711,12 @@ export interface components {
             selling_price: string | null;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
+            /**
+             * Tax Type
+             * @default taxable
+             * @enum {string}
+             */
+            tax_type: "taxable" | "exempt" | "none";
             /** Track Stock */
             track_stock: boolean;
             /** Unit Name */
@@ -5531,12 +5743,16 @@ export interface components {
             barcode?: string | null;
             /** Category Uuid */
             category_uuid?: string | null;
+            /** Cess Percent */
+            cess_percent?: number | string | null;
             /** Expected Updated At */
             expected_updated_at?: string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Hsn Code */
             hsn_code?: string | null;
+            /** Item Type */
+            item_type?: ("product" | "service") | null;
             /** Mrp Price */
             mrp_price?: number | string | null;
             /** Name */
@@ -5557,6 +5773,8 @@ export interface components {
             selling_price?: number | string | null;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
+            /** Tax Type */
+            tax_type?: ("taxable" | "exempt" | "none") | null;
             /** Track Stock */
             track_stock?: boolean | null;
             /** Unit Uuid */
@@ -6168,6 +6386,11 @@ export interface components {
         ReturnPreview: {
             /** Can Return */
             can_return: boolean;
+            /**
+             * Cess Amount
+             * @default 0
+             */
+            cess_amount: string;
             /** Cgst Amount */
             cgst_amount: string;
             /** Credit Total */
@@ -10252,6 +10475,41 @@ export interface operations {
             };
         };
     };
+    set_tax_on_many_products_v1_shops__shop_id__products_bulk_tax_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkTaxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkTaxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_products_v1_shops__shop_id__products_export_get: {
         parameters: {
             query?: {
@@ -10272,6 +10530,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_product_code_v1_shops__shop_id__products_generate_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedCodeOut"];
                 };
             };
             /** @description Validation Error */

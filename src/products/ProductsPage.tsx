@@ -14,6 +14,7 @@ import { ProductForm } from './components/ProductForm'
 import { ProductRow } from './components/ProductRow'
 import { ShopStockLedger } from './components/ShopStockLedger'
 import { BulkDialog, type BulkKind } from './components/BulkDialog'
+import { BulkTaxDialog } from './components/BulkTaxDialog'
 import { TriCheckbox } from './components/TriCheckbox'
 import { BULK_LIMIT, NONE, liveSelection, pageState, scopeOf, selectAllMatching, selectedCount, toggleOne, togglePage, type Filters, type Selection } from './selection'
 import { downloadExport, PAGE_SIZE, useCategories, useProducts, useStockSummary, type ProductQuery } from './queries'
@@ -53,9 +54,9 @@ function ProductsWorkspace() {
 
   const [search, setSearch] = useState(query.q)
   const settled = useDebounced(search, 300)
-  const [dialog, setDialog] = useState<null | 'new' | 'import' | 'lists' | 'labels' | 'ledger'>(null)
+  const [dialog, setDialog] = useState<null | 'new' | 'import' | 'lists' | 'labels' | 'ledger' | 'tax' | 'category-tax'>(null)
   const toast = useToast()
-  // A link from Home ("Add your first product") opens the form straight away.
+  // A link from Home ("Add your first item") opens the form straight away.
   useEffect(() => {
     if (params.get('new') !== '1') return
     setDialog('new')
@@ -117,8 +118,8 @@ function ProductsWorkspace() {
   return (
     <div className="split catalogue">
       <div className="split-main">
-        <PageHeader eyebrow="INVENTORY" title="Products" description="Your catalogue, stock and pricing in one place." actions={<>
-          {canEdit && <Button variant="primary" onClick={() => setDialog('new')}>Add product</Button>}
+        <PageHeader eyebrow="INVENTORY" title="Items" description="Your products and services, stock and pricing in one place." actions={<>
+          {canEdit && <Button variant="primary" onClick={() => setDialog('new')}>Add item</Button>}
           {canEdit && <Button onClick={() => setDialog('import')}>Import</Button>}
           <Button onClick={() => setDialog('ledger')}>Stock ledger</Button>
           <Button disabled={chosen === 0 || chosen > BULK_LIMIT} onClick={() => setDialog('labels')}>Print labels{chosen ? ` (${chosen.toLocaleString('en-IN')})` : ''}</Button>
@@ -128,13 +129,14 @@ function ProductsWorkspace() {
               <Button onClick={() => void downloadExport(current?.shop_id ?? '', 'xlsx').catch(e => setExportError(describeError(e)))}>Export Excel</Button>
             </>}
             {canEdit && <Button onClick={() => setDialog('lists')}>Categories &amp; units</Button>}
+            {canEdit && <Button onClick={() => setDialog('category-tax')}>Set GST for a category</Button>}
           </ActionMenu>}
         </>} />
         {exportError && <Alert>{exportError}</Alert>}
 
-        <div className="catalogue-heading"><h2>All products {data && <span className="count-badge">{total}</span>}</h2><span className="muted">{chosen ? `${chosen.toLocaleString('en-IN')} selected` : canEdit ? 'Select products to print labels or change them together' : 'Select products to print labels'}</span></div>
-        <Toolbar label="Filter products">
-          <input type="search" aria-label="Search products" placeholder="Search name, code or barcode" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="catalogue-heading"><h2>All items {data && <span className="count-badge">{total}</span>}</h2><span className="muted">{chosen ? `${chosen.toLocaleString('en-IN')} selected` : canEdit ? 'Select items to print labels or change them together' : 'Select items to print labels'}</span></div>
+        <Toolbar label="Filter items">
+          <input type="search" aria-label="Search items" placeholder="Search items by name, code or barcode" value={search} onChange={(e) => setSearch(e.target.value)} />
           <select aria-label="Category" value={query.category} onChange={(e) => update({ cat: e.target.value })}>
             <option value="">All categories</option>
             {categories.data?.map((c) => (
@@ -162,37 +164,38 @@ function ProductsWorkspace() {
           {filtered && <button className="link" onClick={() => { setSearch(''); update({ q: null, cat: null, low: null, exp: null, nocode: null, out: null }) }}>Clear filters</button>}
         </Toolbar>
         {canEdit && (query.low || query.out || query.expiring) && data && data.items.length > 0 && <Alert kind="info">
-          {query.expiring && !query.low && !query.out ? 'These products have stock that expires within 30 days.' : 'These products are running low or have run out.'}{' '}
+          {query.expiring && !query.low && !query.out ? 'These items have stock that expires within 30 days.' : 'These items are running low or have run out.'}{' '}
           Use Restock on a row, or <Link to="/purchases/new">record a purchase</Link> for several at once.
         </Alert>}
-        {canEdit && data && data.items.length > 0 && <p className="muted inline-hint">Use the pencil on a row to change its name, category, price or reorder level. Open a product for everything else. Stock changes from its details, so the history stays complete.</p>}
+        {canEdit && data && data.items.length > 0 && <p className="muted inline-hint">Use the pencil on a row to change its name, category, price or reorder level. Open an item for everything else. Stock changes from its details, so the history stays complete.</p>}
         {categories.error && <Alert>Categories could not be loaded. <button className="link" onClick={() => void categories.refetch()}>Retry categories</button></Alert>}
 
         {products.isPending && <Loading />}
         {products.error && <Alert>{describeError(products.error)}</Alert>}
         {data && data.items.length === 0 && (
           <>
-            <Empty title={filtered ? 'No products match' : 'No products yet'}>
-              {filtered ? 'Try another search or clear the filters.' : canEdit ? 'Add your first product, or import a list from Excel or CSV.' : 'Ask the owner to add products.'}
+            <Empty title={filtered ? 'No items match' : 'No items yet'}>
+              {filtered ? 'Try another search or clear the filters.' : canEdit ? 'Add your first item, or import a list from Excel or CSV.' : 'Ask the owner to add items.'}
             </Empty>
-            {!filtered && canEdit && <div className="actions empty-actions"><Button variant="primary" onClick={() => setDialog('new')}>Add product</Button><Button onClick={() => setDialog('import')}>Import a file</Button></div>}
+            {!filtered && canEdit && <div className="actions empty-actions"><Button variant="primary" onClick={() => setDialog('new')}>Add item</Button><Button onClick={() => setDialog('import')}>Import a file</Button></div>}
           </>
         )}
-        {lostCount > 0 && <Alert kind="info">Your selection of {lostCount.toLocaleString('en-IN')} product{lostCount === 1 ? '' : 's'} was cleared because the search or filters changed. <button className="link" onClick={() => setSelection(NONE)}>Dismiss</button></Alert>}
-        {chosen > 0 && <div className="bulk-bar" role="region" aria-label="Selected products">
+        {lostCount > 0 && <Alert kind="info">Your selection of {lostCount.toLocaleString('en-IN')} item{lostCount === 1 ? '' : 's'} was cleared because the search or filters changed. <button className="link" onClick={() => setSelection(NONE)}>Dismiss</button></Alert>}
+        {chosen > 0 && <div className="bulk-bar" role="region" aria-label="Selected items">
           <p className="bulk-count" role="status">
             {sel.kind === 'matching'
-              ? <>All <strong>{chosen.toLocaleString('en-IN')}</strong> products matching your search and filters are selected.</>
+              ? <>All <strong>{chosen.toLocaleString('en-IN')}</strong> items matching your search and filters are selected.</>
               : state === 'all' && total > chosen && data
                 ? <>{chosen === visibleIds.length
-                    ? <>All {visibleIds.length} product{visibleIds.length === 1 ? '' : 's'} on this page {visibleIds.length === 1 ? 'is' : 'are'} selected.</>
-                    : <><strong>{chosen.toLocaleString('en-IN')}</strong> selected, including all {visibleIds.length} on this page.</>} <button className="link" onClick={() => setSelection(selectAllMatching(filters, total))}>Select all {total.toLocaleString('en-IN')} matching products</button></>
+                    ? <>All {visibleIds.length} item{visibleIds.length === 1 ? '' : 's'} on this page {visibleIds.length === 1 ? 'is' : 'are'} selected.</>
+                    : <><strong>{chosen.toLocaleString('en-IN')}</strong> selected, including all {visibleIds.length} on this page.</>} <button className="link" onClick={() => setSelection(selectAllMatching(filters, total))}>Select all {total.toLocaleString('en-IN')} matching items</button></>
                 : <><strong>{chosen.toLocaleString('en-IN')}</strong> selected</>}
           </p>
           <div className="bulk-actions">
             <Button onClick={() => setDialog('labels')} disabled={chosen > BULK_LIMIT}>Print labels</Button>
             {canEdit && <>
               <Button onClick={() => setBulk('category')} disabled={chosen > BULK_LIMIT}>Change category</Button>
+              <Button onClick={() => setDialog('tax')} disabled={chosen > BULK_LIMIT}>Set GST</Button>
               <Button onClick={() => setBulk('reorder')} disabled={chosen > BULK_LIMIT}>Set reorder level</Button>
               <Button onClick={() => setBulk('price')} disabled={chosen > BULK_LIMIT}>Change prices</Button>
               <Button onClick={() => setBulk('codes')} disabled={chosen > BULK_LIMIT}>Assign codes</Button>
@@ -200,7 +203,7 @@ function ProductsWorkspace() {
             </>}
             <button className="link" onClick={() => setSelection(NONE)}>Clear selection</button>
           </div>
-          {chosen > BULK_LIMIT && <p className="muted bulk-limit">Labels and bulk changes take up to {BULK_LIMIT.toLocaleString('en-IN')} products at a time. Narrow the search or filters.</p>}
+          {chosen > BULK_LIMIT && <p className="muted bulk-limit">Labels and bulk changes take up to {BULK_LIMIT.toLocaleString('en-IN')} items at a time. Narrow the search or filters.</p>}
         </div>}
         {data && data.items.length > 0 && (
           <>
@@ -209,9 +212,9 @@ function ProductsWorkspace() {
                 <thead>
                   <tr>
                     <th>
-                      <TriCheckbox state={state} label="Select all products on this page" onChange={() => setSelection(sel.kind === 'matching' ? NONE : togglePage(sel, visibleIds, filters))} />
+                      <TriCheckbox state={state} label="Select all items on this page" onChange={() => setSelection(sel.kind === 'matching' ? NONE : togglePage(sel, visibleIds, filters))} />
                     </th>
-                    {head('name', 'Product')}
+                    {head('name', 'Item')}
                     <th className="hide-sm">Category</th>
                     {head('price', 'Price')}
                     {seeCost && <th className="hide-sm">Cost</th>}
@@ -246,11 +249,12 @@ function ProductsWorkspace() {
 
       {selectedId && <ProductDetailPanel key={selectedId} id={selectedId} canEdit={canEdit} justAdded={added === selectedId} onClose={() => open(null)} />}
       {labelFor && <Labels scope={{ ids: [labelFor] }} onClose={() => setLabelFor(null)} />}
-      {dialog === 'new' && <ProductForm onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); setAdded(id); open(id); toast('Product added') }} />}
+      {dialog === 'new' && <ProductForm onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); setAdded(id); open(id); toast('Item added') }} />}
       {dialog === 'import' && <ImportDialog onClose={() => setDialog(null)} />}
       {dialog === 'lists' && <ListsManager onClose={() => setDialog(null)} />}
       {dialog === 'labels' && <Labels scope={scopeOf(sel)} onClose={() => setDialog(null)} />}
       {dialog === 'ledger' && <ShopStockLedger onClose={() => setDialog(null)} />}
+      {(dialog === 'tax' || dialog === 'category-tax') && <BulkTaxDialog ids={dialog === 'tax' && sel.kind === 'picked' ? sel.ids : null} categories={categories.data ?? []} initialCategory={dialog === 'tax' && sel.kind === 'matching' ? sel.filters.category : query.category} onClose={() => setDialog(null)} />}
       {bulk && <BulkDialog kind={bulk} scope={scopeOf(sel)} count={chosen} categories={categories.data ?? []} onClose={() => setBulk(null)} onApplied={() => { if (bulk === 'archive') setSelection(NONE) }} onPrintLabels={() => { setBulk(null); setDialog('labels') }} />}
     </div>
   )

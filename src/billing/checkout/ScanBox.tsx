@@ -65,10 +65,10 @@ export function ScanBox({ status, onStatus, onProduct, onUnknown, onDone, disabl
         // A partial/fuzzy name is a suggestion, never a scanned identity.
         if (found.items.length === 1 && found.total === 1 && found.items[0]!.name.trim().toLowerCase() === code.toLowerCase()) setStatus(onProduct(found.items[0]!, 'pick'))
         else if (found.items.length > 0) {
-          setStatus({ kind: 'warn', text: `${found.total} products match “${code}”. Choose one below.` })
+          setStatus({ kind: 'warn', text: `${found.total} items match “${code}”. Choose one below.` })
           // Never overwrite text from a later scan or manual entry.
           if (inputRevision.current === revision) setText(code)
-        } else { setStatus({ kind: 'warn', text: `No product has the barcode or code ${code}.` }); onUnknown(raw) }
+        } else { setStatus({ kind: 'warn', text: `No item has the barcode or code ${code}.` }); onUnknown(raw) }
       } catch (searchError) {
         if (active(generation)) setStatus({ kind: 'error', text: describeError(searchError) })
       }
@@ -100,7 +100,7 @@ export function ScanBox({ status, onStatus, onProduct, onUnknown, onDone, disabl
 
   return <div className="scan-box">
     <div className="scan-entry">
-      <label htmlFor={id}>Scan barcode or search products</label>
+      <label htmlFor={id}>Scan barcode or search items</label>
       <input ref={input} id={id} type="text" autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={disabled}
         placeholder="Scan, or type a name or code" aria-describedby={`${id}-help ${id}-status`}
         value={text} onChange={e => { inputRevision.current++; setText(e.target.value) }} onKeyDown={keyDown} />
@@ -108,16 +108,16 @@ export function ScanBox({ status, onStatus, onProduct, onUnknown, onDone, disabl
     </div>
     <p id={`${id}-status`} className={`scan-status scan-${status.kind}`} role="status" aria-live="polite">{status.text}</p>
     <details className="scan-help"><summary id={`${id}-help`}>Using a barcode scanner?</summary>
-      <p>Click the box above, then scan. USB and Bluetooth scanners that type like a keyboard work here, and scanning a product again adds one more. Press <kbd>Enter</kbd> on an empty box to go to payment, <kbd>Esc</kbd> to clear it.</p>
+      <p>Click the box above, then scan. USB and Bluetooth scanners that type like a keyboard work here, and scanning an item again adds one more. Press <kbd>Enter</kbd> on an empty box to go to payment, <kbd>Esc</kbd> to clear it.</p>
     </details>
     <div className="chip-row" role="group" aria-label="Browse by category">
       <button type="button" className="chip" aria-pressed={category === ''} onClick={() => setCategory('')}>All</button>
       {categories.data?.slice(0, 10).map(c => <button type="button" key={c.uuid} className="chip" aria-pressed={category === c.uuid} onClick={() => setCategory(category === c.uuid ? '' : c.uuid)}>{c.name}</button>)}
     </div>
-    {searching && <div className="picker" aria-label="Matching products">
+    {searching && <div className="picker" aria-label="Matching items">
       {results.isPending && <p className="muted">Searching…</p>}
       {results.error && <p className="field-error" role="alert">{describeError(results.error)}</p>}
-      {results.data && !results.data.items.length && <p className="muted">No product matches. Press Enter to try it as a barcode.</p>}
+      {results.data && !results.data.items.length && <p className="muted">No item matches. Press Enter to try it as a barcode.</p>}
       {results.data && results.data.items.length > 0 && <ul className="plain">{results.data.items.map(p => <li key={p.uuid}>
         <button type="button" disabled={outOfStock(p)} onClick={() => pick(p)}>
           <span className="picker-name">{p.name}<small className="muted">{[p.barcode || p.product_code, stockText(p)].filter(Boolean).join(' · ')}</small></span>

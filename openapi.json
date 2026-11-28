@@ -612,6 +612,16 @@
       "title": "Amount",
       "type": "string"
      },
+     "cess": {
+      "default": "0",
+      "title": "Cess",
+      "type": "string"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
      "cgst": {
       "title": "Cgst",
       "type": "string"
@@ -674,6 +684,20 @@
      },
      "igst": {
       "title": "Igst",
+      "type": "string"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
+      "type": "string"
+     },
+     "line_cess": {
+      "default": "0",
+      "title": "Line Cess",
       "type": "string"
      },
      "line_gst": {
@@ -751,6 +775,16 @@
        }
       ],
       "title": "Tax Mode"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
      },
      "taxable_value": {
       "title": "Taxable Value",
@@ -947,6 +981,11 @@
      "cancelled": {
       "title": "Cancelled",
       "type": "boolean"
+     },
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
      },
      "cgst_amount": {
       "title": "Cgst Amount",
@@ -1526,6 +1565,99 @@
     "title": "BulkSkipped",
     "type": "object"
    },
+   "BulkTaxIn": {
+    "additionalProperties": false,
+    "description": "Set taxability, GST and cess on many items at once: the picked items (ids), every\nitem in a category, or the picked items within that category (both given).",
+    "properties": {
+     "category_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Uuid"
+     },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 1000,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ids"
+     },
+     "tax_type": {
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tax_type"
+    ],
+    "title": "BulkTaxIn",
+    "type": "object"
+   },
+   "BulkTaxOut": {
+    "properties": {
+     "updated": {
+      "title": "Updated",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "updated"
+    ],
+    "title": "BulkTaxOut",
+    "type": "object"
+   },
    "CancelIn": {
     "additionalProperties": false,
     "properties": {
@@ -1845,6 +1977,22 @@
     "additionalProperties": false,
     "description": "A catalogue product, or (owner/admin only) a line that is not in the catalogue:\nthen name, unit_price and gst_percent are given and no stock is moved.",
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "cost": {
       "anyOf": [
        {
@@ -1966,6 +2114,22 @@
       ],
       "title": "Tax Mode"
      },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
+     },
      "unit": {
       "anyOf": [
        {
@@ -2004,6 +2168,22 @@
    "CategoryIn": {
     "additionalProperties": false,
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2037,6 +2217,22 @@
       "minLength": 1,
       "title": "Name",
       "type": "string"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      }
     },
     "required": [
@@ -2047,6 +2243,17 @@
    },
    "CategoryOut": {
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2069,6 +2276,17 @@
       ],
       "title": "Hsn Code"
      },
+     "items_updated": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Items Updated"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -2083,6 +2301,22 @@
        }
       ],
       "title": "Product Count"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      },
      "uuid": {
       "title": "Uuid",
@@ -2101,6 +2335,27 @@
    "CategoryPatch": {
     "additionalProperties": false,
     "properties": {
+     "apply_tax_to_items": {
+      "default": false,
+      "title": "Apply Tax To Items",
+      "type": "boolean"
+     },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2141,6 +2396,22 @@
        }
       ],
       "title": "Name"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      }
     },
     "title": "CategoryPatch",
@@ -4094,6 +4365,19 @@
      "email"
     ],
     "title": "ForgotIn",
+    "type": "object"
+   },
+   "GeneratedCodeOut": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "GeneratedCodeOut",
     "type": "object"
    },
    "Gstr1": {
@@ -7063,6 +7347,19 @@
      "cart": {
       "$ref": "#/components/schemas/CartIn"
      },
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "cgst_amount": {
       "anyOf": [
        {
@@ -7254,6 +7551,19 @@
    "NativeSalePostLine": {
     "additionalProperties": false,
     "properties": {
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "discount_amount": {
       "anyOf": [
        {
@@ -7497,6 +7807,19 @@
      },
      "cart": {
       "$ref": "#/components/schemas/CartIn"
+     },
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
      },
      "cgst_amount": {
       "anyOf": [
@@ -7801,6 +8124,19 @@
    "NativeSaleRecordedLine": {
     "additionalProperties": false,
     "properties": {
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "discount_amount": {
       "anyOf": [
        {
@@ -9154,6 +9490,11 @@
    },
    "Preview": {
     "properties": {
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
+     },
      "cgst_amount": {
       "title": "Cgst Amount",
       "type": "string"
@@ -9268,6 +9609,16 @@
       "title": "Amount",
       "type": "string"
      },
+     "cess": {
+      "default": "0",
+      "title": "Cess",
+      "type": "string"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
      "discount_amount": {
       "default": "0",
       "title": "Discount Amount",
@@ -9289,6 +9640,15 @@
      },
      "gst": {
       "title": "Gst",
+      "type": "string"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
       "type": "string"
      },
      "name": {
@@ -9324,6 +9684,16 @@
        }
       ],
       "title": "Tax Mode"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
      },
      "taxable_value": {
       "title": "Taxable Value",
@@ -9398,6 +9768,22 @@
        }
       ],
       "title": "Category Uuid"
+     },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
      },
      "gst_percent": {
       "anyOf": [
@@ -9486,6 +9872,22 @@
        }
       ],
       "title": "Selling Price"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      }
     },
     "required": [
@@ -9506,6 +9908,11 @@
        }
       ],
       "title": "Category Name"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
      },
      "cost_known": {
       "title": "Cost Known",
@@ -9575,6 +9982,16 @@
       "title": "Selling Price",
       "type": "string"
      },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
+     },
      "total_cost": {
       "title": "Total Cost",
       "type": "string"
@@ -9627,6 +10044,22 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -9654,6 +10087,21 @@
        }
       ],
       "title": "Hsn Code"
+     },
+     "item_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "product",
+         "service"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Type"
      },
      "mrp_price": {
       "anyOf": [
@@ -9812,6 +10260,22 @@
       ],
       "title": "Supplier Uuid"
      },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
+     },
      "track_stock": {
       "anyOf": [
        {
@@ -9908,6 +10372,11 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -9929,6 +10398,15 @@
        }
       ],
       "title": "Hsn Code"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
+      "type": "string"
      },
      "low_stock": {
       "title": "Low Stock",
@@ -10056,6 +10534,16 @@
       ],
       "title": "Supplier Uuid"
      },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
+     },
      "track_stock": {
       "title": "Track Stock",
       "type": "boolean"
@@ -10175,6 +10663,22 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "expected_updated_at": {
       "anyOf": [
        {
@@ -10214,6 +10718,21 @@
        }
       ],
       "title": "Hsn Code"
+     },
+     "item_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "product",
+         "service"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Type"
      },
      "mrp_price": {
       "anyOf": [
@@ -10362,6 +10881,22 @@
        }
       ],
       "title": "Supplier Uuid"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      },
      "track_stock": {
       "anyOf": [
@@ -12189,6 +12724,11 @@
      "can_return": {
       "title": "Can Return",
       "type": "boolean"
+     },
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
      },
      "cgst_amount": {
       "title": "Cgst Amount",
@@ -19932,6 +20472,59 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/products/bulk-tax": {
+   "post": {
+    "description": "Set the same taxability, GST and cess on many items in one transaction. Exempt and\nnon-GST items store 0% GST and cess. Saved bills keep the tax they were sold with.",
+    "operationId": "set_tax_on_many_products_v1_shops__shop_id__products_bulk_tax_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkTaxIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkTaxOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Tax On Many Products",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/products/export": {
    "get": {
     "operationId": "export_products_v1_shops__shop_id__products_export_get",
@@ -19981,6 +20574,49 @@
      }
     },
     "summary": "Export Products",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/products/generate-code": {
+   "post": {
+    "description": "A fresh 13-digit barcode-ready code no item of the shop uses (as code or barcode).\nNothing is reserved: save the item with it to keep it.",
+    "operationId": "generate_product_code_v1_shops__shop_id__products_generate_code_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GeneratedCodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Generate Product Code",
     "tags": [
      "catalog"
     ]

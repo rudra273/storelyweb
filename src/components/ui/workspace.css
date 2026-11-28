@@ -126,3 +126,48 @@
 .settings-tabs button[aria-selected='true'] { color: var(--heading); border-bottom-color: var(--gold, #f5a623); }
 .settings-save .unsaved { color: var(--warn, #b45309); font-weight: 600; }
 .onboarding-steps li.done a::after { content: '✓ Done'; color: var(--ok); font-weight: 600; font-size: .8rem; }
+
+/* M1.0 Create / Edit item: a spacious, near full-screen view with the quick fields first. */
+dialog.modal.full { width: min(72rem, calc(100vw - 2rem)); max-height: 94vh; margin-top: 3vh; padding: 1.5rem 1.75rem; }
+.item-form .ui-form-section:first-of-type .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.item-form .ui-form-section:first-of-type .form-grid > .field:first-child { grid-column: span 2; }
+.item-form .more-details { padding: .75rem 1rem; }
+.item-form .more-details .ui-form-section { margin-top: .5rem; }
+.item-type { border: 0; padding: 0; margin: 0 0 .9rem; min-width: 0; }
+.item-type legend { font-size: .9rem; font-weight: 600; margin-bottom: .25rem; padding: 0; }
+.segmented { display: inline-flex; border: 1px solid var(--control-border); border-radius: 8px; overflow: hidden; width: max-content; }
+.segmented label { display: inline-flex; align-items: center; padding: .45rem .9rem; cursor: pointer; font-weight: 600; color: var(--muted); }
+.segmented label + label { border-left: 1px solid var(--line); }
+.segmented label.on { background: var(--gold-soft); color: var(--heading); }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.code-field { grid-column: span 2; }
+.code-input-row, .tax-selector-row, .tax-cess-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.code-input-row input { flex: 1 1 12rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.tax-selector-row select { flex: 1 1 10rem; min-width: 0; }
+.tax-cess-row { margin-top: .5rem; font-size: .85rem; }
+.tax-cess-row label { font-weight: 600; }
+.tax-cess-custom { width: 6rem; }
+.tax-field .tax-note { display: block; margin-top: -.5rem; margin-bottom: .75rem; }
+.tax-field .field { margin-bottom: .5rem; }
+@media (max-width: 900px) {
+  .item-form .ui-form-section:first-of-type .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  dialog.modal.full { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border-radius: 0; padding: 1rem; }
+  .item-form .ui-form-section:first-of-type .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .item-form .ui-form-section:first-of-type .form-grid > .field:first-child, .code-field { grid-column: auto; }
+}
+
+/* Party bar on Create invoice: always visible, never blocking. */
+.party-bar { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .6rem .85rem; margin-bottom: .75rem; }
+.party-bar .party-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; color: var(--gold-text); text-transform: uppercase; }
+.party-bar .party-current { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--heading); min-width: 0; }
+.party-bar .party-search { position: relative; flex: 1 1 14rem; min-width: 0; }
+.party-bar .party-search input { width: 100%; }
+.party-bar .party-results { position: absolute; left: 0; right: 0; top: calc(100% + .25rem); z-index: 6; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-lg); padding: .25rem; margin: 0; }
+.party-bar .party-results button { width: 100%; text-align: left; border: 0; background: transparent; padding: .45rem .6rem; border-radius: 6px; }
+.party-bar .party-results button:hover, .party-bar .party-results button:focus-visible { background: var(--hover); }
+.party-bar .party-actions { display: inline-flex; gap: .75rem; }
+.category-edit { display: grid; gap: .5rem; width: 100%; padding: .5rem 0; }
+.category-edit .field { margin-bottom: 0; }

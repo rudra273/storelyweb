@@ -14,6 +14,7 @@ import { formatMoney, formatQty, isAmount } from '../lib/money'
 import { useDebounced } from '../lib/useDebounced'
 import { SALES } from '../lib/vocabulary'
 import { gstinProblem, phoneProblem } from '../lib/validate'
+import { taxLabel } from '../lib/tax'
 import { ProductForm } from '../products/components/ProductForm'
 import type { Product, ProductDetail } from '../products/queries'
 import { useShop } from '../shops/context'
@@ -791,7 +792,7 @@ function BillForm({ another }: { another: () => void }) {
     finally { sending.current = false; if (mounted.current) setPreparing(false) }
   }
   const canSave = !creating && !draftConflict && !preparing && !mutation.isPending && (!!attempt || canCreate)
-  const rows: [string, string][] = totals ? ([['Subtotal', totals.subtotal], ['Discount', totals.discount_amount], ['CGST', totals.cgst_amount], ['SGST', totals.sgst_amount], ['IGST', totals.igst_amount], ['Round-off', totals.round_off_amount]] as [string, string][]).filter(([k, v]) => k === 'Subtotal' || Number(v) !== 0) : []
+  const rows: [string, string][] = totals ? ([['Subtotal', totals.subtotal], ['Discount', totals.discount_amount], ['CGST', totals.cgst_amount], ['SGST', totals.sgst_amount], ['IGST', totals.igst_amount], ['Cess', totals.cess_amount ?? '0'], ['Round-off', totals.round_off_amount]] as [string, string][]).filter(([k, v]) => k === 'Subtotal' || Number(v) !== 0) : []
   return <div className="checkout-page">
     <PageHeader eyebrow="SALES / INVOICES" title={SALES.newInvoice} actions={<Link className="button secondary" to="/billing">← Back to {SALES.invoices.toLowerCase()}</Link>} />
     {storageError && <Alert>{storageError}</Alert>}
@@ -806,44 +807,21 @@ function BillForm({ another }: { another: () => void }) {
     </Alert>}
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
-        <div className="actions">
-          <button type="button" className="secondary" disabled={locked || !hasDraft} onClick={() => void moveDraft('hold')}>Hold invoice</button>
-          <button type="button" className="secondary" disabled={locked || lineCount === 0} onClick={() => void sendToAnotherDevice()}>Send to another device</button>
-        </div>
-        {handoffError && <Alert>{handoffError}</Alert>}
-        {handoffNotice && <Alert kind="info">{handoffNotice}</Alert>}
-        {!!handoffs.length && <section className="card" aria-label="Cloud handoffs">
-          <h2>Cloud handoffs ({handoffs.length})</h2>
-          <p className="muted">Available on your account for this shop. Taking over claims the draft exclusively on this device.</p>
-          <ul>{handoffs.map(handoff => <li key={handoff.uuid}>
-            <strong>{handoff.label.trim() || 'Walk-in customer'}</strong> · {handoff.item_count} {handoff.item_count === 1 ? 'item' : 'items'} · From {handoff.source_device_label} · {new Date(handoff.created_at).toLocaleString()}
-            <div className="actions">
-              <button type="button" disabled={locked} onClick={() => void claimHandoff(handoff.uuid)}>Take over</button>
-              <button type="button" className="link" disabled={locked} onClick={() => void discardHandoff(handoff.uuid)}>Discard</button>
-            </div>
-          </li>)}</ul>
-        </section>}
-        {!!draftStore.initialHeld.length && <section className="card" aria-label="Held invoices">
-          <h2>Held invoices ({draftStore.initialHeld.length})</h2>
-          <p className="muted">Saved in this browser for this account and shop. Resuming holds your current editable invoice in its place.</p>
-          <ul>{draftStore.initialHeld.map(held => <li key={held.id}>
-            <strong>{held.data.customer.customer_name.trim() || 'Walk-in customer'}</strong> · {held.data.items.length + held.data.custom.length} items · {new Date(held.savedAt).toLocaleString()}
-            <div className="actions"><button type="button" disabled={locked} onClick={() => void moveDraft('resume', held.id)}>Resume held invoice</button><button type="button" className="link" disabled={locked} onClick={() => void moveDraft('discardHeld', held.id)}>Discard held invoice</button></div>
-          </li>)}</ul>
-        </section>}
+        {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}
+        <CustomerPanel customer={customer} onChange={next => { setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} />
         <section className="card checkout-items" aria-label="Items">
           <ScanBox status={scanStatus} onStatus={setScanStatus} disabled={locked} onProduct={product => addProduct(product)} onUnknown={setUnknown} onDone={goToPayment} />
           {unknown && <div className="unknown-code" role="alert">
-            <p>No product has the barcode or code <code>{unknown}</code>.</p>
+            <p>No item has the barcode or code <code>{unknown}</code>.</p>
             <div className="actions">
-              {canCreateProduct && !pendingCatalogProduct && barcodeForCreation(unknown) && <button type="button" onClick={() => void openProduct(unknown)}>Create product with this barcode</button>}
+              {canCreateProduct && !pendingCatalogProduct && barcodeForCreation(unknown) && <button type="button" onClick={() => void openProduct(unknown)}>Create item with this barcode</button>}
               {canCustom && <button type="button" onClick={() => setAddingCustom(true)}>Add as item not in the list</button>}
               <button type="button" className="link" onClick={() => setUnknown(null)}>Dismiss</button>
             </div>
-            {!canCreateProduct && !canCustom && <p className="muted">Ask the owner to add this product to the list.</p>}
+            {!canCreateProduct && !canCustom && <p className="muted">Ask the owner to add this item to the list.</p>}
           </div>}
           <div className="cart-head"><h2>Items{lineCount ? ` (${lineCount})` : ''}</h2>{canCustom && <button type="button" className="link" disabled={locked || lineCount >= MAX_LINES} onClick={() => setAddingCustom(true)}>+ Item not in the list</button>}</div>
-          {!lineCount && <div className="cart-empty"><strong>Scan or search to start this invoice</strong><p>The first product you add appears here.</p></div>}
+          {!lineCount && <div className="cart-empty"><strong>Scan or search to start this invoice</strong><p>The first item you add appears here.</p></div>}
           {lineCount > 0 && <div className="table-wrap cart-table"><table className="table"><thead><tr><th>Item</th><th>Quantity</th><th className="num hide-sm">Price</th><th className="num">Amount</th><th><span className="sr-only">Remove</span></th></tr></thead><tbody>
             {items.map((i, index) => {
               const line = totals?.lines?.find(l => l.product_uuid === i.product.uuid)
@@ -855,7 +833,7 @@ function BillForm({ another }: { another: () => void }) {
               return <tr key={i.product.uuid}>
                 <td className="cart-item">
                   <span className="cart-name">{i.product.name}</span>
-                  <small className="muted">{[i.product.barcode || i.product.product_code, i.product.gst_percent != null ? `GST ${formatQty(i.product.gst_percent)}%` : ''].filter(Boolean).join(' · ')}</small>
+                  <small className="muted">{[i.product.barcode || i.product.product_code, i.product.item_type === 'service' ? 'Service' : '', i.product.tax_type === 'exempt' || i.product.tax_type === 'none' ? taxLabel(i.product.tax_type, null, null) : i.product.gst_percent != null ? taxLabel('taxable', i.product.gst_percent, i.product.cess_percent) : ''].filter(Boolean).join(' · ')}</small>
                   {problem ? <small className="field-error" role="alert">{problem}</small> : stockText(i.product) && <small className="muted">{stockText(i.product)}</small>}
                   <div className="line-meta">
                     {summary && <small className="muted">{summary} · </small>}
@@ -916,10 +894,34 @@ function BillForm({ another }: { another: () => void }) {
           </tbody></table></div>}
           {cartProblem && <Alert>{describeError(preview.error)} Change the quantity or remove the item.</Alert>}
         </section>
+        <div className="actions">
+          <button type="button" className="secondary" disabled={locked || !hasDraft} onClick={() => void moveDraft('hold')}>Hold invoice</button>
+          <button type="button" className="secondary" disabled={locked || lineCount === 0} onClick={() => void sendToAnotherDevice()}>Send to another device</button>
+        </div>
+        {handoffError && <Alert>{handoffError}</Alert>}
+        {handoffNotice && <Alert kind="info">{handoffNotice}</Alert>}
+        {!!handoffs.length && <section className="card" aria-label="Cloud handoffs">
+          <h2>Cloud handoffs ({handoffs.length})</h2>
+          <p className="muted">Available on your account for this shop. Taking over claims the draft exclusively on this device.</p>
+          <ul>{handoffs.map(handoff => <li key={handoff.uuid}>
+            <strong>{handoff.label.trim() || 'Walk-in customer'}</strong> · {handoff.item_count} {handoff.item_count === 1 ? 'item' : 'items'} · From {handoff.source_device_label} · {new Date(handoff.created_at).toLocaleString()}
+            <div className="actions">
+              <button type="button" disabled={locked} onClick={() => void claimHandoff(handoff.uuid)}>Take over</button>
+              <button type="button" className="link" disabled={locked} onClick={() => void discardHandoff(handoff.uuid)}>Discard</button>
+            </div>
+          </li>)}</ul>
+        </section>}
+        {!!draftStore.initialHeld.length && <section className="card" aria-label="Held invoices">
+          <h2>Held invoices ({draftStore.initialHeld.length})</h2>
+          <p className="muted">Saved in this browser for this account and shop. Resuming holds your current editable invoice in its place.</p>
+          <ul>{draftStore.initialHeld.map(held => <li key={held.id}>
+            <strong>{held.data.customer.customer_name.trim() || 'Walk-in customer'}</strong> · {held.data.items.length + held.data.custom.length} items · {new Date(held.savedAt).toLocaleString()}
+            <div className="actions"><button type="button" disabled={locked} onClick={() => void moveDraft('resume', held.id)}>Resume held invoice</button><button type="button" className="link" disabled={locked} onClick={() => void moveDraft('discardHeld', held.id)}>Discard held invoice</button></div>
+          </li>)}</ul>
+        </section>}
       </fieldset>
-      <aside className="checkout-summary" aria-label="Customer and payment">
+      <aside className="checkout-summary" aria-label="Invoice details and payment">
         <fieldset className="bare" disabled={locked}>
-          <CustomerPanel customer={customer} onChange={next => { setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} />
           <section className="card" aria-label="Invoice details">
             <label>
               Invoice date

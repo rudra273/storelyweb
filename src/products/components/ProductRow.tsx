@@ -94,7 +94,7 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
     return out
   }
   function problem(): string | null {
-    if (!draft.name.trim()) return 'A product needs a name.'
+    if (!draft.name.trim()) return 'An item needs a name.'
     if (fixed && !isAmount(draft.price)) return 'Enter the price, like 25 or 25.50.'
     if (tracked && draft.reorder.trim() !== '' && !isAmount(draft.reorder)) return 'Enter the reorder level as a quantity, like 5 or 2.5.'
     return null
@@ -190,7 +190,7 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
         }
         catch (failure) { setError(describeError(failure)) }
         finally { setReviewBusy(false) }
-      }}>{reviewBusy ? 'Loading latest product…' : 'Review latest product'}</button>}
+      }}>{reviewBusy ? 'Loading latest item…' : 'Review latest item'}</button>}
       {stale && latest && <ProductConflictReview rows={changedFields(fields(baseline), draft, fields(latest), { name: 'Name', category: 'Category', price: 'Selling price', reorder: 'Reorder level' }, (key, value) => key === 'category' ? categories.find(category => category.uuid === value)?.name ?? (value ? 'Selected category' : 'None') : value || 'None')} incompatible={baseline.price_mode !== latest.price_mode || baseline.track_stock !== latest.track_stock} onApply={() => {
         setDraft(rebaseEditedFields(fields(baseline), draft, fields(latest))); setBaseline(latest); setLatest(null); setStale(false); setError(null); setMode('edit')
       }} />}

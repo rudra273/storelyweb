@@ -41,7 +41,7 @@ test('the sidebar can be made compact; every destination keeps its name', async 
   await userEvent.click(toggle)
   expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-pressed', 'true')
   expect(localStorage.getItem('storely.sidebar.compact')).toBe('true')
-  expect(within(nav()).getByRole('link', { name: 'Products' })).toHaveAttribute('title', 'Products')
+  expect(within(nav()).getByRole('link', { name: 'Items' })).toHaveAttribute('title', 'Items')
 })
 
 test('the account menu holds profile, appearance and sign out, and closes on Escape', async () => {

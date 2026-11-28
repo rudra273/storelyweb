@@ -20,7 +20,7 @@ const CHECKOUT = [products, lookup, ok('GET', '/v1/shops/s1/categories', [])]
 /** Scans a barcode the way a keyboard-wedge scanner does: the code, then Enter. */
 async function scan(code: string) {
   const escaped = code.replace(/[{[]/g, '$&$&')
-  await userEvent.type(await screen.findByLabelText('Scan barcode or search products'), `${escaped}{Enter}`)
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${escaped}{Enter}`)
 }
 async function addRice() {
   await scan('8901')
@@ -155,7 +155,7 @@ test('an unfinished invoice survives leaving the page and can be discarded', asy
   expect(screen.getByText(/unfinished invoice from/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Discard draft' }))
   expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
-  expect(screen.getByText('Walk-in customer')).toBeInTheDocument()
+  expect(screen.getByText('Walk-in / Cash')).toBeInTheDocument()
   expect(Object.keys(localStorage).filter(k => k.startsWith('storely.draft.'))).toEqual([])
 })
 
@@ -294,7 +294,7 @@ test('an owner can bill an item that is not in the product list, with its own GS
 test('staff do not get the option to bill items outside the product list', async () => {
   fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT])
   renderApp('/billing/new')
-  await screen.findByLabelText('Scan barcode or search products')
+  await screen.findByLabelText('Scan barcode or search items')
   expect(screen.queryByRole('button', { name: '+ Item not in the list' })).not.toBeInTheDocument()
 })
 
@@ -305,7 +305,7 @@ test('scanning a product again adds one more to the same line', async () => {
   await scan('8901')
   await waitFor(() => expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('2'))
   expect(screen.getAllByLabelText(/^Quantity for/)).toHaveLength(1)
-  expect(screen.getByLabelText('Scan barcode or search products')).toHaveFocus()
+  expect(screen.getByLabelText('Scan barcode or search items')).toHaveFocus()
   expect(screen.getByText('Rice × 2')).toBeInTheDocument()
 })
 
@@ -314,9 +314,9 @@ test('a code no product has is reported, never guessed, and offers the permitted
   fakeApi([...SIGNED_IN, SHOP('owner'), none, ok('GET', /^\/v1\/shops\/s1\/products\?/, { items: [], next_cursor: null, total: 0 }), ok('GET', '/v1/shops/s1/categories', [])])
   renderApp('/billing/new')
   await scan('000')
-  const note = await screen.findByText(/No product has the barcode or code/, { selector: '.unknown-code p' })
+  const note = await screen.findByText(/No item has the barcode or code/, { selector: '.unknown-code p' })
   expect(note).toHaveTextContent('000')
-  expect(screen.getByRole('button', { name: 'Create product with this barcode' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Create item with this barcode' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Add as item not in the list' })).toBeInTheDocument()
   expect(screen.queryByLabelText(/^Quantity for/)).not.toBeInTheDocument()
 })
@@ -350,7 +350,7 @@ test('Enter on an empty scan box moves to payment, and cash received shows the c
   fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT, ok('POST', '/v1/shops/s1/bills/preview', preview)])
   renderApp('/billing/new')
   await addRice()
-  await userEvent.type(screen.getByLabelText('Scan barcode or search products'), '{Enter}')
+  await userEvent.type(screen.getByLabelText('Scan barcode or search items'), '{Enter}')
   await waitFor(() => expect(screen.getByLabelText('Paid in full')).toHaveFocus())
   await userEvent.keyboard(' ')
   await userEvent.type(await screen.findByLabelText('Cash received'), '200')
@@ -389,7 +389,7 @@ test('a saved invoice shows what was recorded and the three next steps', async (
   expect(screen.getByRole('link', { name: 'Print' })).toHaveAttribute('href', '/billing/b1?print=1')
   expect(screen.getByRole('link', { name: 'View invoice' })).toHaveAttribute('href', '/billing/b1')
   await userEvent.click(screen.getByRole('button', { name: 'New invoice' }))
-  expect(await screen.findByLabelText('Scan barcode or search products')).toHaveFocus()
+  expect(await screen.findByLabelText('Scan barcode or search items')).toHaveFocus()
   expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
   await addRice()
   for (const label of ['Paid in full', 'Part paid', 'Not paid yet']) expect(screen.getByLabelText(label)).not.toBeChecked()
@@ -628,7 +628,7 @@ test('malformed recovery data fails closed without a render crash or new invoice
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT])
   renderApp('/billing/new')
   expect(await screen.findByText(/saved invoice could not be read/)).toBeInTheDocument()
-  expect(screen.getByLabelText('Scan barcode or search products')).toBeDisabled()
+  expect(screen.getByLabelText('Scan barcode or search items')).toBeDisabled()
   expect(screen.queryByRole('button', { name: 'Discard draft' })).not.toBeInTheDocument()
   expect(calls.filter(c => c.path === '/v1/shops/s1/bills')).toHaveLength(0)
 })
@@ -653,7 +653,7 @@ test('successful save with failed draft cleanup cannot start a fresh invoice unt
     expect(JSON.parse(localStorage.getItem('storely.draft.bill.u1.s1')!).data.attempt.key).toBeTruthy()
   } finally { storage.mockRestore() }
   await userEvent.click(screen.getByRole('button', { name: 'New invoice' }))
-  await screen.findByLabelText('Scan barcode or search products')
+  await screen.findByLabelText('Scan barcode or search items')
   expect(localStorage.getItem('storely.draft.bill.u1.s1')).toBeNull()
   expect(calls.filter(c => c.path === '/v1/shops/s1/bills')).toHaveLength(1)
 })
@@ -1018,13 +1018,13 @@ function entryRoutes() {
 }
 async function openUnknownProduct() {
   await scan('000')
-  await userEvent.click(await screen.findByRole('button', { name: 'Create product with this barcode' }))
-  return screen.findByRole('dialog', { name: 'Add product' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Create item with this barcode' }))
+  return screen.findByRole('dialog', { name: 'Add item' })
 }
 async function enterScannedProduct(dialog: HTMLElement) {
-  await userEvent.type(within(dialog).getByLabelText('Product name'), 'New Salt')
-  await userEvent.clear(within(dialog).getByLabelText('Barcode'))
-  await userEvent.type(within(dialog).getByLabelText('Barcode'), 'edited-code')
+  await userEvent.type(within(dialog).getByLabelText('Item name'), 'New Salt')
+  await userEvent.clear(within(dialog).getByLabelText('Item code / Barcode'))
+  await userEvent.type(within(dialog).getByLabelText('Item code / Barcode'), 'edited-code')
   await userEvent.type(within(dialog).getByLabelText('Selling price (₹)'), '12')
   await userEvent.type(within(dialog).getByLabelText('Opening stock'), '4')
 }
@@ -1040,12 +1040,12 @@ test('barcode product creation adds the exact saved result even when its barcode
   expect(JSON.parse(localStorage.getItem('storely.draft.bill.u1.s1')!).data.cash).toBe('200')
   expect(screen.getByLabelText('Quantity for Rice')).toBeDisabled()
   await enterScannedProduct(dialog)
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Add item' }))
   expect(await screen.findByLabelText('Quantity for New Salt')).toHaveValue('1')
   expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
   expect(calls.filter(c => c.path === '/v1/shops/s1/products/lookup?code=000')).toHaveLength(1)
   expect(calls.find(c => c.method === 'POST' && c.path === '/v1/shops/s1/products')?.body).toMatchObject({ barcode: 'edited-code', name: 'New Salt' })
-  expect(screen.queryByRole('dialog', { name: 'Add product' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Add item' })).not.toBeInTheDocument()
 })
 
 test('checkout is durably retained before opening a scanned product and storage failure blocks the editor', async () => {
@@ -1055,7 +1055,7 @@ test('checkout is durably retained before opening a scanned product and storage 
   await userEvent.click(screen.getByLabelText('Paid in full'))
   await userEvent.type(screen.getByLabelText('Cash received'), '200')
   await scan('000')
-  const create = await screen.findByRole('button', { name: 'Create product with this barcode' })
+  const create = await screen.findByRole('button', { name: 'Create item with this barcode' })
   const original = Storage.prototype.setItem
   const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
     if (key.startsWith('storely.draft.bill.')) throw new DOMException('Blocked', 'QuotaExceededError')
@@ -1064,11 +1064,11 @@ test('checkout is durably retained before opening a scanned product and storage 
   try {
     await userEvent.click(create)
     await screen.findByText(/could not be saved in this browser/)
-    expect(screen.queryByRole('dialog', { name: 'Add product' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Add item' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Cash received')).toHaveValue('200')
   } finally { blocked.mockRestore() }
   await userEvent.click(create)
-  const dialog = await screen.findByRole('dialog', { name: 'Add product' })
+  const dialog = await screen.findByRole('dialog', { name: 'Add item' })
   await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
   expect(screen.getByLabelText('Cash received')).toHaveValue('200')
   expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
@@ -1080,10 +1080,10 @@ test('failed scanned product creation keeps editor fields and cancel retains the
   await addRice()
   const dialog = await openUnknownProduct()
   await enterScannedProduct(dialog)
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Add item' }))
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('Try product save again')
-  expect(within(dialog).getByLabelText('Barcode')).toHaveValue('edited-code')
-  expect(within(dialog).getByLabelText('Product name')).toHaveValue('New Salt')
+  expect(within(dialog).getByLabelText('Item code / Barcode')).toHaveValue('edited-code')
+  expect(within(dialog).getByLabelText('Item name')).toHaveValue('New Salt')
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
   expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
@@ -1095,8 +1095,8 @@ for (const code of ['https://storely.app/product', '{"type":"product"}', '123456
     fakeApi([...entryRoutes(), ok('GET', /^\/v1\/shops\/s1\/products\/lookup\?/, { error: { code: 'no_such_code', message: 'No such code' } }, 404)])
     renderApp('/billing/new')
     await scan(code)
-    await screen.findByText(/No product has the barcode or code/, { selector: '.unknown-code p' })
-    expect(screen.queryByRole('button', { name: 'Create product with this barcode' })).not.toBeInTheDocument()
+    await screen.findByText(/No item has the barcode or code/, { selector: '.unknown-code p' })
+    expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add as item not in the list' })).toBeInTheDocument()
   })
 }
@@ -1111,12 +1111,12 @@ test('partial name search requires explicit selection and never creates a barcod
   ])
   renderApp('/billing/new')
   await scan('Ric')
-  const status = await screen.findByText('1 products match “Ric”. Choose one below.')
+  const status = await screen.findByText('1 items match “Ric”. Choose one below.')
   expect(status).toHaveClass('scan-status', 'scan-warn')
-  expect(screen.getByLabelText('Scan barcode or search products')).toHaveValue('Ric')
+  expect(screen.getByLabelText('Scan barcode or search items')).toHaveValue('Ric')
   expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Create product with this barcode' })).not.toBeInTheDocument()
-  const picker = await screen.findByLabelText('Matching products')
+  expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
+  const picker = await screen.findByLabelText('Matching items')
   expect(await within(picker).findByRole('button', { name: /Rice/ })).toBeInTheDocument()
 })
 
@@ -1127,7 +1127,7 @@ test('ambiguous code conflict shows an error status without offering barcode cre
   await scan('7')
   const status = await screen.findByText('More than one product uses this barcode or code. Fix the catalogue.')
   expect(status).toHaveClass('scan-status', 'scan-error')
-  expect(screen.queryByRole('button', { name: 'Create product with this barcode' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
   expect(screen.queryByLabelText(/^Quantity for/)).not.toBeInTheDocument()
 })
 
@@ -1149,14 +1149,14 @@ test('zero-stock tracked product created from checkout closes editor, reports ou
   await userEvent.click(screen.getByLabelText('Part paid'))
   await userEvent.type(screen.getByLabelText(/^Paid now/), '50.001')
   const dialog = await openUnknownProduct()
-  await userEvent.type(within(dialog).getByLabelText('Product name'), 'Zero Salt')
+  await userEvent.type(within(dialog).getByLabelText('Item name'), 'Zero Salt')
   await userEvent.type(within(dialog).getByLabelText('Selling price (₹)'), '12')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add product' })).not.toBeInTheDocument())
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Add item' }))
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add item' })).not.toBeInTheDocument())
   const status = await screen.findByText('Zero Salt is out of stock, so it cannot be sold. Receive stock first.')
   expect(status).toHaveClass('scan-status', 'scan-error')
   expect(screen.queryByLabelText('Quantity for Zero Salt')).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Create product with this barcode' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('2')
   expect(screen.getByLabelText('Quantity for Rice')).toBeEnabled()
   expect(screen.getByLabelText('Discount (%)')).toHaveValue(10)
@@ -1173,10 +1173,10 @@ test('staff scanning an unknown barcode cannot open product creation', async () 
   ])
   renderApp('/billing/new')
   await scan('000')
-  const note = await screen.findByText(/No product has the barcode or code/, { selector: '.unknown-code p' })
+  const note = await screen.findByText(/No item has the barcode or code/, { selector: '.unknown-code p' })
   expect(note).toHaveTextContent('000')
-  expect(screen.queryByRole('button', { name: 'Create product with this barcode' })).not.toBeInTheDocument()
-  expect(screen.getByText('Ask the owner to add this product to the list.')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
+  expect(screen.getByText('Ask the owner to add this item to the list.')).toBeInTheDocument()
   expect(screen.queryByLabelText(/^Quantity for/)).not.toBeInTheDocument()
 })
 
@@ -1278,7 +1278,7 @@ test('partial checkout completion shows summary and actions, and New invoice cle
   expect(within(completion).getByRole('link', { name: 'View invoice' })).toHaveAttribute('href', '/billing/b1')
 
   await userEvent.click(within(completion).getByRole('button', { name: 'New invoice' }))
-  expect(await screen.findByLabelText('Scan barcode or search products')).toHaveFocus()
+  expect(await screen.findByLabelText('Scan barcode or search items')).toHaveFocus()
   expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
   expect(localStorage.getItem('storely.draft.bill.u1.s1')).toBeNull()
 
@@ -1341,9 +1341,9 @@ test('saved catalogue product survives failed invoice handoff and reload without
     original.call(this, key, value)
   })
   try {
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add item' }))
     await screen.findByRole('button', { name: 'Retry adding saved product' })
-    expect(screen.queryByRole('dialog', { name: 'Add product' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Add item' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Quantity for New Salt')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
     expect(screen.getByLabelText('Cash received')).toHaveValue('200')
@@ -1371,7 +1371,7 @@ for (const leave of [false, true]) {
     await addRice()
     const dialog = await openUnknownProduct()
     await enterScannedProduct(dialog)
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add item' }))
     try {
       expect(await within(dialog).findByRole('button', { name: 'Saving…' })).toBeDisabled()
       expect(screen.queryByLabelText('Quantity for New Salt')).not.toBeInTheDocument()
@@ -1383,7 +1383,7 @@ for (const leave of [false, true]) {
       expect(JSON.parse(localStorage.getItem('storely.draft.bill.u1.s1')!).data.items.map((line: { product: { uuid: string } }) => line.product.uuid)).toEqual(['p1'])
     } else {
       expect(await screen.findByLabelText('Quantity for New Salt')).toHaveValue('1')
-      expect(screen.queryByRole('dialog', { name: 'Add product' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Add item' })).not.toBeInTheDocument()
     }
     expect(calls.filter(call => call.method === 'POST' && call.path === '/v1/shops/s1/products')).toHaveLength(1)
   })

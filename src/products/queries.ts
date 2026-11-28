@@ -22,8 +22,9 @@ export type StockSummary = S['StockSummary']
 export type LedgerEntry = S['LedgerEntry']
 export type LedgerPage = S['LedgerPage']
 
-/** GST slabs offered for products and categories. */
+/** GST slabs offered for items and categories (the API accepts exactly these). */
 export const GST_RATES = ['0', '0.25', '3', '5', '12', '18', '28', '40']
+export type BulkTaxInput = S['BulkTaxIn']
 
 export const REASONS: { value: S['AdjustIn']['reason']; label: string; removes: boolean }[] = [
   { value: 'damage', label: 'Damaged', removes: true },
@@ -124,6 +125,12 @@ export const saveProduct = (shop: string, input: { id?: string; body: Record<str
   input.id
     ? api.patch<ProductDetail>(`/v1/shops/${shop}/products/${input.id}`, input.body)
     : request<ProductDetail>('POST', `/v1/shops/${shop}/products`, { body: input.body, idempotencyKey: input.retryKey })
+
+/** A fresh 13-digit (EAN-13) code no item of the shop uses. Nothing is reserved until the item is saved. */
+export const generateCode = (shop: string) => api.post<S['GeneratedCodeOut']>(`/v1/shops/${shop}/products/generate-code`)
+
+/** The same taxability, GST and cess on the picked items, a whole category, or both together. */
+export const setBulkTax = (shop: string, input: BulkTaxInput) => api.post<S['BulkTaxOut']>(`/v1/shops/${shop}/products/bulk-tax`, input)
 
 export const removeProduct = (shop: string, id: string) => api.delete<void>(`/v1/shops/${shop}/products/${id}?confirm=true`)
 

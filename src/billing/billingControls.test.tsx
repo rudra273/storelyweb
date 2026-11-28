@@ -51,7 +51,7 @@ const SETTINGS = {
 }
 
 async function scan(code: string) {
-  await userEvent.type(await screen.findByLabelText('Scan barcode or search products'), `${code}{Enter}`)
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${code}{Enter}`)
 }
 
 test('checkout sends per-line discount, per-line tax mode, fixed document discount, exclusive tax, and round-off controls', async () => {

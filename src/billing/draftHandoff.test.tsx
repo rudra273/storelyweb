@@ -36,7 +36,7 @@ const SETTINGS = {
 }
 
 async function scan(code: string) {
-  await userEvent.type(await screen.findByLabelText('Scan barcode or search products'), `${code}{Enter}`)
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${code}{Enter}`)
 }
 
 test('Send to another device publishes draft handoff, clears cart, and refreshes cloud handoffs', async () => {

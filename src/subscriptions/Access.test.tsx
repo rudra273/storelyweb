@@ -17,7 +17,7 @@ describe('paid web access', () => {
       renderApp('/products')
       expect(await screen.findByRole('heading',{name:'Subscription'})).toBeInTheDocument()
       await waitFor(() => expect(screen.queryByText('Checking subscription…')).not.toBeInTheDocument())
-      expect(screen.queryByRole('heading',{name:'Products'})).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading',{name:'Items'})).not.toBeInTheDocument()
       expect(calls.some(c => /\/(products|reports|bills|categories|units)(\?|$)/.test(c.path))).toBe(false)
       expect(roleMenu()).toEqual(['Dashboard','Subscription'])
     })
@@ -46,7 +46,7 @@ describe('paid web access', () => {
     expect(calls.some(c => c.path.includes('/products'))).toBe(false)
     routes[4]=ok('GET','/v1/shops/s1/entitlement',ACTIVE_ENTITLEMENT)
     await user.click(screen.getByRole('button',{name:'Refresh access'}))
-    await waitFor(() => expect(roleMenu()).toContain('Products'))
+    await waitFor(() => expect(roleMenu()).toContain('Items'))
   })
   it('refreshes access after renewal and leaves the same shop selected', async () => {
     let active=false
@@ -57,7 +57,7 @@ describe('paid web access', () => {
     active=true
     await user.click(screen.getByRole('button',{name:'Refresh access'}))
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
-    expect(roleMenu()).toContain('Products')
+    expect(roleMenu()).toContain('Items')
     expect(screen.getAllByText('Asha Stores').length).toBeGreaterThan(0)
   })
   it('does not query a second shop business endpoint before its access check', async () => {

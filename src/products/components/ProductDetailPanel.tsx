@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/workspace'
 import { Alert, Loading } from '../../components/ui/ui'
 import { when } from '../../components/format'
 import { describeError, useAction } from '../../components/useAction'
+import { taxLabel } from '../../lib/tax'
 import { formatMoney, formatQty } from '../../lib/money'
 import { AdjustStock } from './AdjustStock'
 import { PriceBreakdown } from './PriceBreakdown'
@@ -36,23 +37,23 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
       await remove.mutateAsync(p.uuid)
       return true
     })
-    if (ok) { onClose(); toast('Product deleted') }
+    if (ok) { onClose(); toast('Item deleted') }
   }
 
   return (
     <aside className="detail" aria-label="Product details">
       <p className="eyebrow">PRODUCT DETAILS</p><div className="modal-head">
-        <h2>{p?.name ?? 'Product'}</h2>
+        <h2>{p?.name ?? 'Item'}</h2>
         <button className="link" onClick={onClose} aria-label="Close details" disabled={busy}>
           ✕
         </button>
       </div>
       {detail.isPending && <Loading />}
-      {detail.error && <Alert>{describeError(detail.error)} <button className="link" onClick={() => void detail.refetch()}>Retry product</button></Alert>}
+      {detail.error && <Alert>{describeError(detail.error)} <button className="link" onClick={() => void detail.refetch()}>Retry item</button></Alert>}
       {error && <Alert>{error}</Alert>}
       {p && justAdded && !bannerGone && (p.barcode || p.product_code) && (
         <Alert kind="info">
-          Product added. {p.barcode ? 'It uses its barcode' : 'Its code is'} <strong>{p.barcode || p.product_code}</strong>{p.barcode ? '' : ', made by Storely for your shop'}. {' '}
+          Item added. {p.barcode ? 'It uses its barcode' : 'Its code is'} <strong>{p.barcode || p.product_code}</strong>{p.barcode ? '' : ', made by Storely for your shop'}. {' '}
           <button className="link" onClick={() => setMode('labels')}>Print label</button> · <button className="link" onClick={() => setBannerGone(true)}>Not now</button>
         </Alert>
       )}
@@ -84,11 +85,15 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
             <dd>{[p.product_code, p.barcode].filter(Boolean).join(' / ') || '—'}</dd>
             <dt>Priced by</dt>
             <dd>{p.price_mode === 'formula' ? 'Cost + margin' : 'Selling price you set'}</dd>
+            <dt>Type</dt>
+            <dd>{p.item_type === 'service' ? 'Service (no stock)' : 'Product'}</dd>
             <dt>GST</dt>
-            <dd>{pricing
-              ? `${formatQty(pricing.gst_percent)}% · ${pricing.gst_source === 'product' ? 'set on this product' : pricing.gst_source === 'category' ? `from ${pricing.category_name ?? 'the category'}` : 'your shop default'}`
-              : p.gst_percent ? `${formatQty(p.gst_percent)}%` : 'Category or shop rate'}</dd>
-            <dt>HSN</dt>
+            <dd>{p.tax_type === 'exempt' || p.tax_type === 'none'
+              ? taxLabel(p.tax_type, null, null)
+              : <>{pricing
+                ? `${formatQty(pricing.gst_percent)}% · ${pricing.gst_source === 'product' ? 'set on this item' : pricing.gst_source === 'category' ? `from ${pricing.category_name ?? 'the category'}` : 'your shop default'}`
+                : p.gst_percent ? `${formatQty(p.gst_percent)}%` : 'Category or shop rate'}{Number(p.cess_percent ?? 0) > 0 ? ` + ${formatQty(p.cess_percent)}% cess` : ''}</>}</dd>
+            <dt>{p.item_type === 'service' ? 'SAC' : 'HSN'}</dt>
             <dd>{p.hsn_code ?? '—'}</dd>
             {p.next_expiry && (
               <>
@@ -101,7 +106,7 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
           </dl>
           {pricing && <section className="detail-pricing" aria-label="How the price is made up"><h3>How the price is made up</h3><PriceBreakdown preview={pricing} pending={false} error={null} /></section>}
           {(p.barcode || p.product_code) && <div className="actions"><Button disabled={busy} onClick={() => setMode('labels')}>Print label</Button></div>}
-          {canEdit && !p.barcode && !p.product_code && <Alert kind="info">This product has no barcode or code, so it cannot be scanned or labelled. Select it in the table and choose Assign codes.</Alert>}
+          {canEdit && !p.barcode && !p.product_code && <Alert kind="info">This item has no barcode or code, so it cannot be scanned or labelled. Select it in the table and choose Assign codes.</Alert>}
           {canEdit && (
             <div className="actions">
               <Button variant="primary" disabled={busy} onClick={() => setMode('edit')}>

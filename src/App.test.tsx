@@ -82,7 +82,7 @@ test('owner and admin menus include reports, team, shop activity and settings', 
     fakeApi([...SIGNED_IN, SHOP(role)])
     const view = renderApp('/')
     await screen.findByRole('heading', { name: 'Hello, Asha' })
-    expect(menu()).toEqual(['Dashboard', 'Invoices', 'Customers', 'Products', 'Purchase invoices', 'Suppliers', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Team & permissions', 'Subscription'])
+    expect(menu()).toEqual(['Dashboard', 'Invoices', 'Customers', 'Items', 'Purchase invoices', 'Suppliers', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Team & permissions', 'Subscription'])
     view.unmount()
   }
 })
@@ -91,7 +91,7 @@ test('a staff menu has only products, billing and customers', async () => {
   fakeApi([...SIGNED_IN, SHOP('staff')])
   renderApp('/')
   await screen.findByRole('heading', { name: 'Hello, Asha' })
-  expect(menu()).toEqual(['Dashboard', 'Invoices', 'Customers', 'Products', 'Subscription'])
+  expect(menu()).toEqual(['Dashboard', 'Invoices', 'Customers', 'Items', 'Subscription'])
 })
 
 test('staff who type an admin address get "No access" and the page never loads its data', async () => {

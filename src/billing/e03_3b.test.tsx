@@ -60,7 +60,7 @@ const baseDetail = {
 }
 
 async function scan(code: string) {
-  await userEvent.type(await screen.findByLabelText('Scan barcode or search products'), `${code}{Enter}`)
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${code}{Enter}`)
 }
 
 test('NewBill sends bill_date and notes for admins and persists them in draft; staff cannot backdate', async () => {

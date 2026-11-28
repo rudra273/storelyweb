@@ -25,7 +25,7 @@ export function Home() {
       <WorkspaceSearch>
       <NeedsAction />
       {can(role, 'products.edit') && <GettingStarted />}
-      {can(role, 'reports.view') ? <DailySummary /> : <section className="staff-welcome"><div><p className="eyebrow">READY FOR THE DAY</p><h2>Everything you need at the counter.</h2><p>Look up a product, check its availability or start your next bill.</p></div><Link className="button secondary" to="/products">Browse products →</Link></section>}
+      {can(role, 'reports.view') ? <DailySummary /> : <section className="staff-welcome"><div><p className="eyebrow">READY FOR THE DAY</p><h2>Everything you need at the counter.</h2><p>Look up an item, check its availability or start your next bill.</p></div><Link className="button secondary" to="/products">Browse items →</Link></section>}
       <section className="home-shortcuts" aria-labelledby="shortcuts-heading">
         <div className="section-heading"><div><h2 id="shortcuts-heading">Your daily tools</h2><p className="muted">Pick up where you need to work.</p></div></div>
         <div className="tiles">
@@ -74,8 +74,8 @@ function FirstInvoiceSteps() {
   const hasProducts = products.data.items.length > 0
   return <section className="card wide getting-started" aria-labelledby="start-heading">
     <h2 id="start-heading">Get your shop ready</h2>
-    <p className="muted">{hasProducts ? 'Your catalog has products. Check stock and record your first invoice.' : 'Start with a product and its selling price. Enter actual opening stock for tracked products, or receive stock before selling.'}</p>
-    <p><Link className="button primary" to={hasProducts ? '/billing/new' : '/products?new=1'}>{hasProducts ? 'Create your first invoice' : 'Add your first product'}</Link></p>
+    <p className="muted">{hasProducts ? 'Your catalog has items. Check stock and record your first invoice.' : 'Start with an item and its selling price. Enter actual opening stock for tracked products, or receive stock before selling.'}</p>
+    <p><Link className="button primary" to={hasProducts ? '/billing/new' : '/products?new=1'}>{hasProducts ? 'Create your first invoice' : 'Add your first item'}</Link></p>
     <p className="muted">You can review these setup details at any time.</p>
     <ol>
       <li><Link to="/settings?tab=shop"><strong>Shop identity</strong><span>Name, address, phone and GSTIN, as they print on invoices.</span></Link></li>

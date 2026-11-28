@@ -40,7 +40,7 @@ test('a fresh shop offers one first-product action and retains secondary setup l
   fakeApi([...SIGNED_IN, shop('owner'), ...noInvoices, catalog([])])
   renderApp('/')
   expect(await screen.findByRole('heading', { name: 'Get your shop ready' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Add your first product' })).toHaveAttribute('href', '/products?new=1')
+  expect(screen.getByRole('link', { name: 'Add your first item' })).toHaveAttribute('href', '/products?new=1')
   expect(screen.queryByRole('link', { name: 'Create your first invoice' })).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Shop identity/ })).toHaveAttribute('href', '/settings?tab=shop')
   expect(screen.getByText(/actual opening stock/)).toBeInTheDocument()
@@ -50,7 +50,7 @@ test('catalog products advance guidance to the first invoice rather than complet
   fakeApi([...SIGNED_IN, shop('owner'), ...noInvoices, catalog([{ uuid: 'p1', name: 'Rice' }])])
   renderApp('/')
   expect(await screen.findByRole('link', { name: 'Create your first invoice' })).toHaveAttribute('href', '/billing/new')
-  expect(screen.queryByRole('link', { name: 'Add your first product' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Add your first item' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Get your shop ready' })).toBeInTheDocument()
 })
 
@@ -78,10 +78,10 @@ test('invoice progress failure offers retry without falsely showing setup comple
   fakeApi([...SIGNED_IN, shop('owner'), active, ok('GET', cancelledPath, page([])), catalog([])])
   renderApp('/')
   await screen.findByText(/Could not check your first-invoice progress/)
-  expect(screen.queryByRole('link', { name: 'Add your first product' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Add your first item' })).not.toBeInTheDocument()
   active.body = page([]); active.status = 200
   await userEvent.click(screen.getByRole('button', { name: 'Retry setup progress' }))
-  expect(await screen.findByRole('link', { name: 'Add your first product' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Add your first item' })).toBeInTheDocument()
 })
 
 test('catalog failure keeps a retry action instead of silently dropping first-invoice guidance', async () => {

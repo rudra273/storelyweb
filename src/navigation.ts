@@ -36,7 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/customers', label: 'Customers', needs: 'customers.view', icon: 'customers', blurb: 'See who owes you money and collect it.' },
   ] },
   { id: 'inventory', label: 'Inventory', items: [
-    { to: '/products', label: 'Products', needs: 'products.view', icon: 'products', blurb: 'Find products, check stock and keep your catalogue up to date.' },
+    { to: '/products', label: 'Items', needs: 'products.view', icon: 'products', blurb: 'Find items, check stock and keep your catalogue up to date.' },
   ] },
   { id: 'purchases', label: 'Purchases', items: [
     { to: '/purchases', label: 'Purchase invoices', needs: 'products.edit', icon: 'purchases', blurb: 'Record stock you receive and see what each purchase cost.' },
