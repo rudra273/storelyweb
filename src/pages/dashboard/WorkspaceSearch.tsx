@@ -50,17 +50,17 @@ function ScopedSearch({ children, user, shop, role, ready }: { children: ReactNo
   return <>
     <section className="card" aria-label="Workspace search">
       <form ref={form} role="search" onSubmit={event => event.preventDefault()} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); clear() } }}>
-        <Field label="Search workspace" type="search" placeholder="Items, invoices or customers" maxLength={60} value={text} onChange={event => setText(event.target.value)} disabled={!ready || !queries.length} error={!valid ? 'Search can be up to 60 characters.' : undefined} aria-controls={input && valid ? id : undefined} hint="Search a name, code, invoice number or customer detail." />
+        <Field label="Search workspace" type="search" placeholder="Items, bills or parties" maxLength={60} value={text} onChange={event => setText(event.target.value)} disabled={!ready || !queries.length} error={!valid ? 'Search can be up to 60 characters.' : undefined} aria-controls={input && valid ? id : undefined} hint="Search a name, code, bill number or customer detail." />
         {text && <button type="button" className="link" onClick={clear}>Clear workspace search</button>}
       </form>
     </section>
     {!input ? children : valid && <section className="card" id={id} aria-label="Workspace search results" aria-live="polite">
       <h2>Search results</h2>
-      {input !== settled ? <Loading label="Searching workspace…" /> : empty ? <Empty title="No matching items, invoices or customers">Try another name, code or customer detail.</Empty> : <>
+      {input !== settled ? <Loading label="Searching workspace…" /> : empty ? <Empty title="No matching items, bills or parties">Try another name, code or customer detail.</Empty> : <>
         <p className="muted">Up to five matches per area. Choose a record to open it.</p>
         {allowed.products && <SearchSection<Product> name="Items" query={products}>{product => <Link className="row" to={`/products/${encodeURIComponent(product.uuid)}`} state={{ from: '/' }}><span><strong>{product.name}</strong><br /><small>{product.item_type === 'service' ? 'Service' : 'Product'} · {stockText(product) || (product.item_type === 'service' ? 'No stock' : 'Stock not tracked')}</small></span><span>{formatMoney(product.selling_price)}</span></Link>}</SearchSection>}
-        {allowed.bills && <SearchSection<Bill> name="Invoices" query={bills}>{bill => <Link className="row" to={`/billing/${encodeURIComponent(bill.uuid)}`} state={{ from: '/' }}><span><strong>{bill.bill_number.replace(/^SHOP-LOCAL-local-/, 'INV-')}</strong><br /><small>{bill.document_type === 'credit_note' ? 'Credit note' : 'Invoice'} · {bill.customer_name}</small></span><span>{formatMoney(bill.total_amount)}</span></Link>}</SearchSection>}
-        {allowed.customers && <SearchSection<Customer> name="Customers" query={customers}>{customer => <Link className="row" to={`/customers/${encodeURIComponent(customer.uuid)}`} state={{ from: '/' }}><span><strong>{customer.name}</strong><br /><small>Customer{customer.phone ? ` · ${customer.phone}` : ''}</small></span><span>Balance due {formatMoney(customer.due)}</span></Link>}</SearchSection>}
+        {allowed.bills && <SearchSection<Bill> name="Bills" query={bills}>{bill => <Link className="row" to={`/billing/${encodeURIComponent(bill.uuid)}`} state={{ from: '/' }}><span><strong>{bill.bill_number.replace(/^SHOP-LOCAL-local-/, 'INV-')}</strong><br /><small>{bill.document_type === 'credit_note' ? 'Credit note' : 'Bill'} · {bill.customer_name}</small></span><span>{formatMoney(bill.total_amount)}</span></Link>}</SearchSection>}
+        {allowed.customers && <SearchSection<Customer> name="Parties" query={customers}>{customer => <Link className="row" to={`/parties/customer/${encodeURIComponent(customer.uuid)}`} state={{ from: '/' }}><span><strong>{customer.name}</strong><br /><small>Customer{customer.phone ? ` · ${customer.phone}` : ''}</small></span><span>Balance due {formatMoney(customer.due)}</span></Link>}</SearchSection>}
       </>}
     </section>}
   </>

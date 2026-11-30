@@ -42,7 +42,7 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
 
   return (
     <aside className="detail" aria-label="Product details">
-      <p className="eyebrow">PRODUCT DETAILS</p><div className="modal-head">
+      <div className="modal-head">
         <h2>{p?.name ?? 'Item'}</h2>
         <button className="link" onClick={onClose} aria-label="Close details" disabled={busy}>
           ✕
@@ -59,7 +59,7 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
       )}
       {p && (
         <>
-          <div className="product-overview"><span>Selling price</span><strong>{formatMoney(p.selling_price)}</strong><div className="product-stock-summary">{p.track_stock ? `${formatQty(p.quantity)} ${p.unit_name ?? ''} in stock` : 'Stock is not tracked'}{out ? <span className="badge warn">Out of stock</span> : p.low_stock && <span className="badge warn">Low stock</span>}</div></div>
+          <div className="product-overview"><span>Sales price</span><strong>{formatMoney(p.selling_price)}</strong><div className="product-stock-summary">{p.track_stock ? `${formatQty(p.quantity)} ${p.unit_name ?? ''} in stock` : 'Stock is not tracked'}{out ? <span className="badge warn">Out of stock</span> : p.low_stock && <span className="badge warn">Low stock</span>}</div></div>
           <dl className="facts">
             {p.mrp_price && (
               <>
@@ -83,15 +83,15 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
             <dd>{p.category_name ?? '—'}</dd>
             <dt>Code / barcode</dt>
             <dd>{[p.product_code, p.barcode].filter(Boolean).join(' / ') || '—'}</dd>
-            <dt>Priced by</dt>
-            <dd>{p.price_mode === 'formula' ? 'Cost + margin' : 'Selling price you set'}</dd>
+            <dt>Sales price</dt>
+            <dd>{p.sales_tax_mode === 'exclusive' ? 'Without tax' : 'With tax'}</dd>
             <dt>Type</dt>
             <dd>{p.item_type === 'service' ? 'Service (no stock)' : 'Product'}</dd>
             <dt>GST</dt>
             <dd>{p.tax_type === 'exempt' || p.tax_type === 'none'
               ? taxLabel(p.tax_type, null, null)
               : <>{pricing
-                ? `${formatQty(pricing.gst_percent)}% · ${pricing.gst_source === 'product' ? 'set on this item' : pricing.gst_source === 'category' ? `from ${pricing.category_name ?? 'the category'}` : 'your shop default'}`
+                ? `${formatQty(pricing.gst_percent)}%`
                 : p.gst_percent ? `${formatQty(p.gst_percent)}%` : 'Category or shop rate'}{Number(p.cess_percent ?? 0) > 0 ? ` + ${formatQty(p.cess_percent)}% cess` : ''}</>}</dd>
             <dt>{p.item_type === 'service' ? 'SAC' : 'HSN'}</dt>
             <dd>{p.hsn_code ?? '—'}</dd>

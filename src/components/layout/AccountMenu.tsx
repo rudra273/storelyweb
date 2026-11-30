@@ -30,12 +30,12 @@ export function AccountMenu() {
       <p className="account-email">{user?.email}</p>
       <Link to="/account">Account settings</Link>
       <Link to="/account/security">Security and sessions</Link>
-      <AppearanceControl tone="inverse" />
+      <AppearanceControl />
       <button className="link" onClick={async () => { await logout(); void navigate('/login') }}>Sign out</button>
     </div>}
     <button ref={toggle} className="account-toggle" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} title={name}>
       <span className="account-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-      <span className="account-name nav-text">{name}<small>Account</small></span>
+      <span className="account-name">{name}</span>
     </button>
   </div>
 }

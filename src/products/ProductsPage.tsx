@@ -118,7 +118,7 @@ function ProductsWorkspace() {
   return (
     <div className="split catalogue">
       <div className="split-main">
-        <PageHeader eyebrow="INVENTORY" title="Items" description="Your products and services, stock and pricing in one place." actions={<>
+        <PageHeader title="Items" description="Your products and services, stock and pricing in one place." actions={<>
           {canEdit && <Button variant="primary" onClick={() => setDialog('new')}>Add item</Button>}
           {canEdit && <Button onClick={() => setDialog('import')}>Import</Button>}
           <Button onClick={() => setDialog('ledger')}>Stock ledger</Button>
@@ -249,7 +249,7 @@ function ProductsWorkspace() {
 
       {selectedId && <ProductDetailPanel key={selectedId} id={selectedId} canEdit={canEdit} justAdded={added === selectedId} onClose={() => open(null)} />}
       {labelFor && <Labels scope={{ ids: [labelFor] }} onClose={() => setLabelFor(null)} />}
-      {dialog === 'new' && <ProductForm onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); setAdded(id); open(id); toast('Item added') }} />}
+      {dialog === 'new' && <ProductForm onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); setAdded(id); open(id); toast('Item added') }} onSavedAndNew={(id) => { setAdded(id); toast('Item added') }} />}
       {dialog === 'import' && <ImportDialog onClose={() => setDialog(null)} />}
       {dialog === 'lists' && <ListsManager onClose={() => setDialog(null)} />}
       {dialog === 'labels' && <Labels scope={scopeOf(sel)} onClose={() => setDialog(null)} />}

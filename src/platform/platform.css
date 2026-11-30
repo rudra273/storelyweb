@@ -1,26 +1,13 @@
-.platform-shell { min-height: 100vh; }
-.platform-bar { display: flex; align-items: center; gap: 1.25rem; padding: 1rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
-.platform-bar .brand { margin-right: auto; text-decoration: none; }
-.platform-badge { font-size: .65rem; letter-spacing: .08em; background: var(--gold); border-radius: 5px; padding: .25rem .4rem; color: var(--navy); }
-.platform-nav { display: flex; gap: .5rem; flex-wrap: wrap; padding: .65rem 2rem; background: var(--sidebar-bg); }
-.platform-nav a { color: white; text-decoration: none; padding: .5rem .85rem; border-radius: 6px; }
-.platform-nav a.active { background: var(--gold); color: var(--navy); }
-.platform-main { max-width: 1440px; margin: auto; padding: 2rem; }
-.platform-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; margin: 1rem 0; }
+/* Developer console pages. The frame (bar, nav, main) lives in styles/shell.css. */
+.platform-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--radius-sm); background: var(--neutral-subtle); color: var(--neutral); font-size: var(--text-xs); font-weight: 500; }
+.platform-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
 .platform-kpis .card { margin: 0; }
-.platform-number { font-size: 2.5rem; color: var(--heading); line-height: 1.2; }
-.platform-table { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.platform-table table { width: 100%; border-collapse: collapse; }
-.platform-table th, .platform-table td { text-align: left; padding: 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-.platform-table th { background: var(--bg); color: var(--muted); font-size: .8rem; }
-.platform-table small { display: block; color: var(--muted); margin-top: .35rem; overflow-wrap: anywhere; }
-.platform-status { display: inline-block; font-size: .8rem; padding: .2rem .55rem; border-radius: 6px; background: var(--bg); text-transform: capitalize; }
-.status-active, .status-activated { background: var(--ok-bg); color: var(--ok); }
-.status-suspended, .status-rejected, .status-expired { background: var(--danger-bg); color: var(--danger); }
-.status-pending, .status-contacted, .status-approved, .status-scheduled { background: var(--warn-bg); color: var(--gold-text); }
-.platform-pager, .platform-filters { display: flex; align-items: center; gap: 1rem; justify-content: flex-end; }
-.platform-filters { justify-content: flex-start; align-items: end; }
-.platform-filters .field { margin: 0; flex: 1; max-width: 28rem; }
-.platform-main .modal form > label { display: block; margin-bottom: 1rem; }
-@media(max-width: 900px) { .platform-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } .platform-main { padding: 1rem; } .platform-bar { flex-wrap: wrap; padding: 1rem; } }
-@media(max-width: 520px) { .platform-kpis { grid-template-columns: 1fr; } .platform-nav { padding: .5rem; } }
+.platform-number { font-size: var(--text-xl); font-weight: 600; color: var(--text); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.platform-main .table small { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.platform-pager, .platform-filters { display: flex; align-items: center; gap: var(--space-3); justify-content: flex-end; margin: 0 0 var(--space-3); }
+.platform-filters { justify-content: flex-start; align-items: flex-end; }
+.platform-filters .field, .platform-filters label:has(> select) { margin: 0; }
+.platform-filters .field { flex: 1; max-width: 28rem; }
+.platform-main .modal form > label { display: block; margin-bottom: var(--space-4); }
+@media (max-width: 900px) { .platform-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .platform-kpis { grid-template-columns: 1fr; } }

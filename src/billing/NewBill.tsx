@@ -27,6 +27,7 @@ import { BLANK_CUSTOMER, type BillType, type CustomerFields } from './checkout/c
 import { PAY_FULL_ID, PaymentPanel, type PaymentFields } from './checkout/PaymentPanel'
 import { ScanBox } from './checkout/ScanBox'
 import { READY, type Status } from './checkout/scanStatus'
+import { useItemPrices, useItemSettings } from '../parties/queries'
 import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type BillInput, type CartInput, type InvoiceSettings, type Preview } from './queries'
 
 type BillingControlSettings = InvoiceSettings & {
@@ -148,6 +149,7 @@ function parseHandoffItems(rawItems: Record<string, unknown>[]): { catalog: Cart
 function parseHandoffCustomer(metadata: Record<string, unknown>): CustomerFields {
   const src = isRecord(metadata.customer) ? metadata.customer : metadata
   return {
+    customer_uuid: asString(src.customer_uuid),
     customer_name: asString(src.customer_name),
     customer_phone: asString(src.customer_phone),
     customer_gstin: asString(src.customer_gstin),
@@ -207,7 +209,7 @@ export function NewBill() {
   return <BillForm key={`${userId}/${current?.shop_id}/${round}`} another={() => setRound(round + 1)} />
 }
 
-/** What survives a reload. `attempt` is an invoice whose save may or may not have reached the
+/** What survives a reload. `attempt` is a bill whose save may or may not have reached the
  * server: its exact body and retry key are kept so a retry replays the same operation. */
 interface BillDraft {
   items: CartItem[]
@@ -233,7 +235,7 @@ interface BillDraft {
   attempt: { body: BillInput; key: string } | null
 }
 
-/** Fail closed for malformed recovery data instead of dropping a possibly sent invoice. */
+/** Fail closed for malformed recovery data instead of dropping a possibly sent bill. */
 function isBillDraft(value: unknown): value is BillDraft {
   const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
   const strings = (v: Record<string, unknown>, keys: string[]) => keys.every(key => typeof v[key] === 'string')
@@ -244,7 +246,7 @@ function isBillDraft(value: unknown): value is BillDraft {
   if (!record(value) || !Array.isArray(value.items) || value.items.length > MAX_LINES || !Array.isArray(value.custom) || value.custom.length > MAX_LINES) return false
   if (!value.items.every(item => record(item) && typeof item.quantity === 'string' && validLineControls(item) && record(item.product) && strings(item.product, ['uuid', 'name', 'selling_price', 'quantity']))) return false
   if (!value.custom.every(item => record(item) && strings(item, ['key', 'name', 'unit_price', 'gst_percent', 'quantity', 'cost', 'hsn_code', 'unit']) && validLineControls(item))) return false
-  if (!record(value.customer) || !strings(value.customer, Object.keys(BLANK_CUSTOMER)) || !strings(value, ['discount', 'amount', 'method', 'reference'])) return false
+  if (!record(value.customer) || !strings(value.customer, Object.keys(BLANK_CUSTOMER).filter(key => key !== 'customer_uuid')) || (value.customer.customer_uuid !== undefined && typeof value.customer.customer_uuid !== 'string') || !strings(value, ['discount', 'amount', 'method', 'reference'])) return false
   if (value.discountMode !== undefined && value.discountMode !== 'percent' && value.discountMode !== 'amount') return false
   if (value.billDate !== undefined && typeof value.billDate !== 'string') return false
   if (value.notes !== undefined && typeof value.notes !== 'string') return false
@@ -275,7 +277,7 @@ function BillForm({ another }: { another: () => void }) {
   const [storageError, setStorageError] = useState(draftStore.initialError?.message ?? '')
   const [draftConflict, setDraftConflict] = useState(!!draftStore.initialError)
   function persistenceFailure(error: unknown) {
-    setStorageError(error instanceof Error ? error.message : 'The invoice draft could not be saved.')
+    setStorageError(error instanceof Error ? error.message : 'The bill draft could not be saved.')
     if (error instanceof InvoiceDraftError && error.kind !== 'storage') setDraftConflict(true)
   }
   const saved = restored?.data
@@ -294,7 +296,7 @@ function BillForm({ another }: { another: () => void }) {
   // Scans can arrive faster than a render, so the latest cart is also kept here.
   const itemsNow = useRef(items)
   const commit = (next: CartItem[]) => { itemsNow.current = next; setItems(next) }
-  const [customer, setCustomer] = useState(saved?.customer ?? BLANK_CUSTOMER)
+  const [customer, setCustomer] = useState<CustomerFields>({ ...BLANK_CUSTOMER, ...saved?.customer })
   const [customerOpen, setCustomerOpen] = useState(false)
   const [billType, setBillType] = useState<BillType>(saved?.billType ?? 'b2c')
   const [billDate, setBillDate] = useState(saved?.billDate ?? '')
@@ -315,7 +317,7 @@ function BillForm({ another }: { another: () => void }) {
   const effectiveTaxMode: TaxMode = taxMode ?? shopDefaultTaxMode
   const effectiveRoundOffMode: RoundOffMode = roundOffMode ?? shopDefaultRoundOffMode
   const effectiveRoundOffIncrement = roundOffIncrement ?? shopDefaultRoundOffIncrement
-  // No default: the cashier says how the customer paid, so an unpaid invoice is never an accident.
+  // No default: the cashier says how the customer paid, so an unpaid bill is never an accident.
   const [payment, setPayment] = useState<PaymentFields>({ paid: saved?.paid ?? null, amount: saved?.amount ?? '', method: saved?.method ?? 'cash', reference: saved?.reference ?? '', cash: saved?.cash ?? '' })
   const [paidError, setPaidError] = useState('')
   const [allowUnassigned, setAllowUnassigned] = useState(saved?.allowUnassigned ?? false)
@@ -365,12 +367,12 @@ function BillForm({ another }: { another: () => void }) {
   const mutation = useBillingMutation(createBill)
 
   // Customer details are checked as they are typed: a half-typed GSTIN must not reach
-  // the price check (it would refuse the whole cart) or the saved invoice.
+  // the price check (it would refuse the whole cart) or the saved bill.
   const [checkCustomer, setCheckCustomer] = useState(false)
   const gstin = customer.customer_gstin.trim()
   const customerErrors = {
     phone: phoneProblem(customer.customer_phone),
-    gstin: billType === 'b2b' && !gstin ? "A business invoice needs the customer's GSTIN." : gstinProblem(gstin),
+    gstin: billType === 'b2b' && !gstin ? "A business bill needs the customer's GSTIN." : gstinProblem(gstin),
   }
   const shownErrors = {
     phone: checkCustomer || customer.customer_phone.replace(/\D/g, '').length >= 10 ? customerErrors.phone : null,
@@ -400,9 +402,14 @@ function BillForm({ another }: { another: () => void }) {
   const discountPercentField = discountMode === 'percent' ? discount : '0'
   const explicitBillDate = canBackdate && billDate.trim() ? billDate.trim() : undefined
   const billDateOk = !explicitBillDate || (explicitBillDate >= '2000-01-01' && explicitBillDate <= today)
+  const itemSettings = useItemSettings()
+  const partyPrices = !!itemSettings.data?.party_wise_price
+  const ownPrices = useItemPrices(customer.customer_uuid, partyPrices).data
+  const ownPriced = ownPrices ? items.filter(i => ownPrices.some(p => p.product_uuid === i.product.uuid)).length : 0
   const cart: ExtendedCartInput = {
     ...customer,
     customer_phone: customerErrors.phone ? null : customer.customer_phone,
+    customer_uuid: customer.customer_uuid || null,
     customer_gstin: gstinProblem(gstin) ? null : gstin || null,
     place_of_supply_state_code: customer.place_of_supply_state_code || null,
     bill_type: billType,
@@ -428,11 +435,15 @@ function BillForm({ another }: { another: () => void }) {
     ...(explicitBillDate ? { bill_date: explicitBillDate } : {}),
     customer_gstin: cart.customer_gstin,
     place_of_supply_state_code: cart.place_of_supply_state_code,
+    // A customer's own item prices: picking or changing the customer prices the cart again.
+    customer_uuid: cart.customer_uuid,
+    // Without a picked customer the server matches the phone, so it matters only for party-wise prices.
+    ...(partyPrices && !cart.customer_uuid ? { customer_phone: cart.customer_phone } : {}),
     items: lines,
   })
   const settledText = useDebounced(pricedText, 300)
   const priceCurrent = settledText === pricedText
-  // A business invoice cannot be priced until its GSTIN is complete; say so instead of showing a refusal.
+  // A business bill cannot be priced until its GSTIN is complete; say so instead of showing a refusal.
   const needsGstin = billType === 'b2b' && !!customerErrors.gstin
   const quantitiesOk = [...items, ...custom].every(i => saleQuantity(i.quantity) !== null)
   const lineDiscountsOk = [...items, ...custom].every(i => lineDiscountOk(i.discount_mode, i.discount_value))
@@ -458,7 +469,7 @@ function BillForm({ another }: { another: () => void }) {
     if ((observedReview.current !== null && observedReview.current !== context) || (saved?.paid && !saved.reviewedContext && observedReview.current === null)) {
       setPayment(value => ({ ...value, paid: null }))
       setAllowUnassigned(false)
-      setPaidError('Review the updated invoice amounts and choose how the customer paid again. Your entered payment details are kept.')
+      setPaidError('Review the updated bill amounts and choose how the customer paid again. Your entered payment details are kept.')
     }
     if (observedReview.current === null && !saved?.reviewedContext) setReviewedContext(context)
     observedReview.current = context
@@ -470,11 +481,11 @@ function BillForm({ another }: { another: () => void }) {
   const note = (text: string, kind: Status['kind'] = 'ok'): Status => ({ kind, text })
   function addProduct(product: Product): Status {
     const owner = checkoutOwner.current
-    if (!mounted.current || owner.userId !== userId || owner.shop !== shop || owner.uncertain || owner.conflict || owner.blocked) return note('This invoice is no longer available for adding products.', 'error')
+    if (!mounted.current || owner.userId !== userId || owner.shop !== shop || owner.uncertain || owner.conflict || owner.blocked) return note('This bill is no longer available for adding products.', 'error')
     setUnknown(null)
     const current = itemsNow.current
     const existing = current.some(i => i.product.uuid === product.uuid)
-    if (!existing && current.length + custom.length >= MAX_LINES) return note(`An invoice can have ${MAX_LINES} lines. Create this invoice first.`, 'error')
+    if (!existing && current.length + custom.length >= MAX_LINES) return note(`A bill can have ${MAX_LINES} lines. Create this bill first.`, 'error')
     if (outOfStock(product)) return note(`${product.name} is out of stock, so it cannot be sold. Receive stock first.`, 'error')
     const next = addOrIncrement(current, product)
     if (saleQuantity(next.quantity) === null) return note(`${product.name}: ${SALE_QUANTITY_ERROR}`, 'error')
@@ -510,7 +521,7 @@ function BillForm({ another }: { another: () => void }) {
       const total = totals!.total
       if (!payment.paid) { setPaidError('Choose how the customer paid: in full, part or not yet.'); goToPayment(); return }
       if (payment.paid === 'part' && (!validPartialPayment(payment.amount, total))) return setPaidError(`Enter the amount paid now: more than ₹0 and less than ${formatMoney(total)}, with at most two decimal places.`)
-      if (typeof totals!.reviewed_context !== 'string' || !/^br1:[a-f0-9]{64}$/.test(totals!.reviewed_context)) return setPaidError('This server cannot confirm the reviewed invoice. Your payment details are kept. Update or reconnect to a compatible Storely server and review the invoice before saving.')
+      if (typeof totals!.reviewed_context !== 'string' || !/^br1:[a-f0-9]{64}$/.test(totals!.reviewed_context)) return setPaidError('This server cannot confirm the reviewed bill. Your payment details are kept. Update or reconnect to a compatible Storely server and review the bill before saving.')
       paidNow = payment.paid === 'full' ? total : payment.paid === 'part' ? payment.amount : '0'
     }
     setPaidError('')
@@ -542,7 +553,7 @@ function BillForm({ another }: { another: () => void }) {
       try { await draftStore.clear({ completed: true }); setStorageError('') } catch (error) { persistenceFailure(error) }
       setDone(result)
     } catch (error) {
-      // Only a first fresh validation rejection proves this invoice did not commit.
+      // Only a first fresh validation rejection proves this bill did not commit.
       // On a restored/uncertain retry, validation may have changed since the
       // original request: keep its exact key/body frozen until success.
       if (!attempt && error instanceof ApiError && (error.status === 422 || (error.status === 409 && ['overpayment', 'no_free_number', 'checkout_changed'].includes(error.code)))) {
@@ -553,7 +564,7 @@ function BillForm({ another }: { another: () => void }) {
           if (checkoutChanged) {
             setPayment(value => ({ ...value, paid: null }))
             setAllowUnassigned(false)
-            setPaidError('Review the updated invoice amounts and choose how the customer paid again. Your entered payment details are kept.')
+            setPaidError('Review the updated bill amounts and choose how the customer paid again. Your entered payment details are kept.')
             void preview.refetch()
           }
         } catch (storageFailure) { persistenceFailure(storageFailure) }
@@ -563,7 +574,7 @@ function BillForm({ another }: { another: () => void }) {
     finally { sending.current = false; if (mounted.current) setPreparing(false) }
   }
 
-  if (done) return <div className="checkout-page"><PageHeader eyebrow="SALES / INVOICES" title={SALES.newInvoice} actions={<Link className="button secondary" to="/billing">{SALES.invoices}</Link>} />{storageError && <Alert>{storageError}</Alert>}<Completion detail={done} onAnother={async () => {
+  if (done) return <div className="checkout-page"><PageHeader title={SALES.newBill} actions={<Link className="button secondary" to="/billing">{SALES.bills}</Link>} />{storageError && <Alert>{storageError}</Alert>}<Completion detail={done} onAnother={async () => {
     try { await draftStore.clear({ completed: true }); another() } catch (error) { persistenceFailure(error) }
   }} /></div>
 
@@ -762,7 +773,7 @@ function BillForm({ another }: { another: () => void }) {
       await draftStore.save({ ...activeDraft, pendingCatalogProduct: product }, { isActive: ownsCheckout })
       if (outOfStock(product)) throw new Error(`${product.name} is out of stock, so it cannot be sold. Receive stock first.`)
       if (!activeDraft.items.some(line => line.product.uuid === product.uuid) && activeDraft.items.length + activeDraft.custom.length >= MAX_LINES) {
-        setStorageError(`The product is saved in the catalogue. This invoice already has ${MAX_LINES} lines. Remove a line, then retry adding the saved product.`)
+        setStorageError(`The product is saved in the catalogue. This bill already has ${MAX_LINES} lines. Remove a line, then retry adding the saved product.`)
         return
       }
       const next = addOrIncrement(activeDraft.items, product)
@@ -775,7 +786,7 @@ function BillForm({ another }: { another: () => void }) {
     } catch (error) {
       if (mounted.current) {
         persistenceFailure(error)
-        setStorageError(`The product was saved in the catalogue, but it has not been added to this invoice. ${error instanceof Error ? error.message : 'Restore browser storage and retry adding the saved product.'}`)
+        setStorageError(`The product was saved in the catalogue, but it has not been added to this bill. ${error instanceof Error ? error.message : 'Restore browser storage and retry adding the saved product.'}`)
       }
     } finally {
       sending.current = false
@@ -794,21 +805,22 @@ function BillForm({ another }: { another: () => void }) {
   const canSave = !creating && !draftConflict && !preparing && !mutation.isPending && (!!attempt || canCreate)
   const rows: [string, string][] = totals ? ([['Subtotal', totals.subtotal], ['Discount', totals.discount_amount], ['CGST', totals.cgst_amount], ['SGST', totals.sgst_amount], ['IGST', totals.igst_amount], ['Cess', totals.cess_amount ?? '0'], ['Round-off', totals.round_off_amount]] as [string, string][]).filter(([k, v]) => k === 'Subtotal' || Number(v) !== 0) : []
   return <div className="checkout-page">
-    <PageHeader eyebrow="SALES / INVOICES" title={SALES.newInvoice} actions={<Link className="button secondary" to="/billing">← Back to {SALES.invoices.toLowerCase()}</Link>} />
+    <PageHeader title={SALES.newBill} actions={<Link className="button secondary" to="/billing">Back to {SALES.bills.toLowerCase()}</Link>} />
     {storageError && <Alert>{storageError}</Alert>}
     {pendingCatalogProduct && <Alert kind="info">
-      <p><strong>{pendingCatalogProduct.name}</strong> is saved in the catalogue. It has not been added to this invoice.</p>
+      <p><strong>{pendingCatalogProduct.name}</strong> is saved in the catalogue. It has not been added to this bill.</p>
       <button type="button" disabled={locked || !canCreateProduct} onClick={() => void receiveCatalogProduct(pendingCatalogProduct, true)}>Retry adding saved product</button>{' '}
       <button type="button" className="link" disabled={locked} onClick={() => void leaveCatalogProduct()}>Continue without adding product</button>
     </Alert>}
     {restored && <Alert kind="info">
-      {attempt ? 'An invoice you were saving was not confirmed before this page closed. Retry saving to safely finish this same invoice; it will not be created twice.' : `Your unfinished invoice from ${new Date(restored.savedAt).toLocaleString()} was restored.`}
+      {attempt ? 'A bill you were saving was not confirmed before this page closed. Retry saving to safely finish this same bill; it will not be created twice.' : `Your unfinished bill from ${new Date(restored.savedAt).toLocaleString()} was restored.`}
       {!attempt && !draftConflict && <> <button type="button" className="link" onClick={discard}>Discard draft</button></>}
     </Alert>}
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
         {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}
         <CustomerPanel customer={customer} onChange={next => { setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} />
+        {partyPrices && ownPriced > 0 && <p className="muted customer-hint" role="status">Customer's prices applied to {ownPriced} item{ownPriced === 1 ? '' : 's'}.</p>}
         <section className="card checkout-items" aria-label="Items">
           <ScanBox status={scanStatus} onStatus={setScanStatus} disabled={locked} onProduct={product => addProduct(product)} onUnknown={setUnknown} onDone={goToPayment} />
           {unknown && <div className="unknown-code" role="alert">
@@ -821,7 +833,7 @@ function BillForm({ another }: { another: () => void }) {
             {!canCreateProduct && !canCustom && <p className="muted">Ask the owner to add this item to the list.</p>}
           </div>}
           <div className="cart-head"><h2>Items{lineCount ? ` (${lineCount})` : ''}</h2>{canCustom && <button type="button" className="link" disabled={locked || lineCount >= MAX_LINES} onClick={() => setAddingCustom(true)}>+ Item not in the list</button>}</div>
-          {!lineCount && <div className="cart-empty"><strong>Scan or search to start this invoice</strong><p>The first item you add appears here.</p></div>}
+          {!lineCount && <div className="cart-empty"><strong>Scan or search to start this bill</strong><p>The first item you add appears here.</p></div>}
           {lineCount > 0 && <div className="table-wrap cart-table"><table className="table"><thead><tr><th>Item</th><th>Quantity</th><th className="num hide-sm">Price</th><th className="num">Amount</th><th><span className="sr-only">Remove</span></th></tr></thead><tbody>
             {items.map((i, index) => {
               const line = totals?.lines?.find(l => l.product_uuid === i.product.uuid)
@@ -895,7 +907,7 @@ function BillForm({ another }: { another: () => void }) {
           {cartProblem && <Alert>{describeError(preview.error)} Change the quantity or remove the item.</Alert>}
         </section>
         <div className="actions">
-          <button type="button" className="secondary" disabled={locked || !hasDraft} onClick={() => void moveDraft('hold')}>Hold invoice</button>
+          <button type="button" className="secondary" disabled={locked || !hasDraft} onClick={() => void moveDraft('hold')}>Hold bill</button>
           <button type="button" className="secondary" disabled={locked || lineCount === 0} onClick={() => void sendToAnotherDevice()}>Send to another device</button>
         </div>
         {handoffError && <Alert>{handoffError}</Alert>}
@@ -911,12 +923,12 @@ function BillForm({ another }: { another: () => void }) {
             </div>
           </li>)}</ul>
         </section>}
-        {!!draftStore.initialHeld.length && <section className="card" aria-label="Held invoices">
-          <h2>Held invoices ({draftStore.initialHeld.length})</h2>
-          <p className="muted">Saved in this browser for this account and shop. Resuming holds your current editable invoice in its place.</p>
+        {!!draftStore.initialHeld.length && <section className="card" aria-label="Held bills">
+          <h2>Held bills ({draftStore.initialHeld.length})</h2>
+          <p className="muted">Saved in this browser for this account and shop. Resuming holds your current editable bill in its place.</p>
           <ul>{draftStore.initialHeld.map(held => <li key={held.id}>
             <strong>{held.data.customer.customer_name.trim() || 'Walk-in customer'}</strong> · {held.data.items.length + held.data.custom.length} items · {new Date(held.savedAt).toLocaleString()}
-            <div className="actions"><button type="button" disabled={locked} onClick={() => void moveDraft('resume', held.id)}>Resume held invoice</button><button type="button" className="link" disabled={locked} onClick={() => void moveDraft('discardHeld', held.id)}>Discard held invoice</button></div>
+            <div className="actions"><button type="button" disabled={locked} onClick={() => void moveDraft('resume', held.id)}>Resume held bill</button><button type="button" className="link" disabled={locked} onClick={() => void moveDraft('discardHeld', held.id)}>Discard held bill</button></div>
           </li>)}</ul>
         </section>}
       </fieldset>
@@ -924,7 +936,7 @@ function BillForm({ another }: { another: () => void }) {
         <fieldset className="bare" disabled={locked}>
           <section className="card" aria-label="Invoice details">
             <label>
-              Invoice date
+              Bill date
               <input
                 type="date"
                 max={today}
@@ -934,14 +946,14 @@ function BillForm({ another }: { another: () => void }) {
                 onChange={e => setBillDate(e.target.value === today ? '' : e.target.value)}
               />
             </label>
-            {!canBackdate && <small className="muted">Only owners and admins can backdate invoices.</small>}
+            {!canBackdate && <small className="muted">Only owners and admins can backdate bills.</small>}
             {!billDateOk && <small className="field-error" role="alert">Choose a date on or before today (from 2000-01-01).</small>}
             <label className="field-block">
-              Invoice notes
+              Bill notes
               <textarea
                 rows={2}
                 maxLength={500}
-                placeholder="Optional note printed on the invoice"
+                placeholder="Optional note printed on the bill"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
               />
@@ -950,7 +962,7 @@ function BillForm({ another }: { another: () => void }) {
         </fieldset>
         <section className="card checkout-totals" aria-label="Invoice total" aria-busy={pricing}>
           {!lineCount ? <p className="muted">Totals and payment appear once you add an item.</p> : <>
-            {needsGstin && <Alert kind="info">A business invoice needs the customer's GSTIN before it can be priced. <button type="button" className="link" onClick={() => setCustomerOpen(true)}>Enter the GSTIN</button></Alert>}
+            {needsGstin && <Alert kind="info">A business bill needs the customer's GSTIN before it can be priced. <button type="button" className="link" onClick={() => setCustomerOpen(true)}>Enter the GSTIN</button></Alert>}
             {preview.error && !cartProblem && !needsGstin && <Alert>{describeError(preview.error)} <button type="button" className="link" onClick={() => void preview.refetch()}>Retry pricing</button></Alert>}
             <dl className={`bill-totals${pricing ? ' pending' : ''}`}>
               {rows.map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{formatMoney(v)}</dd></div>)}
@@ -980,17 +992,17 @@ function BillForm({ another }: { another: () => void }) {
                 {ROUND_OFF_INCREMENTS.map(inc => <option key={inc.value} value={inc.value}>{inc.label}</option>)}
               </select></label>}
             </div>
-            {items.some(i => { const line = totals?.lines?.find(l => l.product_uuid === i.product.uuid); return line && i.product.mrp_price != null && Number(line.unit_price) > Number(i.product.mrp_price) }) && <Alert kind="info">A product’s selling price is above its MRP. Check the price before creating the invoice.</Alert>}
+            {items.some(i => { const line = totals?.lines?.find(l => l.product_uuid === i.product.uuid); return line && i.product.mrp_price != null && Number(line.unit_price) > Number(i.product.mrp_price) }) && <Alert kind="info">A product’s sales price is above its MRP. Check the price before creating the bill.</Alert>}
             <PaymentPanel total={totals?.total} value={payment} onChange={next => { setAllowUnassigned(false); setReviewedContext(totals?.reviewed_context ?? null); setPayment(next); setPaidError('') }} error={paidError} disabled={locked} />
             {unlinked && !locked && <Alert kind="info">
-              <p>Add a customer with a phone number to put this balance on their account. Unassigned balances can be collected from the invoice.</p>
+              <p>Add a customer with a phone number to put this balance on their account. Unassigned balances can be collected from the bill.</p>
               <button type="button" className="link" onClick={() => setCustomerOpen(true)}>Add a customer with a phone number</button>
               <label className="check"><input type="checkbox" disabled={pricing || !reviewCurrent} checked={consentCurrent} onChange={e => { setAllowUnassigned(e.target.checked); setConsentContext(currentConsentContext) }} />Keep this balance unassigned</label>
             </Alert>}
           </>}
         </section>
-        {mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Your cart is locked. Retry to safely retrieve or create this same invoice.' : 'Check your cart and try again.'}</Alert>}
-        <div className="actions checkout-submit"><button className="primary" disabled={!canSave}>{mutation.isPending || preparing ? 'Saving…' : attempt ? 'Retry saving invoice' : SALES.createInvoice}{!mutation.isPending && !preparing && !attempt && totals && !pricing ? ` · ${formatMoney(totals.total)}` : ''}</button></div>
+        {mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Your cart is locked. Retry to safely retrieve or create this same bill.' : 'Check your cart and try again.'}</Alert>}
+        <div className="actions checkout-submit"><button className="primary" disabled={!canSave}>{mutation.isPending || preparing ? 'Saving…' : attempt ? 'Retry saving bill' : SALES.createBill}{!mutation.isPending && !preparing && !attempt && totals && !pricing ? ` · ${formatMoney(totals.total)}` : ''}</button></div>
       </aside>
     </form>
     {addingCustom && <CustomItemEditor onClose={() => setAddingCustom(false)} onAdd={line => { setCustom([...custom, line]); setAddingCustom(false); setUnknown(null) }} />}

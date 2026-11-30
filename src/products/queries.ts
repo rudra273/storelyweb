@@ -12,8 +12,7 @@ export type Category = S['CategoryOut']
 export type Unit = S['UnitOut']
 export type Supplier = S['SupplierOut']
 export type ImportReport = S['ImportReport']
-export type PriceInput = S['PricePreviewIn']
-export type PricePreview = S['PricePreviewOut']
+export type PricePreview = S['PricingOut']
 export type BulkResult = S['BulkOut']
 export type BulkScope = S['BulkScope']
 export type BulkAction = S['SetCategory'] | S['SetReorderLevel'] | S['PriceChange'] | S['Archive'] | S['AssignCodes']
@@ -97,7 +96,7 @@ export function useSuppliers() {
   return useQuery({ queryKey: ['suppliers', shop], queryFn: () => api.get<Supplier[]>(`/v1/shops/${shop}/suppliers`), enabled: !!shop })
 }
 
-export const saveSupplier = (shop: string, input: { id?: string; body: S['SupplierIn'] }) =>
+export const saveSupplier = (shop: string, input: { id?: string; body: S['PartyIn'] }) =>
   input.id
     ? api.patch<Supplier>(`/v1/shops/${shop}/suppliers/${input.id}`, input.body)
     : api.post<Supplier>(`/v1/shops/${shop}/suppliers`, input.body)
@@ -155,17 +154,6 @@ export function downloadExport(shop: string, format: 'csv' | 'xlsx'): Promise<vo
 export { ApiError }
 
 /** The price a product would sell at, worked out on the server exactly as billing will. */
-export function usePricePreview(input: PriceInput | null) {
-  const shop = useShopId()
-  return useQuery({
-    queryKey: ['price-preview', shop, input],
-    queryFn: () => api.post<PricePreview>(`/v1/shops/${shop}/products/price-preview`, input),
-    enabled: !!shop && !!input,
-    placeholderData: previous => previous,
-    retry: false,
-  })
-}
-
 /** What a bulk change would do, worked out by the server; nothing is written. */
 export const reviewBulk = (shop: string, input: { scope: BulkScope; action: BulkAction }) =>
   api.post<BulkResult>(`/v1/shops/${shop}/products/bulk`, { ...input, dry_run: true })

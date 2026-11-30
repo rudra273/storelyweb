@@ -39,7 +39,7 @@ test('all caught up requires both successful empty reports; staff never requests
   first.unmount()
   const calls = fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'staff' }])])
   renderApp('/')
-  await screen.findByText('Everything you need at the counter.')
+  await screen.findByRole('heading', { name: 'Shortcuts' })
   expect(screen.queryByRole('region', { name: 'Needs action' })).not.toBeInTheDocument()
   expect(calls.some(call => call.path.includes('/reports/'))).toBe(false)
 })

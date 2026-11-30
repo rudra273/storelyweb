@@ -60,7 +60,7 @@ export function CustomItemEditor({ onClose, onAdd, initialName = '' }: { onClose
         <Field label="HSN / SAC code (optional)" maxLength={20} value={form.hsn_code} onChange={set('hsn_code')} />
       </div>
       {Object.keys(problems).length > 0 && <Alert>Some details need fixing. Check the highlighted fields.</Alert>}
-      <div className="actions"><Button onClick={onClose}>Cancel</Button><Button type="submit" variant="primary">Add to invoice</Button></div>
+      <div className="actions"><Button onClick={onClose}>Cancel</Button><Button type="submit" variant="primary">Add to bill</Button></div>
     </form>
   </Modal>
 }

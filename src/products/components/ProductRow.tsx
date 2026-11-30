@@ -58,7 +58,6 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; clearTimeout(timer.current) } }, [])
 
   const editing = mode !== 'view'
-  const fixed = (editing ? baseline : p).price_mode === 'fixed'
   const tracked = (editing ? baseline : p).track_stock
   const cost = p.purchase_price
 
@@ -89,13 +88,13 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
     const out: Record<string, unknown> = {}
     if (draft.name.trim() !== baseline.name) out.name = draft.name.trim()
     if (draft.category !== (baseline.category_uuid ?? '')) out.category_uuid = draft.category || null
-    if (fixed && !sameNumber(draft.price, baseline.selling_price)) { out.price_mode = 'fixed'; out.selling_price = draft.price.trim() }
+    if (!sameNumber(draft.price, baseline.selling_price)) out.selling_price = draft.price.trim()
     if (tracked && !sameNumber(draft.reorder, baseline.reorder_level)) out.reorder_level = draft.reorder.trim() || null
     return out
   }
   function problem(): string | null {
     if (!draft.name.trim()) return 'An item needs a name.'
-    if (fixed && !isAmount(draft.price)) return 'Enter the price, like 25 or 25.50.'
+    if (!isAmount(draft.price)) return 'Enter the price, like 25 or 25.50.'
     if (tracked && draft.reorder.trim() !== '' && !isAmount(draft.reorder)) return 'Enter the reorder level as a quantity, like 5 or 2.5.'
     return null
   }
@@ -157,9 +156,9 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
             {categories.map(c => <option key={c.uuid} value={c.uuid}>{c.name}</option>)}
           </select>
         : p.category_name ?? '—'}</td>
-      <td>{editing && fixed
+      <td>{editing
         ? <input className="cell-input cell-number" aria-label={`Price of ${p.name}`} inputMode="decimal" value={draft.price} disabled={locked} onChange={e => set('price')(e.target.value)} aria-invalid={error && !isAmount(draft.price) ? true : undefined} />
-        : <>{formatMoney(p.selling_price)}{!fixed && <small className="muted"> from cost + margin</small>}</>}</td>
+        : formatMoney(p.selling_price)}</td>
       {seeCost && <td className="hide-sm">{formatMoney(p.purchase_price)}</td>}
       <td>{tracked ? <>{formatQty(p.quantity)} {p.unit_name ?? ''} {p.low_stock && <span className="badge warn">low</span>}{canEdit && p.low_stock && !editing && <button type="button" className="link restock-link" aria-label={`Restock ${p.name}`} onClick={onRestock}>Restock</button>}</> : <span className="muted">not tracked</span>}</td>
       <td className="hide-sm">{editing && tracked
@@ -191,7 +190,7 @@ export function ProductRow({ p, selected, picked, pickLocked, canEdit, seeCost, 
         catch (failure) { setError(describeError(failure)) }
         finally { setReviewBusy(false) }
       }}>{reviewBusy ? 'Loading latest item…' : 'Review latest item'}</button>}
-      {stale && latest && <ProductConflictReview rows={changedFields(fields(baseline), draft, fields(latest), { name: 'Name', category: 'Category', price: 'Selling price', reorder: 'Reorder level' }, (key, value) => key === 'category' ? categories.find(category => category.uuid === value)?.name ?? (value ? 'Selected category' : 'None') : value || 'None')} incompatible={baseline.price_mode !== latest.price_mode || baseline.track_stock !== latest.track_stock} onApply={() => {
+      {stale && latest && <ProductConflictReview rows={changedFields(fields(baseline), draft, fields(latest), { name: 'Name', category: 'Category', price: 'Sales price', reorder: 'Reorder level' }, (key, value) => key === 'category' ? categories.find(category => category.uuid === value)?.name ?? (value ? 'Selected category' : 'None') : value || 'None')} incompatible={baseline.track_stock !== latest.track_stock} onApply={() => {
         setDraft(rebaseEditedFields(fields(baseline), draft, fields(latest))); setBaseline(latest); setLatest(null); setStale(false); setError(null); setMode('edit')
       }} />}
 

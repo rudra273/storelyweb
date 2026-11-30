@@ -10,7 +10,6 @@ import { NewBill } from './billing/NewBill'
 import { BillDetailPage } from './billing/BillDetailPage'
 import { InvoiceSettingsPage } from './billing/invoice/InvoiceSettingsPage'
 import { ProductsPage } from './products/ProductsPage'
-import { CustomersPage } from './customers/CustomersPage'
 import { ExpensesPage } from './customers/ExpensesPage'
 import { Overview } from './reports/Overview'
 import { ExpiringPage, PurchasesPage, StockValuePage, TaxPage } from './reports/Registers'
@@ -40,8 +39,9 @@ import { AccountLayout } from './components/layout/AccountLayout'
 import { PurchaseInvoicesPage } from './purchases/PurchaseInvoicesPage'
 import { PurchaseDetailPage } from './purchases/PurchaseDetailPage'
 import { PurchaseWorkspacePage } from './purchases/PurchaseWorkspace'
-import { SuppliersPage } from './products/suppliers/SuppliersPage'
-import { SupplierDetailPage } from './products/suppliers/SupplierDetailPage'
+import { PartiesPage } from './parties/PartiesPage'
+import { PartySettingsPage } from './parties/PartySettingsPage'
+import { LegacyPartyRedirect, PartyDetailRoute } from './parties/routes'
 
 function NotFound() {
   return (
@@ -102,8 +102,9 @@ export default function App() {
                 <Route path="purchases" element={<PurchaseInvoicesPage />} />
                 <Route path="purchases/new" element={<PurchaseWorkspacePage />} />
                 <Route path="purchases/:id" element={<PurchaseDetailPage />} />
-                <Route path="suppliers" element={<SuppliersPage />} />
-                <Route path="suppliers/:id" element={<SupplierDetailPage />} />
+                <Route path="suppliers" element={<LegacyPartyRedirect type="supplier" />} />
+                <Route path="suppliers/:id" element={<LegacyPartyRedirect type="supplier" />} />
+                <Route path="parties/settings" element={<PartySettingsPage />} />
               </Route>
               <Route element={<RequireCapability needs="reports.view" />}>
                 <Route path="reports" element={<ReportsLayout />}>
@@ -123,8 +124,10 @@ export default function App() {
                 <Route path="billing/:id" element={<BillDetailPage />} />
               </Route>
               <Route element={<RequireCapability needs="customers.view" />}>
-                <Route path="customers" element={<CustomersPage />} />
-                <Route path="customers/:id" element={<CustomersPage />} />
+                <Route path="parties" element={<PartiesPage />} />
+                <Route path="parties/:type/:id" element={<PartyDetailRoute />} />
+                <Route path="customers" element={<LegacyPartyRedirect type="customer" />} />
+                <Route path="customers/:id" element={<LegacyPartyRedirect type="customer" />} />
               </Route>
               <Route element={<RequireCapability needs="expenses.manage" />}>
                 <Route path="expenses" element={<ExpensesPage />} />

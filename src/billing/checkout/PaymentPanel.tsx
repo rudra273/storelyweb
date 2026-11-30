@@ -41,10 +41,10 @@ export function PaymentPanel({ total, value, onChange, error, disabled }: {
   return <fieldset className="payment-choice" disabled={disabled} aria-invalid={error ? true : undefined} aria-describedby={error ? 'paid-error' : undefined}>
     <legend className="required-label">Payment</legend>
     <div className="pay-options">
-      {([['full', 'Paid in full'], ['part', 'Part paid'], ['none', 'Not paid yet']] as const).map(([option, label]) =>
+      {([['full', 'Paid in full'], ['part', 'Partial'], ['none', 'Not paid yet']] as const).map(([option, label]) =>
         <label key={option} className="check pay-option"><input id={option === 'full' ? PAY_FULL_ID : undefined} type="radio" name="paid" value={option} checked={value.paid === option} onChange={() => set({ paid: option })} />{label}</label>)}
     </div>
-    {value.paid === 'part' && <Field label="Paid now (₹)" inputMode="decimal" required value={value.amount} onChange={e => set({ amount: e.target.value })} hint={left ? `Balance ${formatMoney(left)} stays due.` : undefined} />}
+    {value.paid === 'part' && <Field label="Amount received (₹)" inputMode="decimal" required value={value.amount} onChange={e => set({ amount: e.target.value })} hint={left ? `Balance ${formatMoney(left)} stays due.` : undefined} />}
     {value.paid && value.paid !== 'none' && <>
       <div className="pay-detail">
         <label>Paid by<select value={value.method} onChange={e => set({ method: e.target.value as Method })}>{METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}</select></label>

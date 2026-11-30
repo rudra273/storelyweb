@@ -31,7 +31,7 @@ export function RequireCapability({ needs }: { needs: Capability }) {
   if (!can(role, needs)) {
     return (
       <div>
-        <PageHeader eyebrow="PERMISSIONS" title="No access" />
+        <PageHeader title="No access" />
         <Alert kind="info">Your role in this shop does not include this page. Ask the shop owner if you need it.</Alert>
         <p><Link className="button secondary" to="/">Back to dashboard</Link></p>
       </div>

@@ -8,30 +8,22 @@ const SHOPS = (...shops: { shop_id: string; name: string; role: string }[]) => o
 const OWNER = SHOPS({ shop_id: 's1', name: 'Asha Stores', role: 'owner' })
 const nav = () => screen.getByRole('navigation', { name: 'Main' })
 
-test('destinations are grouped by task and New invoice is one click from anywhere', async () => {
+test('destinations are grouped by task and New bill is one click from anywhere', async () => {
   fakeApi([...SIGNED_IN, OWNER])
-  renderApp('/customers')
+  renderApp('/parties')
   await screen.findByRole('navigation', { name: 'Main' })
-  for (const group of ['Sales', 'Inventory', 'Business', 'Administration']) expect(within(nav()).getByRole('button', { name: group })).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'New invoice' })[0]).toHaveAttribute('href', '/billing/new')
-  expect(within(nav()).getByRole('link', { name: 'Customers' })).toHaveAttribute('aria-current', 'page')
-  expect(document.title).toBe('Customers · Storely')
+  for (const group of ['Sales', 'Inventory', 'Business', 'Administration']) expect(within(nav()).getByRole('group', { name: group })).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: 'New bill' })[0]).toHaveAttribute('href', '/billing/new')
+  expect(within(nav()).getByRole('link', { name: 'Parties' })).toHaveAttribute('aria-current', 'page')
+  expect(document.title).toBe('Parties · Storely')
 })
 
-test('a group can be collapsed and stays collapsed, but the group you are in never hides', async () => {
-  fakeApi([...SIGNED_IN, OWNER])
-  const first = renderApp('/products')
-  await screen.findByRole('navigation', { name: 'Main' })
-  await userEvent.click(within(nav()).getByRole('button', { name: 'Business' }))
-  expect(within(nav()).queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument()
-  expect(JSON.parse(localStorage.getItem('storely.nav.collapsed')!)).toEqual(['business'])
-  first.unmount()
-
+test('every group is always open: section labels are plain labels, not toggles', async () => {
   fakeApi([...SIGNED_IN, OWNER])
   renderApp('/products')
   await screen.findByRole('navigation', { name: 'Main' })
-  expect(within(nav()).queryByRole('link', { name: 'Expenses' })).not.toBeInTheDocument()
-  expect(within(nav()).getByRole('button', { name: 'Business' })).toHaveAttribute('aria-expanded', 'false')
+  expect(within(nav()).queryByRole('button', { name: 'Business' })).not.toBeInTheDocument()
+  expect(within(within(nav()).getByRole('group', { name: 'Business' })).getByRole('link', { name: 'Expenses' })).toHaveAttribute('href', '/expenses')
 })
 
 test('the sidebar can be made compact; every destination keeps its name', async () => {
@@ -67,7 +59,7 @@ test('two shops with one name can be told apart in the switcher', async () => {
 
 test('the skip link leads to a main area that can take focus', async () => {
   fakeApi([...SIGNED_IN, OWNER])
-  renderApp('/customers')
+  renderApp('/parties')
   const skip = await screen.findByRole('link', { name: 'Skip to content' })
   expect(skip).toHaveAttribute('href', '#main-content')
   expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')

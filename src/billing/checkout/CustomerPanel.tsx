@@ -7,7 +7,7 @@ import { gstinProblem } from '../../lib/validate'
 import { useBillingQuery, type Customer } from '../queries'
 import { BLANK_CUSTOMER, fromCustomer, type BillType, type CustomerFields } from './customerFields'
 
-/** The party bar at the top of a new invoice. The customer is optional: it says "Walk-in / Cash"
+/** The party bar at the top of a new bill. The customer is optional: it says "Walk-in / Cash"
  * until someone is picked, and never stops billing. A name-or-phone search picks a saved customer
  * in one step; "Add customer" opens the full details (business / B2B details only when chosen). */
 export function CustomerPanel({ customer, onChange, billType, onBillType, errors, open, onOpen, disabled }: {
@@ -25,7 +25,8 @@ export function CustomerPanel({ customer, onChange, billType, onBillType, errors
   const term = useDebounced(customer.customer_name.trim().length >= 2 ? customer.customer_name.trim() : phoneDigits.length >= 3 ? phoneDigits : '', 300)
   const found = useBillingQuery<Customer[]>('customers', `customers?q=${encodeURIComponent(term)}`, open && term !== '')
   const gstin = customer.customer_gstin.trim()
-  const set = (key: keyof CustomerFields) => (e: { target: { value: string } }) => onChange({ ...customer, [key]: e.target.value })
+  // Changing the name or phone by hand means this is no longer the saved customer that was picked.
+  const set = (key: keyof CustomerFields) => (e: { target: { value: string } }) => onChange({ ...customer, [key]: e.target.value, ...(key === 'customer_name' || key === 'customer_phone' ? { customer_uuid: '' } : {}) })
 
   if (!open) return <PartyBar customer={customer} billType={billType} disabled={disabled} onOpen={() => onOpen(true)}
     onPick={c => { onChange(fromCustomer(c)); if (c.gstin) onBillType('b2b') }}
@@ -37,13 +38,13 @@ export function CustomerPanel({ customer, onChange, billType, onBillType, errors
       <Field label="Name" maxLength={120} autoFocus autoComplete="off" value={customer.customer_name} onChange={set('customer_name')} />
       <Field label="Phone" type="tel" inputMode="tel" maxLength={20} placeholder="98765 43210" name="customer_phone" error={errors.phone ?? undefined} value={customer.customer_phone} onChange={set('customer_phone')} />
     </div>
-    <p className="muted customer-hint">With a phone number the invoice is added to the customer's account. Leave both empty for a walk-in.</p>
+    <p className="muted customer-hint">With a phone number the bill is added to the customer's account. Leave both empty for a walk-in.</p>
     {found.isFetching && <Loading label="Finding customers…" />}
     {found.error && <Alert>{describeError(found.error)}</Alert>}
     {!!found.data?.length && <ul className="plain customer-results" aria-label="Saved customers">{found.data.slice(0, 5).map(c => <li key={c.uuid}><button type="button" className="link" onClick={() => { onChange(fromCustomer(c)); if (c.gstin) onBillType('b2b'); onOpen(false) }}>{c.name} · {c.phone || 'No phone'}</button></li>)}</ul>}
     <fieldset className="bill-type"><legend>Customer type</legend>
       <label className="check"><input type="radio" name="bill_type" checked={billType === 'b2c'} onChange={() => onBillType('b2c')} />Consumer</label>
-      <label className="check"><input type="radio" name="bill_type" checked={billType === 'b2b'} onChange={() => onBillType('b2b')} />Business (GST invoice)</label>
+      <label className="check"><input type="radio" name="bill_type" checked={billType === 'b2b'} onChange={() => onBillType('b2b')} />Business (GST bill)</label>
     </fieldset>
     {billType === 'b2b' && <div className="form-grid">
       <Field label="GSTIN" required maxLength={15} placeholder="27ABCDE1234F1Z5" name="customer_gstin" error={errors.gstin ?? undefined} value={customer.customer_gstin} onChange={e => onChange({ ...customer, customer_gstin: e.target.value.toUpperCase() })} />

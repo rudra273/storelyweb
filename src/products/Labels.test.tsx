@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
 
 const SHOP = ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role: 'owner' }])
-const RICE = { uuid: 'p1', name: 'Basmati Rice', product_code: 'R1', barcode: '8901', hsn_code: null, category_uuid: null, category_name: null, unit_uuid: null, unit_name: 'kg', selling_price: '25.5', mrp_price: null, gst_percent: null, quantity: '50', track_stock: true, reorder_level: null, low_stock: false, next_expiry: null, updated_at: '2026-10-01T00:00:10Z', price_mode: 'fixed' }
+const RICE = { uuid: 'p1', name: 'Basmati Rice', product_code: 'R1', barcode: '8901', hsn_code: null, category_uuid: null, category_name: null, unit_uuid: null, unit_name: 'kg', selling_price: '25.5', mrp_price: null, gst_percent: null, quantity: '50', track_stock: true, reorder_level: null, low_stock: false, next_expiry: null, updated_at: '2026-10-01T00:00:10Z' }
 const label = (n: number, extra: object = {}) => ({ uuid: `p${n}`, name: `Item ${n}`, product_code: `C${n}`, barcode: null, selling_price: '10', ...extra })
 
 beforeEach(() => {

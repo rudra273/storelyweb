@@ -32,7 +32,7 @@ async function openPurchase() {
 }
 // Leaving the page and coming back is how a draft is reopened: it was kept on this browser.
 async function reopen() {
-  await userEvent.click(screen.getByRole('link', { name: '← Purchase invoices' }))
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' }))
   await userEvent.click(await screen.findByRole('link', { name: 'Record purchase' }))
   await openPurchase()
 }
@@ -113,14 +113,14 @@ test('another tab changing the draft blocks overwriting and posting', async () =
 
 test('purchase invoices has its own address and opens saved document snapshots', async () => {
   setup(); renderApp('/purchases')
-  expect(await screen.findByRole('heading', { name: 'Purchase invoices' })).toBeInTheDocument()
-  expect(document.title).toBe('Purchase invoices · Storely')
-  expect(screen.getByRole('link', { name: 'Purchase invoices' })).toHaveAttribute('href', '/purchases')
+  expect(await screen.findByRole('heading', { name: 'Purchases' })).toBeInTheDocument()
+  expect(document.title).toBe('Purchases · Storely')
+  expect(screen.getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
   await userEvent.click(await screen.findByRole('link', { name: 'View purchase 1 Oct 2026' }))
   expect(await screen.findByRole('heading', { name: 'Purchase with no supplier' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Rice' })).toHaveAttribute('href', '/products/p1')
   expect(screen.getByText(/not counted in what you owe/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '← Purchase invoices' })).toHaveAttribute('href', '/purchases')
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
 })
 
 test('the summary separates the dates chosen from what is owed today, and each figure opens its list', async () => {
@@ -165,7 +165,7 @@ test('Record purchase on the Purchases page opens the full workspace at its own 
   await userEvent.click(await screen.findByRole('link', { name: 'Record purchase' }))
   expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '← Purchase invoices' })).toHaveAttribute('href', '/purchases')
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
 })
 
 test('restock preselects the product and staff have no purchase entry', async () => {
@@ -332,7 +332,7 @@ test('the footer shows the server total with charges and warns when payment is n
 
 test('purchase invoices pages through the address and asks the server for that page', async () => {
   const calls = setup(); renderApp('/purchases?page=2')
-  await screen.findByRole('heading', { name: 'Purchase invoices' })
+  await screen.findByRole('heading', { name: 'Purchases' })
   await waitFor(() => expect(calls.some(c => c.path.includes('/purchase-receipts?limit=25&offset=50'))).toBe(true))
 })
 
@@ -443,7 +443,7 @@ test('a purchase with nothing owed offers no payment', async () => {
   renderApp('/purchases/receipt1')
   expect(await screen.findByRole('heading', { name: 'Purchase from Alpha' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Pay supplier' })).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Supplier account' })).toHaveAttribute('href', '/suppliers/sup1')
+  expect(screen.getByRole('link', { name: 'Supplier account' })).toHaveAttribute('href', '/parties/supplier/sup1')
 })
 
 const LIVE = { ...RECEIPT, supplier_uuid: 'sup1', supplier_name: 'Alpha', invoice_number: 'INV-1', total: '36.00', payment_status: 'unpaid', balance_due: '36.00', paid_amount: '0', due_date: null, payments: [], reversed_at: null, reversal_reason: null }
@@ -496,7 +496,7 @@ test('a refused reversal explains why and points to the supplier account when pa
   await userEvent.type(within(dialog).getByLabelText('Why is this being reversed?'), 'Wrong supplier')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Reverse purchase' }))
   expect(await within(dialog).findByText(/Reverse those payments first/)).toBeInTheDocument()
-  expect(within(dialog).getByRole('link', { name: 'Open the supplier account' })).toHaveAttribute('href', '/suppliers/sup1')
+  expect(within(dialog).getByRole('link', { name: 'Open the supplier account' })).toHaveAttribute('href', '/parties/supplier/sup1')
   expect(within(dialog).getByLabelText('Why is this being reversed?')).toHaveValue('Wrong supplier')
 })
 

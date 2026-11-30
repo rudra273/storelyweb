@@ -282,7 +282,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Me */
+        /**
+         * Me
+         * @description The signed-in person. Pending invites to their verified email are accepted here.
+         */
         get: operations["me_v1_me_get"];
         put?: never;
         post?: never;
@@ -1124,7 +1127,10 @@ export interface paths {
         /** Find Customers */
         get: operations["find_customers_v1_shops__shop_id__customers_get"];
         put?: never;
-        /** Create Customer */
+        /**
+         * Create Customer
+         * @description Add a customer (owner / admin). Send an Idempotency-Key and a retry returns it.
+         */
         post: operations["create_customer_v1_shops__shop_id__customers_post"];
         delete?: never;
         options?: never;
@@ -1166,14 +1172,56 @@ export interface paths {
         get: operations["get_customer_v1_shops__shop_id__customers__customer_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Customer
+         * @description Remove a customer from lists (owner / admin). Their bills keep the customer's details.
+         */
+        delete: operations["delete_customer_v1_shops__shop_id__customers__customer_id__delete"];
         options?: never;
         head?: never;
         /**
          * Edit Customer
-         * @description Change only the fields sent. Name and phone cannot be cleared.
+         * @description Change only the fields sent (owner / admin). The name cannot be cleared.
          */
         patch: operations["edit_customer_v1_shops__shop_id__customers__customer_id__patch"];
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/customers/{customer_id}/item-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Item Prices */
+        get: operations["list_item_prices_v1_shops__shop_id__customers__customer_id__item_prices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/customers/{customer_id}/item-prices/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Item Price
+         * @description Set the customer's own price for one item (replacing any earlier one).
+         */
+        put: operations["set_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__put"];
+        post?: never;
+        /** Delete Item Price */
+        delete: operations["delete_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/shops/{shop_id}/customers/{customer_id}/payments": {
@@ -1410,6 +1458,27 @@ export interface paths {
         patch: operations["edit_invoice_settings_v1_shops__shop_id__invoice_settings_patch"];
         trace?: never;
     };
+    "/v1/shops/{shop_id}/item-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Item Settings */
+        get: operations["item_settings_v1_shops__shop_id__item_settings_get"];
+        /**
+         * Save Item Settings
+         * @description The whole set, as the phone saves it.
+         */
+        put: operations["save_item_settings_v1_shops__shop_id__item_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/jobs": {
         parameters: {
             query?: never;
@@ -1513,6 +1582,24 @@ export interface paths {
          */
         get: operations["get_operation_status_v1_shops__shop_id__operations__operation_key__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/party-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Party Settings */
+        get: operations["party_settings_v1_shops__shop_id__party_settings_get"];
+        /** Save Party Settings */
+        put: operations["save_party_settings_v1_shops__shop_id__party_settings_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1696,26 +1783,6 @@ export interface paths {
         get: operations["lookup_product_v1_shops__shop_id__products_lookup_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/shops/{shop_id}/products/price-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Price Preview
-         * @description The price a product would sell at, worked out exactly as billing will.
-         */
-        post: operations["price_preview_v1_shops__shop_id__products_price_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2260,7 +2327,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Supplier
+         * @description Remove a supplier from lists. Purchases and payments keep their details.
+         */
+        delete: operations["delete_supplier_v1_shops__shop_id__suppliers__supplier_id__delete"];
         options?: never;
         head?: never;
         /** Edit Supplier */
@@ -2544,6 +2615,8 @@ export interface components {
             customer_name?: string | null;
             /** Customer Phone */
             customer_phone?: string | null;
+            /** Customer Uuid */
+            customer_uuid?: string | null;
             /** Discount Mode */
             discount_mode?: ("percent" | "amount") | null;
             /**
@@ -2988,6 +3061,8 @@ export interface components {
             customer_name?: string | null;
             /** Customer Phone */
             customer_phone?: string | null;
+            /** Customer Uuid */
+            customer_uuid?: string | null;
             /** Discount Mode */
             discount_mode?: ("percent" | "amount") | null;
             /**
@@ -3217,6 +3292,13 @@ export interface components {
              */
             settlement: "refund" | "adjust";
         };
+        /** CustomField */
+        CustomField: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+        };
         /** CustomerAllocation */
         CustomerAllocation: {
             /** Amount */
@@ -3268,51 +3350,6 @@ export interface components {
              * @default false
              */
             payments_has_more: boolean;
-        };
-        /**
-         * CustomerFields
-         * @description What a person types about a customer. Phone is 10 to 12 digits, as on the phone.
-         */
-        CustomerFields: {
-            /** Address */
-            address?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Gst Legal Name */
-            gst_legal_name?: string | null;
-            /** Gst Trade Name */
-            gst_trade_name?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Place Of Supply State Code */
-            place_of_supply_state_code?: string | null;
-        };
-        /** CustomerIn */
-        CustomerIn: {
-            /** Address */
-            address?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Gst Legal Name */
-            gst_legal_name?: string | null;
-            /** Gst Trade Name */
-            gst_trade_name?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes?: string | null;
-            /** Phone */
-            phone: string;
-            /** Place Of Supply State Code */
-            place_of_supply_state_code?: string | null;
         };
         /** CustomerOut */
         CustomerOut: {
@@ -3386,10 +3423,22 @@ export interface components {
         CustomerRow: {
             /** Address */
             address: string | null;
+            /** Balance */
+            balance: string;
             /** Bill Count */
             bill_count: number;
+            /** Category */
+            category: string | null;
             /** Created At */
             created_at: string;
+            /** Credit Limit */
+            credit_limit: string | null;
+            /** Credit Period Days */
+            credit_period_days: number | null;
+            /** Custom Fields */
+            custom_fields: {
+                [key: string]: string;
+            };
             /** Due */
             due: string;
             /** Due Bills */
@@ -3398,8 +3447,16 @@ export interface components {
             email: string | null;
             /** Gst Legal Name */
             gst_legal_name: string | null;
+            /** Gst Registration Status */
+            gst_registration_status: string | null;
+            /** Gst Source */
+            gst_source: string | null;
+            /** Gst Taxpayer Type */
+            gst_taxpayer_type: string | null;
             /** Gst Trade Name */
             gst_trade_name: string | null;
+            /** Gst Verified At */
+            gst_verified_at: string | null;
             /** Gstin */
             gstin: string | null;
             /** Last Purchase At */
@@ -3408,12 +3465,20 @@ export interface components {
             name: string;
             /** Notes */
             notes: string | null;
+            /** Opening Balance */
+            opening_balance: string;
+            /** Pan */
+            pan: string | null;
             /** Phone */
             phone: string | null;
             /** Place Of Supply State Code */
             place_of_supply_state_code: string | null;
+            /** Shipping Address */
+            shipping_address: string | null;
             /** Total Purchase Amount */
             total_purchase_amount: string;
+            /** Updated At */
+            updated_at?: string | null;
             /** Uuid */
             uuid: string;
         };
@@ -3979,16 +4044,6 @@ export interface components {
              */
             default_gst_percent: string;
             /**
-             * Default Overhead Cost
-             * @default 0
-             */
-            default_overhead_cost: string;
-            /**
-             * Default Profit Margin Percent
-             * @default 0
-             */
-            default_profit_margin_percent: string;
-            /**
              * Default Tax Mode
              * @default inclusive
              * @enum {string}
@@ -4090,10 +4145,6 @@ export interface components {
             bank_details?: string | null;
             /** Default Gst Percent */
             default_gst_percent?: number | string | null;
-            /** Default Overhead Cost */
-            default_overhead_cost?: number | string | null;
-            /** Default Profit Margin Percent */
-            default_profit_margin_percent?: number | string | null;
             /** Default Tax Mode */
             default_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Digital Signature */
@@ -4146,6 +4197,92 @@ export interface components {
             terms_text?: string | null;
             /** Upi Id */
             upi_id?: string | null;
+        };
+        /** ItemPriceIn */
+        ItemPriceIn: {
+            /** Price */
+            price: number | string;
+        };
+        /** ItemPriceOut */
+        ItemPriceOut: {
+            /** Price */
+            price: string;
+            /** Product Name */
+            product_name: string;
+            /** Product Uuid */
+            product_uuid: string;
+            /** Regular Price */
+            regular_price: string;
+            /** Updated At */
+            updated_at: string;
+            /** Uuid */
+            uuid: string;
+        };
+        /** ItemSettingsIn */
+        ItemSettingsIn: {
+            /**
+             * Category Gst
+             * @default false
+             */
+            category_gst: boolean;
+            /**
+             * Party Wise Price
+             * @default false
+             */
+            party_wise_price: boolean;
+            /**
+             * Serial Label
+             * @default Serial no.
+             */
+            serial_label: string;
+            /**
+             * Serial On Invoice
+             * @default false
+             */
+            serial_on_invoice: boolean;
+            /**
+             * Serial Tracking
+             * @default false
+             */
+            serial_tracking: boolean;
+            /**
+             * Wholesale Price
+             * @default false
+             */
+            wholesale_price: boolean;
+        };
+        /** ItemSettingsOut */
+        ItemSettingsOut: {
+            /**
+             * Category Gst
+             * @default false
+             */
+            category_gst: boolean;
+            /**
+             * Party Wise Price
+             * @default false
+             */
+            party_wise_price: boolean;
+            /**
+             * Serial Label
+             * @default Serial no.
+             */
+            serial_label: string;
+            /**
+             * Serial On Invoice
+             * @default false
+             */
+            serial_on_invoice: boolean;
+            /**
+             * Serial Tracking
+             * @default false
+             */
+            serial_tracking: boolean;
+            /**
+             * Wholesale Price
+             * @default false
+             */
+            wholesale_price: boolean;
         };
         /** JobIn */
         JobIn: {
@@ -4335,7 +4472,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "purchase" | "payment" | "purchase_reversal" | "payment_reversal" | "purchase_return";
+            kind: "opening_balance" | "purchase" | "payment" | "purchase_reversal" | "payment_reversal" | "purchase_return";
             /** Method */
             method: string | null;
             /** Note */
@@ -5128,6 +5265,110 @@ export interface components {
              */
             status: "committed" | "not_found";
         };
+        /**
+         * PartyFields
+         * @description What a person types about a customer or supplier. Everything but the name is optional;
+         *     a phone, when given, has 10 to 12 digits.
+         */
+        PartyFields: {
+            /** Address */
+            address?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Credit Limit */
+            credit_limit?: number | string | null;
+            /** Credit Period Days */
+            credit_period_days?: number | null;
+            /** Custom Fields */
+            custom_fields?: {
+                [key: string]: string;
+            } | null;
+            /** Email */
+            email?: string | null;
+            /** Gst Legal Name */
+            gst_legal_name?: string | null;
+            /** Gst Registration Status */
+            gst_registration_status?: string | null;
+            /** Gst Taxpayer Type */
+            gst_taxpayer_type?: string | null;
+            /** Gst Trade Name */
+            gst_trade_name?: string | null;
+            /** Gstin */
+            gstin?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Opening Balance */
+            opening_balance?: number | string | null;
+            /** Pan */
+            pan?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code?: string | null;
+            /** Shipping Address */
+            shipping_address?: string | null;
+        };
+        /** PartyIn */
+        PartyIn: {
+            /** Address */
+            address?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Credit Limit */
+            credit_limit?: number | string | null;
+            /** Credit Period Days */
+            credit_period_days?: number | null;
+            /** Custom Fields */
+            custom_fields?: {
+                [key: string]: string;
+            } | null;
+            /** Email */
+            email?: string | null;
+            /** Gst Legal Name */
+            gst_legal_name?: string | null;
+            /** Gst Registration Status */
+            gst_registration_status?: string | null;
+            /** Gst Taxpayer Type */
+            gst_taxpayer_type?: string | null;
+            /** Gst Trade Name */
+            gst_trade_name?: string | null;
+            /** Gstin */
+            gstin?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Opening Balance */
+            opening_balance?: number | string | null;
+            /** Pan */
+            pan?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code?: string | null;
+            /** Shipping Address */
+            shipping_address?: string | null;
+        };
+        /** PartySettingsIn */
+        PartySettingsIn: {
+            /** Categories */
+            categories?: string[];
+            /** Custom Fields */
+            custom_fields?: components["schemas"]["CustomField"][];
+            /** Renamed Categories */
+            renamed_categories?: {
+                [key: string]: string;
+            };
+        };
+        /** PartySettingsOut */
+        PartySettingsOut: {
+            /** Categories */
+            categories: string[];
+            /** Custom Fields */
+            custom_fields: components["schemas"]["CustomField"][];
+        };
         /** PasswordChangeIn */
         PasswordChangeIn: {
             /** Current Password */
@@ -5532,32 +5773,8 @@ export interface components {
             /** Value */
             value: number | string;
         };
-        /** PricePreviewIn */
-        PricePreviewIn: {
-            /** Category Uuid */
-            category_uuid?: string | null;
-            /** Cess Percent */
-            cess_percent?: number | string | null;
-            /** Gst Percent */
-            gst_percent?: number | string | null;
-            /** Overhead Cost */
-            overhead_cost?: number | string | null;
-            /**
-             * Price Mode
-             * @enum {string}
-             */
-            price_mode: "fixed" | "formula";
-            /** Profit Margin Percent */
-            profit_margin_percent?: number | string | null;
-            /** Purchase Price */
-            purchase_price?: number | string | null;
-            /** Selling Price */
-            selling_price?: number | string | null;
-            /** Tax Type */
-            tax_type?: ("taxable" | "exempt" | "none") | null;
-        };
-        /** PricePreviewOut */
-        PricePreviewOut: {
+        /** PricingOut */
+        PricingOut: {
             /** Category Name */
             category_name: string | null;
             /**
@@ -5571,30 +5788,28 @@ export interface components {
             gst_percent: string;
             /** Gst Registered */
             gst_registered: boolean;
-            /**
-             * Gst Source
-             * @enum {string}
-             */
-            gst_source: "product" | "category" | "shop";
             /** Output Gst Amount */
             output_gst_amount: string;
-            /** Overhead Cost */
-            overhead_cost: string;
             /** Pre Gst Selling Price */
             pre_gst_selling_price: string;
-            /**
-             * Price Mode
-             * @enum {string}
-             */
-            price_mode: "fixed" | "formula";
             /** Profit Amount */
             profit_amount: string | null;
-            /** Profit Margin Percent */
-            profit_margin_percent: string;
             /** Purchase Gst Amount */
             purchase_gst_amount: string;
             /** Purchase Price */
             purchase_price: string;
+            /**
+             * Purchase Tax Mode
+             * @default exclusive
+             * @enum {string}
+             */
+            purchase_tax_mode: "inclusive" | "exclusive";
+            /**
+             * Sales Tax Mode
+             * @default inclusive
+             * @enum {string}
+             */
+            sales_tax_mode: "inclusive" | "exclusive";
             /** Selling Price */
             selling_price: string;
             /**
@@ -5614,6 +5829,8 @@ export interface components {
             category_uuid?: string | null;
             /** Cess Percent */
             cess_percent?: number | string | null;
+            /** Description */
+            description?: string | null;
             /** Gst Percent */
             gst_percent?: number | string | null;
             /** Hsn Code */
@@ -5626,18 +5843,16 @@ export interface components {
             name: string;
             /** Opening Quantity */
             opening_quantity?: number | string | null;
-            /** Overhead Cost */
-            overhead_cost?: number | string | null;
-            /** Price Mode */
-            price_mode?: ("fixed" | "formula") | null;
             /** Product Code */
             product_code?: string | null;
-            /** Profit Margin Percent */
-            profit_margin_percent?: number | string | null;
             /** Purchase Price */
             purchase_price?: number | string | null;
+            /** Purchase Tax Mode */
+            purchase_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Reorder Level */
             reorder_level?: number | string | null;
+            /** Sales Tax Mode */
+            sales_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Selling Price */
             selling_price?: number | string | null;
             /** Supplier Uuid */
@@ -5653,7 +5868,7 @@ export interface components {
         ProductDetail: {
             /** Movements */
             movements: components["schemas"]["MovementOut"][];
-            pricing?: components["schemas"]["PricePreviewOut"] | null;
+            pricing?: components["schemas"]["PricingOut"] | null;
             product: components["schemas"]["ProductOut"];
         };
         /**
@@ -5672,6 +5887,8 @@ export interface components {
              * @default 0
              */
             cess_percent: string;
+            /** Description */
+            description?: string | null;
             /** Gst Percent */
             gst_percent: string | null;
             /** Hsn Code */
@@ -5690,23 +5907,22 @@ export interface components {
             name: string;
             /** Next Expiry */
             next_expiry: string | null;
-            /** Overhead Cost */
-            overhead_cost?: string | null;
-            /**
-             * Price Mode
-             * @enum {string}
-             */
-            price_mode: "fixed" | "formula";
             /** Product Code */
             product_code: string | null;
-            /** Profit Margin Percent */
-            profit_margin_percent?: string | null;
             /** Purchase Price */
             purchase_price?: string | null;
+            /** Purchase Tax Mode */
+            purchase_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Quantity */
             quantity: string | null;
             /** Reorder Level */
             reorder_level: string | null;
+            /**
+             * Sales Tax Mode
+             * @default inclusive
+             * @enum {string}
+             */
+            sales_tax_mode: "inclusive" | "exclusive";
             /** Selling Price */
             selling_price: string | null;
             /** Supplier Uuid */
@@ -5745,6 +5961,8 @@ export interface components {
             category_uuid?: string | null;
             /** Cess Percent */
             cess_percent?: number | string | null;
+            /** Description */
+            description?: string | null;
             /** Expected Updated At */
             expected_updated_at?: string | null;
             /** Gst Percent */
@@ -5757,18 +5975,16 @@ export interface components {
             mrp_price?: number | string | null;
             /** Name */
             name?: string | null;
-            /** Overhead Cost */
-            overhead_cost?: number | string | null;
-            /** Price Mode */
-            price_mode?: ("fixed" | "formula") | null;
             /** Product Code */
             product_code?: string | null;
-            /** Profit Margin Percent */
-            profit_margin_percent?: number | string | null;
             /** Purchase Price */
             purchase_price?: number | string | null;
+            /** Purchase Tax Mode */
+            purchase_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Reorder Level */
             reorder_level?: number | string | null;
+            /** Sales Tax Mode */
+            sales_tax_mode?: ("inclusive" | "exclusive") | null;
             /** Selling Price */
             selling_price?: number | string | null;
             /** Supplier Uuid */
@@ -5834,7 +6050,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
         };
         /** PurchaseReturnIn */
         PurchaseReturnIn: {
@@ -5993,7 +6209,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
         };
         /** PushOut */
         PushOut: {
@@ -6717,62 +6933,71 @@ export interface components {
              */
             status: "free" | "active" | "expired" | "suspended";
         };
-        /** SupplierIn */
-        SupplierIn: {
-            /** Address */
-            address?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes?: string | null;
-            /** Phone */
-            phone?: string | null;
-        };
         /** SupplierOut */
         SupplierOut: {
             /** Address */
             address: string | null;
             /**
+             * Balance
+             * @default 0
+             */
+            balance: string;
+            /**
              * Balance Due
              * @default 0
              */
             balance_due: string;
+            /** Category */
+            category: string | null;
+            /** Created At */
+            created_at: string;
+            /** Credit Limit */
+            credit_limit: string | null;
+            /** Credit Period Days */
+            credit_period_days: number | null;
+            /** Custom Fields */
+            custom_fields: {
+                [key: string]: string;
+            };
             /** Email */
             email: string | null;
+            /** Gst Legal Name */
+            gst_legal_name: string | null;
+            /** Gst Registration Status */
+            gst_registration_status: string | null;
+            /** Gst Source */
+            gst_source: string | null;
+            /** Gst Taxpayer Type */
+            gst_taxpayer_type: string | null;
+            /** Gst Trade Name */
+            gst_trade_name: string | null;
+            /** Gst Verified At */
+            gst_verified_at: string | null;
             /** Gstin */
             gstin: string | null;
             /** Name */
             name: string;
             /** Notes */
             notes: string | null;
+            /** Opening Balance */
+            opening_balance: string;
             /**
              * Overdue Due
              * @default 0
              */
             overdue_due: string;
+            /** Pan */
+            pan: string | null;
             /** Phone */
             phone: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code: string | null;
+            /** Shipping Address */
+            shipping_address: string | null;
+            /** Updated At */
+            updated_at?: string | null;
             /** Uuid */
             uuid: string;
-        };
-        /** SupplierPatch */
-        SupplierPatch: {
-            /** Address */
-            address?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Phone */
-            phone?: string | null;
         };
         /** SupplierPaymentIn */
         SupplierPaymentIn: {
@@ -6856,6 +7081,11 @@ export interface components {
             balance_due: string;
             /** Ledger */
             ledger: components["schemas"]["LedgerEntryOut"][];
+            /**
+             * Opening Balance
+             * @default 0
+             */
+            opening_balance: string;
             /** Overdue */
             overdue: string;
             /** Paid Total */
@@ -9328,7 +9558,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CustomerIn"];
+                "application/json": components["schemas"]["PartyIn"];
             };
         };
         responses: {
@@ -9424,6 +9654,36 @@ export interface operations {
             };
         };
     };
+    delete_customer_v1_shops__shop_id__customers__customer_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     edit_customer_v1_shops__shop_id__customers__customer_id__patch: {
         parameters: {
             query?: never;
@@ -9436,7 +9696,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CustomerFields"];
+                "application/json": components["schemas"]["PartyFields"];
             };
         };
         responses: {
@@ -9448,6 +9708,106 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_item_prices_v1_shops__shop_id__customers__customer_id__item_prices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPriceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPriceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPriceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -10030,6 +10390,72 @@ export interface operations {
             };
         };
     };
+    item_settings_v1_shops__shop_id__item_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_item_settings_v1_shops__shop_id__item_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     enqueue_report_v1_shops__shop_id__jobs_post: {
         parameters: {
             query?: never;
@@ -10279,6 +10705,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_settings_v1_shops__shop_id__party_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartySettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_party_settings_v1_shops__shop_id__party_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartySettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartySettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -10665,41 +11157,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    price_preview_v1_shops__shop_id__products_price_preview_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                shop_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PricePreviewIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PricePreviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -11878,7 +12335,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SupplierIn"];
+                "application/json": components["schemas"]["PartyIn"];
             };
         };
         responses: {
@@ -11890,6 +12347,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_supplier_v1_shops__shop_id__suppliers__supplier_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -11914,7 +12401,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SupplierPatch"];
+                "application/json": components["schemas"]["PartyFields"];
             };
         };
         responses: {

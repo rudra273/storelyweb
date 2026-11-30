@@ -1,12 +1,12 @@
 import { Link, Outlet } from 'react-router'
 import { useAuth } from '../auth/context'
 import { Alert, Loading } from '../components/ui/ui'
-import { Onboarding } from '../pages/shop/Onboarding'
 import { useShop } from './context'
 import { AccessProvider } from '../subscriptions/AccessProvider'
-import { AppearanceControl } from '../theme/AppearanceControl'
+import { useShopAccess } from '../subscriptions/context'
+import { SubscribersOnly } from '../subscriptions/SubscribersOnly'
 
-/** Signed in, but a shop must be chosen (or created) before the main screens. */
+/** Signed in: the workspace opens only for a shop whose subscription includes web access. */
 export function ShopGate() {
   const { shops, current, loading, error, refresh } = useShop()
   const { logout } = useAuth()
@@ -23,20 +23,12 @@ export function ShopGate() {
       </main>
     )
   }
-  if (shops.length === 0) {
-    return (
-      <div className="onboarding-shell">
-        <header className="onboarding-header">
-          <span className="brand">Storely<span className="onboarding-brand-dot" aria-hidden="true" /></span>
-          <nav aria-label="Account" className="onboarding-account">
-            <Link to="/account/security">Account security</Link>
-            <AppearanceControl />
-            <button className="ui-button" onClick={() => void logout()}>Sign out</button>
-          </nav>
-        </header>
-        <main className="onboarding-content"><Onboarding /></main>
-      </div>
-    )
-  }
-  return <AccessProvider key={`${current?.shop_id}:${current?.role}`}><Outlet /></AccessProvider>
+  if (shops.length === 0) return <SubscribersOnly />
+  return <AccessProvider key={`${current?.shop_id}:${current?.role}`}><Subscribed /></AccessProvider>
+}
+
+function Subscribed() {
+  const access = useShopAccess()
+  if (access.pending) return <Loading label="Opening your workspace…" />
+  return access.active ? <Outlet /> : <SubscribersOnly error={access.error} onRetry={access.refresh} />
 }

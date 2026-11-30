@@ -14,7 +14,7 @@ import { receiptMoney } from './composer/money'
 import { RECEIPT_PAGE_SIZE, useReceipts, usePurchaseSummary, type ReceiptFilters } from './queries'
 import './purchases.css'
 
-const STATUSES = [['', 'All payment states'], ['open', 'Still owed (unpaid or part paid)'], ['unpaid', 'Unpaid'], ['partial', 'Partially paid'], ['paid', 'Paid'], ['not_recorded', 'Payment not recorded'], ['reversed', 'Reversed purchases']] as const
+const STATUSES = [['', 'All payment states'], ['open', 'Still owed (unpaid or partial)'], ['unpaid', 'Unpaid'], ['partial', 'Partial'], ['paid', 'Paid'], ['not_recorded', 'Payment not recorded'], ['reversed', 'Reversed purchases']] as const
 
 /** Stock received from suppliers: what came in, from whom, and what is still owed. Filters live in the address so Back keeps them. */
 export function PurchaseInvoicesPage() {
@@ -45,9 +45,9 @@ export function PurchaseInvoicesPage() {
   const here = location.pathname + location.search
 
   return <div className="purchases-page">
-    <PageHeader eyebrow="PURCHASES" title="Purchase invoices" description={`Stock received from suppliers at ${current?.name ?? 'your shop'}, and what is still owed.`} actions={<>
+    <PageHeader title="Purchases" description={`Stock received from suppliers at ${current?.name ?? 'your shop'}, and what is still owed.`} actions={<>
       {canRecord && <Link className="button primary" to="/purchases/new">Record purchase</Link>}
-      <Link className="button secondary" to="/suppliers">Suppliers</Link>
+      <Link className="button secondary" to="/parties?type=supplier">Parties</Link>
     </>} />
     {summary.isPending && <KpiSkeletons count={4} label="Loading purchase figures…" />}
     {summary.error && <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />}

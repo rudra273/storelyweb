@@ -1,0 +1,9 @@
+/* Parties: list, detail and settings. Tokens only. */
+.parties-page .num .stacked-note, .party-detail .stacked-note { display: block; }
+td.good, .party-balance.good { color: var(--success); }
+td.bad, .party-balance.bad { color: var(--danger); }
+.party-lines { margin: 0 0 var(--space-4); padding: 0; list-style: none; color: var(--text-muted); font-size: var(--text-sm); display: grid; gap: var(--space-1); }
+.party-settings-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+.party-settings-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.party-opening { display: flex; align-items: end; gap: var(--space-3); }
+.party-opening .field { flex: 1 1 auto; }

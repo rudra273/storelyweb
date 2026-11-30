@@ -1,0 +1,154 @@
+/* Storely design tokens. Imported first; every other stylesheet uses these names, never raw colors.
+   Light by default; dark under data-theme='dark' (set before first paint by /theme-init.js).
+   Dark values live under `screen` so printing is always light. */
+:root {
+  /* Surfaces */
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #f9fafb;
+  --surface-hover: #f3f4f6;
+  --canvas: #eef0f3;            /* behind paper previews */
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  /* Text */
+  --text: #111827;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+
+  /* Brand */
+  --ink: #1b2838;
+  --accent: #f5a623;
+  --accent-hover: #e8981a;
+  --accent-text: #8a5a00;       /* accent used as text or icon on a light surface */
+  --accent-subtle: #fef6e7;
+  --on-accent: #1b2838;
+
+  /* Primary action: dark ink in light, light ink in dark */
+  --primary: var(--ink);
+  --primary-hover: #26374d;
+  --on-primary: #ffffff;
+
+  /* Semantic: base color is the text color on its -subtle background */
+  --success: #067647;
+  --success-subtle: #ecfdf3;
+  --success-border: #abefc6;
+  --danger: #b42318;
+  --danger-subtle: #fef3f2;
+  --danger-border: #fecdca;
+  --warning: #93370d;
+  --warning-subtle: #fffaeb;
+  --warning-border: #fedf89;
+  --info: #175cd3;
+  --info-subtle: #eff8ff;
+  --info-border: #b2ddff;
+  --neutral: #374151;
+  --neutral-subtle: #f3f4f6;
+
+  /* Data */
+  --track: #eef0f3;
+  --axis: #9ca3af;
+  --chart-accent: #b36b00;
+  --chart-bar: #1b2838;
+
+  /* Feedback layers */
+  --focus: #b36b00;             /* 3:1 against page and card */
+  --focus-ring: 0 0 0 3px rgb(245 166 35 / .35);
+  --toast-bg: #1b2838;
+  --toast-fg: #ffffff;
+  --overlay: rgb(17 24 39 / .4);
+  --shadow-popover: 0 4px 12px rgb(17 24 39 / .08), 0 1px 3px rgb(17 24 39 / .06);
+  --shadow-dialog: 0 16px 48px rgb(17 24 39 / .18);
+
+  /* Type */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-sm: 4px;             /* badges */
+  --radius-md: 6px;             /* controls */
+  --radius-lg: 8px;             /* cards, dialogs */
+
+  /* Sizes */
+  --control-h: 36px;
+  --control-h-sm: 28px;
+  --control-h-lg: 40px;
+  --row-h: 40px;
+  --topbar-h: 48px;
+  --sidebar-w: 232px;
+
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --bg: #0f1115;
+    --surface: #16181d;
+    --surface-subtle: #1b1e24;
+    --surface-hover: #22252c;
+    --canvas: #0b0d10;
+    --border: #2a2e36;
+    --border-strong: #3a3f49;
+
+    --text: #e6e8eb;
+    --text-muted: #9ba1ab;
+    --text-faint: #6b717c;
+
+    --accent-hover: #ffb948;
+    --accent-text: #f5b84a;
+    --accent-subtle: #2c2312;
+
+    --primary: #e6e8eb;
+    --primary-hover: #ffffff;
+    --on-primary: #111827;
+
+    --success: #4cd08a;
+    --success-subtle: #12291e;
+    --success-border: #1f5a3d;
+    --danger: #ff8078;
+    --danger-subtle: #331a1d;
+    --danger-border: #6e2d36;
+    --warning: #f5c46b;
+    --warning-subtle: #2e2510;
+    --warning-border: #66511f;
+    --info: #9ccaf7;
+    --info-subtle: #132638;
+    --info-border: #24527f;
+    --neutral: #c4c9d1;
+    --neutral-subtle: #22252c;
+
+    --track: #2a2e36;
+    --axis: #6b717c;
+    --chart-accent: #f5a623;
+    --chart-bar: #8fa6e0;
+
+    --focus: #f5a623;
+    --toast-bg: #e6e8eb;
+    --toast-fg: #111827;
+    --overlay: rgb(0 0 0 / .6);
+    --shadow-popover: 0 4px 16px rgb(0 0 0 / .4);
+    --shadow-dialog: 0 16px 48px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+}

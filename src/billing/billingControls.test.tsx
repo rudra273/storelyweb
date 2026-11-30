@@ -101,8 +101,8 @@ test('checkout sends per-line discount, per-line tax mode, fixed document discou
   })
 
   await userEvent.click(screen.getByLabelText(/^Paid in full/))
-  await waitFor(() => expect(screen.getByRole('button', { name: /^Create invoice/ })).toBeEnabled())
-  await userEvent.click(screen.getByRole('button', { name: /^Create invoice/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Create bill/ })).toBeEnabled())
+  await userEvent.click(screen.getByRole('button', { name: /^Create bill/ }))
   await screen.findByText(bill.bill_number)
 
   expect(calls.find(c => c.path === '/v1/shops/s1/bills')?.body).toMatchObject({
@@ -175,7 +175,7 @@ test('percentage discount rejects values over 100% locally', async () => {
   await userEvent.clear(docDiscount)
   await userEvent.type(docDiscount, '105')
   expect(await screen.findByText('Enter a discount between 0% and 100%.')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /^Create invoice/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^Create bill/ })).toBeDisabled()
 })
 
 test('invoice settings saves default tax mode, round-off mode, and increment synchronized with round_off_total', async () => {

@@ -6,9 +6,9 @@ import { shareMessage, whatsappLink, whatsappNumber } from './share'
 import type { BillDetail } from './queries'
 
 /**
- * Review, then open WhatsApp. Opening a chat is all this can do: it cannot attach the invoice,
+ * Review, then open WhatsApp. Opening a chat is all this can do: it cannot attach the bill,
  * and it cannot tell whether the message was sent, so it never says "sent" or "delivered".
- * Nothing here changes the invoice, and closing the dialog has no side effects.
+ * Nothing here changes the bill, and closing the dialog has no side effects.
  */
 export function ShareDialog({ detail, close }: { detail: BillDetail; close: () => void }) {
   const shopName = useShop().current?.name ?? ''
@@ -27,10 +27,10 @@ export function ShareDialog({ detail, close }: { detail: BillDetail; close: () =
   return <Modal title="Share on WhatsApp" onClose={close}>
     <form onSubmit={submit} noValidate>
       <Field label="Send to" type="tel" inputMode="tel" autoComplete="off" value={phone} error={problem || undefined}
-        hint={detail.bill.customer_phone ? 'From the invoice. You can change it.' : 'This invoice has no phone number. Enter one to continue.'}
+        hint={detail.bill.customer_phone ? 'From the bill. You can change it.' : 'This bill has no phone number. Enter one to continue.'}
         onChange={e => { setPhone(e.target.value); setProblem('') }} />
       <label className="field-block">Message<textarea rows={5} maxLength={1000} value={message} onChange={e => setMessage(e.target.value)} /></label>
-      <p className="muted">This opens WhatsApp with the message ready for you to send. It cannot attach the invoice: print it or save it as a PDF, then attach it in the chat.</p>
+      <p className="muted">This opens WhatsApp with the message ready for you to send. It cannot attach the bill: print it or save it as a PDF, then attach it in the chat.</p>
       {opened && <Alert kind="info">WhatsApp was opened. Storely cannot see whether you sent the message.</Alert>}
       <div className="actions sticky-actions"><button className="primary">{opened ? 'Open WhatsApp again' : 'Open WhatsApp'}</button><button type="button" onClick={close}>{opened ? 'Done' : 'Cancel'}</button></div>
     </form>

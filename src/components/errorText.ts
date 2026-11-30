@@ -9,17 +9,15 @@ import { ApiError } from '../api/client'
 
 const LABELS: Record<string, string> = {
   name: 'Product name',
-  selling_price: 'Selling price',
+  selling_price: 'Sales price',
   purchase_price: 'Cost price',
   mrp_price: 'MRP',
-  overhead_cost: 'Overhead cost',
   reorder_level: 'Reorder level',
   opening_quantity: 'Opening stock',
   product_code: 'Product code',
   barcode: 'Barcode',
   hsn_code: 'HSN / SAC code',
   gst_percent: 'GST %',
-  profit_margin_percent: 'Profit margin',
   category_uuid: 'Category',
   unit_uuid: 'Unit',
   supplier_uuid: 'Supplier',

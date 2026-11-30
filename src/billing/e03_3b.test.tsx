@@ -76,11 +76,11 @@ test('NewBill sends bill_date and notes for admins and persists them in draft; s
   await scan('8901')
   await screen.findByLabelText('Quantity for Rice')
 
-  const dateInput = screen.getByLabelText('Invoice date')
+  const dateInput = screen.getByLabelText('Bill date')
   expect(dateInput).toBeEnabled()
   fireEvent.change(dateInput, { target: { value: '2026-10-15' } })
 
-  const notesInput = screen.getByLabelText('Invoice notes')
+  const notesInput = screen.getByLabelText('Bill notes')
   await userEvent.type(notesInput, 'Deliver before 5 PM')
 
   await waitFor(() => {
@@ -91,8 +91,8 @@ test('NewBill sends bill_date and notes for admins and persists them in draft; s
   expect(localStorage.getItem('storely.draft.bill.u1.s1')).toContain('"notes":"Deliver before 5 PM"')
 
   await userEvent.click(screen.getByLabelText(/^Paid in full/))
-  await waitFor(() => expect(screen.getByRole('button', { name: /^Create invoice/ })).toBeEnabled())
-  await userEvent.click(screen.getByRole('button', { name: /^Create invoice/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Create bill/ })).toBeEnabled())
+  await userEvent.click(screen.getByRole('button', { name: /^Create bill/ }))
   await screen.findByText(baseBill.bill_number)
 
   expect(calls.find(c => c.path === '/v1/shops/s1/bills')?.body).toMatchObject({
@@ -101,14 +101,14 @@ test('NewBill sends bill_date and notes for admins and persists them in draft; s
   })
 })
 
-test('NewBill disables Invoice date for staff role', async () => {
+test('NewBill disables Bill date for staff role', async () => {
   fakeApi([
     ...SIGNED_IN, SHOP('staff'), products, lookup,
     ok('GET', '/v1/shops/s1/categories', []),
     ok('GET', '/v1/shops/s1/invoice-settings', SETTINGS),
   ])
   renderApp('/billing/new')
-  const dateInput = await screen.findByLabelText('Invoice date')
+  const dateInput = await screen.findByLabelText('Bill date')
   expect(dateInput).toBeDisabled()
 })
 

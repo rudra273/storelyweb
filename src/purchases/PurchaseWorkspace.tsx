@@ -208,7 +208,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
 
   if (receipt) {
     return <div className="purchase-workspace">
-      <PageHeader eyebrow="PURCHASES" title="Purchase saved" description="The stock has been added." />
+      <PageHeader title="Purchase saved" description="The stock has been added." />
       <Alert kind="success">Stock added to {receipt.items.length} product{receipt.items.length === 1 ? '' : 's'}. This purchase is saved.</Alert>
       {storageError && <Alert>{storageError}</Alert>}
       <section className="card pw-card" aria-label="Saved purchase">
@@ -229,8 +229,8 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
   }
 
   return <div className="purchase-workspace">
-    <p className="crumbs"><Link to="/purchases" onClick={leave}>← Purchase invoices</Link></p>
-    <PageHeader eyebrow="PURCHASES" title="Record purchase" description="Stock you have received from a supplier. Your draft is kept on this browser, so you can leave and come back." />
+    <p className="crumbs"><Link to="/purchases" onClick={leave}>Purchases</Link></p>
+    <PageHeader title="Record purchase" description="Stock you have received from a supplier. Your draft is kept on this browser, so you can leave and come back." />
     {productMissing && <Alert kind="info">That product could not be opened, so nothing was filled in. Search for it below.</Alert>}
     {resumed && draft.items.length > 0 && !draft.submitted && <Alert kind="info">Continuing your saved draft ({draft.items.length} item{draft.items.length === 1 ? '' : 's'}). <button type="button" className="link" onClick={discard}>Start over</button></Alert>}
     {conflict && <Alert>This draft changed in another tab. Reload this page to load the latest version.</Alert>}

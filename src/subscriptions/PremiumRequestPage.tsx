@@ -38,7 +38,7 @@ export function PremiumRequestPage() {
       await client.invalidateQueries({queryKey:['my-premium-requests']})
     }
   }
-  return <><PageHeader eyebrow="STORELY PREMIUM" title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
+  return <><PageHeader title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
     <p><Link to="/">Back to workspace</Link> · <Link to="/account/security">Account security</Link></p>
     <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : <form onSubmit={submit}>
       <p>Requesting as <strong>{user?.email}</strong>. Approval and activation will be tied to this verified account.</p>

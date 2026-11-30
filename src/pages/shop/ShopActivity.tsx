@@ -21,7 +21,7 @@ const ENTITY_OPTIONS = [
   { value: 'supplier_payment', label: 'Supplier payments' },
   { value: 'expense', label: 'Expenses' },
   { value: 'customer', label: 'Customers' },
-  { value: 'settings', label: 'Shop & invoice settings' },
+  { value: 'settings', label: 'Shop & bill settings' },
 ]
 
 const ENTITY_LABELS: Record<string, string> = Object.fromEntries(
@@ -60,7 +60,6 @@ export function ShopActivity() {
   return (
     <div>
       <PageHeader
-        eyebrow="WORKSPACE HISTORY"
         title="Shop activity"
         description="Business changes across bills, stock, purchases, expenses and settings, plus team access events."
       />

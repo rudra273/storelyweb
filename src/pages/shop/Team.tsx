@@ -51,9 +51,9 @@ export function Team() {
 
   return (
     <div className="team-page">
-      <PageHeader eyebrow="WORKSPACE ACCESS" title="Team & permissions" description="Bring your team together and manage who can access your shop." />
+      <PageHeader title="Team & permissions" description="Bring your team together and manage who can access your shop." />
       {action.error && <Alert>{action.error}</Alert>}
-      {invited && <Alert kind="success">Invitation sent. Your teammate can accept it when they sign in.</Alert>}
+      {invited && <Alert kind="success">Invitation sent. They join the shop when they sign in with this email.</Alert>}
       <div className="team-grid"><div><Card title="People with access">
         {members.isPending && <Loading />}
         {members.error && <Alert>Could not load the team. <button className="link" onClick={() => void members.refetch()}>Retry team</button></Alert>}
@@ -84,7 +84,7 @@ export function Team() {
         </table></div>
       </Card>
 
-      </div><div><Card title="Invitations waiting">
+      </div><div><Card title="Pending invitations">
         {invites.isPending && <Loading label="Loading invitations…" />}
         {invites.error && <Alert>Could not load invitations. <button className="link" onClick={() => void invites.refetch()}>Retry invitations</button></Alert>}
         {invites.data?.length === 0 && <Empty title="No open invitations" />}
@@ -92,7 +92,7 @@ export function Team() {
           {invites.data?.map((i) => (
             <li key={i.id} className="row">
               <span>{i.email} as <strong>{roleLabel(i.role)}</strong> <small className="muted">({when(i.created_at)})</small></span>
-              <button className="link danger" onClick={() => cancelInvite(i.id)} disabled={action.busy}>Cancel</button>
+              <button className="link danger" aria-label={`Revoke invitation for ${i.email}`} onClick={() => cancelInvite(i.id)} disabled={action.busy}>Revoke</button>
             </li>
           ))}
         </ul>
@@ -109,9 +109,9 @@ export function Team() {
           )}
           <button className="primary" disabled={action.busy || !email}>{action.busy ? 'Working…' : 'Send invitation'}</button>
         </form>
-        <p className="muted">The person signs up (or signs in) with this email and accepts the invitation.</p>
+        <p className="muted">The person signs up or signs in with this email and joins automatically.</p>
       </Card>
-      <section className="role-guide"><h2>Roles at a glance</h2><dl><dt>Owner</dt><dd>Everything: shop settings, team, subscription, reports and billing. Only owners change roles.</dd><dt>Admin</dt><dd>Products, purchases, billing, returns, reports, expenses and shop settings; can add or remove Staff only.</dd><dt>Staff</dt><dd>Look up products, create invoices and record payments. No reports, costs, settings or returns.</dd></dl><h2>Invitation states</h2><p className="muted">Pending: sent, not yet accepted. Accepted: the person appears under People with access. Cancel a pending invitation to withdraw it.</p><p className="muted">Removing someone, or changing their role, takes effect on their next request; their open sessions lose access to this shop immediately.</p></section></div></div>
+      <section className="role-guide"><h2>Roles at a glance</h2><dl><dt>Owner</dt><dd>Everything: shop settings, team, subscription, reports and billing. Only owners change roles.</dd><dt>Admin</dt><dd>Products, purchases, billing, returns, reports, expenses and shop settings; can add or remove Staff only.</dd><dt>Staff</dt><dd>Look up products, create bills and record payments. No reports, costs, settings or returns.</dd></dl><h2>Invitations</h2><p className="muted">Pending: sent, the person has not signed in yet. When they sign in with that email they join and appear under People with access. Revoke a pending invitation to withdraw it.</p><p className="muted">Removing someone, or changing their role, takes effect on their next request; their open sessions lose access to this shop immediately.</p></section></div></div>
     </div>
   )
 }

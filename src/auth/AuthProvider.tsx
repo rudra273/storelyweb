@@ -23,10 +23,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
+  // GET /v1/me also accepts pending invites to this verified email, so the shop list is read after it.
   const loadUser = useCallback(async () => {
     setUser(await api.get<Me>('/v1/me'))
     setStatus('authenticated')
-  }, [])
+    void queryClient.invalidateQueries({ queryKey: ['shops'] })
+  }, [queryClient])
 
   useEffect(() => {
     setSessionLostHandler(() => signedOut('Your session has ended. Please sign in again.'))

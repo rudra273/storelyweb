@@ -21,7 +21,7 @@ export function ReportsLayout() {
   const search = keep.length ? `?${new URLSearchParams(keep as [string, string][])}` : ''
   return (
     <div className="reports-page">
-      <PageHeader eyebrow="BUSINESS INSIGHTS" title="Reports" description="A clear view of your sales, money and inventory." />
+      <PageHeader title="Reports" description="A clear view of your sales, money and inventory." />
       <nav className="tabs no-print" aria-label="Reports">
         {TABS.map((t) => (
           <NavLink key={t.to} to={{ pathname: t.to, search }} end={t.end}>

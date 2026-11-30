@@ -20,7 +20,7 @@ const CHECKOUT = [
   ok('POST', '/v1/shops/s1/bills/preview', preview),
 ]
 
-test('Create invoice starts with a Walk-in / Cash party bar, with scanning right below it', async () => {
+test('Create bill starts with a Walk-in / Cash party bar, with scanning right below it', async () => {
   fakeApi([...SIGNED_IN, SHOP, ...CHECKOUT])
   renderApp('/billing/new')
   const bar = await screen.findByRole('region', { name: 'Customer' })
@@ -77,4 +77,25 @@ test('the invoice shows a Cess column and total when the bill has cess, and name
   rerender(<InvoiceDocument detail={detail('0.00')} settings={settings} paper="A4" />)
   expect(screen.queryByRole('columnheader', { name: 'Cess' })).not.toBeInTheDocument()
   expect(screen.queryByText('Cess', { selector: 'dt' })).not.toBeInTheDocument()
+})
+
+test('a picked customer is sent by uuid, the cart is priced again for them, and their own prices are noted', async () => {
+  const meena = { ...RAVI, uuid: 'cu2', name: 'Meena', phone: '9123456780', gstin: null }
+  const calls = fakeApi([...SIGNED_IN, SHOP, ...CHECKOUT,
+    ok('GET', '/v1/shops/s1/item-settings', { category_gst: false, wholesale_price: false, party_wise_price: true, serial_tracking: false, serial_label: 'Serial no.', serial_on_invoice: false }),
+    ok('GET', /^\/v1\/shops\/s1\/customers\?q=Meena$/, [meena]),
+    ok('GET', '/v1/shops/s1/customers/cu2/item-prices', [{ uuid: 'ip1', product_uuid: 'p1', product_name: 'Cola', price: '120.00', regular_price: '140.00', updated_at: 'x' }]),
+  ])
+  renderApp('/billing/new')
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), '8901{Enter}')
+  await screen.findByLabelText('Quantity for Cola')
+  const previews = () => calls.filter(c => c.path.endsWith('/bills/preview'))
+  await waitFor(() => expect(previews().length).toBeGreaterThan(0))
+  expect(previews().at(-1)?.body).toMatchObject({ customer_uuid: null })
+  const before = previews().length
+  const bar = screen.getByRole('region', { name: 'Customer' })
+  await userEvent.type(within(bar).getByLabelText('Find a customer'), 'Meena')
+  await userEvent.click(await within(bar).findByRole('button', { name: /Meena · 9123456780/ }))
+  await waitFor(() => expect(previews().slice(before).some(c => (c.body as { customer_uuid?: string }).customer_uuid === 'cu2')).toBe(true))
+  expect(await screen.findByText("Customer's prices applied to 1 item.")).toBeInTheDocument()
 })
