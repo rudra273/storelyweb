@@ -1,7 +1,7 @@
 import { GST_RATES } from '../../products/queries'
 import type { InvoiceSettings } from '../queries'
 
-export const PRICING_SETTING_KEYS = ['gst_scheme', 'default_gst_percent', 'default_profit_margin_percent', 'default_overhead_cost'] as const
+export const PRICING_SETTING_KEYS = ['gst_scheme', 'default_gst_percent'] as const
 
 function decimal(text: string, max: string, places: number) {
   const value = text.trim()
@@ -25,19 +25,10 @@ function decimal(text: string, max: string, places: number) {
 /** Mirror the write contract only. Untouched legacy values stay opaque decimal text. */
 export function pricingSettingsProblems(base: InvoiceSettings, mine: InvoiceSettings): Record<string, string> {
   const errors: Record<string, string> = {}
-  for (const key of ['default_gst_percent', 'default_profit_margin_percent', 'default_overhead_cost'] as const) {
-    if ((base[key] ?? '') === (mine[key] ?? '')) continue
-    const max = key === 'default_overhead_cost' ? '999999999' : '100'
-    const places = key === 'default_overhead_cost' ? 2 : 3
-    const value = decimal(String(mine[key] ?? ''), max, places)
-    if (key === 'default_gst_percent') {
-      if (!value || !GST_RATES.includes(value.canonical)) errors[key] = 'Choose a supported GST rate: 0, 0.25, 3, 5, 12, 18, 28 or 40%.'
-    } else {
-      const valid = value !== null
-      if (!valid) errors[key] = key === 'default_profit_margin_percent'
-        ? 'Enter a margin from 0 to 100 with at most three decimal places.'
-        : 'Enter an overhead cost from ₹0 to ₹999999999 with at most two decimal places.'
-    }
+  const key = 'default_gst_percent'
+  if ((base[key] ?? '') !== (mine[key] ?? '')) {
+    const value = decimal(String(mine[key] ?? ''), '100', 3)
+    if (!value || !GST_RATES.includes(value.canonical)) errors[key] = 'Choose a supported GST rate: 0, 0.25, 3, 5, 12, 18, 28 or 40%.'
   }
   return errors
 }

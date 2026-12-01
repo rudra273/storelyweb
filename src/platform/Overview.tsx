@@ -6,7 +6,7 @@ import { date, usePlatform, type Schemas } from './shared'
 export function PlatformOverview() {
   const q = usePlatform<Schemas['PlatformKpisOut']>('/kpis')
   const stats = q.data
-  return <><PageHeader eyebrow="DEVELOPER CONSOLE" title="Platform overview" description="Cloud shops and premium operations." actions={<Button onClick={() => void q.refetch()}>Refresh</Button>} /><QueryState pending={q.isPending} error={q.error} retry={() => void q.refetch()} />
+  return <><PageHeader title="Platform overview" description="Cloud shops and premium operations." actions={<Button onClick={() => void q.refetch()}>Refresh</Button>} /><QueryState pending={q.isPending} error={q.error} retry={() => void q.refetch()} />
     {stats && !q.error && <><p className="muted">As of {date(stats.as_of)}</p><div className="platform-kpis">{([
       ['Registered shops', stats.registered_shops, 'Non-deleted shops registered with the API. Offline-only shops are unknown.'],
       ['Active premium', stats.active_premium, 'Active subscriptions whose start has passed and end is in the future.'],

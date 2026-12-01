@@ -26,20 +26,23 @@ export function addOrIncrement(items: CartItem[], product: Product): { items: Ca
   return { items: items.map((row, n) => n === at ? { ...row, quantity } : row), quantity, added: false }
 }
 
+/** A service is never stocked, so it never runs out. */
+const counted = (product: Product) => product.track_stock && product.item_type !== 'service'
+
 /** True when stock is tracked and nothing is left to sell. */
 export function outOfStock(product: Product): boolean {
-  return product.track_stock && product.quantity != null && Number(product.quantity) <= 0
+  return counted(product) && product.quantity != null && Number(product.quantity) <= 0
 }
 
 /** A heads-up (not a block: the server decides at save) when the cart asks for more than the list showed. */
 export function stockProblem(product: Product, quantity: string): string | null {
-  if (!product.track_stock || product.quantity == null) return null
+  if (!counted(product) || product.quantity == null) return null
   if (Number(quantity) <= Number(product.quantity)) return null
   return `Only ${formatQty(product.quantity)}${product.unit_name ? ` ${product.unit_name}` : ''} in stock.`
 }
 
 /** "12 kg in stock" for pickers and cart lines; nothing when stock is not tracked. */
 export function stockText(product: Product): string {
-  if (!product.track_stock || product.quantity == null) return ''
+  if (!counted(product) || product.quantity == null) return ''
   return outOfStock(product) ? 'Out of stock' : `${formatQty(product.quantity)}${product.unit_name ? ` ${product.unit_name}` : ''} in stock`
 }

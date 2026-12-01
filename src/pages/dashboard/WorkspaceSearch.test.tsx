@@ -34,9 +34,9 @@ test('blank Home search sends no search requests; literal text uses all three bo
   expect(calls).toHaveLength(0)
   const text = 'Rice%_\\'
   await userEvent.type(screen.getByLabelText('Search workspace'), text)
-  expect(await within(await screen.findByRole('region', { name: 'Products search results' })).findByRole('link', { name: /Rice/ })).toHaveAttribute('href', '/products/p1')
-  expect(await within(screen.getByRole('region', { name: 'Invoices search results' })).findByRole('link', { name: /INV\/0001/ })).toHaveAttribute('href', '/billing/b1')
-  expect(await within(screen.getByRole('region', { name: 'Customers search results' })).findByRole('link', { name: /Ravi/ })).toHaveAttribute('href', '/customers/c1')
+  expect(await within(await screen.findByRole('region', { name: 'Items search results' })).findByRole('link', { name: /Rice/ })).toHaveAttribute('href', '/products/p1')
+  expect(await within(screen.getByRole('region', { name: 'Bills search results' })).findByRole('link', { name: /INV\/0001/ })).toHaveAttribute('href', '/billing/b1')
+  expect(await within(screen.getByRole('region', { name: 'Parties search results' })).findByRole('link', { name: /Ravi/ })).toHaveAttribute('href', '/parties/customer/c1')
   expect(calls).toHaveLength(3)
   for (const call of calls) {
     const url = new URL(call.path, 'http://localhost')
@@ -51,19 +51,19 @@ test('blank Home search sends no search requests; literal text uses all three bo
 test('empty successful results are announced without fabricating records', async () => {
   fakeApi(routes(false)); mount()
   await userEvent.type(screen.getByLabelText('Search workspace'), 'missing')
-  expect(await screen.findByRole('heading', { name: 'No matching products, invoices or customers' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'No matching items, bills or parties' })).toBeInTheDocument()
 })
 
 test('one failed area keeps other results and retries only that area', async () => {
   const failed = ok('GET', searchPath('products'), { error: { code: 'unavailable', message: 'Unavailable' } }, 503)
   const calls = fakeApi([failed, ...routes()]); mount()
   await userEvent.type(screen.getByLabelText('Search workspace'), 'Ravi')
-  await screen.findByRole('button', { name: 'Retry products search' })
+  await screen.findByRole('button', { name: 'Retry items search' })
   expect(await screen.findByRole('link', { name: /INV\/0001/ })).toBeInTheDocument()
-  expect(await within(screen.getByRole('region', { name: 'Customers search results' })).findByRole('link', { name: /Ravi/ })).toBeInTheDocument()
-  expect(screen.queryByText('No matching products, invoices or customers')).not.toBeInTheDocument()
+  expect(await within(screen.getByRole('region', { name: 'Parties search results' })).findByRole('link', { name: /Ravi/ })).toBeInTheDocument()
+  expect(screen.queryByText('No matching items, bills or parties')).not.toBeInTheDocument()
   failed.body = page([product]); failed.status = 200
-  await userEvent.click(screen.getByRole('button', { name: 'Retry products search' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Retry items search' }))
   expect(await screen.findByRole('link', { name: /Rice/ })).toBeInTheDocument()
   expect(calls.filter(call => call.path.includes('/products?'))).toHaveLength(2)
   expect(calls.filter(call => call.path.includes('/bills?'))).toHaveLength(1)

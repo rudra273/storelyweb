@@ -30,7 +30,7 @@ export function StockLedger({ id, name, unit, onClose }: { id: string; name: str
 
   return <Modal title={`Stock history · ${name}`} onClose={onClose} wide>
     <p className="muted ledger-now">On the shelf now: <strong>{onHand === undefined || onHand === null ? '—' : `${formatQty(onHand)} ${unit ?? ''}`}</strong></p>
-    <div className="ledger-filters" role="group" aria-label="Filter the history">
+    <div className="filters" role="group" aria-label="Filter the history">
       <label>From<input type="date" value={filters.from} max={filters.to || undefined} onChange={e => set('from')(e.target.value)} /></label>
       <label>To<input type="date" value={filters.to} min={filters.from || undefined} onChange={e => set('to')(e.target.value)} /></label>
       <label>What happened<select value={filters.type} onChange={e => set('type')(e.target.value)}>

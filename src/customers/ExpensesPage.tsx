@@ -85,7 +85,7 @@ function ExpensesWorkspace() {
   const categories = query.data?.categories ?? []
   const filtered = !!category || !!search || hasCustomDates || month !== currentMonth
   return <div className="expenses-page">
-    <PageHeader eyebrow="SHOP COSTS" title="Expenses" description="Rent, salaries, electricity and other running costs. They are taken off your profit in Profit and loss." actions={<button className="primary" onClick={() => setEditing('new')}>Add expense</button>} />
+    <PageHeader title="Expenses" description="Rent, salaries, electricity and other running costs. They are taken off your profit in Profit and loss." actions={<button className="primary" onClick={() => setEditing('new')}>Add expense</button>} />
     <Toolbar label="Choose period" className="expense-filters">
       <Field label="Month" type="month" min={FIRST_DAY.slice(0, 7)} max={currentMonth} value={hasCustomDates ? customStart.slice(0, 7) : month} onChange={e => e.target.value && change({ month: e.target.value === currentMonth ? '' : e.target.value, start: '', end: '' })} />
       <label>Category<select value={category} onChange={e => change({ category: e.target.value })}><option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label>

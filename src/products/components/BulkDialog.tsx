@@ -10,10 +10,10 @@ import { applyBulk, reviewBulk, useProductMutation, type BulkAction, type BulkRe
 
 export type BulkKind = 'category' | 'reorder' | 'price' | 'archive' | 'codes'
 
-const TITLE: Record<BulkKind, string> = { category: 'Change category', reorder: 'Set reorder level', price: 'Change prices', archive: 'Archive products', codes: 'Assign codes' }
+const TITLE: Record<BulkKind, string> = { category: 'Change category', reorder: 'Set reorder level', price: 'Change prices', archive: 'Archive items', codes: 'Assign codes' }
 const SHOWN = 8
 
-const products = (n: number) => `${n.toLocaleString('en-IN')} product${n === 1 ? '' : 's'}`
+const products = (n: number) => `${n.toLocaleString('en-IN')} item${n === 1 ? '' : 's'}`
 
 function csv(skipped: BulkResult['skipped']): string {
   const cell = (v: string | null) => `"${(v ?? '').replace(/"/g, '""')}"`
@@ -123,7 +123,7 @@ export function BulkDialog({ kind, scope, count, categories, onClose, onApplied,
         <div><dt>Already the same</dt><dd>{result.unchanged.toLocaleString('en-IN')}</dd></div>
         <div><dt>Left alone</dt><dd>{(result.skipped_total + result.missing).toLocaleString('en-IN')}</dd></div>
       </dl>
-      {result.sample.length > 0 && <table className="table bulk-sample"><caption>{done ? 'For example' : 'For example, the first few'}</caption><thead><tr><th>Product</th><th className="num">Now</th><th className="num">After</th></tr></thead>
+      {result.sample.length > 0 && <table className="table bulk-sample"><caption>{done ? 'For example' : 'For example, the first few'}</caption><thead><tr><th>Item</th><th className="num">Now</th><th className="num">After</th></tr></thead>
         <tbody>{result.sample.map(r => <tr key={r.uuid}><td>{r.name}</td><td className="num">{value(kind, r.before)}</td><td className="num">{value(kind, r.after)}</td></tr>)}</tbody></table>}
       {result.notes.map(n => <p key={n} className="muted">{n}</p>)}
       {result.below_cost ? <Alert kind="info">{result.below_cost} of the new prices are below cost. You can still go ahead.</Alert> : null}

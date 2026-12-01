@@ -14,9 +14,9 @@ const RICE = {
   uuid: 'p1', name: 'Basmati Rice', product_code: 'R1', barcode: '8901', hsn_code: null,
   category_uuid: 'c1', category_name: 'Grains', unit_uuid: 'u1', unit_name: 'kg',
   selling_price: '25.5', mrp_price: null, gst_percent: null, quantity: '50', track_stock: true,
-  reorder_level: '10', low_stock: false, next_expiry: null, updated_at: '2026-10-01T00:00:10Z', price_mode: 'fixed',
+  reorder_level: '10', low_stock: false, next_expiry: null, updated_at: '2026-10-01T00:00:10Z',
 }
-const COST = { purchase_price: '18', overhead_cost: '1', profit_margin_percent: null, supplier_uuid: null }
+const COST = { purchase_price: '18', supplier_uuid: null }
 const page = (items: object[], extra: object = {}) => ({ items, total: items.length, next_cursor: null, ...extra })
 
 function setup(role: string, items: object[]) {
@@ -35,7 +35,7 @@ test('an owner sees cost, and the add, import, export and manage buttons', async
   expect(screen.getByRole('columnheader', { name: 'Cost' })).toBeInTheDocument()
   expect(screen.getByText('₹18.00')).toBeInTheDocument()
   await userEvent.click(screen.getByText('More actions'))
-  for (const name of ['Add product', 'Import', 'Export CSV', 'Export Excel', 'Categories & units']) {
+  for (const name of ['Add item', 'Import', 'Export CSV', 'Export Excel', 'Categories & units']) {
     expect(screen.getByRole('button', { name })).toBeInTheDocument()
   }
 })
@@ -46,7 +46,7 @@ test('staff see products and prices but no cost column and no way to change anyt
   expect(await screen.findByRole('button', { name: 'Basmati Rice' })).toBeInTheDocument()
   expect(screen.queryByRole('columnheader', { name: 'Cost' })).not.toBeInTheDocument()
   expect(screen.getByText('₹25.50')).toBeInTheDocument()
-  for (const name of ['Add product', 'Import', 'Export CSV', 'Export Excel', 'Categories & units']) {
+  for (const name of ['Add item', 'Import', 'Export CSV', 'Export Excel', 'Categories & units']) {
     expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
   }
   await userEvent.click(screen.getByRole('button', { name: 'Basmati Rice' }))
@@ -61,7 +61,7 @@ test('searching, filtering and sorting go to the server as query parameters', as
   const calls = setup('owner', [{ ...RICE, ...COST }])
   renderApp('/products')
   await screen.findByRole('button', { name: 'Basmati Rice' })
-  await userEvent.type(screen.getByLabelText('Search products'), 'rice & 100%')
+  await userEvent.type(screen.getByLabelText('Search items'), 'rice & 100%')
   await userEvent.click(screen.getByLabelText('Low stock'))
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'c1')
   await userEvent.click(screen.getByRole('button', { name: /^Price/ }))
@@ -78,13 +78,13 @@ test('searching, filtering and sorting go to the server as query parameters', as
 test('an empty shop explains what to do, differently for owners and staff', async () => {
   setup('owner', [])
   const view = renderApp('/products')
-  expect(await screen.findByText('No products yet')).toBeInTheDocument()
-  expect(screen.getByText('Add your first product, or import a list from Excel or CSV.')).toBeInTheDocument()
+  expect(await screen.findByText('No items yet')).toBeInTheDocument()
+  expect(screen.getByText('Add your first item, or import a list from Excel or CSV.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Import a file' })).toBeInTheDocument()
   view.unmount()
   setup('staff', [])
   renderApp('/products')
-  expect(await screen.findByText('Ask the owner to add products.')).toBeInTheDocument()
+  expect(await screen.findByText('Ask the owner to add items.')).toBeInTheDocument()
 })
 
 test('paging shows the range and moves with the cursor', async () => {
@@ -113,30 +113,30 @@ test('adding a product sends decimals as strings and rejects typos before callin
   const calls = setup('owner', [{ ...RICE, ...COST }])
   calls.length = 0
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const form = await screen.findByRole('dialog', { hidden: true })
-  await userEvent.type(within(form).getByLabelText('Product name'), 'Tea')
-  await userEvent.type(within(form).getByLabelText('Selling price (₹)'), '12,5')
-  await userEvent.click(within(form).getByRole('button', { name: 'Add product' }))
-  expect(await within(form).findByRole('alert')).toHaveTextContent('Selling price must be a number')
+  await userEvent.type(within(form).getByLabelText('Item name'), 'Tea')
+  await userEvent.type(within(form).getByLabelText('Sales price (₹)'), '12,5')
+  await userEvent.click(within(form).getByRole('button', { name: 'Save' }))
+  expect(await within(form).findByRole('alert')).toHaveTextContent('Sales price must be a number')
   expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/products'))).toBe(false)
 })
 
 test('an unfinished new product comes back after the form is lost, and Start again clears it', async () => {
   setup('owner', [{ ...RICE, ...COST }])
   const first = renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
-  await userEvent.type(within(await screen.findByRole('dialog', { hidden: true })).getByLabelText('Product name'), 'Tea')
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
+  await userEvent.type(within(await screen.findByRole('dialog', { hidden: true })).getByLabelText('Item name'), 'Tea')
   first.unmount()
 
   setup('owner', [{ ...RICE, ...COST }])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const form = await screen.findByRole('dialog', { hidden: true })
-  expect(within(form).getByLabelText('Product name')).toHaveValue('Tea')
-  expect(within(form).getByText(/unfinished product from/)).toBeInTheDocument()
+  expect(within(form).getByLabelText('Item name')).toHaveValue('Tea')
+  expect(within(form).getByText(/unfinished item from/)).toBeInTheDocument()
   await userEvent.click(within(form).getByRole('button', { name: 'Start again' }))
-  expect(within(form).getByLabelText('Product name')).toHaveValue('')
+  expect(within(form).getByLabelText('Item name')).toHaveValue('')
   expect(Object.keys(localStorage).filter(k => k.startsWith('storely.draft.product'))).toEqual([])
   // A form that is blank again closes without asking to discard anything.
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
@@ -157,7 +157,7 @@ test('clearing catalogue filters resets search and server filters', async () => 
   renderApp('/products?q=rice&cat=c1&low=1&exp=1')
   await screen.findByRole('button', { name: 'Basmati Rice' })
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
-  expect(screen.getByLabelText('Search products')).toHaveValue('')
+  expect(screen.getByLabelText('Search items')).toHaveValue('')
   expect(screen.getByLabelText('Category')).toHaveValue('')
   expect(screen.getByLabelText('Low stock')).not.toBeChecked()
   await waitFor(() => {
@@ -192,7 +192,7 @@ test('switching shops clears the previous catalogue, selection and dialogs while
   vi.stubGlobal('fetch', (path: string, init: RequestInit) => path.includes('/shops/s2/') ? new Promise<Response>(() => {}) : original(path, init))
   renderApp('/products')
   await userEvent.click(await screen.findByLabelText('Select Basmati Rice'))
-  await userEvent.click(screen.getByRole('button', { name: 'Add product' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Add item' }))
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   await userEvent.selectOptions(screen.getByLabelText('Shop'), 's2')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -233,7 +233,7 @@ test('an import locks confirmation and file selection while saving', async () =>
   const dialog = screen.getByRole('dialog')
   const file = within(dialog).getByLabelText('CSV or Excel (.xlsx) file, up to 5 MB')
   await userEvent.upload(file, new File(['product_name,quantity,purchase_price\nTea,1,10'], 'products.csv', { type: 'text/csv' }))
-  const confirm = await within(dialog).findByRole('button', { name: 'Import 1 product' })
+  const confirm = await within(dialog).findByRole('button', { name: 'Import 1 item' })
   await userEvent.dblClick(confirm)
   expect(writes).toBe(1)
   expect(file).toBeDisabled()
@@ -281,27 +281,27 @@ test('a category with its own GST can be created from the product form and is se
     ok('POST', '/v1/shops/s1/categories', made, 201),
   ])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
-  await userEvent.type(screen.getByLabelText('Product name'), 'Marie')
-  await userEvent.click(screen.getByRole('button', { name: '+ New category' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
+  await userEvent.type(screen.getByLabelText('Item name'), 'Marie')
+  await userEvent.click(screen.getByRole('button', { name: 'Add category' }))
   const editor = screen.getByRole('dialog', { name: 'New category' })
   await userEvent.type(within(editor).getByLabelText('Category name'), 'Biscuits')
-  await userEvent.selectOptions(within(editor).getByLabelText('GST % (optional)'), '18')
+  await userEvent.selectOptions(within(editor).getByLabelText('Default GST (optional)'), 'gst:18')
   await userEvent.click(within(editor).getByRole('button', { name: 'Add category' }))
-  expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/categories'))?.body).toEqual({ name: 'Biscuits', gst_percent: '18', hsn_code: null })
+  expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/categories'))?.body).toEqual({ name: 'Biscuits', tax_type: 'taxable', gst_percent: '18', cess_percent: '0', hsn_code: null })
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New category' })).not.toBeInTheDocument())
-  expect(screen.getByLabelText('Product name')).toHaveValue('Marie')
+  expect(screen.getByLabelText('Item name')).toHaveValue('Marie')
 })
 
 test('a product without a selling price is stopped with a message on the price field', async () => {
   const calls = setup('owner', [{ ...RICE, ...COST }])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const dialog = await screen.findByRole('dialog', { hidden: true })
-  await userEvent.type(within(dialog).getByLabelText('Product name'), 'Tea')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
-  expect(within(dialog).getByLabelText('Selling price (₹)')).toHaveAttribute('aria-invalid', 'true')
-  expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter the price you sell this product at.')
+  await userEvent.type(within(dialog).getByLabelText('Item name'), 'Tea')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+  expect(within(dialog).getByLabelText('Sales price (₹)')).toHaveAttribute('aria-invalid', 'true')
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter the price you sell this item at.')
   expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/products'))).toBe(false)
 })
 
@@ -319,18 +319,18 @@ for (const kind of ['product', 'stock']) {
     })
     renderApp('/products')
     if (kind === 'product') {
-      await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
-      await userEvent.type(screen.getByLabelText('Product name'), 'Tea')
-      await userEvent.type(screen.getByLabelText('Selling price (₹)'), '20')
+      await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
+      await userEvent.type(screen.getByLabelText('Item name'), 'Tea')
+      await userEvent.type(screen.getByLabelText('Sales price (₹)'), '20')
     } else {
       await userEvent.click(await screen.findByRole('button', { name: 'Basmati Rice' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Adjust stock' }))
       await userEvent.type(screen.getByLabelText('Quantity'), '1')
     }
     const dialog = screen.getByRole('dialog')
-    await userEvent.dblClick(within(dialog).getByRole('button', { name: kind === 'product' ? 'Add product' : 'Adjust stock' }))
+    await userEvent.dblClick(within(dialog).getByRole('button', { name: kind === 'product' ? 'Save' : 'Adjust stock' }))
     expect(writes).toBe(1)
-    expect(within(dialog).getByLabelText(kind === 'product' ? 'Product name' : 'Quantity')).toBeDisabled()
+    expect(within(dialog).getByLabelText(kind === 'product' ? 'Item name' : 'Quantity')).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeDisabled()
     expect(fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }))).toBe(false)
@@ -380,72 +380,66 @@ test('grouped product fields retain pricing, stock, identifiers and tax in the s
     ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] }),
   ])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const dialog = screen.getByRole('dialog')
-  await userEvent.type(within(dialog).getByLabelText('Product name'), 'Tea')
-  await userEvent.type(within(dialog).getByLabelText('Selling price (₹)'), '25.50')
-  await userEvent.type(within(dialog).getByLabelText('Cost price (₹)'), '18.25')
+  await userEvent.type(within(dialog).getByLabelText('Item name'), 'Tea')
+  await userEvent.type(within(dialog).getByLabelText('Sales price (₹)'), '25.50')
+  await userEvent.type(within(dialog).getByLabelText('Purchase price (₹)'), '18.25')
   await userEvent.type(within(dialog).getByLabelText('Opening stock'), '3.5')
-  await userEvent.type(within(dialog).getByLabelText('Reorder level'), '2')
-  await userEvent.click(within(dialog).getByText('Codes and HSN (optional)'))
-  await userEvent.type(within(dialog).getByLabelText('Product code'), 'TEA-01')
-  await userEvent.type(within(dialog).getByLabelText('HSN / SAC code'), '0902')
-  await userEvent.selectOptions(within(dialog).getByLabelText('GST rate'), '5')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+  await userEvent.click(within(dialog).getByLabelText(/Low stock alert/))
+  await userEvent.type(within(dialog).getByLabelText('Alert at'), '2')
+  await userEvent.type(within(dialog).getByLabelText('Short code / SKU'), 'TEA-01')
+  await userEvent.type(within(dialog).getByLabelText('HSN'), '0902')
+  await userEvent.selectOptions(within(dialog).getByLabelText('GST'), 'gst:5')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/products'))?.body).toMatchObject({ name: 'Tea', selling_price: '25.50', purchase_price: '18.25', opening_quantity: '3.5', reorder_level: '2', product_code: 'TEA-01', hsn_code: '0902', gst_percent: '5', track_stock: true, price_mode: 'fixed' })
+  expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/products'))?.body).toMatchObject({ name: 'Tea', selling_price: '25.50', purchase_price: '18.25', opening_quantity: '3.5', reorder_level: '2', product_code: 'TEA-01', hsn_code: '0902', gst_percent: '5', cess_percent: null, item_type: 'product', track_stock: true, sales_tax_mode: 'exclusive', purchase_tax_mode: 'exclusive' })
 })
 
-test('a cost + margin product shows the server breakdown, including where GST came from', async () => {
-  const shown = { price_mode: 'formula', selling_price: '129.80', pre_gst_selling_price: '129.80', output_gst_amount: '0.00', purchase_price: '100.00', purchase_gst_amount: '18.00', overhead_cost: '0.00', total_cost: '118.00', cost_known: true, profit_margin_percent: '10', profit_amount: '11.80', gst_percent: '18', gst_source: 'shop', category_name: null, gst_registered: false }
+test('the item form sends what the owner typed and nothing about margin or overhead', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS,
-    ok('GET', '/v1/shops/s1/suppliers', []),
     ok('GET', /^\/v1\/shops\/s1\/products\?/, page([])),
-    ok('POST', '/v1/shops/s1/products/price-preview', shown),
     ok('POST', '/v1/shops/s1/products', { product: { ...RICE, ...COST }, movements: [] }),
     ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] }),
   ])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const dialog = screen.getByRole('dialog')
-  await userEvent.type(within(dialog).getByLabelText('Product name'), 'Tea')
-  await userEvent.click(within(dialog).getByLabelText('Work it out from cost + margin'))
-  expect(within(dialog).queryByLabelText('Selling price (₹)')).not.toBeInTheDocument()
-  await userEvent.type(within(dialog).getByLabelText('Cost price (₹)'), '100')
-  await userEvent.type(within(dialog).getByLabelText('Margin (%)'), '10')
-  expect(await within(dialog).findByText('+ GST paid on purchase (18%, your shop default)')).toBeInTheDocument()
-  expect(within(dialog).getByText('₹129.80')).toBeInTheDocument()
-  expect(calls.filter(c => c.path.endsWith('/price-preview')).at(-1)?.body).toMatchObject({ price_mode: 'formula', purchase_price: '100', profit_margin_percent: '10', selling_price: null })
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Add product' }))
+  await userEvent.type(within(dialog).getByLabelText('Item name'), 'Tea')
+  await userEvent.type(within(dialog).getByLabelText('Sales price (₹)'), '118')
+  await userEvent.selectOptions(within(dialog).getByLabelText('Sales price tax'), 'inclusive')
+  await userEvent.type(within(dialog).getByLabelText('Purchase price (₹)'), '100')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   const body = calls.find(c => c.method === 'POST' && c.path.endsWith('/s1/products'))?.body as Record<string, unknown>
-  expect(body).toMatchObject({ price_mode: 'formula', purchase_price: '100', profit_margin_percent: '10' })
-  expect(body).not.toHaveProperty('selling_price')
+  expect(body).toMatchObject({ selling_price: '118', sales_tax_mode: 'inclusive', purchase_price: '100', purchase_tax_mode: 'exclusive' })
+  for (const gone of ['price_mode', 'profit_margin_percent', 'overhead_cost', 'mrp_price', 'supplier_uuid']) expect(body).not.toHaveProperty(gone)
+  expect(calls.some(c => c.path.endsWith('/price-preview'))).toBe(false)
 })
 
-test('the product panel shows how it is priced and where its GST rate comes from', async () => {
-  const pricing = { price_mode: 'fixed', selling_price: '25.50', pre_gst_selling_price: '25.50', output_gst_amount: '0.00', purchase_price: '18.00', purchase_gst_amount: '0.90', overhead_cost: '1.00', total_cost: '19.90', cost_known: true, profit_margin_percent: '0', profit_amount: '5.60', gst_percent: '5', gst_source: 'category', category_name: 'Grains', gst_registered: false }
+test('the product panel shows how it is priced and its GST rate', async () => {
+  const pricing = { selling_price: '25.50', pre_gst_selling_price: '25.50', output_gst_amount: '0.00', purchase_price: '18.00', purchase_gst_amount: '0.90', total_cost: '18.90', cost_known: true, profit_amount: '6.60', gst_percent: '5', category_name: 'Grains', gst_registered: false, sales_tax_mode: 'inclusive', purchase_tax_mode: 'exclusive' }
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS,
-    ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST, price_mode: 'fixed' }])),
-    ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST, price_mode: 'fixed' }, movements: [], pricing }),
+    ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])),
+    ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [], pricing }),
   ])
   renderApp('/products/p1')
   const panel = await screen.findByRole('complementary', { name: 'Product details' })
-  expect(await within(panel).findByText('5% · from Grains')).toBeInTheDocument()
-  expect(within(panel).getByText('Selling price you set')).toBeInTheDocument()
+  expect(await within(panel).findByText('5%')).toBeInTheDocument()
+  expect(within(panel).getByText('With tax')).toBeInTheDocument()
   expect(within(panel).getByText('Profit per unit')).toBeInTheDocument()
 })
 
 
 test('a product with no cost price shows no profit', async () => {
-  const pricing = { price_mode: 'fixed', selling_price: '40.00', pre_gst_selling_price: '40.00', output_gst_amount: '0.00', purchase_price: '0.00', purchase_gst_amount: '0.00', overhead_cost: '0.00', total_cost: '0.00', cost_known: false, profit_margin_percent: '0', profit_amount: null, gst_percent: '0', gst_source: 'shop', category_name: null, gst_registered: false }
+  const pricing = { selling_price: '40.00', pre_gst_selling_price: '40.00', output_gst_amount: '0.00', purchase_price: '0.00', purchase_gst_amount: '0.00', total_cost: '0.00', cost_known: false, profit_amount: null, gst_percent: '0', category_name: null, gst_registered: false }
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS,
-    ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST, price_mode: 'fixed' }])),
-    ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST, price_mode: 'fixed' }, movements: [], pricing }),
+    ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])),
+    ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [], pricing }),
   ])
   renderApp('/products/p1')
   const panel = await screen.findByRole('complementary', { name: 'Product details' })
-  expect(await within(panel).findByText('Add a cost price to see profit.')).toBeInTheDocument()
+  expect(await within(panel).findByText('Add a purchase price to see profit.')).toBeInTheDocument()
   expect(within(panel).queryByText('Profit per unit')).not.toBeInTheDocument()
 })
 
@@ -493,7 +487,7 @@ test('a price change shows its effect first, then saves only what changed, and s
   expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   await waitFor(() => expect(patches(calls)).toHaveLength(1))
-  expect(patches(calls)[0]?.body).toEqual({ price_mode: 'fixed', selling_price: '30', expected_updated_at: RICE.updated_at })
+  expect(patches(calls)[0]?.body).toEqual({ selling_price: '30', expected_updated_at: RICE.updated_at })
   expect(await screen.findByText('Saved')).toBeInTheDocument()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Edit Basmati Rice' })).toHaveFocus())
 })
@@ -555,14 +549,6 @@ test('a bad price or an empty name is explained and kept for fixing; a price und
   expect(patches(calls)).toHaveLength(0)
 })
 
-test('a formula-priced product shows how it is priced and its price is never a field', async () => {
-  owner([PATCHED], { ...RICE, ...COST, price_mode: 'formula' })
-  renderApp('/products')
-  await editRice()
-  expect(screen.queryByRole('textbox', { name: 'Price of Basmati Rice' })).not.toBeInTheDocument()
-  expect(screen.getByText(/from cost \+ margin/)).toBeInTheDocument()
-})
-
 test('someone else changing the product first is explained, nothing typed is lost, and saving again is a choice', async () => {
   const conflict = ok('PATCH', '/v1/shops/s1/products/p1', { error: { code: 'changed_elsewhere', message: 'Someone changed this product after you opened it. Check the current values and save again.' } }, 409)
   const calls = owner([conflict])
@@ -588,55 +574,55 @@ test('staff have no edit icons', async () => {
 
 const MORE = Array.from({ length: 3 }, (_, i) => ({ ...RICE, uuid: `p${i + 2}`, name: `Item ${i + 2}`, product_code: `X${i}`, barcode: null }))
 const TWO_PAGES = ok('GET', /^\/v1\/shops\/s1\/products\?/, (path: string) => path.includes('cursor=25') ? { items: [{ ...RICE, uuid: 'p9', name: 'Page two item' }], total: 30, next_cursor: null } : { items: [{ ...RICE, ...COST }, ...MORE], total: 30, next_cursor: '25' })
-const REVIEW = { applied: false, replayed: false, action: 'price_change', matched: 1, will_change: 1, unchanged: 0, missing: 0, skipped: [], skipped_total: 0, sample: [{ uuid: 'p1', name: 'Basmati Rice', before: '25.50', after: '28.05' }], notes: ['New invoices use the new prices. Saved invoices keep the price they were sold at.'], below_cost: 0, fingerprint: 'abc123' }
+const REVIEW = { applied: false, replayed: false, action: 'price_change', matched: 1, will_change: 1, unchanged: 0, missing: 0, skipped: [], skipped_total: 0, sample: [{ uuid: 'p1', name: 'Basmati Rice', before: '25.50', after: '28.05' }], notes: ['New bills use the new prices. Saved invoices keep the price they were sold at.'], below_cost: 0, fingerprint: 'abc123' }
 const bulkCalls = (calls: { method: string; path: string; body: unknown; headers: Headers }[]) => calls.filter(c => c.path.endsWith('/products/bulk'))
 
 test('the header checkbox selects this page and offers every matching product separately', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES])
   renderApp('/products')
-  await userEvent.click(await screen.findByLabelText('Select all products on this page'))
-  expect(screen.getByText(/All 4 products on this page are selected/)).toBeInTheDocument()
+  await userEvent.click(await screen.findByLabelText('Select all items on this page'))
+  expect(screen.getByText(/All 4 items on this page are selected/)).toBeInTheDocument()
   expect(screen.getByLabelText('Select Basmati Rice')).toBeChecked()
-  await userEvent.click(screen.getByRole('button', { name: 'Select all 30 matching products' }))
-  expect(screen.getByText(/All/, { selector: 'p' })).toHaveTextContent('All 30 products matching your search and filters are selected')
+  await userEvent.click(screen.getByRole('button', { name: 'Select all 30 matching items' }))
+  expect(screen.getByText(/All/, { selector: 'p' })).toHaveTextContent('All 30 items matching your search and filters are selected')
   // Rows follow the selection; they cannot be unticked one by one until it is cleared.
   expect(screen.getByLabelText('Select Basmati Rice')).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Print labels (30)' })).toBeEnabled()
   await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }))
-  expect(screen.queryByRole('region', { name: 'Selected products' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Selected items' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Select Basmati Rice')).not.toBeChecked()
 })
 
 test('the header shows some, then all, and unticking it takes the page off', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES])
   renderApp('/products')
-  const header = await screen.findByLabelText('Select all products on this page') as HTMLInputElement
+  const header = await screen.findByLabelText('Select all items on this page') as HTMLInputElement
   await userEvent.click(screen.getByLabelText('Select Basmati Rice'))
   expect(header.indeterminate).toBe(true)
   await userEvent.click(header)
   expect(header.checked).toBe(true)
   await userEvent.click(header)
   expect(header.checked).toBe(false)
-  expect(screen.queryByRole('region', { name: 'Selected products' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Selected items' })).not.toBeInTheDocument()
 })
 
 test('a selection survives going to the next page, and says how many are chosen', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES])
   renderApp('/products')
-  await userEvent.click(await screen.findByLabelText('Select all products on this page'))
+  await userEvent.click(await screen.findByLabelText('Select all items on this page'))
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   await screen.findByRole('button', { name: 'Page two item' })
   await userEvent.click(screen.getByLabelText('Select Page two item'))
-  expect(screen.getByRole('region', { name: 'Selected products' })).toHaveTextContent('5 selected')
+  expect(screen.getByRole('region', { name: 'Selected items' })).toHaveTextContent('5 selected')
 })
 
 test('changing the search clears the selection and says why', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES])
   renderApp('/products')
-  await userEvent.click(await screen.findByLabelText('Select all products on this page'))
+  await userEvent.click(await screen.findByLabelText('Select all items on this page'))
   await userEvent.click(screen.getByLabelText('Low stock'))
-  expect(await screen.findByText(/Your selection of 4 products was cleared because the search or filters changed/)).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Selected products' })).not.toBeInTheDocument()
+  expect(await screen.findByText(/Your selection of 4 items was cleared because the search or filters changed/)).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Selected items' })).not.toBeInTheDocument()
 })
 
 test('a bulk price change is reviewed by the server first, then applied exactly as reviewed', async () => {
@@ -655,7 +641,7 @@ test('a bulk price change is reviewed by the server first, then applied exactly 
   const dialog = screen.getByRole('dialog')
   await userEvent.type(within(dialog).getByLabelText('Change by (%)'), '10')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Review change' }))
-  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 product' }))
+  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 item' }))
   await within(dialog).findByText('Done')
   expect(seen).toHaveLength(2)
   expect(seen[0]?.body).toEqual({ scope: { ids: ['p1'] }, action: { type: 'price_change', mode: 'percent', value: '10' }, dry_run: true })
@@ -699,7 +685,7 @@ test('a review that has gone stale is refused with a way to review again', async
   const dialog = screen.getByRole('dialog')
   await userEvent.type(within(dialog).getByLabelText('Change by (%)'), '10')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Review change' }))
-  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 product' }))
+  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 item' }))
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('changed since you reviewed')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Review again' }))
   expect(within(dialog).getByRole('button', { name: 'Review change' })).toBeInTheDocument()
@@ -729,14 +715,14 @@ test('archiving is called archiving and uses the danger button', async () => {
   const dialog = screen.getByRole('dialog')
   expect(dialog).toHaveTextContent('Past invoices keep them')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Review change' }))
-  expect(await within(dialog).findByRole('button', { name: 'Archive 1 product' })).toHaveClass('danger-button')
+  expect(await within(dialog).findByRole('button', { name: 'Archive 1 item' })).toHaveClass('danger-button')
 })
 
 test('staff can select products for labels but have no way to change them', async () => {
   setup('staff', [RICE])
   renderApp('/products')
   await userEvent.click(await screen.findByLabelText('Select Basmati Rice'))
-  const bar = screen.getByRole('region', { name: 'Selected products' })
+  const bar = screen.getByRole('region', { name: 'Selected items' })
   expect(within(bar).getByRole('button', { name: 'Print labels' })).toBeInTheDocument()
   for (const name of ['Change category', 'Set reorder level', 'Change prices', 'Archive']) expect(within(bar).queryByRole('button', { name })).not.toBeInTheDocument()
 })
@@ -746,8 +732,8 @@ test('labels for every matching product ask the server for the filter, not just 
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ measureText: () => ({ width: 10 }) } as unknown as CanvasRenderingContext2D)
   const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES, ok('POST', '/v1/shops/s1/products/label-data', [{ uuid: 'p1', name: 'Basmati Rice', product_code: 'R1', barcode: '8901', selling_price: '25.5' }])])
   renderApp('/products')
-  await userEvent.click(await screen.findByLabelText('Select all products on this page'))
-  await userEvent.click(screen.getByRole('button', { name: 'Select all 30 matching products' }))
+  await userEvent.click(await screen.findByLabelText('Select all items on this page'))
+  await userEvent.click(screen.getByRole('button', { name: 'Select all 30 matching items' }))
   await userEvent.click(screen.getAllByRole('button', { name: /Print labels/ })[0]!)
   await screen.findByLabelText('Label preview')
   const sent = calls.find(c => c.path.endsWith('/label-data'))
@@ -766,14 +752,14 @@ test('a product added without a code is shown its generated code, with the label
     ok('GET', '/v1/shops/s1/products/p7', { product: TEA, movements: [] }),
     ok('POST', '/v1/shops/s1/products/label-data', [{ uuid: 'p7', name: 'Tea', product_code: 'ST-000007', barcode: null, selling_price: '12' }])])
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
   const form = await screen.findByRole('dialog', { hidden: true })
-  expect(within(form).getByText(/Leave the code and barcode empty and Storely gives this product a code of its own/)).toBeInTheDocument()
-  await userEvent.type(within(form).getByLabelText('Product name'), 'Tea')
-  await userEvent.type(within(form).getByLabelText('Selling price (₹)'), '12')
-  await userEvent.click(within(form).getByRole('button', { name: 'Add product' }))
+  expect(within(form).getByText(/Left empty, Storely gives the item a short code of its own/)).toBeInTheDocument()
+  await userEvent.type(within(form).getByLabelText('Item name'), 'Tea')
+  await userEvent.type(within(form).getByLabelText('Sales price (₹)'), '12')
+  await userEvent.click(within(form).getByRole('button', { name: 'Save' }))
   const panel = await screen.findByRole('complementary', { name: 'Product details' })
-  const banner = await within(panel).findByText(/Product added\./)
+  const banner = await within(panel).findByText(/Item added\./)
   expect(banner.closest('[role]') ?? banner.parentElement).toHaveTextContent('ST-000007')
   await userEvent.click(within(panel).getAllByRole('button', { name: 'Print label' })[0]!)
   await screen.findByLabelText('Label preview')
@@ -807,7 +793,7 @@ test('products without a code can be listed and given one, reviewed first', asyn
   await userEvent.click(within(dialog).getByRole('button', { name: 'Review change' }))
   expect(await within(dialog).findByText('ST-000001')).toBeInTheDocument()
   expect(within(dialog).getByText(/not retail barcodes/)).toBeInTheDocument()
-  expect(within(dialog).getByRole('button', { name: 'Give codes to 1 product' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Give codes to 1 item' })).toBeInTheDocument()
   expect(calls.find(c => c.path.endsWith('/products/bulk'))?.body).toEqual({ scope: { ids: ['p1'] }, action: { type: 'assign_codes' }, dry_run: true })
 })
 
@@ -982,7 +968,7 @@ test('after a bulk price change, new labels are offered for the same selection',
   // The offer comes only once the prices have actually changed, not at the review.
   await within(dialog).findByRole('group', { name: 'Summary' })
   expect(within(dialog).queryByText(/Labels printed earlier/)).not.toBeInTheDocument()
-  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 product' }))
+  await userEvent.click(await within(dialog).findByRole('button', { name: 'Change prices of 1 item' }))
   expect(await within(dialog).findByText(/Labels printed earlier still show the old prices/)).toBeInTheDocument()
   await userEvent.click(within(dialog).getByRole('button', { name: 'Print new labels' }))
   await screen.findByLabelText('Label preview')
@@ -1017,7 +1003,7 @@ test('a file with problem rows imports nothing until it is fixed or skipping the
   expect(within(dialog).getByText(/Nothing is imported while any row has a problem/)).toBeInTheDocument()
   await userEvent.click(within(dialog).getByLabelText(/Import the 2 good rows and skip the 2 with problems/))
   expect(within(dialog).getByText(/send only the corrected rows/)).toBeInTheDocument()
-  await userEvent.click(await within(dialog).findByRole('button', { name: 'Import 2 products and skip 2 rows' }))
+  await userEvent.click(await within(dialog).findByRole('button', { name: 'Import 2 items and skip 2 rows' }))
   await within(dialog).findByText(/Imported:/)
   const real = sent.find(p => p.includes('dry_run=false'))!
   expect(real).toContain('stop_on_errors=false')
@@ -1027,7 +1013,7 @@ test('a file with problem rows imports nothing until it is fixed or skipping the
 test('without that choice the server is asked to stop on any problem, so nothing partial can slip through', async () => {
   const refuse = () => new Response(JSON.stringify({ error: { code: 'problem_rows', message: '2 rows in the file have problems, so nothing was imported. Fix them and import again.' } }), { status: 422 })
   const { dialog, sent } = await importReply({ ...REPORT, skipped: 0, errors: [] }, refuse)
-  await userEvent.click(await within(dialog).findByRole('button', { name: 'Import 2 products' }))
+  await userEvent.click(await within(dialog).findByRole('button', { name: 'Import 2 items' }))
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('nothing was imported')
   expect(sent.find(p => p.includes('dry_run=false'))).toContain('stop_on_errors=true')
 })
@@ -1069,7 +1055,7 @@ test('inline conflict keeps its opened version until explicit latest review and 
   await waitFor(() => expect(fieldNamed('Name of Updated Rice')).toHaveValue('Basmati Rice'))
   expect(patches(calls)[0]?.body).toMatchObject({ reorder_level: '20', expected_updated_at: RICE.updated_at })
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  await userEvent.click(screen.getByRole('button', { name: 'Review latest product' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Review latest item' }))
   await screen.findByRole('region', { name: 'Latest product review' })
   expect(reorder).toHaveValue('20')
   await userEvent.click(screen.getByRole('button', { name: 'Keep my edits with latest product' }))
@@ -1108,40 +1094,38 @@ test('full product edit preserves typed values and explicitly rebases untouched 
   const original = { ...RICE, ...COST }
   const latest = { ...original, name: 'Remote Rice', selling_price: '40', purchase_price: '22', updated_at: '2026-11-19T00:00:00Z' }
   let remoteChanged = false
-  const shown = { price_mode: 'fixed', selling_price: '25.50', pre_gst_selling_price: '25.50', output_gst_amount: '0', purchase_price: '18', purchase_gst_amount: '0', overhead_cost: '1', total_cost: '19', cost_known: true, profit_margin_percent: '0', profit_amount: '6.5', gst_percent: '0', gst_source: 'product', category_name: 'Grains', gst_registered: false }
-  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([original])), ok('GET', '/v1/shops/s1/products/p1', () => ({ product: remoteChanged ? latest : original, movements: [] })), ok('POST', '/v1/shops/s1/products/price-preview', shown), ok('PATCH', '/v1/shops/s1/products/p1', () => { remoteChanged = true; return { error: { code: 'changed_elsewhere', message: 'Changed elsewhere' } } }, 409)])
+  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([original])), ok('GET', '/v1/shops/s1/products/p1', () => ({ product: remoteChanged ? latest : original, movements: [] })), ok('PATCH', '/v1/shops/s1/products/p1', () => { remoteChanged = true; return { error: { code: 'changed_elsewhere', message: 'Changed elsewhere' } } }, 409)])
   renderApp('/products/p1')
   await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
-  const dialog = screen.getByRole('dialog', { name: 'Edit product' })
-  const name = within(dialog).getByLabelText('Product name')
+  const dialog = screen.getByRole('dialog', { name: 'Edit item' })
+  const name = within(dialog).getByLabelText('Item name')
   await userEvent.clear(name)
   await userEvent.type(name, 'My Rice')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   expect(await within(dialog).findByText('Changed elsewhere')).toBeInTheDocument()
   expect(name).toHaveValue('My Rice')
-  expect(within(dialog).getByRole('button', { name: 'Save changes' })).toBeDisabled()
+  expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled()
   expect(patches(calls)[0]?.body).toMatchObject({ name: 'My Rice', expected_updated_at: original.updated_at })
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Review latest product' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Review latest item' }))
   await within(dialog).findByRole('region', { name: 'Latest product review' })
   await userEvent.click(within(dialog).getByRole('button', { name: 'Keep my edits with latest product' }))
   expect(name).toHaveValue('My Rice')
-  expect(within(dialog).getByLabelText('Selling price (₹)')).toHaveValue('40')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+  expect(within(dialog).getByLabelText('Sales price (₹)')).toHaveValue('40')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(patches(calls)).toHaveLength(2))
   expect(patches(calls)[1]?.body).toMatchObject({ name: 'My Rice', selling_price: '40', purchase_price: '22', expected_updated_at: latest.updated_at })
 })
 
 test('full product edit refuses a missing capability route and retains the typed name', async () => {
   const original = { ...RICE, ...COST }
-  const shown = { price_mode: 'fixed', selling_price: '25.50', pre_gst_selling_price: '25.50', output_gst_amount: '0', purchase_price: '18', purchase_gst_amount: '0', overhead_cost: '1', total_cost: '19', cost_known: true, profit_margin_percent: '0', profit_amount: '6.5', gst_percent: '0', gst_source: 'product', category_name: 'Grains', gst_registered: false }
-  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { error: { code: 'http_404', message: 'Not Found' } }, 404), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([original])), ok('GET', '/v1/shops/s1/products/p1', { product: original, movements: [] }), ok('POST', '/v1/shops/s1/products/price-preview', shown)])
+  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { error: { code: 'http_404', message: 'Not Found' } }, 404), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([original])), ok('GET', '/v1/shops/s1/products/p1', { product: original, movements: [] })])
   renderApp('/products/p1')
   await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
-  const dialog = screen.getByRole('dialog', { name: 'Edit product' })
-  const name = within(dialog).getByLabelText('Product name')
+  const dialog = screen.getByRole('dialog', { name: 'Edit item' })
+  const name = within(dialog).getByLabelText('Item name')
   await userEvent.clear(name)
   await userEvent.type(name, 'My Rice')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('cannot confirm safe product editing')
   expect(name).toHaveValue('My Rice')
   expect(patches(calls)).toHaveLength(0)

@@ -1,12 +1,23 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import './workspace.css'
+import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass'
 
-export function Button({ variant = 'secondary', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' }) {
-  return <button {...props} type={type} className={`ui-button ${variant === 'secondary' ? '' : variant === 'danger' ? 'danger-button' : 'primary'} ${className}`} />
+/**
+ * The one button. `primary` is dark ink; `accent` (gold) is reserved for the single main call to action
+ * on a screen, such as starting a bill.
+ */
+export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <button {...props} type={type} className={buttonClass(variant, size, className)} />
 }
 
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
-  return <header className="page-head"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{actions && <div className="actions ui-page-actions">{actions}</div>}</header>
+export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent'
+
+/** The one status label: 20px, square-ish, subtle background with semantic text. */
+export function Badge({ tone = 'neutral', className = '', children }: { tone?: BadgeTone; className?: string; children: ReactNode }) {
+  return <span className={['badge', tone === 'neutral' ? '' : `badge-${tone}`, className].filter(Boolean).join(' ')}>{children}</span>
+}
+
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+  return <header className="page-head"><div><h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{actions && <div className="actions ui-page-actions">{actions}</div>}</header>
 }
 
 export function Toolbar({ label, children, className = '', onChange }: { label: string; children: ReactNode; className?: string; onChange?: () => void }) {
@@ -30,7 +41,7 @@ export function ActionMenu({ label = 'More actions', children }: { label?: strin
   return <details className="ui-action-menu" ref={ref} onKeyDown={e => {
     if (e.key === 'Escape') { e.preventDefault(); ref.current?.removeAttribute('open'); ref.current?.querySelector('summary')?.focus() }
   }}>
-    <summary>{label} <span aria-hidden="true">⌄</span></summary>
+    <summary>{label}<svg className="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
     <div className="ui-action-menu-panel" onClick={e => {
       const button = (e.target as HTMLElement).closest('button')
       if (button && !button.disabled) { ref.current?.removeAttribute('open'); ref.current?.querySelector('summary')?.focus() }

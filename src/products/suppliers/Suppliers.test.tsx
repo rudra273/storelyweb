@@ -7,7 +7,7 @@ import { installInvoiceLocks } from '../../billing/checkout/invoiceLocksTestSupp
 
 beforeEach(() => installInvoiceLocks())
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
-const supplier = { uuid: 'vendor1', name: 'Asha Wholesale', phone: '12345', email: null, gstin: null, address: null, notes: null, balance_due: '100.00', overdue_due: '60.00' }
+const supplier = { uuid: 'vendor1', name: 'Asha Wholesale', phone: '9876543210', email: null, gstin: null, pan: null, address: null, shipping_address: null, notes: null, category: null, custom_fields: {}, credit_period_days: null, credit_limit: null, opening_balance: '0.00', balance_due: '100.00', overdue_due: '60.00', balance: '-100.00' }
 const STATEMENT = {
   balance_due: '100.00', overdue: '60.00', purchased_total: '250.00', paid_total: '150.00', unrecorded_purchases: 1,
   purchases: [
@@ -32,6 +32,7 @@ function setup(role = 'owner', failure = false, paymentFailure = false) {
     ok('GET', /\/products\?/, { items: [], total: 0, next_cursor: null }),
     ok('GET', '/v1/shops/s1/categories', []), ok('GET', '/v1/shops/s1/units', []),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('POST', '/v1/shops/s1/suppliers', failure ? { error: { code: 'duplicate', message: 'Supplier already exists.' } } : supplier, failure ? 409 : 201),
     ok('PATCH', '/v1/shops/s1/suppliers/vendor1', supplier),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT),
@@ -42,79 +43,55 @@ function setup(role = 'owner', failure = false, paymentFailure = false) {
   ])
 }
 
-test('create supplier inline retains product draft and selects saved supplier', async () => {
-  const calls = setup()
+test('the item form has no preferred supplier or MRP, as on the phone', async () => {
+  setup()
   renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
-  await userEvent.type(screen.getByLabelText('Product name'), 'Tea')
-  await userEvent.type(screen.getByLabelText('Selling price (₹)'), '20')
-  await userEvent.click(screen.getByRole('button', { name: '+ New supplier' }))
-  await userEvent.type(screen.getByLabelText('Supplier name'), '  Asha Wholesale  ')
-  await userEvent.click(screen.getByRole('button', { name: 'Add supplier' }))
-  await waitFor(() => expect(screen.queryByLabelText('Supplier name')).not.toBeInTheDocument())
-  expect(screen.getByLabelText('Product name')).toHaveValue('Tea')
-  expect(screen.getByLabelText('Preferred supplier (optional)')).toHaveValue('vendor1')
-  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add product' }))
-  await waitFor(() => expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/products'))?.body).toMatchObject({ name: 'Tea', supplier_uuid: 'vendor1', selling_price: '20' }))
-  expect(calls.filter(c => c.method === 'POST' && c.path.endsWith('/suppliers'))).toHaveLength(1)
+  await userEvent.click(await screen.findByRole('button', { name: 'Add item' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Create new item' }))
+  expect(dialog.queryByLabelText('Preferred supplier')).not.toBeInTheDocument()
+  expect(dialog.queryByLabelText(/MRP/)).not.toBeInTheDocument()
 })
 
-test('supplier directory searches and saves profile edits', async () => {
+test('a supplier party is edited with the party form and only owners and admins see Edit', async () => {
   const calls = setup()
-  renderApp('/suppliers')
-  await userEvent.click(await screen.findByRole('button', { name: 'Edit Asha Wholesale' }))
-  await userEvent.clear(screen.getByLabelText('Phone'))
-  await userEvent.type(screen.getByLabelText('Phone'), '99999')
-  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-  await waitFor(() => expect(calls.find(c => c.method === 'PATCH')?.body).toMatchObject({ phone: '99999' }))
-  await userEvent.type(screen.getByLabelText('Search suppliers'), 'missing')
-  expect(screen.getByText('No suppliers match')).toBeInTheDocument()
-})
-
-test('supplier save failure retains entered name and product draft', async () => {
-  setup('owner', true)
-  renderApp('/products')
-  await userEvent.click(await screen.findByRole('button', { name: 'Add product' }))
-  await userEvent.type(screen.getByLabelText('Product name'), 'Tea')
-  await userEvent.click(screen.getByRole('button', { name: '+ New supplier' }))
-  await userEvent.type(screen.getByLabelText('Supplier name'), 'Asha')
-  await userEvent.click(screen.getByRole('button', { name: 'Add supplier' }))
-  expect(await screen.findByText('Supplier already exists.')).toBeInTheDocument()
-  expect(screen.getByLabelText('Supplier name')).toHaveValue('Asha')
-  await userEvent.click(within(screen.getByRole('dialog', { name: 'Add supplier' })).getByRole('button', { name: 'Cancel' }))
-  expect(screen.getByLabelText('Product name')).toHaveValue('Tea')
+  renderApp('/parties/supplier/vendor1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Edit party' }))
+  expect(dialog.getByLabelText('Supplier')).toBeChecked()
+  expect(dialog.getByLabelText('Customer')).toBeDisabled()
+  await userEvent.clear(dialog.getByLabelText('Mobile number'))
+  await userEvent.type(dialog.getByLabelText('Mobile number'), '9999988888')
+  await userEvent.click(dialog.getByRole('button', { name: 'Save party' }))
+  await waitFor(() => expect(calls.find(c => c.method === 'PATCH')?.body).toMatchObject({ name: 'Asha Wholesale', phone: '9999988888', opening_balance: '0.00' }))
 })
 
 test('staff cannot manage suppliers and do not request supplier data', async () => {
   const calls = setup('staff')
   renderApp('/products')
-  await screen.findByText('Ask the owner to add products.')
+  await screen.findByText('Ask the owner to add items.')
   expect(screen.queryByRole('link', { name: 'Suppliers' })).not.toBeInTheDocument()
   expect(calls.some(c => c.path.endsWith('/suppliers'))).toBe(false)
 })
 
-async function openAccount() {
-  await userEvent.click(await screen.findByRole('link', { name: 'Account of Asha Wholesale' }))
-  await screen.findByRole('heading', { name: 'Asha Wholesale' })
-}
-
-test('the directory shows what is owed and overdue, and each supplier opens its own account', async () => {
+test('Parties lists suppliers with what is to pay, and each opens its own account', async () => {
   setup(); renderApp('/suppliers')
-  const owe = (await screen.findByText('You owe suppliers')).closest('.kpi') as HTMLElement
-  expect(within(owe).getByText('₹100.00')).toBeInTheDocument()
+  const pay = (await screen.findByText('To pay', { selector: '.kpi-label' })).closest('.kpi') as HTMLElement
+  expect(within(pay).getByText('₹100.00')).toBeInTheDocument()
   const row = (await screen.findByRole('link', { name: 'Asha Wholesale' })).closest('tr') as HTMLElement
-  expect(within(row).getByText('₹60.00')).toBeInTheDocument()
   expect(within(row).getByText('₹100.00')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Asha Wholesale' })).toHaveAttribute('href', '/suppliers/vendor1')
-  await openAccount()
-  expect(screen.getByRole('link', { name: '← Suppliers' })).toHaveAttribute('href', '/suppliers')
+  expect(within(row).getByText('Supplier')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Asha Wholesale' })).toHaveAttribute('href', '/parties/supplier/vendor1')
+  await userEvent.click(screen.getByRole('link', { name: 'Asha Wholesale' }))
+  await screen.findByRole('heading', { name: 'Asha Wholesale' })
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Parties' })).toHaveAttribute('href', '/parties')
 })
 
 test('the account lists purchases, where each payment went, and a statement that ends at the balance owed', async () => {
   setup(); renderApp('/suppliers/vendor1')
   await screen.findByRole('heading', { name: 'Asha Wholesale' })
   const kpi = (label: string) => within(screen.getByText(label, { selector: '.kpi-label' }).closest('.kpi') as HTMLElement)
-  expect(await kpi('You owe').findByText('₹100.00')).toBeInTheDocument()
+  expect(await kpi('You owe on purchases').findByText('₹100.00')).toBeInTheDocument()
+  expect(kpi('To pay').getByText('₹100.00')).toBeInTheDocument()
   expect(kpi('Overdue').getByText('₹60.00')).toBeInTheDocument()
   expect(kpi('Purchased').getByText('₹250.00')).toBeInTheDocument()
   expect(kpi('Paid').getByText('₹150.00')).toBeInTheDocument()
@@ -146,7 +123,7 @@ test('the statement downloads as a CSV built from the server figures', async () 
 test('a payment from the account posts a decimal amount with a stable request key', async () => {
   const calls = setup()
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   expect(screen.getByText(/settles the oldest purchases first/)).toBeInTheDocument()
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '25.50')
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Record payment' }))
@@ -171,7 +148,7 @@ test('Pay on one purchase settles only that purchase, and Pay all fills what is 
 test('uncertain supplier payment retries the saved payload', async () => {
   const calls = setup('owner', false, true)
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '25.50')
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Record payment' }))
   await screen.findByText('Response interrupted.')
@@ -186,11 +163,12 @@ test('a definite refusal frees the payment form so it can be corrected', async (
   fakeApi([
     ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT),
     ok('POST', '/v1/shops/s1/suppliers/vendor1/payments', { error: { code: 'bad_payment', message: 'Payment cannot exceed the supplier balance' } }, 422),
   ])
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '999')
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Record payment' }))
   expect(await screen.findByText(/cannot exceed the supplier balance/)).toBeInTheDocument()
@@ -208,6 +186,7 @@ test('Record purchase on a supplier account opens the workspace with that suppli
     ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', /\/products\?/, { items: [], total: 0, next_cursor: null }),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT),
   ])
   renderApp('/suppliers/vendor1')
@@ -220,8 +199,9 @@ test('Record purchase on a supplier account opens the workspace with that suppli
 test('supplier filters live in the address, so a shared or revisited link keeps them', async () => {
   setup()
   renderApp('/suppliers?q=missing')
-  expect(await screen.findByText('No suppliers match')).toBeInTheDocument()
-  expect(screen.getByLabelText('Search suppliers')).toHaveValue('missing')
+  expect(await screen.findByText('No parties found')).toBeInTheDocument()
+  expect(screen.getByLabelText('Search')).toHaveValue('missing')
+  expect(screen.getByRole('button', { name: 'Suppliers' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('staff are kept out of suppliers and purchase invoices', async () => {
@@ -249,6 +229,7 @@ test('reversed purchases and payments stay listed, flagged, and the statement sh
   fakeApi([
     ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', REVERSAL),
   ])
   renderApp('/suppliers/vendor1')
@@ -267,6 +248,7 @@ test('reversing a payment says where it had been applied and sends the reason', 
   const calls = fakeApi([
     ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT),
     ok('POST', '/v1/shops/s1/suppliers/vendor1/payments/pay1/reverse', { uuid: 'pay1' }),
   ])
@@ -283,7 +265,7 @@ test('reversing a payment says where it had been applied and sends the reason', 
 test('supplier payment storage failure blocks the financial POST', async () => {
   const calls = setup()
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '25.50')
   const original = Storage.prototype.setItem
   const storage = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
@@ -309,7 +291,7 @@ test('lost acknowledgement reload restores the exact selected purchase even from
   first.unmount()
   const calls = setup()
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   expect(screen.getByLabelText('Amount (₹)')).toBeDisabled()
   expect(screen.getByLabelText('Amount (₹)')).toHaveValue('25.50')
   expect(screen.getByRole('link', { name: 'Review its original purchase' })).toHaveAttribute('href', '/purchases/r2')
@@ -323,7 +305,7 @@ for (const [status, code] of [[403, 'premium_required'], [409, 'request_conflict
     localStorage.setItem('storely.supplier-payment:u1:s1:vendor1:r2', JSON.stringify(body))
     const calls = fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]), ok('GET', '/v1/shops/s1/suppliers', [supplier]), ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT), ok('POST', '/v1/shops/s1/suppliers/vendor1/payments', { error: { code, message: 'Refused' } }, status)])
     renderApp('/suppliers/vendor1')
-    await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
     await userEvent.click(screen.getByRole('button', { name: 'Retry payment' }))
     await waitFor(() => expect(calls.filter(call => call.method === 'POST' && call.path.endsWith('/payments'))).toHaveLength(1))
     expect(screen.getByLabelText('Amount (₹)')).toBeDisabled()
@@ -336,7 +318,7 @@ test('a queued supplier payment does not send or repopulate storage after its ow
   const locks = installInvoiceLocks()
   const calls = setup()
   const view = renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '25.50')
   let release!: () => void
   let entered!: () => void
@@ -358,13 +340,14 @@ for (const method of ['bank', 'bank_transfer']) {
       ...SIGNED_IN,
       ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
       ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
       ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', { ...STATEMENT, payments: STATEMENT.payments.map(p => ({ ...p, payment_method: method })), ledger: STATEMENT.ledger.map(e => e.kind === 'payment' ? { ...e, method } : e) }),
       ok('POST', '/v1/shops/s1/suppliers/vendor1/payments', { uuid: 'payment1' }, 201),
     ])
     renderApp('/suppliers/vendor1')
     await screen.findByRole('heading', { name: supplier.name })
     expect((await screen.findAllByText(/Bank transfer/)).length).toBeGreaterThan(0)
-    await userEvent.click(screen.getByRole('button', { name: 'Record payment' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Pay supplier' }))
     await userEvent.type(screen.getByLabelText('Amount (₹)'), '25.50')
     await userEvent.selectOptions(screen.getByLabelText('Payment method'), 'bank_transfer')
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Record payment' }))
@@ -395,6 +378,7 @@ test('supplier statement renders purchase_return debit note entries linked to th
     ...SIGNED_IN,
     ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', '/v1/shops/s1/suppliers', [supplier]),
+    ok('GET', /^\/v1\/shops\/s1\/customers\/accounts\?/, { items: [], has_more: false, owing_customers: 0, total_due: '0.00', unassigned_due: '0.00', unassigned_bills: 0 }),
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', withReturn),
   ])
   renderApp('/suppliers/vendor1')
@@ -408,7 +392,7 @@ test('supplier statement renders purchase_return debit note entries linked to th
 test('supplier payment sends optional notes in payload', async () => {
   const calls = setup()
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Record payment' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pay supplier' }))
   await userEvent.type(screen.getByLabelText('Amount (₹)'), '25')
   await userEvent.type(screen.getByLabelText('Notes (optional)'), 'Paid in shop counter')
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Record payment' }))

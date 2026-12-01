@@ -12,15 +12,15 @@ export const ACTION = {
 } as const
 
 export const SALES = {
-  newInvoice: 'New invoice',
-  createInvoice: 'Create invoice',
-  invoices: 'Invoices',
+  newBill: 'New bill',
+  createBill: 'Create bill',
+  bills: 'Bills',
 } as const
 
 /** Payment states, the same in filters, badges, lists and detail. */
 export const PAYMENT_STATUS: Record<string, string> = {
   paid: 'Paid',
-  partial: 'Partially paid',
+  partial: 'Partial',
   unpaid: 'Unpaid',
   not_recorded: 'Not recorded',
   refunded: 'Refunded',

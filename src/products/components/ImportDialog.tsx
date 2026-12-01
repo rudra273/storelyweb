@@ -98,7 +98,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       )}
       {/* A repeat that the review already warned about is not said twice. */}
       {error && !(duplicate && report?.possible_duplicate) && <Alert>{error}</Alert>}
-      {busy && <p role="status">{report ? 'Importing products…' : 'Checking the file…'}</p>}
+      {busy && <p role="status">{report ? 'Importing items…' : 'Checking the file…'}</p>}
       {report && (
         <div>
           <Alert kind="info">
@@ -131,7 +131,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           )}
           <div className="actions">
             <button className="primary" disabled={busy || importable === 0 || blocked} onClick={confirm}>
-              {busy ? 'Importing…' : duplicate ? 'Import again anyway' : blocked ? 'Fix the problems first' : `Import ${importable} product${importable === 1 ? '' : 's'}${problems ? ` and skip ${problems} row${problems === 1 ? '' : 's'}` : ''}`}
+              {busy ? 'Importing…' : duplicate ? 'Import again anyway' : blocked ? 'Fix the problems first' : `Import ${importable} item${importable === 1 ? '' : 's'}${problems ? ` and skip ${problems} row${problems === 1 ? '' : 's'}` : ''}`}
             </button>
             <button disabled={busy} onClick={onClose}>Cancel</button>
           </div>

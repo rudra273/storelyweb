@@ -20,7 +20,7 @@ import { useBillingMutation, type BillDetail, type CreditInput, type PaymentInpu
 type ReturnPreview = components['schemas']['ReturnPreview']
 export type BillActionKind = 'payment' | 'cancel' | 'return'
 
-/** Record payment, Return items and Void invoice: one dialog shell, each with its own review. */
+/** Record payment, Return items and Void bill: one dialog shell, each with its own review. */
 export function BillAction({ action, detail, close }: { action: BillActionKind; detail: BillDetail; close: () => void }) {
   const navigate = useNavigate()
   const [amount, setAmount] = useState(detail.bill.balance_due)
@@ -30,7 +30,7 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
   const [reasonError, setReasonError] = useState('')
   const [settlement, setSettlement] = useState<CreditInput['settlement']>('refund')
   const [quantities, setQuantities] = useState<Record<string, string>>({})
-  type Attempt = { body: PaymentInput | CreditInput | { reason: string }; key?: string }
+  type Attempt = { body: PaymentInput | CreditInput | { reason: string | null }; key?: string }
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const sending = useRef(false)
   const toast = useToast()
@@ -65,9 +65,8 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (sending.current || uncertainCancel || (action === 'return' && !attempt && !(Object.keys(picked).length > 0 && reviewCurrent && review.data.can_return))) return
-    if ((action === 'cancel' || action === 'return') && reason.trim().length < 3) { setReasonError(action === 'cancel' ? 'Say why this is being voided, so the record explains it later.' : 'Say why the items are coming back.'); return }
     setReasonError('')
-    const body = action === 'payment' ? { amount, method, reference: method === 'cash' ? null : reference.trim() || null, notes: reason || null } : action === 'cancel' ? { reason: reason.trim() } : { quantities: picked, settlement, refund_method: method, reason: reason.trim() || null }
+    const body = action === 'payment' ? { amount, method, reference: method === 'cash' ? null : reference.trim() || null, notes: reason || null } : action === 'cancel' ? { reason: reason.trim() || null } : { quantities: picked, settlement, refund_method: method, reason: reason.trim() || null }
     const next = attempt ?? { body, key: action === 'cancel' ? undefined : crypto.randomUUID() }
     if (action !== 'cancel') setAttempt(next)
     sending.current = true
@@ -84,11 +83,11 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
   const title = action === 'payment' ? 'Record payment' : action === 'cancel' ? `Void ${kind}` : 'Return items'
   return <Modal title={title} canClose={!mutation.isPending && !attempt} onClose={() => { if (!mutation.isPending && !attempt) leave() }}><form onSubmit={submit}><fieldset disabled={mutation.isPending || !!attempt}>
     {action === 'cancel' && <VoidImpact detail={detail} />}
-    {action === 'payment' && <Field label="Amount (₹)" type="number" min="0.01" max={detail.bill.balance_due} step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} />}
+    {action === 'payment' && <Field label="Amount received (₹)" type="number" min="0.01" max={detail.bill.balance_due} step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} />}
     {action === 'return' && <>
       <p>Enter how many of each item are coming back. Returns are credited at the price originally charged.</p>
       {detail.items.map(i => { const row = review.data?.lines.find(l => l.item_uuid === i.uuid); return <Field key={i.uuid} label={`Return ${i.product_name}`} type="text" inputMode="decimal" error={quantityErrors[i.uuid]} value={quantities[i.uuid] ?? ''} hint={row ? `Sold ${formatQty(row.sold)} · returned before ${formatQty(row.already_returned)} · can return ${formatQty(row.remaining)}` : undefined} onChange={e => setQuantities({ ...quantities, [i.uuid]: e.target.value })} /> })}
-      <label>Settlement<select value={settlement} onChange={e => setSettlement(e.target.value as typeof settlement)}><option value="refund">Refund customer</option><option value="adjust">Reduce invoice due</option></select></label>
+      <label>Settlement<select value={settlement} onChange={e => setSettlement(e.target.value as typeof settlement)}><option value="refund">Refund customer</option><option value="adjust">Reduce bill due</option></select></label>
       {review.error && <Alert>{describeError(review.error)}</Alert>}
       {quantitiesWithinRemaining && Object.keys(picked).length > 0 && !review.error && <section aria-label="Return summary" aria-live="polite">
         {!reviewCurrent ? <Loading label="Calculating the credit…" /> : <dl className="bill-totals">
@@ -96,32 +95,32 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
           <div className="row grand-total"><dt>Credit note total</dt><dd>{formatMoney(review.data.credit_total)}</dd></div>
           {settlement === 'refund'
             ? <div className="row"><dt>Refund to customer</dt><dd>{formatMoney(review.data.refund_to_customer)}</dd></div>
-            : <div className="row"><dt>Invoice due</dt><dd>{formatMoney(review.data.invoice_due)} → {formatMoney(review.data.invoice_due_after)}</dd></div>}
+            : <div className="row"><dt>Bill due</dt><dd>{formatMoney(review.data.invoice_due)} → {formatMoney(review.data.invoice_due_after)}</dd></div>}
         </dl>}
         {reviewCurrent && review.data.lines.some(l => Number(l.returning) > 0 && l.goes_back_to_stock) && <p className="muted">Returned items are added back to stock.</p>}
       </section>}
     </>}
     {action !== 'cancel' && <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{['cash', 'upi', 'card', 'bank', 'online'].map(m => <option key={m} value={m}>{paymentMethod(m)}</option>)}</select></label>}
     {action === 'payment' && <Field label="Reference" maxLength={100} value={reference} onChange={e => setReference(e.target.value)} />}
-    <Field label={action === 'payment' ? 'Notes' : action === 'cancel' ? 'Reason for voiding' : 'Reason for the return'} required={action !== 'payment'} maxLength={200} value={reason} error={reasonError || undefined} onChange={e => { setReason(e.target.value); setReasonError('') }} />
+    <Field label={action === 'payment' ? 'Notes' : action === 'cancel' ? 'Reason for voiding' : 'Reason for the return'} hint={action === 'payment' ? undefined : 'Optional'} maxLength={200} value={reason} error={reasonError || undefined} onChange={e => { setReason(e.target.value); setReasonError('') }} />
     </fieldset>{mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Details are locked. Retry to safely confirm the original request.' : 'Check the bill before trying again if the connection was interrupted.'}</Alert>}
     <div className="actions sticky-actions"><button className={action === 'cancel' ? 'danger-button' : 'primary'} disabled={mutation.isPending || uncertainCancel || (action === 'cancel' && detail.credit_notes.length > 0) || (action === 'return' && !attempt && !(Object.keys(picked).length > 0 && reviewCurrent && review.data.can_return))}>{mutation.isPending ? 'Saving…' : attempt ? `Retry ${action === 'payment' ? 'payment' : 'return'}` : title}</button><button type="button" disabled={mutation.isPending || !!attempt} onClick={leave}>{ACTION.cancel}</button></div>
   </form></Modal>
 }
 
-/** What voiding will do, said before it is confirmed. The invoice and its number stay on record. */
+/** What voiding will do, said before it is confirmed. The bill and its number stay on record. */
 function VoidImpact({ detail }: { detail: BillDetail }) {
   const b = detail.bill
   const isNote = b.document_type === 'credit_note'
   const stocked = detail.items.filter(i => i.product_uuid).length
-  if (detail.credit_notes.length) return <Alert>This invoice has {detail.credit_notes.length === 1 ? 'a credit note' : 'credit notes'} ({detail.credit_notes.map(n => n.bill_number).join(', ')}). Void {detail.credit_notes.length === 1 ? 'it' : 'them'} first.</Alert>
+  if (detail.credit_notes.length) return <Alert>This bill has {detail.credit_notes.length === 1 ? 'a credit note' : 'credit notes'} ({detail.credit_notes.map(n => n.bill_number).join(', ')}). Void {detail.credit_notes.length === 1 ? 'it' : 'them'} first.</Alert>
   return <section className="void-impact" aria-label="What voiding does">
-    <p><strong>{b.bill_number}</strong> will stay on record as voided, with your reason. Nothing is deleted.</p>
+    <p><strong>{b.bill_number}</strong> will stay on record as voided. Nothing is deleted.</p>
     <ul>
       {stocked > 0 && <li>{isNote ? `The returned items of ${stocked} ${stocked === 1 ? 'product' : 'products'} leave stock again.` : `Stock for ${stocked} ${stocked === 1 ? 'product' : 'products'} goes back to the shelf.`}</li>}
       {!isNote && Number(b.paid_amount) > 0 && <li>{formatMoney(b.paid_amount)} of recorded payments is taken out of your reports. Storely does not refund money: give it back to the customer yourself.</li>}
       {!isNote && Number(b.balance_due) > 0 && <li>The {formatMoney(b.balance_due)} still due is removed from the customer's account.</li>}
-      {isNote && <li>If this credit was applied to {b.original_bill_number ?? 'the invoice'}, that invoice's balance goes back up.</li>}
+      {isNote && <li>If this credit was applied to {b.original_bill_number ?? 'the bill'}, that invoice's balance goes back up.</li>}
     </ul>
   </section>
 }

@@ -18,9 +18,9 @@ test('owners see server figures for today and links to outstanding work', async 
   })])
   renderApp('/')
   expect(await screen.findByText('₹125.50')).toBeInTheDocument()
-  expect(screen.getByText('1 unpaid invoice · all time')).toBeInTheDocument()
+  expect(screen.getByText('1 unpaid bill · all time')).toBeInTheDocument()
   expect(screen.getByText('2 running low · 1 out of stock')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Review stock →' })).toHaveAttribute('href', '/products?low=1')
+  expect(screen.getByRole('link', { name: 'Review stock' })).toHaveAttribute('href', '/products?low=1')
   const request = calls.find(c => c.path.includes('/reports/kpis'))!
   const params = new URLSearchParams(request.path.split('?')[1])
   expect(params.get('from')).toBe(params.get('to'))
@@ -29,19 +29,19 @@ test('owners see server figures for today and links to outstanding work', async 
 test('staff get daily tools without restricted report or setup requests', async () => {
   const calls = fakeApi([...SIGNED_IN, shop('staff')])
   renderApp('/')
-  expect(await screen.findByText('Everything you need at the counter.')).toBeInTheDocument()
-  for (const link of screen.getAllByRole('link', { name: /New invoice/ })) expect(link).toHaveAttribute('href', '/billing/new')
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Your daily tools' })).toBeInTheDocument())
+  expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  for (const link of screen.getAllByRole('link', { name: /New bill/ })) expect(link).toHaveAttribute('href', '/billing/new')
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Shortcuts' })).toBeInTheDocument())
   expect(calls.some(c => c.path.includes('/reports/') || c.path.includes('/bills?') || c.path.includes('/products?'))).toBe(false)
-  expect(screen.queryByText('Today at a glance')).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Today' })).not.toBeInTheDocument()
 })
 
 test('a fresh shop offers one first-product action and retains secondary setup links', async () => {
   fakeApi([...SIGNED_IN, shop('owner'), ...noInvoices, catalog([])])
   renderApp('/')
   expect(await screen.findByRole('heading', { name: 'Get your shop ready' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Add your first product' })).toHaveAttribute('href', '/products?new=1')
-  expect(screen.queryByRole('link', { name: 'Create your first invoice' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Add your first item' })).toHaveAttribute('href', '/products?new=1')
+  expect(screen.queryByRole('link', { name: 'Create your first bill' })).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Shop identity/ })).toHaveAttribute('href', '/settings?tab=shop')
   expect(screen.getByText(/actual opening stock/)).toBeInTheDocument()
 })
@@ -49,8 +49,8 @@ test('a fresh shop offers one first-product action and retains secondary setup l
 test('catalog products advance guidance to the first invoice rather than completing it', async () => {
   fakeApi([...SIGNED_IN, shop('owner'), ...noInvoices, catalog([{ uuid: 'p1', name: 'Rice' }])])
   renderApp('/')
-  expect(await screen.findByRole('link', { name: 'Create your first invoice' })).toHaveAttribute('href', '/billing/new')
-  expect(screen.queryByRole('link', { name: 'Add your first product' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Create your first bill' })).toHaveAttribute('href', '/billing/new')
+  expect(screen.queryByRole('link', { name: 'Add your first item' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Get your shop ready' })).toBeInTheDocument()
 })
 
@@ -70,18 +70,18 @@ test('credit notes and local draft data do not complete the sales-invoice milest
   localStorage.setItem('storely.draft.bill.u1.s1', JSON.stringify({ held: [{ id: 'draft', data: {} }], data: { attempt: { key: 'pending-invoice', body: {} } } }))
   fakeApi([...SIGNED_IN, shop('owner'), ok('GET', activePath, page([{ uuid: 'credit', document_type: 'credit_note' }])), ok('GET', cancelledPath, page([])), catalog([{ uuid: 'p1', name: 'Rice' }])])
   renderApp('/')
-  expect(await screen.findByRole('link', { name: 'Create your first invoice' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Create your first bill' })).toBeInTheDocument()
 })
 
 test('invoice progress failure offers retry without falsely showing setup completion', async () => {
   const active = ok('GET', activePath, { error: { code: 'unavailable', message: 'Unavailable' } }, 503)
   fakeApi([...SIGNED_IN, shop('owner'), active, ok('GET', cancelledPath, page([])), catalog([])])
   renderApp('/')
-  await screen.findByText(/Could not check your first-invoice progress/)
-  expect(screen.queryByRole('link', { name: 'Add your first product' })).not.toBeInTheDocument()
+  await screen.findByText(/Could not check your first-bill progress/)
+  expect(screen.queryByRole('link', { name: 'Add your first item' })).not.toBeInTheDocument()
   active.body = page([]); active.status = 200
   await userEvent.click(screen.getByRole('button', { name: 'Retry setup progress' }))
-  expect(await screen.findByRole('link', { name: 'Add your first product' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Add your first item' })).toBeInTheDocument()
 })
 
 test('catalog failure keeps a retry action instead of silently dropping first-invoice guidance', async () => {
@@ -91,5 +91,5 @@ test('catalog failure keeps a retry action instead of silently dropping first-in
   await screen.findByText(/Could not check your catalog/)
   products.body = page([{ uuid: 'p1', name: 'Rice' }]); products.status = 200
   await userEvent.click(screen.getByRole('button', { name: 'Retry setup progress' }))
-  expect(await screen.findByRole('link', { name: 'Create your first invoice' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Create your first bill' })).toBeInTheDocument()
 })

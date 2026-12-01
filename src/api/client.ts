@@ -205,5 +205,6 @@ export const api = {
   get: <T>(path: string, options?: { signal?: AbortSignal; timeoutMs?: number }) => request<T>('GET', path, options),
   post: <T>(path: string, body?: unknown, auth = true) => request<T>('POST', path, { body: body ?? {}, auth }),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
+  put: <T>(path: string, body: unknown) => request<T>('PUT', path, { body }),
   delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, { body }),
 }

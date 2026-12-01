@@ -36,7 +36,7 @@ const SETTINGS = {
 }
 
 async function scan(code: string) {
-  await userEvent.type(await screen.findByLabelText('Scan barcode or search products'), `${code}{Enter}`)
+  await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${code}{Enter}`)
 }
 
 test('Send to another device publishes draft handoff, clears cart, and refreshes cloud handoffs', async () => {
@@ -76,8 +76,8 @@ test('Send to another device publishes draft handoff, clears cart, and refreshes
 
   await userEvent.click(screen.getByRole('button', { name: 'Add customer' }))
   await userEvent.type(screen.getByLabelText('Name'), 'Meera')
-  await userEvent.type(screen.getByLabelText('Invoice notes'), 'Pack separately')
-  fireEvent.change(screen.getByLabelText('Invoice date'), { target: { value: '2026-10-15' } })
+  await userEvent.type(screen.getByLabelText('Bill notes'), 'Pack separately')
+  fireEvent.change(screen.getByLabelText('Bill date'), { target: { value: '2026-10-15' } })
 
   await userEvent.click(sendBtn)
 
@@ -104,8 +104,8 @@ test('Send to another device publishes draft handoff, clears cart, and refreshes
     ])
   })
 
-  expect(await screen.findByText('Scan or search to start this invoice')).toBeInTheDocument()
-  expect(screen.getByLabelText('Invoice notes')).toHaveValue('')
+  expect(await screen.findByText('Scan or search to start this bill')).toBeInTheDocument()
+  expect(screen.getByLabelText('Bill notes')).toHaveValue('')
   const handoffsSection = await screen.findByRole('region', { name: 'Cloud handoffs' })
   expect(within(handoffsSection).getByText('Meera')).toBeInTheDocument()
   expect(within(handoffsSection).getByText(/From Web browser/)).toBeInTheDocument()
@@ -195,8 +195,8 @@ test('lists remote cloud handoffs and claims one into NewBill', async () => {
 
   expect(await screen.findByLabelText('Quantity for Rice')).toHaveValue('2')
   expect(screen.getByLabelText('Quantity for Delivery')).toHaveValue('1')
-  expect(screen.getByLabelText('Invoice notes')).toHaveValue('Ring bell')
-  expect(screen.getByLabelText('Invoice date')).toHaveValue('2026-10-15')
+  expect(screen.getByLabelText('Bill notes')).toHaveValue('Ring bell')
+  expect(screen.getByLabelText('Bill date')).toHaveValue('2026-10-15')
   expect(screen.getByLabelText('Discount mode')).toHaveValue('amount')
   expect(screen.getByLabelText('Tax mode')).toHaveValue('exclusive')
   expect(screen.getByLabelText('Round-off')).toHaveValue('up')
@@ -267,7 +267,7 @@ test('discards a cloud handoff and preserves browser-local held invoice label', 
   // Hold a browser-local invoice and confirm its browser-only label stays intact.
   await scan('8901')
   await screen.findByLabelText('Quantity for Rice')
-  await userEvent.click(screen.getByRole('button', { name: 'Hold invoice' }))
-  const heldSection = await screen.findByRole('region', { name: 'Held invoices' })
+  await userEvent.click(screen.getByRole('button', { name: 'Hold bill' }))
+  const heldSection = await screen.findByRole('region', { name: 'Held bills' })
   expect(within(heldSection).getByText(/Saved in this browser for this account and shop\./)).toBeInTheDocument()
 })

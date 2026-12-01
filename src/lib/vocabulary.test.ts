@@ -4,8 +4,8 @@ import { NAV_GROUPS } from '../navigation'
 import { ACTION, PAYMENT_STATUS } from './vocabulary'
 
 test('payment states use one vocabulary everywhere', () => {
-  expect(PAYMENT_STATUS).toMatchObject({ paid: 'Paid', partial: 'Partially paid', unpaid: 'Unpaid' })
-  expect(paymentStatus('partial')).toBe('Partially paid')
+  expect(PAYMENT_STATUS).toMatchObject({ paid: 'Paid', partial: 'Partial', unpaid: 'Unpaid' })
+  expect(paymentStatus('partial')).toBe('Partial')
   expect(paymentStatus('something_new')).toBe('Something new')
 })
 

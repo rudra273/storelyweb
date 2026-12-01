@@ -88,7 +88,7 @@ export function ProfitLossPage() {
           {(p) => (
             <>
               <DownloadBar save={save} />
-              <table className="table statement">
+              <div className="table-wrap"><table className="table statement">
                 <tbody>
                   <tr><td><Link to={`/billing?from=${period.from}&to=${period.to}`}>Sales (without GST)</Link></td><td>{formatMoney(p.sales)}</td></tr>
                   <tr><td>Cost of goods sold</td><td>{formatMoney(p.cost_of_goods)}</td></tr>
@@ -98,7 +98,7 @@ export function ProfitLossPage() {
                   <tr><td><Link to={`/expenses?start=${period.from}&end=${period.to}`}>Total expenses</Link></td><td>{formatMoney(p.expenses)}</td></tr>
                   <tr className="total"><td>Net profit</td><td className={Number(p.net_profit) < 0 ? 'bad' : undefined}>{formatMoney(p.net_profit)}</td></tr>
                 </tbody>
-              </table>
+              </table></div>
               <p className="muted">GST collected in this period, which is not income: {formatMoney(p.gst_collected)}. Sales and cost are after returns.{!p.gst_registered && ' Your shop is not GST-registered, so cost of goods includes the GST paid when buying stock (see Stock value for the rate per product).'}</p>
             </>
           )}

@@ -22,6 +22,8 @@ import { canSharePdfFile, downloadInvoicePdf, shareInvoicePdf } from './invoice/
 import { type Paper } from './invoice/InvoiceDocument'
 import { useBillingMutation, useBillingQuery, type BillDetail } from './queries'
 import { ShareDialog } from './ShareDialog'
+import { PaidStatusDialog, ProfitDialog } from './BillFollowUps'
+import { billReminderLink } from './billReminder'
 
 type BillWithNotes = BillDetail['bill'] & {
   notes?: string | null
@@ -47,7 +49,7 @@ export function BillDetailPage() {
   </>
 }
 
-/** One invoice: its numbers and state on top, the paper on the left, what can be done on the right. */
+/** One bill: its numbers and state on top, the paper on the left, what can be done on the right. */
 function Detail({ detail }: { detail: BillDetail }) {
   const { role, current } = useShop()
   const pdf = useAction()
@@ -57,12 +59,22 @@ function Detail({ detail }: { detail: BillDetail }) {
   const [action, setAction] = useState<BillActionKind | null>(null)
   const [editing, setEditing] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [paidStatus, setPaidStatus] = useState(false)
+  const [showProfit, setShowProfit] = useState(false)
+  const toast = useToast()
   const { settings, paper, saved, setPaper } = useInvoicePaper()
   const b = detail.bill as BillWithNotes
   const status = documentStatus(detail)
   const kind = documentKind(b)
   const isNote = b.document_type === 'credit_note'
   const live = !b.cancelled
+  const isAdmin = can(role, 'billing.cancel')
+  const isPaid = b.payment_status === 'paid'
+  function remind() {
+    const link = billReminderLink(b, settings.data?.shop_name || current?.name || 'our shop', settings.data?.upi_id)
+    if (!link) { toast('This bill has no phone number'); return }
+    window.open(link, '_blank', 'noopener,noreferrer')
+  }
   const created = detail.history.find(h => h.action === 'created')
   // The list filters live in its address; "back" returns to them.
   const back = (location.state as { from?: string } | null)?.from ?? '/billing'
@@ -73,17 +85,16 @@ function Detail({ detail }: { detail: BillDetail }) {
   useEffect(() => {
     if (!wantsPrint || !settings.data || printed.current) return
     printed.current = true
-    // Skip it if the person has already left this invoice.
+    // Skip it if the person has already left this bill.
     setTimeout(() => { if (document.querySelector('.invoice')) window.print() }, 400)
     void navigate(location.pathname, { replace: true, state: location.state })
   }, [wantsPrint, settings.data, navigate, location.pathname, location.state])
 
   return <div className="invoice-page">
     <header className="no-print invoice-bar">
-      <Link className="back-link" to={back}>← {SALES.invoices}</Link>
+      <Link className="back-link" to={back}>{SALES.bills}</Link>
       <div className="invoice-bar-main">
         <div>
-          <p className="eyebrow">{kind.toUpperCase()}</p>
           <h1>{b.bill_number}</h1>
           <p className="muted invoice-sub">{[b.customer_name, when(b.created_at), created?.actor ? `by ${created.actor}` : ''].filter(Boolean).join(' · ')}</p>
         </div>
@@ -94,7 +105,7 @@ function Detail({ detail }: { detail: BillDetail }) {
         {live && <><div><dt>Received</dt><dd>{formatMoney(b.paid_amount)}</dd></div>
         <div className={Number(b.balance_due) > 0 ? 'due' : undefined}><dt>Balance due</dt><dd>{formatMoney(b.balance_due)}</dd></div></>}
       </dl>}
-      {isNote && <dl className="invoice-figures" role="group" aria-label="Amounts"><div><dt>Credit total</dt><dd>{formatMoney(String(Math.abs(Number(b.total_amount))))}</dd></div>{b.original_bill_uuid && <div><dt>Against invoice</dt><dd><Link to={`/billing/${b.original_bill_uuid}`}>{b.original_bill_number}</Link></dd></div>}</dl>}
+      {isNote && <dl className="invoice-figures" role="group" aria-label="Amounts"><div><dt>Credit total</dt><dd>{formatMoney(String(Math.abs(Number(b.total_amount))))}</dd></div>{b.original_bill_uuid && <div><dt>Against bill</dt><dd><Link to={`/billing/${b.original_bill_uuid}`}>{b.original_bill_number}</Link></dd></div>}</dl>}
     </header>
     {b.cancelled && <div className="no-print"><Alert kind="info">Voided: {b.cancel_reason}. The number stays on record and nothing was deleted.</Alert></div>}
 
@@ -112,6 +123,9 @@ function Detail({ detail }: { detail: BillDetail }) {
           <p className="muted rail-note">The PDF is made when you ask and uses the paper chosen below. Nothing is stored.</p>
           {live && <div className="rail-secondary">
             {!isNote && Number(b.balance_due) > 0 && <button type="button" className="primary" onClick={() => setAction('payment')}>Record payment</button>}
+            {!isNote && (!isPaid || isAdmin) && <button type="button" onClick={() => setPaidStatus(true)}>{isPaid ? 'Mark Unpaid' : 'Mark Paid'}</button>}
+            {!isNote && Number(b.balance_due) > 0 && <button type="button" disabled={!b.customer_phone} title={b.customer_phone ? undefined : 'This bill has no phone number'} onClick={remind}>Remind</button>}
+            {!isNote && detail.profit && <button type="button" onClick={() => setShowProfit(true)}>View Profit</button>}
             {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setAction('return')}>Return items</button>}
             {can(role, 'billing.cancel') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
           </div>}
@@ -135,6 +149,8 @@ function Detail({ detail }: { detail: BillDetail }) {
     {action && <BillAction key={action} action={action} detail={detail} close={() => setAction(null)} />}
     {editing && <EditBillDetailsModal detail={detail} close={() => setEditing(false)} />}
     {sharing && <ShareDialog detail={detail} close={() => setSharing(false)} />}
+    {paidStatus && <PaidStatusDialog bill={b} close={() => setPaidStatus(false)} />}
+    {showProfit && detail.profit && <ProfitDialog detail={detail} close={() => setShowProfit(false)} />}
   </div>
 }
 
@@ -184,7 +200,7 @@ function EditBillDetailsModal({ detail, close }: { detail: BillDetail; close: ()
           <Field label="Customer phone" type="tel" inputMode="tel" maxLength={30} value={customerPhone} error={errors.phone} onChange={e => { setCustomerPhone(e.target.value); if (errors.phone) setErrors({ ...errors, phone: undefined }) }} />
           <Field label="Customer GSTIN" maxLength={15} value={customerGstin} error={errors.gstin} onChange={e => { setCustomerGstin(e.target.value.toUpperCase()); if (errors.gstin) setErrors({ ...errors, gstin: undefined }) }} />
           <label className="field-block">Customer address<textarea rows={2} maxLength={500} value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} /></label>
-          <label className="field-block">Notes<textarea rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional invoice notes" /></label>
+          <label className="field-block">Notes<textarea rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional bill notes" /></label>
         </fieldset>
         {mutation.error && <Alert>{describeError(mutation.error)}</Alert>}
         <div className="actions sticky-actions">

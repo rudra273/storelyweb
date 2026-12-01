@@ -5,5 +5,5 @@ import { AppearanceControl } from '../../theme/AppearanceControl'
 /** Account recovery/security remains reachable without a shop or entitlement. */
 export function AccountLayout() {
   const { user, logout } = useAuth()
-  return <div><header className="workspace-header"><Link to="/">Storely workspace</Link><span>{user?.email}</span><AppearanceControl /><Button onClick={() => void logout()}>Sign out</Button></header><main className="content"><Outlet /></main></div>
+  return <div><header className="topbar"><Link className="brand" to="/"><img className="brand-mark" src="/storely-icon.png" alt="" />Storely</Link><div className="topbar-actions"><span>{user?.email}</span><AppearanceControl /><Button size="sm" onClick={() => void logout()}>Sign out</Button></div></header><main className="content"><Outlet /></main></div>
 }

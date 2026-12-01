@@ -39,14 +39,14 @@ export function PurchaseDetailPage() {
   const hasReturnableItems = !!r?.items.some(i => Number(i.returnable_quantity ?? i.quantity) > 0)
   const returns = r?.returns ?? []
   return <div className="purchase-detail">
-    <p className="crumbs"><Link to={back}>← Purchase invoices</Link></p>
+    <p className="crumbs"><Link to={back}>Purchases</Link></p>
     {query.isPending && <Loading label="Loading purchase…" />}
     {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
     {r && <>
-      <PageHeader eyebrow="PURCHASE" title={r.supplier_name ? `Purchase from ${r.supplier_name}` : 'Purchase with no supplier'} description={`Received ${day(r.purchase_date)}${r.invoice_number ? ` · Supplier invoice ${r.invoice_number}` : ''}`} actions={<>
+      <PageHeader title={r.supplier_name ? `Purchase from ${r.supplier_name}` : 'Purchase with no supplier'} description={`Received ${day(r.purchase_date)}${r.invoice_number ? ` · Supplier invoice ${r.invoice_number}` : ''}`} actions={<>
         {!r.reversed_at && r.supplier_uuid && can(role, 'products.edit') && Number(r.balance_due ?? '0') > 0 && <Button variant="primary" onClick={() => setPaying(true)}>Pay supplier</Button>}
         {!r.reversed_at && can(role, 'products.edit') && hasReturnableItems && <Button onClick={() => setReturning(true)}>Return items</Button>}
-        {r.supplier_uuid && <Link className="button secondary" to={`/suppliers/${r.supplier_uuid}`}>Supplier account</Link>}
+        {r.supplier_uuid && <Link className="button secondary" to={`/parties/supplier/${r.supplier_uuid}`}>Supplier account</Link>}
         {!r.reversed_at && can(role, 'products.edit') && <ActionMenu><button type="button" onClick={() => { setReturnsBlocked(false); setReversing(true) }}>Reverse purchase…</button></ActionMenu>}
       </>} />
       {r.reversed_at && <Alert kind="info"><strong>This purchase was reversed on {day(r.reversed_at)}.</strong> Reason: {r.reversal_reason}. Its stock was taken back out and it is not counted in what you owe. {can(role, 'products.edit') && <Link to={`/purchases/new${r.supplier_uuid ? `?supplier=${r.supplier_uuid}` : ''}`}>Record the corrected purchase</Link>}</Alert>}
@@ -120,7 +120,7 @@ export function PurchaseDetailPage() {
         }}
         help={returnsBlocked || returns.length > 0
           ? <p className="muted">Purchases with recorded returns (debit notes) cannot be reversed.</p>
-          : r.payments?.length ? <p className="muted">Payments were made against this purchase. <Link to={`/suppliers/${r.supplier_uuid}`}>Open the supplier account</Link> to reverse them first.</p> : undefined}
+          : r.payments?.length ? <p className="muted">Payments were made against this purchase. <Link to={`/parties/supplier/${r.supplier_uuid}`}>Open the supplier account</Link> to reverse them first.</p> : undefined}
         effects={<>
           <p>The purchase and its history stay on record. Reversing it will:</p>
           <ul>

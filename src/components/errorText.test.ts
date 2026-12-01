@@ -7,8 +7,8 @@ test('validation errors become sentences about the field, never codes', () => {
     { field: 'selling_price', message: 'Input should be greater than or equal to 0' },
     { field: 'name', message: 'String should have at least 1 character' },
   ])
-  expect(describeError(error)).toBe('Selling price cannot be negative. Product name is required.')
-  expect(fieldErrorsOf(error)).toEqual({ selling_price: 'Selling price cannot be negative.', name: 'Product name is required.' })
+  expect(describeError(error)).toBe('Sales price cannot be negative. Product name is required.')
+  expect(fieldErrorsOf(error)).toEqual({ selling_price: 'Sales price cannot be negative.', name: 'Product name is required.' })
 })
 
 test('bare HTTP and server errors get a plain explanation', () => {

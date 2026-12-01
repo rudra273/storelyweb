@@ -355,7 +355,7 @@ function Editor({ saved }: { saved: BillingControlSettings }) {
       setBaseline(result)
       setDone(true)
       client.setQueryData(['invoice-settings', shop, 'invoice-settings'], result)
-      const keys = new Set(['bill-preview', ...(PRICING_SETTING_KEYS.some(key => key in change) ? ['price-preview', 'products', 'product'] : []), ...('low_stock_threshold' in change ? ['products', 'product', 'report'] : [])])
+      const keys = new Set(['bill-preview', ...(PRICING_SETTING_KEYS.some(key => key in change) ? ['products', 'product'] : []), ...('low_stock_threshold' in change ? ['products', 'product', 'report'] : [])])
       await Promise.all([...keys].map(key => client.invalidateQueries({ queryKey: [key, shop] })))
     }
   }
@@ -373,7 +373,7 @@ function Editor({ saved }: { saved: BillingControlSettings }) {
   useDirtyClose(changed, () => undefined)
   const show = (id: TabId) => ({ hidden: tab !== id, role: 'tabpanel' as const, 'aria-labelledby': `tab-${id}` })
   return <div className="settings-page">
-    <PageHeader eyebrow="SHOP SETTINGS" title="Shop and invoice" description="Your shop's details and how invoices look. Saved settings also reach your phones when they sync." />
+    <PageHeader title="Shop and invoice" description="Your shop's details and how invoices look. Saved settings also reach your phones when they sync." />
     <div className="settings-grid">
       <form ref={formRef} className="settings-form" onSubmit={save} noValidate aria-busy={busy}>
         <section aria-label="Find settings">
@@ -423,8 +423,6 @@ function Editor({ saved }: { saved: BillingControlSettings }) {
             </fieldset>
             <div className="form-grid">
               <Field label="Default GST %" inputMode="decimal" value={draft.default_gst_percent ?? '18'} onChange={e => set('default_gst_percent', e.target.value)} error={err('default_gst_percent')} hint="Used when the product and category have no GST rate. Supported rates: 0, 0.25, 3, 5, 12, 18, 28 and 40%." />
-              <Field label="Default profit margin %" inputMode="decimal" value={draft.default_profit_margin_percent ?? '0'} onChange={e => set('default_profit_margin_percent', e.target.value)} error={err('default_profit_margin_percent')} hint="Added to total cost when product and category margins are unset. From 0 to 100%, with up to three decimal places." />
-              <Field label="Default overhead cost (₹)" inputMode="decimal" value={draft.default_overhead_cost ?? '0'} onChange={e => set('default_overhead_cost', e.target.value)} error={err('default_overhead_cost')} hint="Per unit, when product and category overheads are unset. Up to two decimal places." />
             </div>
             <div className="form-grid">
               <div className="field">

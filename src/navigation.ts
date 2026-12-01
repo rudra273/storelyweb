@@ -25,22 +25,21 @@ export interface NavGroup {
   items: Destination[]
 }
 
-export const NEW_INVOICE: Destination = { to: '/billing/new', label: SALES.newInvoice, needs: 'billing.create', icon: 'plus' }
+export const NEW_INVOICE: Destination = { to: '/billing/new', label: SALES.newBill, needs: 'billing.create', icon: 'plus' }
 
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'overview', label: 'Overview', items: [
     { to: '/', label: 'Dashboard', icon: 'home', end: true },
   ] },
   { id: 'sales', label: 'Sales', items: [
-    { to: '/billing', label: 'Invoices', needs: 'billing.create', icon: 'invoice', blurb: 'Create an invoice, record a payment or find a past sale.' },
-    { to: '/customers', label: 'Customers', needs: 'customers.view', icon: 'customers', blurb: 'See who owes you money and collect it.' },
+    { to: '/billing', label: 'Bills', needs: 'billing.create', icon: 'invoice', blurb: 'Create a bill, record a payment or find a past sale.' },
+    { to: '/parties', label: 'Parties', needs: 'customers.view', icon: 'customers', blurb: 'Customers and suppliers, and what is still due.' },
   ] },
   { id: 'inventory', label: 'Inventory', items: [
-    { to: '/products', label: 'Products', needs: 'products.view', icon: 'products', blurb: 'Find products, check stock and keep your catalogue up to date.' },
+    { to: '/products', label: 'Items', needs: 'products.view', icon: 'products', blurb: 'Find items, check stock and keep your catalogue up to date.' },
   ] },
   { id: 'purchases', label: 'Purchases', items: [
-    { to: '/purchases', label: 'Purchase invoices', needs: 'products.edit', icon: 'purchases', blurb: 'Record stock you receive and see what each purchase cost.' },
-    { to: '/suppliers', label: 'Suppliers', needs: 'products.edit', icon: 'suppliers', blurb: 'Who you buy from and what you still owe them.' },
+    { to: '/purchases', label: 'Purchases', needs: 'products.edit', icon: 'purchases', blurb: 'Record stock you receive and see what each purchase cost.' },
   ] },
   { id: 'business', label: 'Business', items: [
     { to: '/expenses', label: 'Expenses', needs: 'expenses.manage', icon: 'expenses', blurb: 'Record rent, salaries and other running costs.' },
@@ -48,7 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/activity', label: 'Activity & audit', needs: 'shop.events', icon: 'activity', blurb: 'Review business changes across bills, stock and settings, plus team security events.' },
   ] },
   { id: 'administration', label: 'Administration', items: [
-    { to: '/settings', label: 'Shop settings', needs: 'shop.settings', icon: 'settings', blurb: 'Shop details, tax and how invoices look.' },
+    { to: '/settings', label: 'Shop settings', needs: 'shop.settings', icon: 'settings', blurb: 'Shop details, tax and how bills look.' },
     { to: '/team', label: 'Team & permissions', needs: 'team.manage', icon: 'team', blurb: 'Invite your team and manage their access.' },
     { to: '/subscription', label: 'Subscription', icon: 'subscription' },
   ] },

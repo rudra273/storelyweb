@@ -12,7 +12,6 @@ import { WorkspaceThemeBinding } from '../../theme/WorkspaceThemeBinding'
 import { AccountMenu } from './AccountMenu'
 import { NavIcon } from './NavIcon'
 
-const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string')
 const isFlag = (v: unknown): v is boolean => typeof v === 'boolean'
 
 export function AppLayout() {
@@ -23,7 +22,6 @@ export function AppLayout() {
   const meta = routeMeta(pathname)
   const groups = visibleGroups(role, active || pending)
   const [compact, setCompact] = usePersisted('storely.sidebar.compact', false, isFlag)
-  const [collapsed, setCollapsed] = usePersisted<string[]>('storely.nav.collapsed', [], isStrings)
   const [open, setOpen] = useState(false)
   // Choosing a destination closes the drawer.
   const [shownAt, setShownAt] = useState(pathname)
@@ -49,7 +47,7 @@ export function AppLayout() {
     <div className="shell" data-compact={compact}><WorkspaceThemeBinding /><a className="skip-link" href="#main-content">Skip to content</a>
       <aside className="sidebar" data-open={open}>
         <div className="sidebar-top">
-          <span className="brand"><img className="brand-mark" src="/storely-icon.png" alt="" /><span className="brand-word"><span>Store<span className="brand-accent">ly</span></span><span className="brand-dot">.</span></span></span>
+          <span className="brand"><img className="brand-mark" src="/storely-icon.png" alt="" /><span className="brand-word">Storely</span></span>
           <button className="compact-toggle" aria-pressed={compact} aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCompact(!compact)} title={compact ? 'Expand sidebar' : 'Collapse sidebar'}>
             <NavIcon name={compact ? 'expand' : 'collapse'} />
           </button>
@@ -59,10 +57,9 @@ export function AppLayout() {
         </div>
         <div className="sidebar-body" id="workspace-navigation" ref={drawer}>
           <div className="shop-context">
-            <div className="shop-context-head"><span className="nav-caption nav-text">WORKSPACE</span>{role && <span className="role-badge nav-text">{role}</span>}</div>
             {shops.length > 1 ? (
               <label className="shop-switch">
-                <span className="nav-text">Shop</span>
+                <span className="sr-only">Shop</span>
                 <select aria-label="Shop" value={current?.shop_id ?? ''} title={currentLabel} onChange={e => switchShop(e.target.value)}>
                   {shops.map(s => <option key={s.shop_id} value={s.shop_id}>{shopLabel(s, shops)}</option>)}
                 </select>
@@ -72,38 +69,35 @@ export function AppLayout() {
             )}
           </div>
           {(active || pending) && can(role, NEW_INVOICE.needs!) && (
-            <Link className="new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label}>
+            <Link className="ui-button accent new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label}>
               <NavIcon name={NEW_INVOICE.icon} /><span className="nav-text">{NEW_INVOICE.label}</span>
             </Link>
           )}
           <nav aria-label="Main" className="main-nav">
-            {groups.map(group => <NavSection key={group.id} group={group} current={meta.group?.id === group.id}
-              collapsed={collapsed.includes(group.id) && meta.group?.id !== group.id}
-              onToggle={() => setCollapsed(collapsed.includes(group.id) ? collapsed.filter(id => id !== group.id) : [...collapsed, group.id])} />)}
+            {groups.map(group => <NavSection key={group.id} group={group} />)}
           </nav>
-          <div className="sidebar-foot">
-            <AccountMenu />
-          </div>
         </div>
       </aside>
       {open && <div className="drawer-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
-      <div className="workspace"><OfflineBanner /><header className="workspace-header"><span>Workspace {meta.crumbs.map((c, i) => <span key={c}><span className="breadcrumb-divider">/</span>{i === meta.crumbs.length - 1 ? <strong aria-current="page">{c}</strong> : c}</span>)}</span><span className="workspace-shop" title={currentLabel}>{currentLabel}</span></header><main className="content" id="main-content" tabIndex={-1}><Outlet key={current?.shop_id} /></main></div>
+      <div className="workspace"><OfflineBanner />
+        <header className="topbar">
+          <nav className="breadcrumb" aria-label="Breadcrumb"><ol>{meta.crumbs.map((c, i) => <li key={c}>{i === meta.crumbs.length - 1 ? <span aria-current="page">{c}</span> : c}</li>)}</ol></nav>
+          <div className="topbar-actions"><AccountMenu /></div>
+        </header>
+        <main className="content" id="main-content" tabIndex={-1}><Outlet key={current?.shop_id} /></main>
+      </div>
     </div>
   )
 }
 
-function NavSection({ group, current, collapsed, onToggle }: { group: NavGroup; current: boolean; collapsed: boolean; onToggle: () => void }) {
+function NavSection({ group }: { group: NavGroup }) {
   const id = `nav-group-${group.id}`
-  // The dashboard stands alone, so it needs no heading to open or close.
+  // The dashboard stands alone, so it needs no heading.
   const single = group.id === 'overview'
-  return <div className="nav-group" data-current={current}>
-    {!single && <button className="nav-group-head nav-text" aria-expanded={!collapsed} aria-controls={id} onClick={onToggle}>
-      <span>{group.label}</span><NavIcon name="chevron" className="chevron" />
-    </button>}
-    <div className="nav-group-items" id={id} hidden={collapsed && !single}>
-      {group.items.map(item => <NavLink key={item.to} to={item.to} end={item.end || item.to === '/billing'} title={item.label}>
-        <NavIcon name={item.icon} /><span className="nav-text">{item.label}</span>
-      </NavLink>)}
-    </div>
+  return <div className="nav-group" role="group" aria-labelledby={single ? undefined : id} aria-label={single ? group.label : undefined}>
+    {!single && <p className="nav-group-label" id={id}>{group.label}</p>}
+    {group.items.map(item => <NavLink key={item.to} to={item.to} end={item.end || item.to === '/billing'} title={item.label}>
+      <NavIcon name={item.icon} /><span className="nav-text">{item.label}</span>
+    </NavLink>)}
   </div>
 }

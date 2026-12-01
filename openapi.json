@@ -28,6 +28,18 @@
       ],
       "title": "Delta"
      },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
+     },
      "note": {
       "anyOf": [
        {
@@ -150,6 +162,86 @@
      "total"
     ],
     "title": "AgeingCustomer",
+    "type": "object"
+   },
+   "Analytics": {
+    "description": "The phone's Reports dashboard: best and worst items, busy days, profit by category,\ncommission and net profit, and the monthly profit trend for the period.",
+    "properties": {
+     "busy_days": {
+      "items": {
+       "$ref": "#/components/schemas/BusyDay"
+      },
+      "title": "Busy Days",
+      "type": "array"
+     },
+     "commission_paid": {
+      "title": "Commission Paid",
+      "type": "string"
+     },
+     "gross_profit": {
+      "title": "Gross Profit",
+      "type": "string"
+     },
+     "low_margin": {
+      "items": {
+       "$ref": "#/components/schemas/LowMargin"
+      },
+      "title": "Low Margin",
+      "type": "array"
+     },
+     "net_profit": {
+      "title": "Net Profit",
+      "type": "string"
+     },
+     "profit_by_category": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryProfit"
+      },
+      "title": "Profit By Category",
+      "type": "array"
+     },
+     "profit_trend": {
+      "items": {
+       "$ref": "#/components/schemas/MonthProfit"
+      },
+      "title": "Profit Trend",
+      "type": "array"
+     },
+     "top_by_profit": {
+      "items": {
+       "$ref": "#/components/schemas/TopProfit"
+      },
+      "title": "Top By Profit",
+      "type": "array"
+     },
+     "top_by_revenue": {
+      "items": {
+       "$ref": "#/components/schemas/TopProduct"
+      },
+      "title": "Top By Revenue",
+      "type": "array"
+     },
+     "top_by_units": {
+      "items": {
+       "$ref": "#/components/schemas/TopUnits"
+      },
+      "title": "Top By Units",
+      "type": "array"
+     }
+    },
+    "required": [
+     "top_by_revenue",
+     "top_by_units",
+     "top_by_profit",
+     "low_margin",
+     "busy_days",
+     "profit_by_category",
+     "gross_profit",
+     "commission_paid",
+     "net_profit",
+     "profit_trend"
+    ],
+    "title": "Analytics",
     "type": "object"
    },
    "AndroidWebClaimIn": {
@@ -319,6 +411,16 @@
       },
       "title": "Payments",
       "type": "array"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillProfit"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -437,6 +539,19 @@
        }
       ],
       "title": "Customer Phone"
+     },
+     "customer_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Uuid"
      },
      "discount_mode": {
       "anyOf": [
@@ -612,6 +727,16 @@
       "title": "Amount",
       "type": "string"
      },
+     "cess": {
+      "default": "0",
+      "title": "Cess",
+      "type": "string"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
      "cgst": {
       "title": "Cgst",
       "type": "string"
@@ -674,6 +799,20 @@
      },
      "igst": {
       "title": "Igst",
+      "type": "string"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
+      "type": "string"
+     },
+     "line_cess": {
+      "default": "0",
+      "title": "Line Cess",
       "type": "string"
      },
      "line_gst": {
@@ -751,6 +890,16 @@
        }
       ],
       "title": "Tax Mode"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
      },
      "taxable_value": {
       "title": "Taxable Value",
@@ -919,6 +1068,40 @@
     "title": "BillPage",
     "type": "object"
    },
+   "BillProfit": {
+    "description": "The phone's bill profit sheet (owner / admin only, invoices only).",
+    "properties": {
+     "commission_percent": {
+      "title": "Commission Percent",
+      "type": "string"
+     },
+     "cost": {
+      "title": "Cost",
+      "type": "string"
+     },
+     "gross_profit": {
+      "title": "Gross Profit",
+      "type": "string"
+     },
+     "gst": {
+      "title": "Gst",
+      "type": "string"
+     },
+     "sales": {
+      "title": "Sales",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sales",
+     "gst",
+     "cost",
+     "gross_profit",
+     "commission_percent"
+    ],
+    "title": "BillProfit",
+    "type": "object"
+   },
    "BillSummary": {
     "properties": {
      "balance_due": {
@@ -947,6 +1130,11 @@
      "cancelled": {
       "title": "Cancelled",
       "type": "boolean"
+     },
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
      },
      "cgst_amount": {
       "title": "Cgst Amount",
@@ -1526,6 +1714,122 @@
     "title": "BulkSkipped",
     "type": "object"
    },
+   "BulkTaxIn": {
+    "additionalProperties": false,
+    "description": "Set taxability, GST and cess on many items at once: the picked items (ids), every\nitem in a category, or the picked items within that category (both given).",
+    "properties": {
+     "category_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Uuid"
+     },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 1000,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ids"
+     },
+     "tax_type": {
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tax_type"
+    ],
+    "title": "BulkTaxIn",
+    "type": "object"
+   },
+   "BulkTaxOut": {
+    "properties": {
+     "updated": {
+      "title": "Updated",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "updated"
+    ],
+    "title": "BulkTaxOut",
+    "type": "object"
+   },
+   "BusyDay": {
+    "properties": {
+     "bills": {
+      "title": "Bills",
+      "type": "integer"
+     },
+     "day": {
+      "title": "Day",
+      "type": "string"
+     },
+     "revenue": {
+      "title": "Revenue",
+      "type": "string"
+     }
+    },
+    "required": [
+     "day",
+     "bills",
+     "revenue"
+    ],
+    "title": "BusyDay",
+    "type": "object"
+   },
    "CancelIn": {
     "additionalProperties": false,
     "properties": {
@@ -1720,6 +2024,19 @@
       ],
       "title": "Customer Phone"
      },
+     "customer_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Uuid"
+     },
      "discount_mode": {
       "anyOf": [
        {
@@ -1845,6 +2162,22 @@
     "additionalProperties": false,
     "description": "A catalogue product, or (owner/admin only) a line that is not in the catalogue:\nthen name, unit_price and gst_percent are given and no stock is moved.",
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "cost": {
       "anyOf": [
        {
@@ -1966,6 +2299,22 @@
       ],
       "title": "Tax Mode"
      },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
+     },
      "unit": {
       "anyOf": [
        {
@@ -2004,6 +2353,22 @@
    "CategoryIn": {
     "additionalProperties": false,
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2037,6 +2402,22 @@
       "minLength": 1,
       "title": "Name",
       "type": "string"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      }
     },
     "required": [
@@ -2047,6 +2428,17 @@
    },
    "CategoryOut": {
     "properties": {
+     "cess_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2069,6 +2461,17 @@
       ],
       "title": "Hsn Code"
      },
+     "items_updated": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Items Updated"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -2083,6 +2486,22 @@
        }
       ],
       "title": "Product Count"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      },
      "uuid": {
       "title": "Uuid",
@@ -2101,6 +2520,27 @@
    "CategoryPatch": {
     "additionalProperties": false,
     "properties": {
+     "apply_tax_to_items": {
+      "default": false,
+      "title": "Apply Tax To Items",
+      "type": "boolean"
+     },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -2141,9 +2581,43 @@
        }
       ],
       "title": "Name"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      }
     },
     "title": "CategoryPatch",
+    "type": "object"
+   },
+   "CategoryProfit": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category",
+     "profit"
+    ],
+    "title": "CategoryProfit",
     "type": "object"
    },
    "CategoryRevenue": {
@@ -2180,6 +2654,29 @@
      "amount"
     ],
     "title": "CategoryTotal",
+    "type": "object"
+   },
+   "CommissionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "percent": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": -1000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Percent"
+     }
+    },
+    "required": [
+     "percent"
+    ],
+    "title": "CommissionIn",
     "type": "object"
    },
    "ContractFeatures": {
@@ -2329,6 +2826,35 @@
     "title": "CreditNoteIn",
     "type": "object"
    },
+   "CustomField": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "CustomField",
+    "type": "object"
+   },
    "CustomerAllocation": {
     "properties": {
      "amount": {
@@ -2467,227 +2993,31 @@
     "title": "CustomerDetail",
     "type": "object"
    },
-   "CustomerFields": {
-    "additionalProperties": false,
-    "description": "What a person types about a customer. Phone is 10 to 12 digits, as on the phone.",
+   "CustomerLedger": {
+    "description": "The phone's party Statement: opening balance first, then sales, credit notes and\npayments oldest first. The last balance is what the customer owes on this statement.",
     "properties": {
-     "address": {
-      "anyOf": [
-       {
-        "maxLength": 300,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Address"
-     },
-     "email": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Email"
-     },
-     "gst_legal_name": {
-      "anyOf": [
-       {
-        "maxLength": 150,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gst Legal Name"
-     },
-     "gst_trade_name": {
-      "anyOf": [
-       {
-        "maxLength": 150,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gst Trade Name"
-     },
-     "gstin": {
-      "anyOf": [
-       {
-        "maxLength": 15,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gstin"
-     },
-     "name": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Name"
-     },
-     "notes": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Notes"
-     },
-     "phone": {
-      "anyOf": [
-       {
-        "maxLength": 20,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Phone"
-     },
-     "place_of_supply_state_code": {
-      "anyOf": [
-       {
-        "maxLength": 2,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Place Of Supply State Code"
-     }
-    },
-    "title": "CustomerFields",
-    "type": "object"
-   },
-   "CustomerIn": {
-    "additionalProperties": false,
-    "properties": {
-     "address": {
-      "anyOf": [
-       {
-        "maxLength": 300,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Address"
-     },
-     "email": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Email"
-     },
-     "gst_legal_name": {
-      "anyOf": [
-       {
-        "maxLength": 150,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gst Legal Name"
-     },
-     "gst_trade_name": {
-      "anyOf": [
-       {
-        "maxLength": 150,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gst Trade Name"
-     },
-     "gstin": {
-      "anyOf": [
-       {
-        "maxLength": 15,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gstin"
-     },
-     "name": {
-      "maxLength": 120,
-      "minLength": 1,
-      "title": "Name",
+     "balance": {
+      "title": "Balance",
       "type": "string"
      },
-     "notes": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Notes"
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/LedgerLine"
+      },
+      "title": "Entries",
+      "type": "array"
      },
-     "phone": {
-      "maxLength": 20,
-      "minLength": 1,
-      "title": "Phone",
+     "opening_balance": {
+      "title": "Opening Balance",
       "type": "string"
-     },
-     "place_of_supply_state_code": {
-      "anyOf": [
-       {
-        "maxLength": 2,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Place Of Supply State Code"
      }
     },
     "required": [
-     "name",
-     "phone"
+     "entries",
+     "opening_balance",
+     "balance"
     ],
-    "title": "CustomerIn",
+    "title": "CustomerLedger",
     "type": "object"
    },
    "CustomerOut": {
@@ -2937,13 +3267,57 @@
       ],
       "title": "Address"
      },
+     "balance": {
+      "title": "Balance",
+      "type": "string"
+     },
      "bill_count": {
       "title": "Bill Count",
       "type": "integer"
      },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
      "created_at": {
       "title": "Created At",
       "type": "string"
+     },
+     "credit_limit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Limit"
+     },
+     "credit_period_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Period Days"
+     },
+     "custom_fields": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Custom Fields",
+      "type": "object"
      },
      "due": {
       "title": "Due",
@@ -2975,6 +3349,39 @@
       ],
       "title": "Gst Legal Name"
      },
+     "gst_registration_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Registration Status"
+     },
+     "gst_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Source"
+     },
+     "gst_taxpayer_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Taxpayer Type"
+     },
      "gst_trade_name": {
       "anyOf": [
        {
@@ -2985,6 +3392,17 @@
        }
       ],
       "title": "Gst Trade Name"
+     },
+     "gst_verified_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Verified At"
      },
      "gstin": {
       "anyOf": [
@@ -3023,6 +3441,21 @@
       ],
       "title": "Notes"
      },
+     "opening_balance": {
+      "title": "Opening Balance",
+      "type": "string"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
+     },
      "phone": {
       "anyOf": [
        {
@@ -3045,9 +3478,31 @@
       ],
       "title": "Place Of Supply State Code"
      },
+     "shipping_address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shipping Address"
+     },
      "total_purchase_amount": {
       "title": "Total Purchase Amount",
       "type": "string"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
      },
      "uuid": {
       "title": "Uuid",
@@ -3059,18 +3514,30 @@
      "name",
      "phone",
      "email",
-     "address",
-     "notes",
      "gstin",
      "gst_legal_name",
      "gst_trade_name",
+     "gst_registration_status",
+     "gst_taxpayer_type",
+     "gst_verified_at",
+     "gst_source",
      "place_of_supply_state_code",
+     "pan",
+     "address",
+     "shipping_address",
+     "opening_balance",
+     "category",
+     "custom_fields",
+     "credit_period_days",
+     "credit_limit",
+     "notes",
+     "created_at",
      "total_purchase_amount",
      "bill_count",
      "last_purchase_at",
-     "created_at",
      "due",
-     "due_bills"
+     "due_bills",
+     "balance"
     ],
     "title": "CustomerRow",
     "type": "object"
@@ -4096,6 +4563,86 @@
     "title": "ForgotIn",
     "type": "object"
    },
+   "GeneratedCodeOut": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "GeneratedCodeOut",
+    "type": "object"
+   },
+   "GodownIn": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "GodownIn",
+    "type": "object"
+   },
+   "GodownOut": {
+    "properties": {
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "name",
+     "is_default"
+    ],
+    "title": "GodownOut",
+    "type": "object"
+   },
+   "GodownStockOut": {
+    "properties": {
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "quantity": {
+      "title": "Quantity",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "name",
+     "is_default",
+     "quantity"
+    ],
+    "title": "GodownStockOut",
+    "type": "object"
+   },
    "Gstr1": {
     "properties": {
      "from": {
@@ -4546,16 +5093,6 @@
       "title": "Default Gst Percent",
       "type": "string"
      },
-     "default_overhead_cost": {
-      "default": "0",
-      "title": "Default Overhead Cost",
-      "type": "string"
-     },
-     "default_profit_margin_percent": {
-      "default": "0",
-      "title": "Default Profit Margin Percent",
-      "type": "string"
-     },
      "default_tax_mode": {
       "default": "inclusive",
       "enum": [
@@ -4807,38 +5344,6 @@
        }
       ],
       "title": "Default Gst Percent"
-     },
-     "default_overhead_cost": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Default Overhead Cost"
-     },
-     "default_profit_margin_percent": {
-      "anyOf": [
-       {
-        "maximum": 100.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Default Profit Margin Percent"
      },
      "default_tax_mode": {
       "anyOf": [
@@ -5222,6 +5727,141 @@
      }
     },
     "title": "InvoiceSettingsIn",
+    "type": "object"
+   },
+   "ItemPriceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "price": {
+      "anyOf": [
+       {
+        "maximum": 999999999.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Price"
+     }
+    },
+    "required": [
+     "price"
+    ],
+    "title": "ItemPriceIn",
+    "type": "object"
+   },
+   "ItemPriceOut": {
+    "properties": {
+     "price": {
+      "title": "Price",
+      "type": "string"
+     },
+     "product_name": {
+      "title": "Product Name",
+      "type": "string"
+     },
+     "product_uuid": {
+      "title": "Product Uuid",
+      "type": "string"
+     },
+     "regular_price": {
+      "title": "Regular Price",
+      "type": "string"
+     },
+     "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "product_uuid",
+     "product_name",
+     "price",
+     "regular_price",
+     "updated_at"
+    ],
+    "title": "ItemPriceOut",
+    "type": "object"
+   },
+   "ItemSettingsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "category_gst": {
+      "default": false,
+      "title": "Category Gst",
+      "type": "boolean"
+     },
+     "party_wise_price": {
+      "default": false,
+      "title": "Party Wise Price",
+      "type": "boolean"
+     },
+     "serial_label": {
+      "default": "Serial no.",
+      "maxLength": 40,
+      "title": "Serial Label",
+      "type": "string"
+     },
+     "serial_on_invoice": {
+      "default": false,
+      "title": "Serial On Invoice",
+      "type": "boolean"
+     },
+     "serial_tracking": {
+      "default": false,
+      "title": "Serial Tracking",
+      "type": "boolean"
+     },
+     "wholesale_price": {
+      "default": false,
+      "title": "Wholesale Price",
+      "type": "boolean"
+     }
+    },
+    "title": "ItemSettingsIn",
+    "type": "object"
+   },
+   "ItemSettingsOut": {
+    "properties": {
+     "category_gst": {
+      "default": false,
+      "title": "Category Gst",
+      "type": "boolean"
+     },
+     "party_wise_price": {
+      "default": false,
+      "title": "Party Wise Price",
+      "type": "boolean"
+     },
+     "serial_label": {
+      "default": "Serial no.",
+      "title": "Serial Label",
+      "type": "string"
+     },
+     "serial_on_invoice": {
+      "default": false,
+      "title": "Serial On Invoice",
+      "type": "boolean"
+     },
+     "serial_tracking": {
+      "default": false,
+      "title": "Serial Tracking",
+      "type": "boolean"
+     },
+     "wholesale_price": {
+      "default": false,
+      "title": "Wholesale Price",
+      "type": "boolean"
+     }
+    },
+    "title": "ItemSettingsOut",
     "type": "object"
    },
    "JobIn": {
@@ -5645,6 +6285,17 @@
       ],
       "title": "Expiry Date"
      },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
+     },
      "notes": {
       "anyOf": [
        {
@@ -5737,6 +6388,7 @@
      },
      "kind": {
       "enum": [
+       "opening_balance",
        "purchase",
        "payment",
        "purchase_reversal",
@@ -5806,6 +6458,87 @@
      "balance"
     ],
     "title": "LedgerEntryOut",
+    "type": "object"
+   },
+   "LedgerLine": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "balance": {
+      "title": "Balance",
+      "type": "string"
+     },
+     "bill_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bill Uuid"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "opening_balance",
+       "sale",
+       "credit_note",
+       "payment",
+       "refund"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "title",
+     "uuid",
+     "date",
+     "reference",
+     "bill_uuid",
+     "method",
+     "amount",
+     "balance"
+    ],
+    "title": "LedgerLine",
     "type": "object"
    },
    "LedgerPage": {
@@ -5978,6 +6711,36 @@
      }
     },
     "title": "LoginOut",
+    "type": "object"
+   },
+   "LowMargin": {
+    "properties": {
+     "margin_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin Percent"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "profit",
+     "margin_percent"
+    ],
+    "title": "LowMargin",
     "type": "object"
    },
    "MeOut": {
@@ -6203,6 +6966,24 @@
     "title": "MfaVerifyIn",
     "type": "object"
    },
+   "MonthProfit": {
+    "properties": {
+     "month": {
+      "title": "Month",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "month",
+     "profit"
+    ],
+    "title": "MonthProfit",
+    "type": "object"
+   },
    "MovementOut": {
     "properties": {
      "batch_no": {
@@ -6230,6 +7011,17 @@
        }
       ],
       "title": "Expiry Date"
+     },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
      },
      "notes": {
       "anyOf": [
@@ -7063,6 +7855,19 @@
      "cart": {
       "$ref": "#/components/schemas/CartIn"
      },
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "cgst_amount": {
       "anyOf": [
        {
@@ -7254,6 +8059,19 @@
    "NativeSalePostLine": {
     "additionalProperties": false,
     "properties": {
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "discount_amount": {
       "anyOf": [
        {
@@ -7468,6 +8286,16 @@
       },
       "title": "Payments",
       "type": "array"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillProfit"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -7497,6 +8325,19 @@
      },
      "cart": {
       "$ref": "#/components/schemas/CartIn"
+     },
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
      },
      "cgst_amount": {
       "anyOf": [
@@ -7801,6 +8642,19 @@
    "NativeSaleRecordedLine": {
     "additionalProperties": false,
     "properties": {
+     "cess_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Cess Amount"
+     },
      "discount_amount": {
       "anyOf": [
        {
@@ -8358,6 +9212,570 @@
      "created_at"
     ],
     "title": "OperationStatusOut",
+    "type": "object"
+   },
+   "PaidStatusIn": {
+    "additionalProperties": false,
+    "description": "Mark Paid (the whole balance, paid by cash or online) or Mark Unpaid.",
+    "properties": {
+     "method": {
+      "default": "cash",
+      "enum": [
+       "cash",
+       "online"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "paid": {
+      "title": "Paid",
+      "type": "boolean"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "paid"
+    ],
+    "title": "PaidStatusIn",
+    "type": "object"
+   },
+   "PartyFields": {
+    "additionalProperties": false,
+    "description": "What a person types about a customer or supplier. Everything but the name is optional;\na phone, when given, has 10 to 12 digits.",
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "credit_limit": {
+      "anyOf": [
+       {
+        "maximum": 999999999.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Limit"
+     },
+     "credit_period_days": {
+      "anyOf": [
+       {
+        "maximum": 3650.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Period Days"
+     },
+     "custom_fields": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Custom Fields"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 254,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "gst_legal_name": {
+      "anyOf": [
+       {
+        "maxLength": 150,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Legal Name"
+     },
+     "gst_registration_status": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Registration Status"
+     },
+     "gst_taxpayer_type": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Taxpayer Type"
+     },
+     "gst_trade_name": {
+      "anyOf": [
+       {
+        "maxLength": 150,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Trade Name"
+     },
+     "gstin": {
+      "anyOf": [
+       {
+        "maxLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gstin"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "opening_balance": {
+      "anyOf": [
+       {
+        "maximum": 999999999.0,
+        "minimum": -999999999.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opening Balance"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "maxLength": 10,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "place_of_supply_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 2,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Of Supply State Code"
+     },
+     "shipping_address": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shipping Address"
+     }
+    },
+    "title": "PartyFields",
+    "type": "object"
+   },
+   "PartyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "credit_limit": {
+      "anyOf": [
+       {
+        "maximum": 999999999.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Limit"
+     },
+     "credit_period_days": {
+      "anyOf": [
+       {
+        "maximum": 3650.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Period Days"
+     },
+     "custom_fields": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Custom Fields"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 254,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "gst_legal_name": {
+      "anyOf": [
+       {
+        "maxLength": 150,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Legal Name"
+     },
+     "gst_registration_status": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Registration Status"
+     },
+     "gst_taxpayer_type": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Taxpayer Type"
+     },
+     "gst_trade_name": {
+      "anyOf": [
+       {
+        "maxLength": 150,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Trade Name"
+     },
+     "gstin": {
+      "anyOf": [
+       {
+        "maxLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gstin"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "opening_balance": {
+      "anyOf": [
+       {
+        "maximum": 999999999.0,
+        "minimum": -999999999.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opening Balance"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "maxLength": 10,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "place_of_supply_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 2,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Of Supply State Code"
+     },
+     "shipping_address": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shipping Address"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "PartyIn",
+    "type": "object"
+   },
+   "PartySettingsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "categories": {
+      "items": {
+       "maxLength": 60,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Categories",
+      "type": "array"
+     },
+     "custom_fields": {
+      "items": {
+       "$ref": "#/components/schemas/CustomField"
+      },
+      "maxItems": 5,
+      "title": "Custom Fields",
+      "type": "array"
+     },
+     "renamed_categories": {
+      "additionalProperties": {
+       "maxLength": 60,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxProperties": 100,
+      "propertyNames": {
+       "maxLength": 60
+      },
+      "title": "Renamed Categories",
+      "type": "object"
+     }
+    },
+    "title": "PartySettingsIn",
+    "type": "object"
+   },
+   "PartySettingsOut": {
+    "properties": {
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "custom_fields": {
+      "items": {
+       "$ref": "#/components/schemas/CustomField"
+      },
+      "title": "Custom Fields",
+      "type": "array"
+     }
+    },
+    "required": [
+     "categories",
+     "custom_fields"
+    ],
+    "title": "PartySettingsOut",
     "type": "object"
    },
    "PasswordChangeIn": {
@@ -9154,6 +10572,11 @@
    },
    "Preview": {
     "properties": {
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
+     },
      "cgst_amount": {
       "title": "Cgst Amount",
       "type": "string"
@@ -9268,6 +10691,16 @@
       "title": "Amount",
       "type": "string"
      },
+     "cess": {
+      "default": "0",
+      "title": "Cess",
+      "type": "string"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
      "discount_amount": {
       "default": "0",
       "title": "Discount Amount",
@@ -9289,6 +10722,15 @@
      },
      "gst": {
       "title": "Gst",
+      "type": "string"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
       "type": "string"
      },
      "name": {
@@ -9324,6 +10766,16 @@
        }
       ],
       "title": "Tax Mode"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
      },
      "taxable_value": {
       "title": "Taxable Value",
@@ -9384,117 +10836,7 @@
     "title": "PriceChange",
     "type": "object"
    },
-   "PricePreviewIn": {
-    "additionalProperties": false,
-    "properties": {
-     "category_uuid": {
-      "anyOf": [
-       {
-        "maxLength": 128,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category Uuid"
-     },
-     "gst_percent": {
-      "anyOf": [
-       {
-        "maximum": 100.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gst Percent"
-     },
-     "overhead_cost": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Overhead Cost"
-     },
-     "price_mode": {
-      "enum": [
-       "fixed",
-       "formula"
-      ],
-      "title": "Price Mode",
-      "type": "string"
-     },
-     "profit_margin_percent": {
-      "anyOf": [
-       {
-        "maximum": 100.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Profit Margin Percent"
-     },
-     "purchase_price": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Purchase Price"
-     },
-     "selling_price": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Selling Price"
-     }
-    },
-    "required": [
-     "price_mode"
-    ],
-    "title": "PricePreviewIn",
-    "type": "object"
-   },
-   "PricePreviewOut": {
+   "PricingOut": {
     "properties": {
      "category_name": {
       "anyOf": [
@@ -9506,6 +10848,11 @@
        }
       ],
       "title": "Category Name"
+     },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
      },
      "cost_known": {
       "title": "Cost Known",
@@ -9519,33 +10866,12 @@
       "title": "Gst Registered",
       "type": "boolean"
      },
-     "gst_source": {
-      "enum": [
-       "product",
-       "category",
-       "shop"
-      ],
-      "title": "Gst Source",
-      "type": "string"
-     },
      "output_gst_amount": {
       "title": "Output Gst Amount",
       "type": "string"
      },
-     "overhead_cost": {
-      "title": "Overhead Cost",
-      "type": "string"
-     },
      "pre_gst_selling_price": {
       "title": "Pre Gst Selling Price",
-      "type": "string"
-     },
-     "price_mode": {
-      "enum": [
-       "fixed",
-       "formula"
-      ],
-      "title": "Price Mode",
       "type": "string"
      },
      "profit_amount": {
@@ -9559,10 +10885,6 @@
       ],
       "title": "Profit Amount"
      },
-     "profit_margin_percent": {
-      "title": "Profit Margin Percent",
-      "type": "string"
-     },
      "purchase_gst_amount": {
       "title": "Purchase Gst Amount",
       "type": "string"
@@ -9571,8 +10893,36 @@
       "title": "Purchase Price",
       "type": "string"
      },
+     "purchase_tax_mode": {
+      "default": "exclusive",
+      "enum": [
+       "inclusive",
+       "exclusive"
+      ],
+      "title": "Purchase Tax Mode",
+      "type": "string"
+     },
+     "sales_tax_mode": {
+      "default": "inclusive",
+      "enum": [
+       "inclusive",
+       "exclusive"
+      ],
+      "title": "Sales Tax Mode",
+      "type": "string"
+     },
      "selling_price": {
       "title": "Selling Price",
+      "type": "string"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
       "type": "string"
      },
      "total_cost": {
@@ -9581,23 +10931,19 @@
      }
     },
     "required": [
-     "price_mode",
      "selling_price",
      "pre_gst_selling_price",
      "output_gst_amount",
      "purchase_price",
      "purchase_gst_amount",
-     "overhead_cost",
      "total_cost",
      "cost_known",
-     "profit_margin_percent",
      "profit_amount",
      "gst_percent",
-     "gst_source",
      "category_name",
      "gst_registered"
     ],
-    "title": "PricePreviewOut",
+    "title": "PricingOut",
     "type": "object"
    },
    "ProductCreate": {
@@ -9627,6 +10973,34 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -9654,6 +11028,21 @@
        }
       ],
       "title": "Hsn Code"
+     },
+     "item_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "product",
+         "service"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Type"
      },
      "mrp_price": {
       "anyOf": [
@@ -9693,37 +11082,6 @@
       ],
       "title": "Opening Quantity"
      },
-     "overhead_cost": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Overhead Cost"
-     },
-     "price_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "fixed",
-         "formula"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Price Mode"
-     },
      "product_code": {
       "anyOf": [
        {
@@ -9735,22 +11093,6 @@
        }
       ],
       "title": "Product Code"
-     },
-     "profit_margin_percent": {
-      "anyOf": [
-       {
-        "maximum": 100.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Profit Margin Percent"
      },
      "purchase_price": {
       "anyOf": [
@@ -9768,6 +11110,21 @@
       ],
       "title": "Purchase Price"
      },
+     "purchase_tax_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "inclusive",
+         "exclusive"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Tax Mode"
+     },
      "reorder_level": {
       "anyOf": [
        {
@@ -9783,6 +11140,21 @@
        }
       ],
       "title": "Reorder Level"
+     },
+     "sales_tax_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "inclusive",
+         "exclusive"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sales Tax Mode"
      },
      "selling_price": {
       "anyOf": [
@@ -9811,6 +11183,22 @@
        }
       ],
       "title": "Supplier Uuid"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      },
      "track_stock": {
       "anyOf": [
@@ -9854,7 +11242,7 @@
      "pricing": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/PricePreviewOut"
+        "$ref": "#/components/schemas/PricingOut"
        },
        {
         "type": "null"
@@ -9908,6 +11296,22 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "default": "0",
+      "title": "Cess Percent",
+      "type": "string"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
      "gst_percent": {
       "anyOf": [
        {
@@ -9929,6 +11333,15 @@
        }
       ],
       "title": "Hsn Code"
+     },
+     "item_type": {
+      "default": "product",
+      "enum": [
+       "product",
+       "service"
+      ],
+      "title": "Item Type",
+      "type": "string"
      },
      "low_stock": {
       "title": "Low Stock",
@@ -9960,25 +11373,6 @@
       ],
       "title": "Next Expiry"
      },
-     "overhead_cost": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Overhead Cost"
-     },
-     "price_mode": {
-      "enum": [
-       "fixed",
-       "formula"
-      ],
-      "title": "Price Mode",
-      "type": "string"
-     },
      "product_code": {
       "anyOf": [
        {
@@ -9990,17 +11384,6 @@
       ],
       "title": "Product Code"
      },
-     "profit_margin_percent": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Profit Margin Percent"
-     },
      "purchase_price": {
       "anyOf": [
        {
@@ -10011,6 +11394,21 @@
        }
       ],
       "title": "Purchase Price"
+     },
+     "purchase_tax_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "inclusive",
+         "exclusive"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Tax Mode"
      },
      "quantity": {
       "anyOf": [
@@ -10034,6 +11432,15 @@
       ],
       "title": "Reorder Level"
      },
+     "sales_tax_mode": {
+      "default": "inclusive",
+      "enum": [
+       "inclusive",
+       "exclusive"
+      ],
+      "title": "Sales Tax Mode",
+      "type": "string"
+     },
      "selling_price": {
       "anyOf": [
        {
@@ -10055,6 +11462,16 @@
        }
       ],
       "title": "Supplier Uuid"
+     },
+     "tax_type": {
+      "default": "taxable",
+      "enum": [
+       "taxable",
+       "exempt",
+       "none"
+      ],
+      "title": "Tax Type",
+      "type": "string"
      },
      "track_stock": {
       "title": "Track Stock",
@@ -10109,8 +11526,7 @@
      "reorder_level",
      "low_stock",
      "next_expiry",
-     "updated_at",
-     "price_mode"
+     "updated_at"
     ],
     "title": "ProductOut",
     "type": "object"
@@ -10175,6 +11591,34 @@
       ],
       "title": "Category Uuid"
      },
+     "cess_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cess Percent"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
      "expected_updated_at": {
       "anyOf": [
        {
@@ -10215,6 +11659,21 @@
       ],
       "title": "Hsn Code"
      },
+     "item_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "product",
+         "service"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Type"
+     },
      "mrp_price": {
       "anyOf": [
        {
@@ -10244,37 +11703,6 @@
       ],
       "title": "Name"
      },
-     "overhead_cost": {
-      "anyOf": [
-       {
-        "maximum": 999999999.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Overhead Cost"
-     },
-     "price_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "fixed",
-         "formula"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Price Mode"
-     },
      "product_code": {
       "anyOf": [
        {
@@ -10286,22 +11714,6 @@
        }
       ],
       "title": "Product Code"
-     },
-     "profit_margin_percent": {
-      "anyOf": [
-       {
-        "maximum": 100.0,
-        "minimum": 0.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Profit Margin Percent"
      },
      "purchase_price": {
       "anyOf": [
@@ -10319,6 +11731,21 @@
       ],
       "title": "Purchase Price"
      },
+     "purchase_tax_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "inclusive",
+         "exclusive"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Tax Mode"
+     },
      "reorder_level": {
       "anyOf": [
        {
@@ -10334,6 +11761,21 @@
        }
       ],
       "title": "Reorder Level"
+     },
+     "sales_tax_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "inclusive",
+         "exclusive"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sales Tax Mode"
      },
      "selling_price": {
       "anyOf": [
@@ -10362,6 +11804,22 @@
        }
       ],
       "title": "Supplier Uuid"
+     },
+     "tax_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "taxable",
+         "exempt",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Type"
      },
      "track_stock": {
       "anyOf": [
@@ -10503,7 +11961,9 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences"
+       "user_preferences",
+       "party_item_prices",
+       "godowns"
       ],
       "title": "Table",
       "type": "string"
@@ -11004,7 +12464,9 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences"
+       "user_preferences",
+       "party_item_prices",
+       "godowns"
       ],
       "title": "Table",
       "type": "string"
@@ -12190,6 +13652,11 @@
       "title": "Can Return",
       "type": "boolean"
      },
+     "cess_amount": {
+      "default": "0",
+      "title": "Cess Amount",
+      "type": "string"
+     },
      "cgst_amount": {
       "title": "Cgst Amount",
       "type": "string"
@@ -13202,82 +14669,6 @@
     "title": "SubscriptionChange",
     "type": "object"
    },
-   "SupplierIn": {
-    "additionalProperties": false,
-    "properties": {
-     "address": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Address"
-     },
-     "email": {
-      "anyOf": [
-       {
-        "maxLength": 254,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Email"
-     },
-     "gstin": {
-      "anyOf": [
-       {
-        "maxLength": 20,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gstin"
-     },
-     "name": {
-      "maxLength": 120,
-      "minLength": 1,
-      "title": "Name",
-      "type": "string"
-     },
-     "notes": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Notes"
-     },
-     "phone": {
-      "anyOf": [
-       {
-        "maxLength": 30,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Phone"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "title": "SupplierIn",
-    "type": "object"
-   },
    "SupplierOut": {
     "properties": {
      "address": {
@@ -13291,10 +14682,59 @@
       ],
       "title": "Address"
      },
+     "balance": {
+      "default": "0",
+      "title": "Balance",
+      "type": "string"
+     },
      "balance_due": {
       "default": "0",
       "title": "Balance Due",
       "type": "string"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "credit_limit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Limit"
+     },
+     "credit_period_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit Period Days"
+     },
+     "custom_fields": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Custom Fields",
+      "type": "object"
      },
      "email": {
       "anyOf": [
@@ -13306,6 +14746,72 @@
        }
       ],
       "title": "Email"
+     },
+     "gst_legal_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Legal Name"
+     },
+     "gst_registration_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Registration Status"
+     },
+     "gst_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Source"
+     },
+     "gst_taxpayer_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Taxpayer Type"
+     },
+     "gst_trade_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Trade Name"
+     },
+     "gst_verified_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Verified At"
      },
      "gstin": {
       "anyOf": [
@@ -13333,10 +14839,25 @@
       ],
       "title": "Notes"
      },
+     "opening_balance": {
+      "title": "Opening Balance",
+      "type": "string"
+     },
      "overdue_due": {
       "default": "0",
       "title": "Overdue Due",
       "type": "string"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
      },
      "phone": {
       "anyOf": [
@@ -13348,6 +14869,39 @@
        }
       ],
       "title": "Phone"
+     },
+     "place_of_supply_state_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Of Supply State Code"
+     },
+     "shipping_address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shipping Address"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
      },
      "uuid": {
       "title": "Uuid",
@@ -13360,90 +14914,25 @@
      "phone",
      "email",
      "gstin",
+     "gst_legal_name",
+     "gst_trade_name",
+     "gst_registration_status",
+     "gst_taxpayer_type",
+     "gst_verified_at",
+     "gst_source",
+     "place_of_supply_state_code",
+     "pan",
      "address",
-     "notes"
+     "shipping_address",
+     "opening_balance",
+     "category",
+     "custom_fields",
+     "credit_period_days",
+     "credit_limit",
+     "notes",
+     "created_at"
     ],
     "title": "SupplierOut",
-    "type": "object"
-   },
-   "SupplierPatch": {
-    "additionalProperties": false,
-    "properties": {
-     "address": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Address"
-     },
-     "email": {
-      "anyOf": [
-       {
-        "maxLength": 254,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Email"
-     },
-     "gstin": {
-      "anyOf": [
-       {
-        "maxLength": 20,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Gstin"
-     },
-     "name": {
-      "anyOf": [
-       {
-        "maxLength": 120,
-        "minLength": 1,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Name"
-     },
-     "notes": {
-      "anyOf": [
-       {
-        "maxLength": 500,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Notes"
-     },
-     "phone": {
-      "anyOf": [
-       {
-        "maxLength": 30,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Phone"
-     }
-    },
-    "title": "SupplierPatch",
     "type": "object"
    },
    "SupplierPaymentIn": {
@@ -13724,6 +15213,11 @@
       },
       "title": "Ledger",
       "type": "array"
+     },
+     "opening_balance": {
+      "default": "0",
+      "title": "Opening Balance",
+      "type": "string"
      },
      "overdue": {
       "title": "Overdue",
@@ -14028,6 +15522,24 @@
     "title": "TopProduct",
     "type": "object"
    },
+   "TopProfit": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "profit"
+    ],
+    "title": "TopProfit",
+    "type": "object"
+   },
    "TopUnits": {
     "properties": {
      "name": {
@@ -14044,6 +15556,86 @@
      "units"
     ],
     "title": "TopUnits",
+    "type": "object"
+   },
+   "TransferIn": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "from_godown_uuid": {
+      "maxLength": 128,
+      "title": "From Godown Uuid",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "to_godown_uuid": {
+      "maxLength": 128,
+      "title": "To Godown Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "from_godown_uuid",
+     "to_godown_uuid",
+     "quantity"
+    ],
+    "title": "TransferIn",
+    "type": "object"
+   },
+   "TransferOut": {
+    "properties": {
+     "stock": {
+      "items": {
+       "$ref": "#/components/schemas/GodownStockOut"
+      },
+      "title": "Stock",
+      "type": "array"
+     },
+     "transfer_uuid": {
+      "title": "Transfer Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "transfer_uuid",
+     "stock"
+    ],
+    "title": "TransferOut",
     "type": "object"
    },
    "UnitIn": {
@@ -14833,6 +16425,7 @@
     ]
    },
    "get": {
+    "description": "The signed-in person. Pending invites to their verified email are accepted here.",
     "operationId": "me_v1_me_get",
     "responses": {
      "200": {
@@ -17060,6 +18653,68 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/bills/{bill_id}/commission": {
+   "put": {
+    "description": "Save Commission from the bill's profit sheet (owner / admin).",
+    "operationId": "set_commission_v1_shops__shop_id__bills__bill_id__commission_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bill_id",
+      "required": true,
+      "schema": {
+       "title": "Bill Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommissionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BillDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Commission",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/bills/{bill_id}/credit-note": {
    "post": {
     "description": "Return goods: a credit note for the chosen lines, refunded or taken off what is due.",
@@ -17273,6 +18928,68 @@
      }
     },
     "summary": "Credit Note Preview",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/bills/{bill_id}/paid-status": {
+   "post": {
+    "description": "The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one\npayment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a\ncorrection, so owner / admin only. Repeating either changes nothing more.",
+    "operationId": "set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bill_id",
+      "required": true,
+      "schema": {
+       "title": "Bill Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaidStatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BillDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Paid Status",
     "tags": [
      "billing"
     ]
@@ -17820,6 +19537,7 @@
     ]
    },
    "post": {
+    "description": "Add a customer (owner / admin). Send an Idempotency-Key and a retry returns it.",
     "operationId": "create_customer_v1_shops__shop_id__customers_post",
     "parameters": [
      {
@@ -17852,7 +19570,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/CustomerIn"
+        "$ref": "#/components/schemas/PartyIn"
        }
       }
      },
@@ -17991,6 +19709,49 @@
    }
   },
   "/v1/shops/{shop_id}/customers/{customer_id}": {
+   "delete": {
+    "description": "Remove a customer from lists (owner / admin). Their bills keep the customer's details.",
+    "operationId": "delete_customer_v1_shops__shop_id__customers__customer_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Customer",
+    "tags": [
+     "customers"
+    ]
+   },
    "get": {
     "description": "The customer with pages of bills and payments and totals across the entire account.",
     "operationId": "get_customer_v1_shops__shop_id__customers__customer_id__get",
@@ -18066,7 +19827,7 @@
     ]
    },
    "patch": {
-    "description": "Change only the fields sent. Name and phone cannot be cleared.",
+    "description": "Change only the fields sent (owner / admin). The name cannot be cleared.",
     "operationId": "edit_customer_v1_shops__shop_id__customers__customer_id__patch",
     "parameters": [
      {
@@ -18092,7 +19853,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/CustomerFields"
+        "$ref": "#/components/schemas/PartyFields"
        }
       }
      },
@@ -18121,6 +19882,238 @@
      }
     },
     "summary": "Edit Customer",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/customers/{customer_id}/item-prices": {
+   "get": {
+    "operationId": "list_item_prices_v1_shops__shop_id__customers__customer_id__item_prices_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ItemPriceOut"
+         },
+         "title": "Response List Item Prices V1 Shops  Shop Id  Customers  Customer Id  Item Prices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Item Prices",
+    "tags": [
+     "parties"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/customers/{customer_id}/item-prices/{product_id}": {
+   "delete": {
+    "operationId": "delete_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Item Price",
+    "tags": [
+     "parties"
+    ]
+   },
+   "put": {
+    "description": "Set the customer's own price for one item (replacing any earlier one).",
+    "operationId": "set_item_price_v1_shops__shop_id__customers__customer_id__item_prices__product_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemPriceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ItemPriceOut"
+         },
+         "title": "Response Set Item Price V1 Shops  Shop Id  Customers  Customer Id  Item Prices  Product Id  Put",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Item Price",
+    "tags": [
+     "parties"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/customers/{customer_id}/ledger": {
+   "get": {
+    "operationId": "customer_ledger_v1_shops__shop_id__customers__customer_id__ledger_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerLedger"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Customer Ledger",
     "tags": [
      "customers"
     ]
@@ -18304,6 +20297,54 @@
      }
     },
     "summary": "Customer Statement",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/customers/{customer_id}/statement.pdf": {
+   "get": {
+    "description": "The account statement the phone shares: every bill with amount, paid and balance, the\ntotals, and a UPI QR for the amount due. Drawn now; nothing is stored.",
+    "operationId": "customer_statement_pdf_v1_shops__shop_id__customers__customer_id__statement_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "The statement PDF."
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Customer Statement Pdf",
     "tags": [
      "customers"
     ]
@@ -18844,6 +20885,258 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/godowns": {
+   "get": {
+    "description": "Default first, then by name. The first owner / admin visit creates \"Main godown\".",
+    "operationId": "list_godowns_v1_shops__shop_id__godowns_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GodownOut"
+         },
+         "title": "Response List Godowns V1 Shops  Shop Id  Godowns Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Godowns",
+    "tags": [
+     "catalog"
+    ]
+   },
+   "post": {
+    "operationId": "add_godown_v1_shops__shop_id__godowns_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GodownIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Godown",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/godowns/{godown_id}": {
+   "delete": {
+    "description": "Only an empty godown that is not the default can go.",
+    "operationId": "delete_godown_v1_shops__shop_id__godowns__godown_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Godown",
+    "tags": [
+     "catalog"
+    ]
+   },
+   "patch": {
+    "operationId": "rename_godown_v1_shops__shop_id__godowns__godown_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GodownIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rename Godown",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/godowns/{godown_id}/make-default": {
+   "post": {
+    "operationId": "make_default_godown_v1_shops__shop_id__godowns__godown_id__make_default_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Make Default Godown",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/invites": {
    "get": {
     "operationId": "list_invites_v1_shops__shop_id__invites_get",
@@ -19076,6 +21369,99 @@
     "summary": "Edit Invoice Settings",
     "tags": [
      "billing"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/item-settings": {
+   "get": {
+    "operationId": "item_settings_v1_shops__shop_id__item_settings_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ItemSettingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Item Settings",
+    "tags": [
+     "parties"
+    ]
+   },
+   "put": {
+    "description": "The whole set, as the phone saves it.",
+    "operationId": "save_item_settings_v1_shops__shop_id__item_settings_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemSettingsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ItemSettingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Item Settings",
+    "tags": [
+     "parties"
     ]
    }
   },
@@ -19511,6 +21897,98 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/party-settings": {
+   "get": {
+    "operationId": "party_settings_v1_shops__shop_id__party_settings_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartySettingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Party Settings",
+    "tags": [
+     "parties"
+    ]
+   },
+   "put": {
+    "operationId": "save_party_settings_v1_shops__shop_id__party_settings_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartySettingsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartySettingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Party Settings",
+    "tags": [
+     "parties"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/preferences/theme": {
    "get": {
     "operationId": "get_theme_v1_shops__shop_id__preferences_theme_get",
@@ -19932,6 +22410,59 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/products/bulk-tax": {
+   "post": {
+    "description": "Set the same taxability, GST and cess on many items in one transaction. Exempt and\nnon-GST items store 0% GST and cess. Saved bills keep the tax they were sold with.",
+    "operationId": "set_tax_on_many_products_v1_shops__shop_id__products_bulk_tax_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkTaxIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkTaxOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Tax On Many Products",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/products/export": {
    "get": {
     "operationId": "export_products_v1_shops__shop_id__products_export_get",
@@ -19981,6 +22512,49 @@
      }
     },
     "summary": "Export Products",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/products/generate-code": {
+   "post": {
+    "description": "A fresh 13-digit barcode-ready code no item of the shop uses (as code or barcode).\nNothing is reserved: save the item with it to keep it.",
+    "operationId": "generate_product_code_v1_shops__shop_id__products_generate_code_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GeneratedCodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Generate Product Code",
     "tags": [
      "catalog"
     ]
@@ -20176,59 +22750,6 @@
      }
     },
     "summary": "Lookup Product",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/shops/{shop_id}/products/price-preview": {
-   "post": {
-    "description": "The price a product would sell at, worked out exactly as billing will.",
-    "operationId": "price_preview_v1_shops__shop_id__products_price_preview_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shop_id",
-      "required": true,
-      "schema": {
-       "title": "Shop Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/PricePreviewIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/PricePreviewOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Price Preview",
     "tags": [
      "catalog"
     ]
@@ -20439,6 +22960,61 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/products/{product_id}/godown-stock": {
+   "get": {
+    "operationId": "godown_stock_v1_shops__shop_id__products__product_id__godown_stock_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GodownStockOut"
+         },
+         "title": "Response Godown Stock V1 Shops  Shop Id  Products  Product Id  Godown Stock Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Godown Stock",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/products/{product_id}/movements": {
    "get": {
     "description": "The product's full stock history, newest first, a page at a time.",
@@ -20509,7 +23085,8 @@
           "adjustment",
           "return",
           "void",
-          "stocktake"
+          "stocktake",
+          "transfer"
          ],
          "type": "string"
         },
@@ -20633,6 +23210,68 @@
      }
     },
     "summary": "Adjust Stock",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/products/{product_id}/stock-transfers": {
+   "post": {
+    "description": "Moves stock from one godown to another. The item's total stock does not change.",
+    "operationId": "transfer_stock_v1_shops__shop_id__products__product_id__stock_transfers_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransferIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Transfer Stock",
     "tags": [
      "catalog"
     ]
@@ -21557,6 +24196,101 @@
     "tags": [
      "catalog",
      "purchases"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/reports/analytics": {
+   "get": {
+    "operationId": "get_analytics_v1_shops__shop_id__reports_analytics_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "description": "YYYY-MM-DD",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD",
+       "title": "To"
+      }
+     },
+     {
+      "description": "json (default), csv or xlsx",
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "description": "json (default), csv or xlsx",
+       "enum": [
+        "json",
+        "csv",
+        "xlsx"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Analytics"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Analytics",
+    "tags": [
+     "reports"
     ]
    }
   },
@@ -22510,7 +25244,8 @@
           "adjustment",
           "return",
           "void",
-          "stocktake"
+          "stocktake",
+          "transfer"
          ],
          "type": "string"
         },
@@ -22657,7 +25392,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SupplierIn"
+        "$ref": "#/components/schemas/PartyIn"
        }
       }
      },
@@ -22692,6 +25427,49 @@
    }
   },
   "/v1/shops/{shop_id}/suppliers/{supplier_id}": {
+   "delete": {
+    "description": "Remove a supplier from lists. Purchases and payments keep their details.",
+    "operationId": "delete_supplier_v1_shops__shop_id__suppliers__supplier_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "supplier_id",
+      "required": true,
+      "schema": {
+       "title": "Supplier Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Supplier",
+    "tags": [
+     "catalog"
+    ]
+   },
    "patch": {
     "operationId": "edit_supplier_v1_shops__shop_id__suppliers__supplier_id__patch",
     "parameters": [
@@ -22718,7 +25496,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SupplierPatch"
+        "$ref": "#/components/schemas/PartyFields"
        }
       }
      },

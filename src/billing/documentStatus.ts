@@ -5,13 +5,13 @@ export type StatusTone = 'ok' | 'warn' | 'bad' | 'neutral'
 
 /**
  * What to call a document's state. A credit note is a refund, not a sale that was "paid":
- * it says Refunded or Applied to the invoice instead of Paid with negative figures.
+ * it says Refunded or Applied to the bill instead of Paid with negative figures.
  */
 export function documentStatus(detail: BillDetail): { label: string; tone: StatusTone } {
   const { bill, payments } = detail
   if (bill.cancelled) return { label: 'Voided', tone: 'bad' }
   if (bill.document_type === 'credit_note') {
-    if (payments.some(p => p.payment_method === 'credit_note')) return { label: `Applied to invoice ${bill.original_bill_number ?? ''}`.trim(), tone: 'neutral' }
+    if (payments.some(p => p.payment_method === 'credit_note')) return { label: `Applied to bill ${bill.original_bill_number ?? ''}`.trim(), tone: 'neutral' }
     if (payments.length) return { label: 'Refunded', tone: 'neutral' }
     return { label: 'No refund due', tone: 'neutral' }
   }
@@ -21,5 +21,5 @@ export function documentStatus(detail: BillDetail): { label: string; tone: Statu
 
 /** The heading for the kind of document: "Invoice", "Credit note". */
 export function documentKind(bill: BillDetail['bill']): string {
-  return bill.document_type === 'credit_note' ? 'Credit note' : 'Invoice'
+  return bill.document_type === 'credit_note' ? 'Credit note' : 'Bill'
 }

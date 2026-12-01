@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import type { components } from '../../api/schema'
@@ -14,7 +14,12 @@ import { todayInShop } from '../../purchases/composer/draft'
 import { receiptMoney } from '../../purchases/composer/money'
 import { useShop } from '../../shops/context'
 import { useSuppliers } from '../queries'
-import { SupplierEditor } from './Suppliers'
+import { PartyForm } from '../../parties/PartyForm'
+import { balanceTone, detailLines, usePartySettings, useRefreshParties } from '../../parties/queries'
+import { formatMoney } from '../../lib/money'
+import { phoneLabel } from '../../lib/validate'
+import { useAction } from '../../components/useAction'
+import '../../parties/parties.css'
 import { SupplierPayment } from './SupplierPayment'
 import { ReasonDialog } from '../../purchases/ReasonDialog'
 import { useReversePayment } from '../../purchases/queries'
@@ -25,6 +30,7 @@ type Statement = components['schemas']['SupplierStatementOut']
 
 /** One supplier: what you owe, what is overdue, every purchase and payment, and a statement that adds up. */
 const ENTRY: Record<Statement['ledger'][number]['kind'], string> = {
+  opening_balance: 'Opening balance',
   purchase: 'Purchase',
   payment: 'Payment',
   purchase_reversal: 'Purchase reversed',
@@ -36,8 +42,13 @@ function entryLabel(e: Statement['ledger'][number], joiner = ' ') {
   return e.method && e.kind.startsWith('payment') ? `${base}${joiner === ' ' ? ` (${paymentMethod(e.method)})` : ` · ${paymentMethod(e.method)}`}` : base
 }
 
-export function SupplierDetailPage() {
-  const { id = '' } = useParams()
+export function SupplierDetailPage({ id: given }: { id?: string } = {}) {
+  const params = useParams()
+  const id = given ?? params.id ?? ''
+  const navigate = useNavigate()
+  const settings = usePartySettings()
+  const refresh = useRefreshParties()
+  const remove = useAction()
   const { current, role } = useShop()
   const shop = current?.shop_id ?? ''
   const canEdit = can(role, 'products.edit')
@@ -53,31 +64,45 @@ export function SupplierDetailPage() {
   const today = todayInShop()
   const missing = suppliers.data && !supplier
 
+  async function deleteParty() {
+    if (!supplier || !window.confirm(`Delete party?\n\n"${supplier.name}" is removed from your parties. Bills and purchases already made keep their details.`)) return
+    const done = await remove.run(async () => { await api.delete(`/v1/shops/${shop}/suppliers/${supplier.uuid}`); return true })
+    if (done) {
+      await refresh()
+      toast('Party deleted')
+      void navigate('/parties')
+    }
+  }
+
   function download() {
     if (!s || !supplier) return
     saveCsv(`${supplier.name} statement.csv`, [
       ['Date', 'Entry', 'Reference', 'Purchases', 'Payments', 'Balance'],
       ...s.ledger.map(e => [e.date, entryLabel(e), e.reference, e.debit === '0' ? '' : e.debit, e.credit === '0' ? '' : e.credit, e.balance]),
-      ['', 'Balance owed', '', '', '', s.balance_due],
+      ['', 'Balance owed', '', '', '', s.ledger.at(-1)?.balance ?? s.balance_due],
     ])
   }
 
-  return <div className="supplier-detail">
-    <p className="crumbs"><Link to="/suppliers">← Suppliers</Link></p>
+  return <div className="supplier-detail party-detail">
+    <p className="crumbs"><Link to="/parties">Parties</Link></p>
     {(suppliers.isPending || statement.isPending) && !missing && <Loading label="Loading supplier…" />}
     {suppliers.error && <ErrorState error={suppliers.error} onRetry={() => void suppliers.refetch()} />}
-    {missing && <Empty title="Supplier not found">It may have been removed. <Link to="/suppliers">Back to suppliers</Link></Empty>}
+    {missing && <Empty title="Supplier not found">It may have been removed. <Link to="/parties">Back to parties</Link></Empty>}
     {supplier && <>
-      <PageHeader eyebrow="SUPPLIER" title={supplier.name} description={[supplier.phone, supplier.gstin && `GSTIN ${supplier.gstin}`, supplier.email].filter(Boolean).join(' · ') || undefined} actions={<>
-        {canEdit && s && Number(s.balance_due) > 0 && <Button variant="primary" onClick={() => setPaying({ owed: s.balance_due })}>Record payment</Button>}
+      <PageHeader title={supplier.name} description={['Supplier', supplier.category].filter(Boolean).join(' · ')} actions={<>
+        {canEdit && s && Number(s.balance_due) > 0 && <Button variant="primary" onClick={() => setPaying({ owed: s.balance_due })}>Pay supplier</Button>}
         {canEdit && <Link className="button secondary" to={`/purchases/new?supplier=${supplier.uuid}`}>Record purchase</Link>}
         {canEdit && <Button onClick={() => setEditing(true)}>Edit</Button>}
+        {canEdit && <Button variant="danger" disabled={remove.busy} onClick={() => void deleteParty()}>Delete</Button>}
       </>} />
+      {(() => { const lines = detailLines(supplier, settings.data, formatMoney, phoneLabel); return lines.length > 0 && <ul className="party-lines">{lines.map(l => <li key={l}>{l}</li>)}</ul> })()}
+      {remove.error && <Alert>{remove.error}</Alert>}
       {statement.isPending && <KpiSkeletons count={4} label="Loading supplier figures…" />}
       {statement.error && <ErrorState error={statement.error} onRetry={() => void statement.refetch()} />}
       {s && <>
         <div className="kpis purchase-kpis">
-          <Kpi label="You owe" value={receiptMoney(s.balance_due)} note="Today" />
+          <Kpi label={balanceTone(supplier.balance).label} value={formatMoney(Math.abs(Number(supplier.balance)).toFixed(2))} tone={balanceTone(supplier.balance).tone} note={Number(supplier.opening_balance) !== 0 ? `Includes opening balance ${formatMoney(Math.abs(Number(supplier.opening_balance)).toFixed(2))}` : undefined} />
+          <Kpi label="You owe on purchases" value={receiptMoney(s.balance_due)} note="Today" />
           <Kpi label="Overdue" value={receiptMoney(s.overdue)} tone={Number(s.overdue) > 0 ? 'bad' : undefined} note="Past its due date, today" />
           <Kpi label="Purchased" value={receiptMoney(s.purchased_total)} note="All time, with payment terms" />
           <Kpi label="Paid" value={receiptMoney(s.paid_total)} note="All time" />
@@ -135,7 +160,7 @@ export function SupplierDetailPage() {
               <td className="num">{e.credit !== '0' ? receiptMoney(e.credit) : ''}</td>
               <td className="num">{receiptMoney(e.balance)}</td>
             </tr>)}</tbody>
-            <tfoot><tr><th scope="row" colSpan={4}>Balance owed</th><td className="num"><strong>{receiptMoney(s.balance_due)}</strong></td></tr></tfoot>
+            <tfoot><tr><th scope="row" colSpan={4}>Balance owed</th><td className="num"><strong>{receiptMoney(s.ledger.at(-1)?.balance ?? s.balance_due)}</strong></td></tr></tfoot>
           </table></div>}
         </section>
       </>}
@@ -146,7 +171,7 @@ export function SupplierDetailPage() {
           <p>The payment of <strong>{receiptMoney(undoing.amount)}</strong> on {day(undoing.payment_date)} stays on record, marked as reversed. Reversing it will:</p>
           <ul>{undoing.allocations?.map(a => <li key={a.purchase_uuid}>make {receiptMoney(a.amount)} owed again on {a.invoice_number ? `invoice ${a.invoice_number}` : `the purchase of ${day(a.purchase_date)}`},</li>)}<li>add it back to what you owe {supplier.name}.</li></ul>
         </>} />}
-      {editing && <SupplierEditor supplier={supplier} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
+      {editing && <PartyForm type="supplier" party={supplier} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
     </>}
   </div>
 }

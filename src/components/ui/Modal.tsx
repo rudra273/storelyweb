@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
 /** A dialog built on the browser's own <dialog>: focus stays inside, Esc closes it. */
-export function Modal({ title, onClose, children, wide = false, canClose = true }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; canClose?: boolean }) {
+export function Modal({ title, onClose, children, wide = false, full = false, canClose = true }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; /** A spacious, near full-screen view for big forms (Create / Edit item). */ full?: boolean; canClose?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const opener = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null)
   useEffect(() => {
@@ -20,7 +20,7 @@ export function Modal({ title, onClose, children, wide = false, canClose = true 
     }
   }, [])
   return (
-    <dialog ref={ref} className={wide ? 'modal wide' : 'modal'} aria-label={title} onClose={e => {
+    <dialog ref={ref} className={full ? 'modal full' : wide ? 'modal wide' : 'modal'} aria-label={title} onClose={e => {
       // StrictMode closes and reopens the native dialog during effect replay.
       // Ignore that queued close event, and close events from nested dialogs.
       if (e.target === e.currentTarget && !e.currentTarget.open) onClose()

@@ -7,6 +7,7 @@ import { reportShopAccess } from '../api/shopAccessEvents'
 const shop = {shop_id:'s1',name:'Asha Stores',role:'owner'}
 const shops = ok('GET','/v1/shops',[shop])
 const requests = ok('GET','/v1/me/premium-requests',[])
+const SUBSCRIBERS = 'Storely web is for subscribers'
 const roleMenu = () => within(screen.getByRole('navigation',{name:'Main'})).queryAllByRole('link').map(a => a.textContent)
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
@@ -15,11 +16,10 @@ describe('paid web access', () => {
     it(`${state} keeps all business routes closed`, async () => {
       const calls = fakeApi([...ACCOUNT_SESSION,shops,requests,ok('GET','/v1/shops/s1/entitlement',{...ACTIVE_ENTITLEMENT,web_access:false,cloud_sync:false,effective_status:state,status:state==='scheduled'?'active':state})])
       renderApp('/products')
-      expect(await screen.findByRole('heading',{name:'Subscription'})).toBeInTheDocument()
-      await waitFor(() => expect(screen.queryByText('Checking subscription…')).not.toBeInTheDocument())
-      expect(screen.queryByRole('heading',{name:'Products'})).not.toBeInTheDocument()
+      expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
+      expect(screen.queryByRole('heading',{name:'Items'})).not.toBeInTheDocument()
+      expect(screen.queryByRole('navigation',{name:'Main'})).not.toBeInTheDocument()
       expect(calls.some(c => /\/(products|reports|bills|categories|units)(\?|$)/.test(c.path))).toBe(false)
-      expect(roleMenu()).toEqual(['Dashboard','Subscription'])
     })
   }
   it('does not flash the subscription page while a paying shop is being checked', async () => {
@@ -43,24 +43,19 @@ describe('paid web access', () => {
     const calls=fakeApi(routes)
     renderApp('/products')
     expect(await screen.findByRole('alert')).toHaveTextContent('Unavailable')
+    expect(screen.getByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
     expect(calls.some(c => c.path.includes('/products'))).toBe(false)
     routes[4]=ok('GET','/v1/shops/s1/entitlement',ACTIVE_ENTITLEMENT)
-    await user.click(screen.getByRole('button',{name:'Refresh access'}))
-    await waitFor(() => expect(roleMenu()).toContain('Products'))
+    await user.click(screen.getByRole('button',{name:'Try again'}))
+    await waitFor(() => expect(roleMenu()).toContain('Items'))
   })
-  it('refreshes access after renewal and leaves the same shop selected', async () => {
-    let active=false
-    const user=userEvent.setup()
-    fakeApi([...ACCOUNT_SESSION,shops,requests,ok('GET','/v1/shops/s1/entitlement',() => ({...ACTIVE_ENTITLEMENT,web_access:active,cloud_sync:active,effective_status:active?'active':'expired'}))])
+  it('an active shop opens the workspace and its Subscription page', async () => {
+    fakeApi([...ACCOUNT_SESSION,shops,requests,ok('GET','/v1/shops/s1/entitlement',ACTIVE_ENTITLEMENT)])
     renderApp('/subscription')
-    expect(await screen.findByText('Your subscription has expired')).toBeInTheDocument()
-    active=true
-    await user.click(screen.getByRole('button',{name:'Refresh access'}))
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
-    expect(roleMenu()).toContain('Products')
-    expect(screen.getAllByText('Asha Stores').length).toBeGreaterThan(0)
+    expect(roleMenu()).toContain('Items')
   })
-  it('does not query a second shop business endpoint before its access check', async () => {
+  it('switching to a shop without web access shows the subscribers screen and loads none of its data', async () => {
     const user=userEvent.setup()
     const calls=fakeApi([...ACCOUNT_SESSION,requests,ok('GET','/v1/shops',[shop,{...shop,shop_id:'s2',name:'Other Store'}]),
       ok('GET','/v1/shops/s1/entitlement',ACTIVE_ENTITLEMENT),
@@ -69,9 +64,11 @@ describe('paid web access', () => {
     renderApp('/subscription')
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Shop'),'s2')
-    expect(await screen.findByText('Your subscription is suspended')).toBeInTheDocument()
-    expect(roleMenu()).toEqual(['Dashboard','Subscription'])
+    expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
     expect(calls.some(c => c.path.startsWith('/v1/shops/s2/') && !c.path.endsWith('/entitlement'))).toBe(false)
+    // The shop picker stays, so another shop can be chosen.
+    await user.selectOptions(screen.getByLabelText('Shop'),'s1')
+    expect(await screen.findByText('Premium is active')).toBeInTheDocument()
   })
   it('closes business views on server rejection, then rechecks entitlement', async () => {
     let active=true
@@ -80,8 +77,7 @@ describe('paid web access', () => {
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
     active=false
     act(()=>reportShopAccess({shopId:'s1',membership:false}))
-    expect(await screen.findByText('Your subscription is suspended')).toBeInTheDocument()
-    expect(roleMenu()).toEqual(['Dashboard','Subscription'])
+    expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
   })
   it('uses the server clock to expire access without waiting for polling', async () => {
     let calls=0
@@ -93,7 +89,7 @@ describe('paid web access', () => {
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
     // The test machine's clock is months beyond the server fixture: the server
     // interval, rather than the local absolute clock, determines the deadline.
-    expect(await screen.findByText('Your subscription has expired',{}, {timeout:3000})).toBeInTheDocument()
+    expect(await screen.findByRole('heading',{name:SUBSCRIBERS},{timeout:3000})).toBeInTheDocument()
     expect(calls).toBeGreaterThan(1)
   })
   it('keeps security reachable without loading shops or entitlements', async () => {
@@ -102,11 +98,10 @@ describe('paid web access', () => {
     expect(await screen.findByRole('heading',{name:'Security'})).toBeInTheDocument()
     expect(calls.some(c => c.path==='/v1/shops' || c.path.endsWith('/entitlement'))).toBe(false)
   })
-  it('removes free cloud-shop creation from onboarding and shows account-bound approval', async () => {
-    const calls=fakeApi([...ACCOUNT_SESSION,ok('GET','/v1/shops',[]),ok('GET','/v1/invites/pending',[]),ok('GET','/v1/me/premium-requests',[{id:'r',shop_name:'Phone store',status:'approved',starts_at:null,ends_at:null}])])
+  it('a person with no shop gets the subscribers screen and no shop is created', async () => {
+    const calls=fakeApi([...ACCOUNT_SESSION,ok('GET','/v1/shops',[])])
     renderApp('/')
-    expect(await screen.findByText('Phone store')).toBeInTheDocument()
-    expect(screen.getByText(/Awaiting activation/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
     expect(screen.queryByRole('button',{name:'Create shop'})).not.toBeInTheDocument()
     expect(calls.some(c => c.method==='POST' && c.path==='/v1/shops')).toBe(false)
   })

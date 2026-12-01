@@ -10,9 +10,11 @@ import { NewBill } from './billing/NewBill'
 import { BillDetailPage } from './billing/BillDetailPage'
 import { InvoiceSettingsPage } from './billing/invoice/InvoiceSettingsPage'
 import { ProductsPage } from './products/ProductsPage'
-import { CustomersPage } from './customers/CustomersPage'
+import { ItemSettingsPage } from './products/settings/ItemSettingsPage'
+import { GodownsPage } from './products/settings/GodownsPage'
 import { ExpensesPage } from './customers/ExpensesPage'
 import { Overview } from './reports/Overview'
+import { Analytics } from './reports/Analytics'
 import { ExpiringPage, PurchasesPage, StockValuePage, TaxPage } from './reports/Registers'
 import { ReportsLayout } from './reports/ReportsLayout'
 import { DayBookPage, ProfitLossPage, ReceivablesPage } from './reports/Statements'
@@ -40,8 +42,9 @@ import { AccountLayout } from './components/layout/AccountLayout'
 import { PurchaseInvoicesPage } from './purchases/PurchaseInvoicesPage'
 import { PurchaseDetailPage } from './purchases/PurchaseDetailPage'
 import { PurchaseWorkspacePage } from './purchases/PurchaseWorkspace'
-import { SuppliersPage } from './products/suppliers/SuppliersPage'
-import { SupplierDetailPage } from './products/suppliers/SupplierDetailPage'
+import { PartiesPage } from './parties/PartiesPage'
+import { PartySettingsPage } from './parties/PartySettingsPage'
+import { LegacyPartyRedirect, PartyDetailRoute } from './parties/routes'
 
 function NotFound() {
   return (
@@ -97,17 +100,21 @@ export default function App() {
               <Route element={<RequireCapability needs="products.view" />}>
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="products/:id" element={<ProductsPage />} />
+                <Route path="products/settings" element={<ItemSettingsPage />} />
+                <Route path="products/godowns" element={<GodownsPage />} />
               </Route>
               <Route element={<RequireCapability needs="products.edit" />}>
                 <Route path="purchases" element={<PurchaseInvoicesPage />} />
                 <Route path="purchases/new" element={<PurchaseWorkspacePage />} />
                 <Route path="purchases/:id" element={<PurchaseDetailPage />} />
-                <Route path="suppliers" element={<SuppliersPage />} />
-                <Route path="suppliers/:id" element={<SupplierDetailPage />} />
+                <Route path="suppliers" element={<LegacyPartyRedirect type="supplier" />} />
+                <Route path="suppliers/:id" element={<LegacyPartyRedirect type="supplier" />} />
+                <Route path="parties/settings" element={<PartySettingsPage />} />
               </Route>
               <Route element={<RequireCapability needs="reports.view" />}>
                 <Route path="reports" element={<ReportsLayout />}>
                   <Route index element={<Overview />} />
+                  <Route path="analytics" element={<Analytics />} />
                   <Route path="day-book" element={<DayBookPage />} />
                   <Route path="profit-loss" element={<ProfitLossPage />} />
                   <Route path="receivables" element={<ReceivablesPage />} />
@@ -123,8 +130,10 @@ export default function App() {
                 <Route path="billing/:id" element={<BillDetailPage />} />
               </Route>
               <Route element={<RequireCapability needs="customers.view" />}>
-                <Route path="customers" element={<CustomersPage />} />
-                <Route path="customers/:id" element={<CustomersPage />} />
+                <Route path="parties" element={<PartiesPage />} />
+                <Route path="parties/:type/:id" element={<PartyDetailRoute />} />
+                <Route path="customers" element={<LegacyPartyRedirect type="customer" />} />
+                <Route path="customers/:id" element={<LegacyPartyRedirect type="customer" />} />
               </Route>
               <Route element={<RequireCapability needs="expenses.manage" />}>
                 <Route path="expenses" element={<ExpensesPage />} />
