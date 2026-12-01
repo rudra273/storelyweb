@@ -19,7 +19,7 @@ import { useShop } from '../shops/context'
 import { useDirtyClose, useIsDirty } from '../lib/dirty'
 import { PartyForm } from './PartyForm'
 import { reminderMessage, whatsAppLink } from './duesReminder'
-import { balanceTone, detailLines, useItemPrices, useItemSettings, usePartySettings, useRefreshParties, type ItemPrice } from './queries'
+import { balanceTone, detailLines, statementFileName, useItemPrices, useItemSettings, usePartySettings, useRefreshParties, type ItemPrice } from './queries'
 import { useBillingQuery, type InvoiceSettings } from '../billing/queries'
 import type { ProductPage } from '../products/queries'
 import './parties.css'
@@ -64,6 +64,7 @@ export function CustomerParty({ id }: { id: string }) {
     setPaymentPage(0)
     void client.invalidateQueries({ queryKey: detailKey, refetchType: 'none' })
     client.setQueryData([...detailKey, 0, 0], d)
+    void client.invalidateQueries({ queryKey: [...detailKey, 'ledger'] })
     void client.invalidateQueries({ queryKey: ['customers', shop, 'accounts'] })
   }
   async function deleteParty(name: string) {
@@ -97,7 +98,7 @@ export function CustomerParty({ id }: { id: string }) {
         <PageHeader title={c.name} description={['Customer', c.category].filter(Boolean).join(' · ')} actions={<>
           {canEdit && owes && <Button variant="primary" onClick={() => setPaying(true)}>Payment in</Button>}
           <Button onClick={() => remind(c, bills)}>Remind</Button>
-          <Button disabled={download.busy} onClick={() => void download.run(() => downloadFile(`${path}/statement.csv`, 'customer-statement.csv'))}>{download.busy ? 'Downloading…' : 'Statement'}</Button>
+          <Button disabled={download.busy} onClick={() => void download.run(() => downloadFile(`${path}/statement.pdf`, statementFileName(c.name)))}>{download.busy ? 'Downloading…' : 'Statement'}</Button>
           {canEdit && <Button onClick={() => setEditing(true)}>Edit</Button>}
           {canEdit && <Button variant="danger" disabled={remove.busy} onClick={() => void deleteParty(c.name)}>Delete</Button>}
         </>} />
@@ -130,6 +131,7 @@ export function CustomerParty({ id }: { id: string }) {
             <HistoryPager label="payments" page={paymentPage} more={payments_has_more} loading={query.isPlaceholderData} setPage={setPaymentPage} />
           </section>
         </div>
+        <Statement path={path} detailKey={detailKey} csv={() => void download.run(() => downloadFile(`${path}/statement.csv`, 'customer-statement.csv'))} busy={download.busy} />
         {editing && <PartyForm type="customer" party={c} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); void client.invalidateQueries({ queryKey: detailKey }) }} />}
         {paying && <SettleDialog customer={c} close={() => setPaying(false)} saved={d => {
           update(d)
@@ -215,6 +217,27 @@ function ItemPriceDialog({ customer, current, taken, onClose }: { customer: Row;
     <div className="actions"><Button disabled={action.busy} onClick={onClose}>Cancel</Button><Button type="submit" variant="primary" disabled={action.busy || !product}>{action.busy ? 'Saving…' : 'Save price'}</Button></div>
     </form>
   </Modal>
+}
+
+/** The phone's party Statement: opening balance first, then sales, payments and returns, with the balance after each. */
+function Statement({ path, detailKey, csv, busy }: { path: string; detailKey: string[]; csv: () => void; busy: boolean }) {
+  const ledger = useQuery({ queryKey: [...detailKey, 'ledger'], queryFn: ({ signal }) => api.get<S['CustomerLedger']>(`${path}/ledger`, { signal }) })
+  const entries = ledger.data?.entries ?? []
+  return <section className="card" aria-labelledby="party-statement">
+    <div className="section-heading"><h2 id="party-statement">Statement</h2>{entries.length > 0 && <Button size="sm" disabled={busy} onClick={csv}>Download statement (CSV)</Button>}</div>
+    {ledger.isPending && <Loading label="Loading statement…" />}
+    {ledger.error && <Alert>{describeError(ledger.error)} <button className="link" onClick={() => void ledger.refetch()}>Retry</button></Alert>}
+    {ledger.data && (entries.length === 0 ? <p className="muted">No transactions yet</p> : <div className="table-wrap"><table className="table">
+      <thead><tr><th>Date</th><th>Entry</th><th className="num">Amount</th><th className="num">Balance</th></tr></thead>
+      <tbody>{[...entries].reverse().map(e => <tr key={`${e.kind}:${e.uuid}`}>
+        <td className="nowrap">{day(e.date)}</td>
+        <td>{e.title}{e.reference && <><br /><small className="muted">{e.bill_uuid ? <Link to={`/billing/${e.bill_uuid}`}>{e.reference}</Link> : e.reference}</small></>}</td>
+        <td className="num">{Number(e.amount) >= 0 ? '+' : '−'}{formatMoney(Math.abs(Number(e.amount)).toFixed(2))}</td>
+        <td className="num">{formatMoney(e.balance)}</td>
+      </tr>)}</tbody>
+      <tfoot><tr><th scope="row" colSpan={3}>Balance</th><td className="num"><strong>{formatMoney(ledger.data.balance)}</strong></td></tr></tfoot>
+    </table></div>)}
+  </section>
 }
 
 function HistoryPager({ label, page, more, loading, setPage }: { label: string; page: number; more?: boolean; loading: boolean; setPage: (page: number) => void }) {

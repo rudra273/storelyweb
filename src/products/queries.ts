@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type { components } from '../api/schema'
 import { ApiError, api, request } from '../api/client'
 import { downloadFile } from '../lib/download'
+import { formatQty } from '../lib/money'
 import { useShop } from '../shops/context'
 
 type S = components['schemas']
@@ -133,11 +134,13 @@ export const setBulkTax = (shop: string, input: BulkTaxInput) => api.post<S['Bul
 
 export const removeProduct = (shop: string, id: string) => api.delete<void>(`/v1/shops/${shop}/products/${id}?confirm=true`)
 
-export const adjustStock = (shop: string, input: { id: string; delta: string; reason: string; note: string | null }) =>
+/** `godown` names where the stock came in or went out; left out, the shop's default godown. */
+export const adjustStock = (shop: string, input: { id: string; delta: string; reason: string; note: string | null; godown?: string | null }) =>
   api.post<{ quantity: string }>(`/v1/shops/${shop}/products/${input.id}/stock-adjustments`, {
     delta: input.delta,
     reason: input.reason,
     note: input.note,
+    ...(input.godown ? { godown_uuid: input.godown } : {}),
   })
 
 /** Sends the chosen file as the raw request body; the server reads CSV and .xlsx. */
@@ -194,3 +197,53 @@ export function useLedger(id: string, f: LedgerFilters) {
     enabled: !!shop && !!id,
   })
 }
+
+// ───────────────────────── godowns and item settings ─────────────────────────
+
+export type Godown = S['GodownOut']
+export type GodownStock = S['GodownStockOut']
+export type ItemSettingsInput = S['ItemSettingsIn']
+
+/** "Main godown · 12 kg": a godown with the item's stock in it. */
+export const godownChoice = (g: GodownStock, unit: string | null | undefined) => `${g.name} · ${formatQty(g.quantity)}${unit ? ` ${unit}` : ''}`
+
+/** The shop's godowns, default first. The first owner / admin visit creates "Main godown". */
+export function useGodowns() {
+  const shop = useShopId()
+  return useQuery({ queryKey: ['godowns', shop], queryFn: () => api.get<Godown[]>(`/v1/shops/${shop}/godowns`), enabled: !!shop })
+}
+
+/** An item's stock in each godown (zero rows included), default first. */
+export function useGodownStock(id: string | undefined, enabled = true) {
+  const shop = useShopId()
+  return useQuery({
+    queryKey: ['product', shop, id, 'godown-stock'],
+    queryFn: () => api.get<GodownStock[]>(`/v1/shops/${shop}/products/${id}/godown-stock`),
+    enabled: !!shop && !!id && enabled,
+  })
+}
+
+/** Godown changes also refresh every item's per-godown stock. */
+export function useGodownMutation<TIn, TOut>(run: (shop: string, input: TIn) => Promise<TOut>) {
+  const shop = useShopId()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: TIn) => run(shop, input),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['godowns', shop] }),
+        client.invalidateQueries({ queryKey: ['product', shop] }),
+      ])
+    },
+  })
+}
+
+export const addGodown = (shop: string, name: string) => api.post<Godown>(`/v1/shops/${shop}/godowns`, { name })
+export const renameGodown = (shop: string, input: { id: string; name: string }) => api.patch<Godown>(`/v1/shops/${shop}/godowns/${input.id}`, { name: input.name })
+export const makeDefaultGodown = (shop: string, id: string) => api.post<Godown>(`/v1/shops/${shop}/godowns/${id}/make-default`)
+export const deleteGodown = (shop: string, id: string) => api.delete<void>(`/v1/shops/${shop}/godowns/${id}`)
+
+export const transferStock = (shop: string, input: { id: string; body: S['TransferIn'] }) =>
+  api.post<S['TransferOut']>(`/v1/shops/${shop}/products/${input.id}/stock-transfers`, input.body)
+
+export const saveItemSettings = (shop: string, body: ItemSettingsInput) => api.put<S['ItemSettingsOut']>(`/v1/shops/${shop}/item-settings`, body)

@@ -38,6 +38,7 @@ const MOVEMENT_TYPES = [
   { value: 'return', label: 'Return' },
   { value: 'void', label: 'Void' },
   { value: 'stocktake', label: 'Stocktake' },
+  { value: 'transfer', label: 'Transfer' },
 ] as const
 
 const TYPE_LABELS: Record<string, string> = Object.fromEntries(
@@ -166,7 +167,7 @@ export function ShopStockLedger({ onClose }: { onClose: () => void }) {
               <tbody>
                 {items.map(item => (
                   <tr key={item.uuid}>
-                    <td>{when(item.created_at)}</td>
+                    <td className="nowrap">{when(item.created_at)}</td>
                     <td>{item.product_name}</td>
                     <td>{TYPE_LABELS[item.movement_type] ?? item.movement_type}</td>
                     <td className="num">{formatDelta(item.quantity_delta)}</td>

@@ -3,7 +3,7 @@ import { when } from '../../components/format'
 import type { LedgerEntry } from '../queries'
 
 export const MOVEMENT_KIND: Record<string, string> = {
-  purchase: 'Stock in', sale: 'Sold', adjustment: 'Adjusted', return: 'Returned', void: 'Cancelled sale', stocktake: 'Stock count',
+  purchase: 'Stock in', sale: 'Sold', adjustment: 'Adjusted', return: 'Returned', void: 'Cancelled sale', stocktake: 'Stock count', transfer: 'Transfer',
 }
 
 /** The kinds the ledger can be filtered by, in the words the history uses. */

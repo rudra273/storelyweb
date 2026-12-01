@@ -942,6 +942,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/bills/{bill_id}/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Commission
+         * @description Save Commission from the bill's profit sheet (owner / admin).
+         */
+        put: operations["set_commission_v1_shops__shop_id__bills__bill_id__commission_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/bills/{bill_id}/credit-note": {
         parameters: {
             query?: never;
@@ -996,6 +1016,28 @@ export interface paths {
          * @description What returning these quantities would credit, priced by the code that saves the return.
          */
         post: operations["credit_note_preview_v1_shops__shop_id__bills__bill_id__credit_note_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/bills/{bill_id}/paid-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Paid Status
+         * @description The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one
+         *     payment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a
+         *     correction, so owner / admin only. Repeating either changes nothing more.
+         */
+        post: operations["set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1224,6 +1266,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/customers/{customer_id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Ledger */
+        get: operations["customer_ledger_v1_shops__shop_id__customers__customer_id__ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/customers/{customer_id}/payments": {
         parameters: {
             query?: never;
@@ -1270,6 +1329,27 @@ export interface paths {
         };
         /** Customer Statement */
         get: operations["customer_statement_v1_shops__shop_id__customers__customer_id__statement_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/customers/{customer_id}/statement.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Customer Statement Pdf
+         * @description The account statement the phone shares: every bill with amount, paid and balance, the
+         *     totals, and a UPI QR for the amount due. Drawn now; nothing is stored.
+         */
+        get: operations["customer_statement_pdf_v1_shops__shop_id__customers__customer_id__statement_pdf_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1396,6 +1476,65 @@ export interface paths {
         head?: never;
         /** Edit Expense */
         patch: operations["edit_expense_v1_shops__shop_id__expenses__expense_id__patch"];
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/godowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Godowns
+         * @description Default first, then by name. The first owner / admin visit creates "Main godown".
+         */
+        get: operations["list_godowns_v1_shops__shop_id__godowns_get"];
+        put?: never;
+        /** Add Godown */
+        post: operations["add_godown_v1_shops__shop_id__godowns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/godowns/{godown_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Godown
+         * @description Only an empty godown that is not the default can go.
+         */
+        delete: operations["delete_godown_v1_shops__shop_id__godowns__godown_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Godown */
+        patch: operations["rename_godown_v1_shops__shop_id__godowns__godown_id__patch"];
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/godowns/{godown_id}/make-default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make Default Godown */
+        post: operations["make_default_godown_v1_shops__shop_id__godowns__godown_id__make_default_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/shops/{shop_id}/invites": {
@@ -1828,6 +1967,23 @@ export interface paths {
         patch: operations["edit_product_v1_shops__shop_id__products__product_id__patch"];
         trace?: never;
     };
+    "/v1/shops/{shop_id}/products/{product_id}/godown-stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Godown Stock */
+        get: operations["godown_stock_v1_shops__shop_id__products__product_id__godown_stock_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/products/{product_id}/movements": {
         parameters: {
             query?: never;
@@ -1859,6 +2015,26 @@ export interface paths {
         put?: never;
         /** Adjust Stock */
         post: operations["adjust_stock_v1_shops__shop_id__products__product_id__stock_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/products/{product_id}/stock-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer Stock
+         * @description Moves stock from one godown to another. The item's total stock does not change.
+         */
+        post: operations["transfer_stock_v1_shops__shop_id__products__product_id__stock_transfers_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2066,6 +2242,23 @@ export interface paths {
          * @description Correct a posted purchase: its stock goes back out and it is no longer owed.
          */
         post: operations["reverse_receipt_v1_shops__shop_id__purchase_receipts__receipt_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/reports/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Analytics */
+        get: operations["get_analytics_v1_shops__shop_id__reports_analytics_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2498,6 +2691,8 @@ export interface components {
         AdjustIn: {
             /** Delta */
             delta: number | string;
+            /** Godown Uuid */
+            godown_uuid?: string | null;
             /** Note */
             note?: string | null;
             /**
@@ -2531,6 +2726,33 @@ export interface components {
             customer_uuid?: string | null;
             /** Total */
             total: string;
+        };
+        /**
+         * Analytics
+         * @description The phone's Reports dashboard: best and worst items, busy days, profit by category,
+         *     commission and net profit, and the monthly profit trend for the period.
+         */
+        Analytics: {
+            /** Busy Days */
+            busy_days: components["schemas"]["BusyDay"][];
+            /** Commission Paid */
+            commission_paid: string;
+            /** Gross Profit */
+            gross_profit: string;
+            /** Low Margin */
+            low_margin: components["schemas"]["LowMargin"][];
+            /** Net Profit */
+            net_profit: string;
+            /** Profit By Category */
+            profit_by_category: components["schemas"]["CategoryProfit"][];
+            /** Profit Trend */
+            profit_trend: components["schemas"]["MonthProfit"][];
+            /** Top By Profit */
+            top_by_profit: components["schemas"]["TopProfit"][];
+            /** Top By Revenue */
+            top_by_revenue: components["schemas"]["TopProduct"][];
+            /** Top By Units */
+            top_by_units: components["schemas"]["TopUnits"][];
         };
         /** AndroidWebClaimIn */
         AndroidWebClaimIn: {
@@ -2590,6 +2812,7 @@ export interface components {
             items: components["schemas"]["BillLine"][];
             /** Payments */
             payments: components["schemas"]["PaymentRow"][];
+            profit?: components["schemas"]["BillProfit"] | null;
         };
         /** BillIn */
         BillIn: {
@@ -2763,6 +2986,22 @@ export interface components {
             next_cursor: string | null;
             /** Total */
             total: number;
+        };
+        /**
+         * BillProfit
+         * @description The phone's bill profit sheet (owner / admin only, invoices only).
+         */
+        BillProfit: {
+            /** Commission Percent */
+            commission_percent: string;
+            /** Cost */
+            cost: string;
+            /** Gross Profit */
+            gross_profit: string;
+            /** Gst */
+            gst: string;
+            /** Sales */
+            sales: string;
         };
         /** BillSummary */
         BillSummary: {
@@ -3001,6 +3240,15 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** BusyDay */
+        BusyDay: {
+            /** Bills */
+            bills: number;
+            /** Day */
+            day: string;
+            /** Revenue */
+            revenue: string;
+        };
         /** CancelIn */
         CancelIn: {
             /** Reason */
@@ -3173,6 +3421,13 @@ export interface components {
             /** Tax Type */
             tax_type?: ("taxable" | "exempt" | "none") | null;
         };
+        /** CategoryProfit */
+        CategoryProfit: {
+            /** Category */
+            category: string;
+            /** Profit */
+            profit: string;
+        };
         /** CategoryRevenue */
         CategoryRevenue: {
             /** Category */
@@ -3186,6 +3441,11 @@ export interface components {
             amount: string;
             /** Category */
             category: string;
+        };
+        /** CommissionIn */
+        CommissionIn: {
+            /** Percent */
+            percent: number | string;
         };
         /**
          * ContractFeatures
@@ -3350,6 +3610,19 @@ export interface components {
              * @default false
              */
             payments_has_more: boolean;
+        };
+        /**
+         * CustomerLedger
+         * @description The phone's party Statement: opening balance first, then sales, credit notes and
+         *     payments oldest first. The last balance is what the customer owes on this statement.
+         */
+        CustomerLedger: {
+            /** Balance */
+            balance: string;
+            /** Entries */
+            entries: components["schemas"]["LedgerLine"][];
+            /** Opening Balance */
+            opening_balance: string;
         };
         /** CustomerOut */
         CustomerOut: {
@@ -3866,6 +4139,31 @@ export interface components {
         GeneratedCodeOut: {
             /** Code */
             code: string;
+        };
+        /** GodownIn */
+        GodownIn: {
+            /** Name */
+            name: string;
+        };
+        /** GodownOut */
+        GodownOut: {
+            /** Is Default */
+            is_default: boolean;
+            /** Name */
+            name: string;
+            /** Uuid */
+            uuid: string;
+        };
+        /** GodownStockOut */
+        GodownStockOut: {
+            /** Is Default */
+            is_default: boolean;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: string;
+            /** Uuid */
+            uuid: string;
         };
         /** Gstr1 */
         Gstr1: {
@@ -4441,6 +4739,8 @@ export interface components {
             created_at: string;
             /** Expiry Date */
             expiry_date: string | null;
+            /** Godown Uuid */
+            godown_uuid?: string | null;
             /** Notes */
             notes: string | null;
             /** Quantity Delta */
@@ -4481,6 +4781,30 @@ export interface components {
             reference: string | null;
             /** Reference Uuid */
             reference_uuid?: string | null;
+            /** Uuid */
+            uuid: string;
+        };
+        /** LedgerLine */
+        LedgerLine: {
+            /** Amount */
+            amount: string;
+            /** Balance */
+            balance: string;
+            /** Bill Uuid */
+            bill_uuid: string | null;
+            /** Date */
+            date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "opening_balance" | "sale" | "credit_note" | "payment" | "refund";
+            /** Method */
+            method: string | null;
+            /** Reference */
+            reference: string | null;
+            /** Title */
+            title: string;
             /** Uuid */
             uuid: string;
         };
@@ -4550,6 +4874,15 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /** LowMargin */
+        LowMargin: {
+            /** Margin Percent */
+            margin_percent: string | null;
+            /** Name */
+            name: string;
+            /** Profit */
+            profit: string;
         };
         /** MeOut */
         MeOut: {
@@ -4636,6 +4969,13 @@ export interface components {
             /** Mfa Token */
             mfa_token: string;
         };
+        /** MonthProfit */
+        MonthProfit: {
+            /** Month */
+            month: string;
+            /** Profit */
+            profit: string;
+        };
         /** MovementOut */
         MovementOut: {
             /** Batch No */
@@ -4644,6 +4984,8 @@ export interface components {
             created_at: string;
             /** Expiry Date */
             expiry_date: string | null;
+            /** Godown Uuid */
+            godown_uuid?: string | null;
             /** Notes */
             notes: string | null;
             /** Quantity Delta */
@@ -5025,6 +5367,7 @@ export interface components {
             native_sale_snapshot_verified?: 1 | null;
             /** Payments */
             payments: components["schemas"]["PaymentRow"][];
+            profit?: components["schemas"]["BillProfit"] | null;
         };
         /** NativeSalePreflightIn */
         NativeSalePreflightIn: {
@@ -5264,6 +5607,22 @@ export interface components {
              * @enum {string}
              */
             status: "committed" | "not_found";
+        };
+        /**
+         * PaidStatusIn
+         * @description Mark Paid (the whole balance, paid by cash or online) or Mark Unpaid.
+         */
+        PaidStatusIn: {
+            /**
+             * Method
+             * @default cash
+             * @enum {string}
+             */
+            method: "cash" | "online";
+            /** Paid */
+            paid: boolean;
+            /** Reference */
+            reference?: string | null;
         };
         /**
          * PartyFields
@@ -7201,12 +7560,39 @@ export interface components {
             /** Units */
             units: string;
         };
+        /** TopProfit */
+        TopProfit: {
+            /** Name */
+            name: string;
+            /** Profit */
+            profit: string;
+        };
         /** TopUnits */
         TopUnits: {
             /** Name */
             name: string;
             /** Units */
             units: string;
+        };
+        /** TransferIn */
+        TransferIn: {
+            /** Date */
+            date?: string | null;
+            /** From Godown Uuid */
+            from_godown_uuid: string;
+            /** Note */
+            note?: string | null;
+            /** Quantity */
+            quantity: number | string;
+            /** To Godown Uuid */
+            to_godown_uuid: string;
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Stock */
+            stock: components["schemas"]["GodownStockOut"][];
+            /** Transfer Uuid */
+            transfer_uuid: string;
         };
         /** UnitIn */
         UnitIn: {
@@ -9125,6 +9511,42 @@ export interface operations {
             };
         };
     };
+    set_commission_v1_shops__shop_id__bills__bill_id__commission_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     credit_note_v1_shops__shop_id__bills__bill_id__credit_note_post: {
         parameters: {
             query?: never;
@@ -9224,6 +9646,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReturnPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDetail"];
                 };
             };
             /** @description Validation Error */
@@ -9820,6 +10278,38 @@ export interface operations {
             };
         };
     };
+    customer_ledger_v1_shops__shop_id__customers__customer_id__ledger_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerLedger"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     settle_v1_shops__shop_id__customers__customer_id__payments_post: {
         parameters: {
             query?: never;
@@ -9912,6 +10402,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_statement_pdf_v1_shops__shop_id__customers__customer_id__statement_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The statement PDF. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -10215,6 +10737,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_godowns_v1_shops__shop_id__godowns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GodownOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_godown_v1_shops__shop_id__godowns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GodownIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GodownOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_godown_v1_shops__shop_id__godowns__godown_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                godown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_godown_v1_shops__shop_id__godowns__godown_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                godown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GodownIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GodownOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_default_godown_v1_shops__shop_id__godowns__godown_id__make_default_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                godown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GodownOut"];
                 };
             };
             /** @description Validation Error */
@@ -11301,12 +11987,44 @@ export interface operations {
             };
         };
     };
+    godown_stock_v1_shops__shop_id__products__product_id__godown_stock_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GodownStockOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     product_ledger_v1_shops__shop_id__products__product_id__movements_get: {
         parameters: {
             query?: {
                 from?: string | null;
                 to?: string | null;
-                type?: ("purchase" | "sale" | "adjustment" | "return" | "void" | "stocktake") | null;
+                type?: ("purchase" | "sale" | "adjustment" | "return" | "void" | "stocktake" | "transfer") | null;
                 limit?: number;
                 cursor?: string | null;
             };
@@ -11362,6 +12080,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuantityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_stock_v1_shops__shop_id__products__product_id__stock_transfers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
                 };
             };
             /** @description Validation Error */
@@ -11829,6 +12583,43 @@ export interface operations {
             };
         };
     };
+    get_analytics_v1_shops__shop_id__reports_analytics_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                /** @description YYYY-MM-DD */
+                to?: string | null;
+                /** @description json (default), csv or xlsx */
+                format?: "json" | "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_day_book_v1_shops__shop_id__reports_day_book_get: {
         parameters: {
             query: {
@@ -12260,7 +13051,7 @@ export interface operations {
             query?: {
                 from?: string | null;
                 to?: string | null;
-                type?: ("purchase" | "sale" | "adjustment" | "return" | "void" | "stocktake") | null;
+                type?: ("purchase" | "sale" | "adjustment" | "return" | "void" | "stocktake" | "transfer") | null;
                 q?: string | null;
                 limit?: number;
                 cursor?: string | null;

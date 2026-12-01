@@ -121,8 +121,6 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 
 /* Stock: the full history, the before/after review, and the restock shortcut. */
 .ledger-now { margin: 0 0 var(--space-3); }
-.ledger-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-3); }
-.ledger-filters label { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 500; }
 .ledger-table td small:not(.show-sm) { display: block; }
 .ledger-table td.nowrap { overflow-wrap: normal; }
 .ledger-note { padding-top: 2px; }
@@ -141,7 +139,7 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .period-text { margin: 0 0 var(--space-2) auto; font-size: var(--text-sm); }
 .report-heading h2 { margin-bottom: 2px; }
 .report-heading p { margin: 0 0 var(--space-4); font-size: var(--text-sm); }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); margin: 0 0 var(--space-4); }
 .grid-2 > .card { margin: 0; }
 .reports-page .kpis, .home-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .reports-page .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -242,7 +240,8 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .cart-table input.qty { width: 5.5rem; }
 .cart-table .unit { font-size: var(--text-xs); }
 .cart-table .remove { text-decoration: none; min-width: 28px; min-height: 28px; }
-.checkout-customer { padding: var(--space-2) var(--space-3); }
+.checkout-customer:not(.party-bar) { padding: var(--space-4); }
+.checkout-customer > .customer-row { margin-bottom: var(--space-3); }
 .customer-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-width: 0; }
 .customer-name { min-width: 0; overflow-wrap: anywhere; }
 .customer-actions { display: flex; gap: var(--space-3); white-space: nowrap; }
@@ -256,13 +255,16 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .checkout-totals .bill-totals.pending { opacity: .55; }
 .grand-total { font-size: var(--text-md); font-weight: 600; color: var(--text); border-bottom: 0; }
 .pricing-note { min-height: 1.1rem; margin: 0 0 var(--space-1); font-size: var(--text-xs); }
-.discount { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
+.discount { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: var(--space-4); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
 .discount input { width: 6rem; }
+.discount-row { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.discount-row .discount { flex: 1; margin: 0; }
+.discount-row select { flex-shrink: 0; }
 .checkout-summary .payment-choice { border-top: 1px solid var(--border); padding-top: var(--space-3); }
 .pay-options { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .pay-option { margin: var(--space-1) 0; }
-.pay-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-3); align-items: start; }
-.pay-detail .field, .pay-detail label { margin: var(--space-1) 0; }
+.pay-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; margin: var(--space-1) 0; }
+.pay-detail > :is(.field, label) { margin: 0; }
 .checkout-summary :focus { scroll-margin-bottom: 5.5rem; }
 .change-due { margin: var(--space-1) 0 0; font-size: var(--text-md); }
 .checkout-submit { position: sticky; bottom: 0; margin: 0; padding: var(--space-2) 0 var(--space-1); background: var(--bg); }
@@ -276,7 +278,7 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .completion-figures dd { margin: 0; font-size: var(--text-md); font-weight: 600; }
 .completion-figures .due dd { color: var(--danger); }
 .completion .actions { justify-content: center; flex-wrap: wrap; }
-@media (max-width: 640px) { .scan-entry { grid-template-columns: minmax(0, 1fr); } .bill-filters > label { max-width: 100%; } }
+@media (max-width: 640px) { .scan-entry { grid-template-columns: minmax(0, 1fr); } .bill-filters .field:not(:first-child) { flex: 1 1 9rem; } }
 @media (max-width: 1100px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); } .checkout-summary { position: static; } .checkout-page :focus { scroll-margin-bottom: 6rem; } }
 
 /* ── Bill detail ── */
@@ -326,7 +328,8 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .security-page .codes { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .team-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
 .team-grid > div { min-width: 0; }
-.team-grid .inline-form { display: block; border-top: 1px solid var(--border); padding-top: var(--space-4); margin-top: var(--space-4); }
+.team-grid > div > .card:last-child { margin-bottom: 0; }
+.team-grid .inline-form { display: grid; gap: var(--space-3); border-top: 1px solid var(--border); padding-top: var(--space-4); margin: var(--space-4) 0 var(--space-2); }
 .team-grid .inline-form .primary { width: 100%; }
 .team-grid .row { flex-wrap: wrap; }
 .team-grid .table small { display: inline-block; margin-top: 2px; }
@@ -335,6 +338,7 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .role-guide dt { font-weight: 500; color: var(--text); margin-top: var(--space-3); }
 .role-guide dt:first-child { margin-top: 0; }
 .role-guide dd { margin: 2px 0 0; color: var(--text-muted); }
+.role-guide dl + h2 { margin-top: var(--space-5); }
 .authenticator-qr { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-2); margin: var(--space-1) 0 var(--space-3); max-width: 100%; }
 .authenticator-qr svg { display: block; width: 224px; max-width: 100%; height: auto; }
 @media (max-width: 1150px) { .team-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -386,9 +390,8 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
   .table .show-sm { display: block; }
   .table-wrap > .table.ledger-table { min-width: 0; }
   .ledger-table th, .ledger-table td { padding-inline: var(--space-1); }
-  .ledger-table td.nowrap:first-child, .ledger-table td:first-child { white-space: normal; }
   .ledger-table .num { white-space: nowrap; }
-  .bulk-summary { grid-template-columns: 1fr; }
+  .bulk-summary { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Standard invoice (InvoiceDocument). Screen and print share the layout. */

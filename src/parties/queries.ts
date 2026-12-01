@@ -101,6 +101,9 @@ export function balanceTone(balance: string | number | null | undefined): { labe
   return { label: 'Settled', tone: undefined }
 }
 
+/** Statement-<name>.pdf, as the phone names the shared statement. */
+export const statementFileName = (name: string) => `Statement-${name.replace(/[^a-zA-Z0-9]+/g, '-')}.pdf`
+
 export const typeLabel = (type: PartyType) => (type === 'customer' ? 'Customer' : 'Supplier')
 
 /** "Opening balance", "Credit 30 days", "Route: North" lines under a party's name. */

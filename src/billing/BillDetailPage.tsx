@@ -22,6 +22,8 @@ import { canSharePdfFile, downloadInvoicePdf, shareInvoicePdf } from './invoice/
 import { type Paper } from './invoice/InvoiceDocument'
 import { useBillingMutation, useBillingQuery, type BillDetail } from './queries'
 import { ShareDialog } from './ShareDialog'
+import { PaidStatusDialog, ProfitDialog } from './BillFollowUps'
+import { billReminderLink } from './billReminder'
 
 type BillWithNotes = BillDetail['bill'] & {
   notes?: string | null
@@ -57,12 +59,22 @@ function Detail({ detail }: { detail: BillDetail }) {
   const [action, setAction] = useState<BillActionKind | null>(null)
   const [editing, setEditing] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [paidStatus, setPaidStatus] = useState(false)
+  const [showProfit, setShowProfit] = useState(false)
+  const toast = useToast()
   const { settings, paper, saved, setPaper } = useInvoicePaper()
   const b = detail.bill as BillWithNotes
   const status = documentStatus(detail)
   const kind = documentKind(b)
   const isNote = b.document_type === 'credit_note'
   const live = !b.cancelled
+  const isAdmin = can(role, 'billing.cancel')
+  const isPaid = b.payment_status === 'paid'
+  function remind() {
+    const link = billReminderLink(b, settings.data?.shop_name || current?.name || 'our shop', settings.data?.upi_id)
+    if (!link) { toast('This bill has no phone number'); return }
+    window.open(link, '_blank', 'noopener,noreferrer')
+  }
   const created = detail.history.find(h => h.action === 'created')
   // The list filters live in its address; "back" returns to them.
   const back = (location.state as { from?: string } | null)?.from ?? '/billing'
@@ -111,6 +123,9 @@ function Detail({ detail }: { detail: BillDetail }) {
           <p className="muted rail-note">The PDF is made when you ask and uses the paper chosen below. Nothing is stored.</p>
           {live && <div className="rail-secondary">
             {!isNote && Number(b.balance_due) > 0 && <button type="button" className="primary" onClick={() => setAction('payment')}>Record payment</button>}
+            {!isNote && (!isPaid || isAdmin) && <button type="button" onClick={() => setPaidStatus(true)}>{isPaid ? 'Mark Unpaid' : 'Mark Paid'}</button>}
+            {!isNote && Number(b.balance_due) > 0 && <button type="button" disabled={!b.customer_phone} title={b.customer_phone ? undefined : 'This bill has no phone number'} onClick={remind}>Remind</button>}
+            {!isNote && detail.profit && <button type="button" onClick={() => setShowProfit(true)}>View Profit</button>}
             {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setAction('return')}>Return items</button>}
             {can(role, 'billing.cancel') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
           </div>}
@@ -134,6 +149,8 @@ function Detail({ detail }: { detail: BillDetail }) {
     {action && <BillAction key={action} action={action} detail={detail} close={() => setAction(null)} />}
     {editing && <EditBillDetailsModal detail={detail} close={() => setEditing(false)} />}
     {sharing && <ShareDialog detail={detail} close={() => setSharing(false)} />}
+    {paidStatus && <PaidStatusDialog bill={b} close={() => setPaidStatus(false)} />}
+    {showProfit && detail.profit && <ProfitDialog detail={detail} close={() => setShowProfit(false)} />}
   </div>
 }
 

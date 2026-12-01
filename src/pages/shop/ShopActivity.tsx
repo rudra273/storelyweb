@@ -63,7 +63,7 @@ export function ShopActivity() {
         title="Shop activity"
         description="Business changes across bills, stock, purchases, expenses and settings, plus team access events."
       />
-      <div role="tablist" aria-label="Activity views" className="settings-tabs" style={{ marginBottom: '1rem' }}>
+      <div role="tablist" aria-label="Activity views" className="settings-tabs">
         <button type="button" role="tab" aria-selected={tab === 'business'} className={tab === 'business' ? 'active' : undefined} onClick={() => setTab('business')}>Business changes</button>
         <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'active' : undefined} onClick={() => setTab('team')}>Team & security</button>
       </div>
@@ -103,7 +103,7 @@ export function ShopActivity() {
                 <tbody>
                   {auditQuery.data.items.map(e => (
                     <tr key={e.uuid}>
-                      <td>{when(e.created_at)}</td>
+                      <td className="nowrap">{when(e.created_at)}</td>
                       <td>{ENTITY_LABELS[e.entity_type] ?? e.entity_type}</td>
                       <td>{e.action.replaceAll('_', ' ')}</td>
                       <td>{e.details || '—'}</td>
@@ -133,7 +133,7 @@ export function ShopActivity() {
               <thead><tr><th>When</th><th>Event</th></tr></thead>
               <tbody>
                 {events.data.map(e => (
-                  <tr key={e.id}><td>{when(e.created_at)}</td><td>{e.event.replaceAll('_', ' ')}</td></tr>
+                  <tr key={e.id}><td className="nowrap">{when(e.created_at)}</td><td>{e.event.replaceAll('_', ' ')}</td></tr>
                 ))}
               </tbody>
             </table></div>

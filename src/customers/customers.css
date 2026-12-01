@@ -2,9 +2,6 @@
 .customer-summary > div { display: grid; gap: .15rem; min-width: 10rem; flex: 1 1 10rem; padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .customer-summary strong { font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .customer-summary .muted { font-size: var(--text-sm); }
-.customer-filters, .expense-filters { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
-.customer-filters .field { flex: 1 1 18rem; margin: 0; }
-.customer-filters .check { margin-bottom: .55rem; }
 .due-amount { color: var(--danger); font-weight: 600; }
 .due-amount small { font-weight: 400; }
 .customer-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1rem; align-items: start; }
@@ -14,4 +11,4 @@
 .customer-facts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .5rem; }
 .customer-facts dt { color: var(--text-muted); font-size: .85rem; }
 .customer-facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
-@media (max-width: 900px) { .customer-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .customer-grid { grid-template-columns: minmax(0, 1fr); } }

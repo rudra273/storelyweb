@@ -14,9 +14,11 @@ export type Purchases = S['Purchases']
 export type TaxSummary = S['TaxSummary']
 export type StockValuation = S['StockValuation']
 export type Gstr1 = S['Gstr1']
+export type Analytics = S['Analytics']
 
 export type ReportName =
   | 'kpis'
+  | 'analytics'
   | 'day-book'
   | 'profit-loss'
   | 'receivables-ageing'

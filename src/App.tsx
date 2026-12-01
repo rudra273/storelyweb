@@ -10,8 +10,11 @@ import { NewBill } from './billing/NewBill'
 import { BillDetailPage } from './billing/BillDetailPage'
 import { InvoiceSettingsPage } from './billing/invoice/InvoiceSettingsPage'
 import { ProductsPage } from './products/ProductsPage'
+import { ItemSettingsPage } from './products/settings/ItemSettingsPage'
+import { GodownsPage } from './products/settings/GodownsPage'
 import { ExpensesPage } from './customers/ExpensesPage'
 import { Overview } from './reports/Overview'
+import { Analytics } from './reports/Analytics'
 import { ExpiringPage, PurchasesPage, StockValuePage, TaxPage } from './reports/Registers'
 import { ReportsLayout } from './reports/ReportsLayout'
 import { DayBookPage, ProfitLossPage, ReceivablesPage } from './reports/Statements'
@@ -97,6 +100,8 @@ export default function App() {
               <Route element={<RequireCapability needs="products.view" />}>
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="products/:id" element={<ProductsPage />} />
+                <Route path="products/settings" element={<ItemSettingsPage />} />
+                <Route path="products/godowns" element={<GodownsPage />} />
               </Route>
               <Route element={<RequireCapability needs="products.edit" />}>
                 <Route path="purchases" element={<PurchaseInvoicesPage />} />
@@ -109,6 +114,7 @@ export default function App() {
               <Route element={<RequireCapability needs="reports.view" />}>
                 <Route path="reports" element={<ReportsLayout />}>
                   <Route index element={<Overview />} />
+                  <Route path="analytics" element={<Analytics />} />
                   <Route path="day-book" element={<DayBookPage />} />
                   <Route path="profit-loss" element={<ProfitLossPage />} />
                   <Route path="receivables" element={<ReceivablesPage />} />

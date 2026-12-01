@@ -14,7 +14,8 @@ import { Labels } from './Labels'
 import { MOVEMENT_KIND, movementTime } from './ledgerLabels'
 import { StockLedger } from './StockLedger'
 import { ProductForm } from './ProductForm'
-import { removeProduct, useProduct, useProductMutation } from '../queries'
+import { removeProduct, useGodownStock, useProduct, useProductMutation } from '../queries'
+import { GodownStockSection } from './GodownStock'
 
 const KIND = MOVEMENT_KIND
 
@@ -30,6 +31,13 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
   const movements = detail.data?.movements ?? []
   const pricing = detail.data?.pricing ?? undefined
   const out = !!p && p.track_stock && Number(p.quantity ?? 0) <= 0
+  const tracked = !!p && p.track_stock && p.item_type !== 'service'
+  const godownStock = useGodownStock(id, tracked)
+  const stockByGodown = godownStock.data ?? []
+  // Godown names on history rows only when the shop has more than one (as on the phone).
+  const godownNames = stockByGodown.length > 1 ? new Map(stockByGodown.map(g => [g.uuid, g.name])) : null
+  const defaultGodown = stockByGodown.find(g => g.is_default)?.uuid
+  const godownOf = (uuid: string | null | undefined) => godownNames?.get(uuid ?? defaultGodown ?? '')
 
   async function confirmDelete() {
     if (!p || !window.confirm(`Delete “${p.name}”? It disappears from the shop and from phones after they sync. Any remaining stock will be removed from inventory; past sales will remain in history.`)) return
@@ -119,14 +127,16 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
               </Button>
             </div>
           )}
+          {tracked && <GodownStockSection product={p} stock={stockByGodown} canEdit={canEdit} busy={busy} />}
           <div className="history-head"><h3 className="detail-section-heading">Recent stock history</h3>{p.track_stock && <button type="button" className="link" onClick={() => setMode('ledger')}>See the full history</button>}</div>
           {movements.length === 0 && <p className="muted">No stock movements yet.</p>}
           <ul className="plain history">
             {movements.map((m) => (
               <li key={m.uuid} className="row">
                 <span>
-                  {KIND[m.type] ?? m.type}
+                  {m.type === 'transfer' ? (Number(m.quantity_delta) >= 0 ? 'Transfer in' : 'Transfer out') : KIND[m.type] ?? m.type}
                   {m.reason ? ` · ${stockReason(m.reason)}` : ''}
+                  {godownOf(m.godown_uuid) ? ` · ${godownOf(m.godown_uuid)}` : ''}
                   <br />
                   {/* A web purchase receipt has a date only; the server stamps it noon shop time. */}
                   <small className="muted">

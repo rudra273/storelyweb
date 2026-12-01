@@ -60,6 +60,9 @@
   --shadow-popover: 0 4px 12px rgb(17 24 39 / .08), 0 1px 3px rgb(17 24 39 / .06);
   --shadow-dialog: 0 16px 48px rgb(17 24 39 / .18);
 
+  /* Select chevron: a data URI cannot read tokens, so the stroke is --text-muted written out. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+
   /* Type */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --text-xs: 12px;
@@ -149,6 +152,7 @@
     --overlay: rgb(0 0 0 / .6);
     --shadow-popover: 0 4px 16px rgb(0 0 0 / .4);
     --shadow-dialog: 0 16px 48px rgb(0 0 0 / .6);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%239ba1ab' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
 }

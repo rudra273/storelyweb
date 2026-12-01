@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 
 const TABS = [
   { to: '/reports', label: 'Overview', end: true },
+  { to: '/reports/analytics', label: 'Analytics' },
   { to: '/reports/day-book', label: 'Day book' },
   { to: '/reports/profit-loss', label: 'Profit and loss' },
   { to: '/reports/receivables', label: 'Who owes you' },
@@ -37,6 +38,7 @@ export function ReportsLayout() {
 
 const DESCRIPTIONS: Record<string, string> = {
   '/reports': 'Key figures and sales trends for your selected period.',
+  '/reports/analytics': 'Best and lowest margin items, busy days, profit, commission and net profit.',
   '/reports/day-book': 'Bills, collections and expenses for a single day.',
   '/reports/profit-loss': 'Sales, costs and expenses that contribute to your profit.',
   '/reports/receivables': 'Outstanding customer balances and how long they have been due.',

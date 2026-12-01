@@ -123,14 +123,15 @@ function ProductsWorkspace() {
           {canEdit && <Button onClick={() => setDialog('import')}>Import</Button>}
           <Button onClick={() => setDialog('ledger')}>Stock ledger</Button>
           <Button disabled={chosen === 0 || chosen > BULK_LIMIT} onClick={() => setDialog('labels')}>Print labels{chosen ? ` (${chosen.toLocaleString('en-IN')})` : ''}</Button>
-          {(canEdit || canExport) && <ActionMenu>
+          <ActionMenu>
+            <Button onClick={() => navigate('/products/settings')}>Item settings</Button>
             {canExport && <>
               <Button onClick={() => void downloadExport(current?.shop_id ?? '', 'csv').catch(e => setExportError(describeError(e)))}>Export CSV</Button>
               <Button onClick={() => void downloadExport(current?.shop_id ?? '', 'xlsx').catch(e => setExportError(describeError(e)))}>Export Excel</Button>
             </>}
             {canEdit && <Button onClick={() => setDialog('lists')}>Categories &amp; units</Button>}
             {canEdit && <Button onClick={() => setDialog('category-tax')}>Set GST for a category</Button>}
-          </ActionMenu>}
+          </ActionMenu>
         </>} />
         {exportError && <Alert>{exportError}</Alert>}
 

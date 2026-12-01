@@ -28,6 +28,18 @@
       ],
       "title": "Delta"
      },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
+     },
      "note": {
       "anyOf": [
        {
@@ -150,6 +162,86 @@
      "total"
     ],
     "title": "AgeingCustomer",
+    "type": "object"
+   },
+   "Analytics": {
+    "description": "The phone's Reports dashboard: best and worst items, busy days, profit by category,\ncommission and net profit, and the monthly profit trend for the period.",
+    "properties": {
+     "busy_days": {
+      "items": {
+       "$ref": "#/components/schemas/BusyDay"
+      },
+      "title": "Busy Days",
+      "type": "array"
+     },
+     "commission_paid": {
+      "title": "Commission Paid",
+      "type": "string"
+     },
+     "gross_profit": {
+      "title": "Gross Profit",
+      "type": "string"
+     },
+     "low_margin": {
+      "items": {
+       "$ref": "#/components/schemas/LowMargin"
+      },
+      "title": "Low Margin",
+      "type": "array"
+     },
+     "net_profit": {
+      "title": "Net Profit",
+      "type": "string"
+     },
+     "profit_by_category": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryProfit"
+      },
+      "title": "Profit By Category",
+      "type": "array"
+     },
+     "profit_trend": {
+      "items": {
+       "$ref": "#/components/schemas/MonthProfit"
+      },
+      "title": "Profit Trend",
+      "type": "array"
+     },
+     "top_by_profit": {
+      "items": {
+       "$ref": "#/components/schemas/TopProfit"
+      },
+      "title": "Top By Profit",
+      "type": "array"
+     },
+     "top_by_revenue": {
+      "items": {
+       "$ref": "#/components/schemas/TopProduct"
+      },
+      "title": "Top By Revenue",
+      "type": "array"
+     },
+     "top_by_units": {
+      "items": {
+       "$ref": "#/components/schemas/TopUnits"
+      },
+      "title": "Top By Units",
+      "type": "array"
+     }
+    },
+    "required": [
+     "top_by_revenue",
+     "top_by_units",
+     "top_by_profit",
+     "low_margin",
+     "busy_days",
+     "profit_by_category",
+     "gross_profit",
+     "commission_paid",
+     "net_profit",
+     "profit_trend"
+    ],
+    "title": "Analytics",
     "type": "object"
    },
    "AndroidWebClaimIn": {
@@ -319,6 +411,16 @@
       },
       "title": "Payments",
       "type": "array"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillProfit"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -964,6 +1066,40 @@
      "next_cursor"
     ],
     "title": "BillPage",
+    "type": "object"
+   },
+   "BillProfit": {
+    "description": "The phone's bill profit sheet (owner / admin only, invoices only).",
+    "properties": {
+     "commission_percent": {
+      "title": "Commission Percent",
+      "type": "string"
+     },
+     "cost": {
+      "title": "Cost",
+      "type": "string"
+     },
+     "gross_profit": {
+      "title": "Gross Profit",
+      "type": "string"
+     },
+     "gst": {
+      "title": "Gst",
+      "type": "string"
+     },
+     "sales": {
+      "title": "Sales",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sales",
+     "gst",
+     "cost",
+     "gross_profit",
+     "commission_percent"
+    ],
+    "title": "BillProfit",
     "type": "object"
    },
    "BillSummary": {
@@ -1669,6 +1805,29 @@
      "updated"
     ],
     "title": "BulkTaxOut",
+    "type": "object"
+   },
+   "BusyDay": {
+    "properties": {
+     "bills": {
+      "title": "Bills",
+      "type": "integer"
+     },
+     "day": {
+      "title": "Day",
+      "type": "string"
+     },
+     "revenue": {
+      "title": "Revenue",
+      "type": "string"
+     }
+    },
+    "required": [
+     "day",
+     "bills",
+     "revenue"
+    ],
+    "title": "BusyDay",
     "type": "object"
    },
    "CancelIn": {
@@ -2443,6 +2602,24 @@
     "title": "CategoryPatch",
     "type": "object"
    },
+   "CategoryProfit": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category",
+     "profit"
+    ],
+    "title": "CategoryProfit",
+    "type": "object"
+   },
    "CategoryRevenue": {
     "properties": {
      "category": {
@@ -2477,6 +2654,29 @@
      "amount"
     ],
     "title": "CategoryTotal",
+    "type": "object"
+   },
+   "CommissionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "percent": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": -1000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Percent"
+     }
+    },
+    "required": [
+     "percent"
+    ],
+    "title": "CommissionIn",
     "type": "object"
    },
    "ContractFeatures": {
@@ -2791,6 +2991,33 @@
      "payments"
     ],
     "title": "CustomerDetail",
+    "type": "object"
+   },
+   "CustomerLedger": {
+    "description": "The phone's party Statement: opening balance first, then sales, credit notes and\npayments oldest first. The last balance is what the customer owes on this statement.",
+    "properties": {
+     "balance": {
+      "title": "Balance",
+      "type": "string"
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/LedgerLine"
+      },
+      "title": "Entries",
+      "type": "array"
+     },
+     "opening_balance": {
+      "title": "Opening Balance",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entries",
+     "opening_balance",
+     "balance"
+    ],
+    "title": "CustomerLedger",
     "type": "object"
    },
    "CustomerOut": {
@@ -4347,6 +4574,73 @@
      "code"
     ],
     "title": "GeneratedCodeOut",
+    "type": "object"
+   },
+   "GodownIn": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "GodownIn",
+    "type": "object"
+   },
+   "GodownOut": {
+    "properties": {
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "name",
+     "is_default"
+    ],
+    "title": "GodownOut",
+    "type": "object"
+   },
+   "GodownStockOut": {
+    "properties": {
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "quantity": {
+      "title": "Quantity",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "name",
+     "is_default",
+     "quantity"
+    ],
+    "title": "GodownStockOut",
     "type": "object"
    },
    "Gstr1": {
@@ -5991,6 +6285,17 @@
       ],
       "title": "Expiry Date"
      },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
+     },
      "notes": {
       "anyOf": [
        {
@@ -6153,6 +6458,87 @@
      "balance"
     ],
     "title": "LedgerEntryOut",
+    "type": "object"
+   },
+   "LedgerLine": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "balance": {
+      "title": "Balance",
+      "type": "string"
+     },
+     "bill_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bill Uuid"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "opening_balance",
+       "sale",
+       "credit_note",
+       "payment",
+       "refund"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "title",
+     "uuid",
+     "date",
+     "reference",
+     "bill_uuid",
+     "method",
+     "amount",
+     "balance"
+    ],
+    "title": "LedgerLine",
     "type": "object"
    },
    "LedgerPage": {
@@ -6325,6 +6711,36 @@
      }
     },
     "title": "LoginOut",
+    "type": "object"
+   },
+   "LowMargin": {
+    "properties": {
+     "margin_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin Percent"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "profit",
+     "margin_percent"
+    ],
+    "title": "LowMargin",
     "type": "object"
    },
    "MeOut": {
@@ -6550,6 +6966,24 @@
     "title": "MfaVerifyIn",
     "type": "object"
    },
+   "MonthProfit": {
+    "properties": {
+     "month": {
+      "title": "Month",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "month",
+     "profit"
+    ],
+    "title": "MonthProfit",
+    "type": "object"
+   },
    "MovementOut": {
     "properties": {
      "batch_no": {
@@ -6577,6 +7011,17 @@
        }
       ],
       "title": "Expiry Date"
+     },
+     "godown_uuid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Godown Uuid"
      },
      "notes": {
       "anyOf": [
@@ -7841,6 +8286,16 @@
       },
       "title": "Payments",
       "type": "array"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillProfit"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -8757,6 +9212,42 @@
      "created_at"
     ],
     "title": "OperationStatusOut",
+    "type": "object"
+   },
+   "PaidStatusIn": {
+    "additionalProperties": false,
+    "description": "Mark Paid (the whole balance, paid by cash or online) or Mark Unpaid.",
+    "properties": {
+     "method": {
+      "default": "cash",
+      "enum": [
+       "cash",
+       "online"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "paid": {
+      "title": "Paid",
+      "type": "boolean"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "paid"
+    ],
+    "title": "PaidStatusIn",
     "type": "object"
    },
    "PartyFields": {
@@ -15031,6 +15522,24 @@
     "title": "TopProduct",
     "type": "object"
    },
+   "TopProfit": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "profit": {
+      "title": "Profit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "profit"
+    ],
+    "title": "TopProfit",
+    "type": "object"
+   },
    "TopUnits": {
     "properties": {
      "name": {
@@ -15047,6 +15556,86 @@
      "units"
     ],
     "title": "TopUnits",
+    "type": "object"
+   },
+   "TransferIn": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "from_godown_uuid": {
+      "maxLength": 128,
+      "title": "From Godown Uuid",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "to_godown_uuid": {
+      "maxLength": 128,
+      "title": "To Godown Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "from_godown_uuid",
+     "to_godown_uuid",
+     "quantity"
+    ],
+    "title": "TransferIn",
+    "type": "object"
+   },
+   "TransferOut": {
+    "properties": {
+     "stock": {
+      "items": {
+       "$ref": "#/components/schemas/GodownStockOut"
+      },
+      "title": "Stock",
+      "type": "array"
+     },
+     "transfer_uuid": {
+      "title": "Transfer Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "transfer_uuid",
+     "stock"
+    ],
+    "title": "TransferOut",
     "type": "object"
    },
    "UnitIn": {
@@ -18064,6 +18653,68 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/bills/{bill_id}/commission": {
+   "put": {
+    "description": "Save Commission from the bill's profit sheet (owner / admin).",
+    "operationId": "set_commission_v1_shops__shop_id__bills__bill_id__commission_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bill_id",
+      "required": true,
+      "schema": {
+       "title": "Bill Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommissionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BillDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Commission",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/bills/{bill_id}/credit-note": {
    "post": {
     "description": "Return goods: a credit note for the chosen lines, refunded or taken off what is due.",
@@ -18277,6 +18928,68 @@
      }
     },
     "summary": "Credit Note Preview",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/bills/{bill_id}/paid-status": {
+   "post": {
+    "description": "The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one\npayment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a\ncorrection, so owner / admin only. Repeating either changes nothing more.",
+    "operationId": "set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bill_id",
+      "required": true,
+      "schema": {
+       "title": "Bill Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaidStatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BillDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Paid Status",
     "tags": [
      "billing"
     ]
@@ -19355,6 +20068,57 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/customers/{customer_id}/ledger": {
+   "get": {
+    "operationId": "customer_ledger_v1_shops__shop_id__customers__customer_id__ledger_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerLedger"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Customer Ledger",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/customers/{customer_id}/payments": {
    "post": {
     "description": "Money received from a customer, put against their unpaid bills oldest first.",
@@ -19533,6 +20297,54 @@
      }
     },
     "summary": "Customer Statement",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/customers/{customer_id}/statement.pdf": {
+   "get": {
+    "description": "The account statement the phone shares: every bill with amount, paid and balance, the\ntotals, and a UPI QR for the amount due. Drawn now; nothing is stored.",
+    "operationId": "customer_statement_pdf_v1_shops__shop_id__customers__customer_id__statement_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "The statement PDF."
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Customer Statement Pdf",
     "tags": [
      "customers"
     ]
@@ -20070,6 +20882,258 @@
     "summary": "Edit Expense",
     "tags": [
      "customers"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/godowns": {
+   "get": {
+    "description": "Default first, then by name. The first owner / admin visit creates \"Main godown\".",
+    "operationId": "list_godowns_v1_shops__shop_id__godowns_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GodownOut"
+         },
+         "title": "Response List Godowns V1 Shops  Shop Id  Godowns Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Godowns",
+    "tags": [
+     "catalog"
+    ]
+   },
+   "post": {
+    "operationId": "add_godown_v1_shops__shop_id__godowns_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GodownIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Godown",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/godowns/{godown_id}": {
+   "delete": {
+    "description": "Only an empty godown that is not the default can go.",
+    "operationId": "delete_godown_v1_shops__shop_id__godowns__godown_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Godown",
+    "tags": [
+     "catalog"
+    ]
+   },
+   "patch": {
+    "operationId": "rename_godown_v1_shops__shop_id__godowns__godown_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GodownIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rename Godown",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/godowns/{godown_id}/make-default": {
+   "post": {
+    "operationId": "make_default_godown_v1_shops__shop_id__godowns__godown_id__make_default_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "godown_id",
+      "required": true,
+      "schema": {
+       "title": "Godown Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GodownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Make Default Godown",
+    "tags": [
+     "catalog"
     ]
    }
   },
@@ -21896,6 +22960,61 @@
     ]
    }
   },
+  "/v1/shops/{shop_id}/products/{product_id}/godown-stock": {
+   "get": {
+    "operationId": "godown_stock_v1_shops__shop_id__products__product_id__godown_stock_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/GodownStockOut"
+         },
+         "title": "Response Godown Stock V1 Shops  Shop Id  Products  Product Id  Godown Stock Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Godown Stock",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
   "/v1/shops/{shop_id}/products/{product_id}/movements": {
    "get": {
     "description": "The product's full stock history, newest first, a page at a time.",
@@ -21966,7 +23085,8 @@
           "adjustment",
           "return",
           "void",
-          "stocktake"
+          "stocktake",
+          "transfer"
          ],
          "type": "string"
         },
@@ -22090,6 +23210,68 @@
      }
     },
     "summary": "Adjust Stock",
+    "tags": [
+     "catalog"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/products/{product_id}/stock-transfers": {
+   "post": {
+    "description": "Moves stock from one godown to another. The item's total stock does not change.",
+    "operationId": "transfer_stock_v1_shops__shop_id__products__product_id__stock_transfers_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransferIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Transfer Stock",
     "tags": [
      "catalog"
     ]
@@ -23014,6 +24196,101 @@
     "tags": [
      "catalog",
      "purchases"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/reports/analytics": {
+   "get": {
+    "operationId": "get_analytics_v1_shops__shop_id__reports_analytics_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "description": "YYYY-MM-DD",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD",
+       "title": "To"
+      }
+     },
+     {
+      "description": "json (default), csv or xlsx",
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "description": "json (default), csv or xlsx",
+       "enum": [
+        "json",
+        "csv",
+        "xlsx"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Analytics"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Analytics",
+    "tags": [
+     "reports"
     ]
    }
   },
@@ -23967,7 +25244,8 @@
           "adjustment",
           "return",
           "void",
-          "stocktake"
+          "stocktake",
+          "transfer"
          ],
          "type": "string"
         },

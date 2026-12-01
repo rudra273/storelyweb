@@ -63,3 +63,36 @@ export function HBars({ rows, format = formatMoney }: { rows: Point[]; format?: 
     </ul>
   )
 }
+
+/** A thin line over time (one point per month), with a zero line when values go negative. */
+export function LineChart({ points, title }: { points: Point[]; title: string }) {
+  if (points.length === 0) return null
+  const width = 640
+  const height = 180
+  const pad = { top: 10, bottom: 22, left: 6, right: 6 }
+  const values = points.map((p) => p.value)
+  const max = Math.max(0, ...values)
+  const min = Math.min(0, ...values)
+  const span = max - min || 1
+  const plot = height - pad.top - pad.bottom
+  const x = (i: number) => (points.length === 1 ? width / 2 : pad.left + (i / (points.length - 1)) * (width - pad.left - pad.right))
+  const y = (v: number) => pad.top + ((max - v) / span) * plot
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' ')
+  const summary = `${title}: ${points.map((p) => `${p.label} ${formatMoney(String(p.value))}`).join(', ')}`
+  return (
+    <figure className="chart">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={summary} preserveAspectRatio="xMidYMid meet">
+        <line x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} className="chart-axis" />
+        <path d={d} className="sparkline-line" fill="none" />
+        {points.map((p, i) => (
+          <circle key={p.label} cx={x(i)} cy={y(p.value)} r="2.5" className="sparkline-dot">
+            <title>{`${p.label}: ${formatMoney(String(p.value))}`}</title>
+          </circle>
+        ))}
+        <text x={pad.left} y={height - 6} className="chart-label">{points[0]?.label}</text>
+        <text x={width - pad.right} y={height - 6} textAnchor="end" className="chart-label">{points[points.length - 1]?.label}</text>
+      </svg>
+      <ValuesTable title={title} points={points} />
+    </figure>
+  )
+}

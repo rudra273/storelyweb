@@ -5,7 +5,7 @@ import { Modal } from '../../components/ui/Modal'
 import { Alert, Field } from '../../components/ui/ui'
 import { useAction } from '../../components/useAction'
 import { formatQty, isAmount } from '../../lib/money'
-import { adjustStock, REASONS, useProductMutation, type Product } from '../queries'
+import { adjustStock, godownChoice, REASONS, useGodownStock, useProductMutation, type Product } from '../queries'
 import { useDirtyClose, useIsDirty } from '../../lib/dirty'
 
 export function AdjustStock({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -19,7 +19,11 @@ export function AdjustStock({ product, onClose }: { product: Product; onClose: (
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState<string>(direction === 'remove' ? 'damage' : 'return')
   const [note, setNote] = useState('')
-  const leave = useDirtyClose(useIsDirty([direction, amount, reason, note]), close)
+  // A shop with more than one godown picks where the stock came in or went out (the default first).
+  const godowns = useGodownStock(product.uuid, product.track_stock).data ?? []
+  const [picked, setPicked] = useState<string | null>(null)
+  const godown = godowns.length > 1 ? godowns.find(g => g.uuid === picked) ?? godowns[0] : null
+  const leave = useDirtyClose(useIsDirty([direction, amount, reason, note, picked]), close)
   // What the shelf will hold afterwards, shown before anything is saved. The server checks it again.
   const now = Number(product.quantity ?? 0)
   const change = isAmount(amount) ? Number(amount) * (direction === 'remove' ? -1 : 1) : null
@@ -40,7 +44,7 @@ export function AdjustStock({ product, onClose }: { product: Product; onClose: (
     }
     sending.current = true
     try {
-      const done = await run(() => save.mutateAsync({ id: product.uuid, delta: direction === 'remove' ? `-${amount.trim()}` : amount.trim(), reason, note: note.trim() || null }))
+      const done = await run(() => save.mutateAsync({ id: product.uuid, delta: direction === 'remove' ? `-${amount.trim()}` : amount.trim(), reason, note: note.trim() || null, godown: godown?.uuid ?? null }))
       if (done) { onClose(); toast('Stock updated') }
     } finally { sending.current = false }
   }
@@ -73,6 +77,13 @@ export function AdjustStock({ product, onClose }: { product: Product; onClose: (
             ? <>That would take stock below zero: only <strong>{formatQty(product.quantity)}</strong> is on the shelf.</>
             : <>On the shelf: <strong>{formatQty(product.quantity)}</strong> now, <strong>{formatQty(String(after))}</strong> after this {direction === 'remove' ? 'goes out' : 'comes in'}{product.unit_name ? ` (${product.unit_name})` : ''}. It will be recorded in the stock history with the reason below.</>}
         </p>}
+        {godown && <div className="field">
+          <label htmlFor="adj-godown">Godown</label>
+          <select id="adj-godown" value={godown.uuid} onChange={(e) => setPicked(e.target.value)}>
+            {godowns.map(g => <option key={g.uuid} value={g.uuid}>{godownChoice(g, product.unit_name)}</option>)}
+          </select>
+          {change !== null && <small className="hint">{godown.name} becomes {formatQty(String(Math.round((Number(godown.quantity) + change) * 10000) / 10000))}{product.unit_name ? ` ${product.unit_name}` : ''}</small>}
+        </div>}
         <div className="field">
           <label htmlFor="adj-reason">Reason</label>
           <select id="adj-reason" value={reason} onChange={(e) => setReason(e.target.value)}>

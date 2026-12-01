@@ -50,13 +50,14 @@
 .shell[data-compact='true'] .main-nav a, .shell[data-compact='true'] .new-invoice { justify-content: center; padding: 0; }
 .shell[data-compact='true'] .shop-context { padding: 0; }
 .shell[data-compact='true'] .shop-name { text-align: center; padding: 0; font-size: var(--text-xs); }
-.shell[data-compact='true'] .shop-switch select { appearance: none; padding: 0 2px; text-align: center; text-align-last: center; font-size: var(--text-xs); text-overflow: clip; }
+.shell[data-compact='true'] .shop-switch select { padding: 0 2px; background-image: none; text-align: center; text-align-last: center; font-size: var(--text-xs); text-overflow: clip; }
 
 /* ── Top bar: breadcrumb left, account right ── */
 .topbar, .workspace-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); height: var(--topbar-h); padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); flex-shrink: 0; }
 .breadcrumb { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
 .breadcrumb ol { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; min-width: 0; }
-.breadcrumb li { display: flex; align-items: center; min-width: 0; }
+.breadcrumb li { display: flex; align-items: center; flex-shrink: 0; }
+.breadcrumb li:last-child { flex-shrink: 1; min-width: 0; }
 .breadcrumb li + li::before { content: '/'; padding: 0 var(--space-2); color: var(--text-faint); }
 .breadcrumb [aria-current='page'] { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .topbar-actions, .workspace-header-actions { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
@@ -90,12 +91,17 @@
   .shell[data-compact='true'] .new-invoice { justify-content: center; }
   .shell[data-compact='true'] .nav-group + .nav-group { border-top: 0; padding-top: 0; margin-top: var(--space-4); }
   .shell[data-compact='true'] .shop-name { text-align: left; font-size: var(--text-sm); }
-  .shell[data-compact='true'] .shop-switch select { appearance: auto; text-align: start; text-align-last: auto; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .shell[data-compact='true'] .shop-switch select { background-image: var(--select-chevron); text-align: start; text-align-last: auto; padding: 0 var(--space-8) 0 var(--space-3); font-size: var(--text-sm); }
   .topbar, .workspace-header { padding: 0 var(--space-4); }
   .content { padding: var(--space-5) var(--space-4); }
   .offline-banner { padding: var(--space-2) var(--space-4); }
 }
-@media (max-width: 640px) { .account-name { display: none; } }
+.topbar-actions > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .account-name, .topbar-actions > span { display: none; }
+  /* The account frame's bar fits a phone: the select keeps its name for screen readers. */
+  .topbar .appearance label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* ── Signed-out pages: a centered form with the logo ── */
 .auth { min-height: 100dvh; display: grid; place-items: center; align-content: center; padding: var(--space-8) var(--space-4); background: var(--bg); }
