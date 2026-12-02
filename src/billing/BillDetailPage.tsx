@@ -17,8 +17,9 @@ import { useShop } from '../shops/context'
 import { BillAction, type BillActionKind } from './BillActions'
 import { documentKind, documentStatus } from './documentStatus'
 import { InvoiceSheet } from './invoice/Invoice'
-import { PAPERS, paperGuidance, useInvoicePaper } from './invoice/paper'
-import { canSharePdfFile, downloadInvoicePdf, shareInvoicePdf } from './invoice/pdf'
+import { isThermal, PAPERS, paperGuidance, useInvoicePaper } from './invoice/paper'
+import { canSharePdfFile, downloadInvoicePdf, shareInvoicePdf, type PdfChoice } from './invoice/pdf'
+import { MAX_COPIES, MIN_COPIES, PAGE_DESIGNS, THERMAL_DESIGNS } from './invoice/designs'
 import { type Paper } from './invoice/InvoiceDocument'
 import { useBillingMutation, useBillingQuery, type BillDetail } from './queries'
 import { ShareDialog } from './ShareDialog'
@@ -62,7 +63,12 @@ function Detail({ detail }: { detail: BillDetail }) {
   const [paidStatus, setPaidStatus] = useState(false)
   const [showProfit, setShowProfit] = useState(false)
   const toast = useToast()
-  const { settings, paper, saved, setPaper } = useInvoicePaper()
+  const { settings, paper, saved, setPaper, options, savedOptions, oneOff, setOptions, resetOptions } = useInvoicePaper()
+  const thermal = isThermal(paper)
+  const design = thermal ? options.thermalTemplate : options.pageTemplate
+  const savedDesign = thermal ? savedOptions.thermalTemplate : savedOptions.pageTemplate
+  // The server PDF gets the one-off design and copies only when they differ from the saved ones.
+  const pdfChoice: PdfChoice = { template: design !== savedDesign ? design : undefined, copies: options.copies !== savedOptions.copies ? options.copies : undefined }
   const b = detail.bill as BillWithNotes
   const status = documentStatus(detail)
   const kind = documentKind(b)
@@ -110,17 +116,17 @@ function Detail({ detail }: { detail: BillDetail }) {
     {b.cancelled && <div className="no-print"><Alert kind="info">Voided: {b.cancel_reason}. The number stays on record and nothing was deleted.</Alert></div>}
 
     <div className="invoice-workspace">
-      <div className="paper-stage" aria-label={`${kind} preview`}><InvoiceSheet detail={detail} settings={settings} paper={paper} /></div>
+      <div className="paper-stage" aria-label={`${kind} preview`}><InvoiceSheet detail={detail} settings={settings} paper={paper} options={{ pageTemplate: options.pageTemplate, thermalTemplate: options.thermalTemplate, copies: options.copies }} /></div>
       <aside className="invoice-rail no-print" aria-label="Actions">
         <section className="card rail-card">
           <div className="rail-primary">
             <button type="button" className="primary" onClick={() => window.print()}>Print</button>
-            <button type="button" disabled={pdf.busy} onClick={() => void pdf.run(() => downloadInvoicePdf(current?.shop_id ?? '', b.uuid, b.bill_number, paper))}>{pdf.busy ? 'Preparing PDF…' : 'Download PDF'}</button>
-            {canSharePdfFile() && <button type="button" disabled={pdf.busy} onClick={() => void pdf.run(() => shareInvoicePdf(current?.shop_id ?? '', b.uuid, b.bill_number, paper))}>Share PDF</button>}
+            <button type="button" disabled={pdf.busy} onClick={() => void pdf.run(() => downloadInvoicePdf(current?.shop_id ?? '', b.uuid, b.bill_number, paper, pdfChoice))}>{pdf.busy ? 'Preparing PDF…' : 'Download PDF'}</button>
+            {canSharePdfFile() && <button type="button" disabled={pdf.busy} onClick={() => void pdf.run(() => shareInvoicePdf(current?.shop_id ?? '', b.uuid, b.bill_number, paper, pdfChoice))}>Share PDF</button>}
             <button type="button" onClick={() => setSharing(true)}>Share on WhatsApp</button>
           </div>
           {pdf.error && <Alert>{pdf.error}</Alert>}
-          <p className="muted rail-note">The PDF is made when you ask and uses the paper chosen below. Nothing is stored.</p>
+          <p className="muted rail-note">The PDF is made when you ask and uses the invoice options below. Nothing is stored.</p>
           {live && <div className="rail-secondary">
             {!isNote && Number(b.balance_due) > 0 && <button type="button" className="primary" onClick={() => setAction('payment')}>Record payment</button>}
             {!isNote && (!isPaid || isAdmin) && <button type="button" onClick={() => setPaidStatus(true)}>{isPaid ? 'Mark Unpaid' : 'Mark Paid'}</button>}
@@ -131,10 +137,23 @@ function Detail({ detail }: { detail: BillDetail }) {
           </div>}
           {live && can(role, 'billing.cancel') && <ActionMenu><button type="button" className="danger-link" onClick={() => setAction('cancel')}>Void {kind.toLowerCase()}</button></ActionMenu>}
         </section>
-        <section className="card rail-card" aria-label="Print options">
+        <section className="card rail-card invoice-options" aria-labelledby="invoice-options-title">
+          <h2 id="invoice-options-title" className="rail-title">Invoice options</h2>
           <label>Paper size<select value={paper} onChange={e => setPaper(e.target.value as Paper)}>{PAPERS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
           <p className="muted rail-note">{paper === saved ? 'This is your shop’s saved paper.' : <>For this print or PDF only. Your saved paper stays <strong>{saved}</strong>.</>}</p>
           <p className="muted rail-note">{paperGuidance(paper)}</p>
+          <label>Design<select value={design} onChange={e => setOptions(thermal ? { thermalTemplate: e.target.value } : { pageTemplate: e.target.value })}>
+            {(thermal ? THERMAL_DESIGNS : PAGE_DESIGNS).map(d => <option key={d.id} value={d.id}>{d.name}{d.id === savedDesign ? ' (saved)' : ''}</option>)}
+          </select></label>
+          <div className="field rail-copies">
+            <span className="field-label" id="invoice-copies-label">Copies</span>
+            <div className="segmented" role="radiogroup" aria-labelledby="invoice-copies-label">
+              {Array.from({ length: MAX_COPIES - MIN_COPIES + 1 }, (_, i) => MIN_COPIES + i).map(n => <label key={n} className={options.copies === n ? 'on' : undefined}><input type="radio" name="invoice-copies" checked={options.copies === n} onChange={() => setOptions({ copies: n })} />{n}</label>)}
+            </div>
+          </div>
+          {oneOff
+            ? <p className="muted rail-note">For this bill only. Your saved invoice settings don’t change. <button type="button" className="link" onClick={resetOptions}>Use saved settings</button></p>
+            : <p className="muted rail-note">Saved design and copies. Change them here for this bill only.</p>}
           {can(role, 'shop.settings') && <Link to="/settings" className="rail-link">Change the saved paper and layout</Link>}
         </section>
       </aside>

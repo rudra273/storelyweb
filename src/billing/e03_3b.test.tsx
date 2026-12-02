@@ -175,7 +175,8 @@ test('InvoiceSettingsPage edits invoice numbering controls, shows live preview, 
   ])
 
   renderApp('/settings?tab=invoice')
-  const tpl = await screen.findByLabelText('Format template')
+  await userEvent.click(await screen.findByText('Advanced'))
+  const tpl = screen.getByLabelText('Format template')
   expect(tpl).toHaveValue('INV/{FY}/{SEQ}')
   expect(screen.getByTestId('next-bill-number-preview')).toHaveTextContent('INV/2627/0012')
   const activityLinks = screen.getAllByRole('link', { name: 'Activity & audit' })
@@ -187,7 +188,7 @@ test('InvoiceSettingsPage edits invoice numbering controls, shows live preview, 
   await userEvent.clear(pad)
   await userEvent.type(pad, '5')
   await userEvent.selectOptions(screen.getByLabelText('Reset period'), 'monthly')
-  const nextSeq = screen.getByLabelText('Next sequence')
+  const nextSeq = screen.getByLabelText('Next number')
   await userEvent.clear(nextSeq)
   await userEvent.type(nextSeq, '42')
 

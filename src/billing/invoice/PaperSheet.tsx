@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Paper } from './InvoiceDocument'
+import { PAPER_PX } from './paper'
 
 // Paper widths at 96 dpi: the preview lays the page out at its real width, then shrinks it.
-const PAPER_PX: Record<Paper, number> = { A4: 794, A5: 559, '80mm': 302, '58mm': 219 }
 
 /** A page laid out at its real width, then shrunk to fit its box. Printing ignores the shrink. */
 export function PaperSheet({ paper, children }: { paper: Paper; children: ReactNode }) {
