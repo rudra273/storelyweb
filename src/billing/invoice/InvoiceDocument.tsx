@@ -20,7 +20,7 @@ function day(value: string): string {
 
 /** A standard Indian GST invoice. Every figure is the server's; this only lays them out,
  * following the shop's invoice settings (the same switches as the phone app). */
-export function InvoiceDocument({ detail, settings: s, paper }: { detail: BillDetail; settings: InvoiceSettings; paper: Paper }) {
+export function InvoiceDocument({ detail, settings: s, paper, copyLabel = null }: { detail: BillDetail; settings: InvoiceSettings; paper: Paper; /** ORIGINAL FOR RECIPIENT…, printed small above the title when copies are labelled. */ copyLabel?: string | null }) {
   const show = (key: string) => s.show[key] !== false
   const b = detail.bill as BillingControlBill
   const items = detail.items as Item[]
@@ -87,6 +87,7 @@ export function InvoiceDocument({ detail, settings: s, paper }: { detail: BillDe
 
   return (
     <article className={`invoice ${thermal ? `thermal paper-${paper}` : ''}`} aria-label="Invoice">
+      {copyLabel && <p className="invoice-copy-label">{copyLabel}</p>}
       <header className={`invoice-head${logo ? ' with-logo' : ''}`}>
         {logo && <img className="invoice-logo" src={logo} alt={`${s.shop_name} logo`} />}
         {show('show_shop_name') && <h2>{s.shop_name}</h2>}

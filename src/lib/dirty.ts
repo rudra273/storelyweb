@@ -33,3 +33,22 @@ export function useIsDirty(value: unknown): boolean {
   const [first] = useState(() => JSON.stringify(value))
   return JSON.stringify(value) !== first
 }
+
+/** Asks before an in-app link leaves a page with unsaved edits. The app uses a BrowserRouter,
+ * which has no navigation blocker, so this catches link clicks before the router sees them;
+ * closing or reloading the tab is covered by the DirtyProvider's beforeunload. */
+export function useLeaveGuard(dirty: boolean, message = DISCARD) {
+  useEffect(() => {
+    if (!dirty) return
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.search === window.location.search)) return
+      if (!window.confirm(message)) { event.preventDefault(); event.stopPropagation() }
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [dirty, message])
+}

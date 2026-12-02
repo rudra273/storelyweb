@@ -1091,8 +1091,10 @@ export interface paths {
         /**
          * Bill Pdf
          * @description The invoice or credit note as a PDF, drawn now from the saved figures and the shop's
-         *     invoice settings. `paper` overrides the shop's saved paper for this file only. Nothing is
-         *     stored: the file exists only in this response.
+         *     invoice settings. `paper`, `template` and `copies` override the shop's saved paper,
+         *     template (a page template on A4/A5, a receipt style on 58/80 mm) and number of copies
+         *     (1 to 3, labelled ORIGINAL / DUPLICATE / TRIPLICATE when copy labels are on) for this file
+         *     only. Nothing is stored: the file exists only in this response.
          */
         get: operations["bill_pdf_v1_shops__shop_id__bills__bill_id__pdf_get"];
         put?: never;
@@ -4337,6 +4339,11 @@ export interface components {
             /** Bank Details */
             bank_details: string | null;
             /**
+             * Copy Labels
+             * @default true
+             */
+            copy_labels: boolean;
+            /**
              * Default Gst Percent
              * @default 18
              */
@@ -4363,6 +4370,12 @@ export interface components {
              * @enum {string}
              */
             gst_scheme: "regular" | "composition" | "unregistered";
+            /**
+             * Invoice Template
+             * @default classic
+             * @enum {string}
+             */
+            invoice_template: "advanced_gst" | "tally" | "classic" | "modern" | "simple" | "compact";
             /** Invoice Title */
             invoice_title: string;
             /**
@@ -4382,6 +4395,11 @@ export interface components {
             next_sequence: number;
             /** Paper Size */
             paper_size: string;
+            /**
+             * Print Copies
+             * @default 1
+             */
+            print_copies: number;
             /**
              * Reset Period
              * @default financial_year
@@ -4431,6 +4449,14 @@ export interface components {
             };
             /** Terms Text */
             terms_text: string | null;
+            /** Theme Color */
+            theme_color?: string | null;
+            /**
+             * Thermal Template
+             * @default simple
+             * @enum {string}
+             */
+            thermal_template: "compact" | "advanced" | "simple" | "classic";
             /** Upi Id */
             upi_id: string | null;
         };
@@ -4441,6 +4467,8 @@ export interface components {
         InvoiceSettingsIn: {
             /** Bank Details */
             bank_details?: string | null;
+            /** Copy Labels */
+            copy_labels?: boolean | null;
             /** Default Gst Percent */
             default_gst_percent?: number | string | null;
             /** Default Tax Mode */
@@ -4455,6 +4483,8 @@ export interface components {
             format_template?: string | null;
             /** Gst Scheme */
             gst_scheme?: ("regular" | "composition" | "unregistered") | null;
+            /** Invoice Template */
+            invoice_template?: ("advanced_gst" | "tally" | "classic" | "modern" | "simple" | "compact") | null;
             /** Invoice Title */
             invoice_title?: string | null;
             /** Low Stock Threshold */
@@ -4463,6 +4493,8 @@ export interface components {
             next_sequence?: number | null;
             /** Paper Size */
             paper_size?: ("a4" | "a5" | "80mm" | "58mm") | null;
+            /** Print Copies */
+            print_copies?: number | null;
             /** Reset Period */
             reset_period?: ("never" | "financial_year" | "monthly" | "daily") | null;
             /** Round Off Increment */
@@ -4493,6 +4525,10 @@ export interface components {
             } | null;
             /** Terms Text */
             terms_text?: string | null;
+            /** Theme Color */
+            theme_color?: string | null;
+            /** Thermal Template */
+            thermal_template?: ("compact" | "advanced" | "simple" | "classic") | null;
             /** Upi Id */
             upi_id?: string | null;
         };
@@ -9775,6 +9811,8 @@ export interface operations {
         parameters: {
             query?: {
                 paper?: ("A4" | "A5" | "80mm" | "58mm") | null;
+                template?: ("advanced_gst" | "tally" | "classic" | "modern" | "simple" | "compact" | "advanced") | null;
+                copies?: number | null;
             };
             header?: never;
             path: {

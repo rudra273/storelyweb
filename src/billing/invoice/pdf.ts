@@ -19,14 +19,26 @@ export function canSharePdfFile(): boolean {
   }
 }
 
+/** One-off design and copies for the server PDF; omitted values use the shop's saved settings. */
+export interface PdfChoice { template?: string; copies?: number }
+
+/** `GET /bills/{id}/pdf?paper=&template=&copies=`. Template and copies are sent only when they
+ * differ from the saved settings, so a server without them still draws the saved design. */
+export function invoicePdfPath(shop: string, billId: string, paper: Paper, choice: PdfChoice = {}): string {
+  const query = new URLSearchParams({ paper })
+  if (choice.template) query.set('template', choice.template)
+  if (choice.copies) query.set('copies', String(choice.copies))
+  return `/v1/shops/${encodeURIComponent(shop)}/bills/${encodeURIComponent(billId)}/pdf?${query}`
+}
+
 /** The server draws the PDF when asked and sends it straight back; nothing is stored. */
-export function downloadInvoicePdf(shop: string, billId: string, billNumber: string, paper: Paper): Promise<void> {
-  return downloadFile(`/v1/shops/${encodeURIComponent(shop)}/bills/${encodeURIComponent(billId)}/pdf?paper=${encodeURIComponent(paper)}`, pdfFileName(billNumber))
+export function downloadInvoicePdf(shop: string, billId: string, billNumber: string, paper: Paper, choice?: PdfChoice): Promise<void> {
+  return downloadFile(invoicePdfPath(shop, billId, paper, choice), pdfFileName(billNumber))
 }
 
 /** Fetches the server PDF and hands it to the browser's native Share sheet. */
-export async function shareInvoicePdf(shop: string, billId: string, billNumber: string, paper: Paper): Promise<void> {
-  const path = `/v1/shops/${encodeURIComponent(shop)}/bills/${encodeURIComponent(billId)}/pdf?paper=${encodeURIComponent(paper)}`
+export async function shareInvoicePdf(shop: string, billId: string, billNumber: string, paper: Paper, choice?: PdfChoice): Promise<void> {
+  const path = invoicePdfPath(shop, billId, paper, choice)
   const blob = await request<Blob>('GET', path, { as: 'blob' })
   const file = new File([blob], pdfFileName(billNumber), { type: 'application/pdf' })
   try {

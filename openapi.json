@@ -5088,6 +5088,11 @@
       ],
       "title": "Bank Details"
      },
+     "copy_labels": {
+      "default": true,
+      "title": "Copy Labels",
+      "type": "boolean"
+     },
      "default_gst_percent": {
       "default": "18",
       "title": "Default Gst Percent",
@@ -5135,6 +5140,19 @@
       "title": "Gst Scheme",
       "type": "string"
      },
+     "invoice_template": {
+      "default": "classic",
+      "enum": [
+       "advanced_gst",
+       "tally",
+       "classic",
+       "modern",
+       "simple",
+       "compact"
+      ],
+      "title": "Invoice Template",
+      "type": "string"
+     },
      "invoice_title": {
       "title": "Invoice Title",
       "type": "string"
@@ -5157,6 +5175,11 @@
      "paper_size": {
       "title": "Paper Size",
       "type": "string"
+     },
+     "print_copies": {
+      "default": 1,
+      "title": "Print Copies",
+      "type": "integer"
      },
      "reset_period": {
       "default": "financial_year",
@@ -5280,6 +5303,28 @@
       ],
       "title": "Terms Text"
      },
+     "theme_color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Theme Color"
+     },
+     "thermal_template": {
+      "default": "simple",
+      "enum": [
+       "compact",
+       "advanced",
+       "simple",
+       "classic"
+      ],
+      "title": "Thermal Template",
+      "type": "string"
+     },
      "upi_id": {
       "anyOf": [
        {
@@ -5328,6 +5373,17 @@
        }
       ],
       "title": "Bank Details"
+     },
+     "copy_labels": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Copy Labels"
      },
      "default_gst_percent": {
       "anyOf": [
@@ -5426,6 +5482,25 @@
       ],
       "title": "Gst Scheme"
      },
+     "invoice_template": {
+      "anyOf": [
+       {
+        "enum": [
+         "advanced_gst",
+         "tally",
+         "classic",
+         "modern",
+         "simple",
+         "compact"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Invoice Template"
+     },
      "invoice_title": {
       "anyOf": [
        {
@@ -5483,6 +5558,19 @@
        }
       ],
       "title": "Paper Size"
+     },
+     "print_copies": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Print Copies"
      },
      "reset_period": {
       "anyOf": [
@@ -5712,6 +5800,36 @@
        }
       ],
       "title": "Terms Text"
+     },
+     "theme_color": {
+      "anyOf": [
+       {
+        "maxLength": 7,
+        "pattern": "^#[0-9A-F]{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Theme Color"
+     },
+     "thermal_template": {
+      "anyOf": [
+       {
+        "enum": [
+         "compact",
+         "advanced",
+         "simple",
+         "classic"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thermal Template"
      },
      "upi_id": {
       "anyOf": [
@@ -19152,7 +19270,7 @@
   },
   "/v1/shops/{shop_id}/bills/{bill_id}/pdf": {
    "get": {
-    "description": "The invoice or credit note as a PDF, drawn now from the saved figures and the shop's\ninvoice settings. `paper` overrides the shop's saved paper for this file only. Nothing is\nstored: the file exists only in this response.",
+    "description": "The invoice or credit note as a PDF, drawn now from the saved figures and the shop's\ninvoice settings. `paper`, `template` and `copies` override the shop's saved paper,\ntemplate (a page template on A4/A5, a receipt style on 58/80 mm) and number of copies\n(1 to 3, labelled ORIGINAL / DUPLICATE / TRIPLICATE when copy labels are on) for this file\nonly. Nothing is stored: the file exists only in this response.",
     "operationId": "bill_pdf_v1_shops__shop_id__bills__bill_id__pdf_get",
     "parameters": [
      {
@@ -19193,6 +19311,49 @@
         }
        ],
        "title": "Paper"
+      }
+     },
+     {
+      "in": "query",
+      "name": "template",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "advanced_gst",
+          "tally",
+          "classic",
+          "modern",
+          "simple",
+          "compact",
+          "advanced"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Template"
+      }
+     },
+     {
+      "in": "query",
+      "name": "copies",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 3,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Copies"
       }
      }
     ],
