@@ -3,6 +3,8 @@ import { useBillingQuery, type BillPage } from '../../billing/queries'
 import { NeedsAction } from './NeedsAction'
 import { WorkspaceSearch } from './WorkspaceSearch'
 import { PageHeader } from '../../components/ui/workspace'
+import { buttonClass } from '../../components/ui/buttonClass'
+import { billCopy, billingLanguage } from '../../lib/billCopy'
 import { useProducts } from '../../products/queries'
 import { Link } from 'react-router'
 import { can } from '../../permissions'
@@ -20,7 +22,8 @@ export function Home() {
   const shortcuts = ALL_DESTINATIONS.filter(item => item.blurb && (!item.needs || can(role, item.needs)))
   return (
     <div className="home-page">
-      <PageHeader title="Dashboard" actions={can(role, 'billing.create') ? <Link className="ui-button primary" to="/billing/new">New bill</Link> : undefined} />
+      <PageHeader title={billCopy.dashboard} />
+      {can(role, 'billing.create') && <Link className={buttonClass('accent', 'lg', 'home-create-bill')} to="/billing/new" lang={billingLanguage}>{billCopy.createInvoice}</Link>}
       <WorkspaceSearch>
       <NeedsAction />
       {can(role, 'products.edit') && <GettingStarted />}

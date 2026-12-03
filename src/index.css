@@ -222,6 +222,7 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .picker button:disabled .picker-name small { font-weight: 500; }
 .picker-name { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .picker-price { white-space: nowrap; }
+.picker .picker-create { color: var(--text); font-weight: 600; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .unknown-code, .void-impact { border: 1px solid var(--warning-border); background: var(--warning-subtle); color: var(--warning); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); margin: var(--space-2) 0; font-size: var(--text-sm); }
 .unknown-code p, .void-impact p { margin: 0 0 var(--space-2); }
 .unknown-code .actions { margin: 0; }
@@ -230,7 +231,8 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .void-impact li { margin: 2px 0; }
 .cart-head { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-3); }
 .cart-head h2 { margin: 0; font-size: var(--text-base); }
-.cart-empty { text-align: center; padding: var(--space-5) var(--space-4); color: var(--text-muted); background: var(--surface-subtle); border: 1px dashed var(--border); border-radius: var(--radius-lg); margin-top: var(--space-2); font-size: var(--text-sm); }
+.cart-disclosure { font: inherit; }
+.cart-empty { text-align: center; padding: var(--space-4); color: var(--text-muted); background: var(--surface-subtle); border: 1px dashed var(--border); border-radius: var(--radius-lg); margin-top: var(--space-2); font-size: var(--text-sm); }
 .cart-empty strong { color: var(--text); font-weight: 500; }
 .cart-empty p { margin: var(--space-1) 0 0; }
 .cart-table { margin: var(--space-2) 0 0; }
@@ -247,6 +249,7 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .customer-actions { display: flex; gap: var(--space-3); white-space: nowrap; }
 .customer-hint { font-size: var(--text-xs); margin: var(--space-1) 0; }
 .customer-results { margin: var(--space-1) 0 var(--space-2); }
+.party-result-balance { margin-inline-start: var(--space-2); white-space: nowrap; }
 .bill-type { margin: var(--space-2) 0; }
 .bill-type legend { font-size: var(--text-sm); font-weight: 500; }
 .checkout-customer .form-grid, .checkout-totals .form-grid { grid-template-columns: minmax(0, 1fr); }
@@ -255,6 +258,14 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .checkout-totals .bill-totals.pending { opacity: .55; }
 .grand-total { font-size: var(--text-md); font-weight: 600; color: var(--text); border-bottom: 0; }
 .pricing-note { min-height: 1.1rem; margin: 0 0 var(--space-1); font-size: var(--text-xs); }
+.checkout-empty-totals { margin: 0; }
+.checkout-extras { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); border-top: 1px solid var(--border); padding-top: var(--space-2); margin-top: var(--space-3); }
+.checkout-extra { font-size: var(--text-sm); min-width: 0; }
+.checkout-extra[open] { flex-basis: 100%; }
+.checkout-extra > summary { list-style: none; color: var(--text); cursor: pointer; font-weight: 500; width: fit-content; }
+.checkout-extra > summary::-webkit-details-marker { display: none; }
+.checkout-extra > summary span { color: var(--text-muted); font-weight: 400; }
+.checkout-extra[open] > summary { margin-bottom: var(--space-2); }
 .discount { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: var(--space-4); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
 .discount input { width: 6rem; }
 .discount-row { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
@@ -268,7 +279,8 @@ input.cell-input:not([type='checkbox']) { height: 30px; }
 .checkout-summary :focus { scroll-margin-bottom: 5.5rem; }
 .change-due { margin: var(--space-1) 0 0; font-size: var(--text-md); }
 .checkout-submit { position: sticky; bottom: 0; margin: 0; padding: var(--space-2) 0 var(--space-1); background: var(--bg); }
-.checkout-submit .primary { width: 100%; height: var(--control-h-lg); }
+.checkout-submit > button { min-height: var(--control-h-lg); flex: 1 1 auto; }
+.home-create-bill { width: fit-content; min-width: 15rem; max-width: 100%; min-height: 3.5rem; margin-bottom: var(--space-5); }
 .completion { max-width: 30rem; margin: var(--space-8) auto; text-align: center; padding: var(--space-8) var(--space-6); }
 .completion-mark { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto var(--space-2); border-radius: 50%; background: var(--success-subtle); color: var(--success); font-size: var(--text-lg); }
 .completion h2 { margin: 0; outline: none; }

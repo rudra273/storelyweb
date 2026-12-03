@@ -55,7 +55,7 @@ function useShopId(): string {
   return useShop().current?.shop_id ?? ''
 }
 
-export function useProducts(query: ProductQuery) {
+export function useProducts(query: ProductQuery, enabled = true) {
   const shop = useShopId()
   const params = new URLSearchParams({ sort: query.sort, direction: query.dir, limit: String(PAGE_SIZE) })
   if (query.q) params.set('q', query.q)
@@ -68,7 +68,7 @@ export function useProducts(query: ProductQuery) {
   return useQuery({
     queryKey: ['products', shop, params.toString()],
     queryFn: ({ signal }) => api.get<ProductPage>(`/v1/shops/${shop}/products?${params}`, { signal }),
-    enabled: !!shop,
+    enabled: !!shop && enabled,
     placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === shop ? previous : undefined,
   })
 }
@@ -82,14 +82,14 @@ export function useProduct(id: string | undefined) {
   })
 }
 
-export function useCategories() {
+export function useCategories(enabled = true) {
   const shop = useShopId()
-  return useQuery({ queryKey: ['categories', shop], queryFn: () => api.get<Category[]>(`/v1/shops/${shop}/categories`), enabled: !!shop })
+  return useQuery({ queryKey: ['categories', shop], queryFn: () => api.get<Category[]>(`/v1/shops/${shop}/categories`), enabled: !!shop && enabled })
 }
 
-export function useUnits() {
+export function useUnits(enabled = true) {
   const shop = useShopId()
-  return useQuery({ queryKey: ['units', shop], queryFn: () => api.get<Unit[]>(`/v1/shops/${shop}/units`), enabled: !!shop })
+  return useQuery({ queryKey: ['units', shop], queryFn: () => api.get<Unit[]>(`/v1/shops/${shop}/units`), enabled: !!shop && enabled })
 }
 
 export function useSuppliers() {

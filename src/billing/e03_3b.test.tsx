@@ -91,8 +91,8 @@ test('NewBill sends bill_date and notes for admins and persists them in draft; s
   expect(localStorage.getItem('storely.draft.bill.u1.s1')).toContain('"notes":"Deliver before 5 PM"')
 
   await userEvent.click(screen.getByLabelText(/^Paid in full/))
-  await waitFor(() => expect(screen.getByRole('button', { name: /^Create bill/ })).toBeEnabled())
-  await userEvent.click(screen.getByRole('button', { name: /^Create bill/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Generate bill/ })).toBeEnabled())
+  await userEvent.click(screen.getByRole('button', { name: /^Generate bill/ }))
   await screen.findByText(baseBill.bill_number)
 
   expect(calls.find(c => c.path === '/v1/shops/s1/bills')?.body).toMatchObject({

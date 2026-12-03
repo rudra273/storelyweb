@@ -18,7 +18,7 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
     await page.getByLabel('Password', { exact: true }).fill(fixture.password)
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 
-    const scan = page.getByLabel('Scan barcode or search products', { exact: true })
+    const scan = page.getByLabel('Scan barcode or search items', { exact: true })
     await scan.waitFor()
     await scan.fill(fixture.product_name)
     await scan.press('Enter')
@@ -33,14 +33,18 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
     await page.getByLabel(`Discount for ${fixture.product_name}`, { exact: true }).fill('10')
 
     // Set document discount to fixed ₹10
+    await page.locator('summary').filter({ hasText: /^\+ Discount/ }).click()
     await page.getByLabel('Discount mode', { exact: true }).selectOption('amount')
     await page.getByLabel('Discount (₹)', { exact: true }).fill('10')
 
-    // Set tax mode to exclusive
-    await page.locator('label', { hasText: 'Tax mode' }).locator('select').selectOption('exclusive')
+    // The item's catalog tax mode takes precedence over the bill default.
+    await page.getByLabel(`Tax mode for ${fixture.product_name}`, { exact: true }).selectOption('exclusive')
+    await page.getByText('+ More', { exact: true }).click()
+    await page.getByLabel('Tax mode', { exact: true }).selectOption('exclusive')
 
     // Set round-off mode to Up and increment to ₹5
-    await page.locator('label', { hasText: /^Round-off/ }).first().locator('select').selectOption('up')
+    await page.locator('summary').filter({ hasText: /^\+ Round-off/ }).click()
+    await page.getByLabel('Round-off', { exact: true }).selectOption('up')
     await page.locator('label', { hasText: 'Round-off increment' }).locator('select').selectOption('5.00')
 
     // Wait for authoritative server preview to reflect ₹205.00
@@ -56,7 +60,7 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
     const savePromise = page.waitForResponse(
       r => r.request().method() === 'POST' && new URL(r.url()).pathname === billsPath
     )
-    await page.getByRole('button', { name: /^Create invoice/ }).click()
+    await page.getByRole('button', { name: /^Generate bill/ }).click()
     const res = await savePromise
     assert.ok(res.ok(), `Expected 201 from POST /bills, got ${res.status()}`)
     const data = await res.json()

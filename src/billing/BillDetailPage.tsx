@@ -63,7 +63,8 @@ function Detail({ detail }: { detail: BillDetail }) {
   const [paidStatus, setPaidStatus] = useState(false)
   const [showProfit, setShowProfit] = useState(false)
   const toast = useToast()
-  const { settings, paper, saved, setPaper, options, savedOptions, oneOff, setOptions, resetOptions } = useInvoicePaper()
+  const invoiceLinkState = location.state as { from?: string; printOptions?: unknown } | null
+  const { settings, paper, saved, setPaper, options, savedOptions, oneOff, setOptions, resetOptions } = useInvoicePaper(invoiceLinkState?.printOptions)
   const thermal = isThermal(paper)
   const design = thermal ? options.thermalTemplate : options.pageTemplate
   const savedDesign = thermal ? savedOptions.thermalTemplate : savedOptions.pageTemplate
@@ -83,7 +84,7 @@ function Detail({ detail }: { detail: BillDetail }) {
   }
   const created = detail.history.find(h => h.action === 'created')
   // The list filters live in its address; "back" returns to them.
-  const back = (location.state as { from?: string } | null)?.from ?? '/billing'
+  const back = invoiceLinkState?.from ?? '/billing'
 
   // "Print" on the saved-invoice screen lands here asking for the print dialog, once, when the paper is ready.
   const wantsPrint = params.get('print') === '1'

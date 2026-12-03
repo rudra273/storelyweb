@@ -1,4 +1,5 @@
 import { Field } from '../../components/ui/ui'
+import { billCopy as copy } from '../../lib/billCopy'
 import { balanceAfter, formatMoney } from '../../lib/money'
 import { paymentMinorUnits } from './settlement'
 import type { BillInput } from '../queries'
@@ -8,8 +9,8 @@ export type Paid = 'full' | 'part' | 'none'
 export const PAY_FULL_ID = 'pay-full'
 
 const METHODS: { value: Method; label: string }[] = [
-  { value: 'cash', label: 'Cash' }, { value: 'upi', label: 'UPI' }, { value: 'card', label: 'Card' },
-  { value: 'bank', label: 'Bank transfer' }, { value: 'online', label: 'Online' },
+  { value: 'cash', label: copy.cash }, { value: 'upi', label: 'UPI' }, { value: 'card', label: copy.card },
+  { value: 'bank', label: copy.bank }, { value: 'online', label: copy.online },
 ]
 
 export interface PaymentFields { paid: Paid | null; amount: string; method: Method; reference: string; cash: string }
@@ -39,18 +40,18 @@ export function PaymentPanel({ total, value, onChange, error, disabled }: {
   const change = value.paid === 'full' && value.method === 'cash' && total ? cashChange(value.cash, total) : null
   const left = value.paid === 'part' && total ? balanceAfter(total, value.amount) : null
   return <fieldset className="payment-choice" disabled={disabled} aria-invalid={error ? true : undefined} aria-describedby={error ? 'paid-error' : undefined}>
-    <legend className="required-label">Payment</legend>
+    <legend className="required-label">{copy.payment}</legend>
     <div className="pay-options">
-      {([['full', 'Paid in full'], ['part', 'Partial'], ['none', 'Not paid yet']] as const).map(([option, label]) =>
+      {([['full', copy.paidFull], ['part', copy.partial], ['none', copy.unpaid]] as const).map(([option, label]) =>
         <label key={option} className="check pay-option"><input id={option === 'full' ? PAY_FULL_ID : undefined} type="radio" name="paid" value={option} checked={value.paid === option} onChange={() => set({ paid: option })} />{label}</label>)}
     </div>
-    {value.paid === 'part' && <Field label="Amount received (₹)" inputMode="decimal" required value={value.amount} onChange={e => set({ amount: e.target.value })} hint={left ? `Balance ${formatMoney(left)} stays due.` : undefined} />}
+    {value.paid === 'part' && <Field label={copy.amountReceived} inputMode="decimal" required value={value.amount} onChange={e => set({ amount: e.target.value })} hint={left ? `Balance ${formatMoney(left)} stays due.` : undefined} />}
     {value.paid && value.paid !== 'none' && <>
       <div className="pay-detail">
-        <label>Paid by<select value={value.method} onChange={e => set({ method: e.target.value as Method })}>{METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}</select></label>
+        <label>{copy.paidBy}<select value={value.method} onChange={e => set({ method: e.target.value as Method })}>{METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}</select></label>
         {value.method === 'cash'
-          ? value.paid === 'full' && <Field label="Cash received" inputMode="decimal" placeholder="Optional" value={value.cash} onChange={e => set({ cash: e.target.value })} />
-          : <Field label="Reference" maxLength={100} placeholder="Optional" value={value.reference} onChange={e => set({ reference: e.target.value })} />}
+          ? value.paid === 'full' && <Field label={copy.cashReceived} inputMode="decimal" placeholder={copy.optional} value={value.cash} onChange={e => set({ cash: e.target.value })} />
+          : <Field label={copy.reference} maxLength={100} placeholder={copy.optional} value={value.reference} onChange={e => set({ reference: e.target.value })} />}
       </div>
       {value.method !== 'cash' && <small className="hint">Records how it was paid. Storely does not collect or confirm this payment.</small>}
       {change && <p className="change-due" role="status">Change to return <strong>{change}</strong></p>}
