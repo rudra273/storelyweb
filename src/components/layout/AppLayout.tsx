@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useConfirmLeave } from '../../lib/dirty'
 import { usePersisted } from '../../lib/usePersisted'
 import { NEW_INVOICE, routeMeta, visibleGroups, type NavGroup } from '../../navigation'
+import { billingLanguage } from '../../lib/billCopy'
 import { can } from '../../permissions'
 import { useShop } from '../../shops/context'
 import { shopLabel } from '../../shops/label'
@@ -69,7 +70,7 @@ export function AppLayout() {
             )}
           </div>
           {(active || pending) && can(role, NEW_INVOICE.needs!) && (
-            <Link className="ui-button accent new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label}>
+            <Link className="ui-button accent new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label} lang={billingLanguage}>
               <NavIcon name={NEW_INVOICE.icon} /><span className="nav-text">{NEW_INVOICE.label}</span>
             </Link>
           )}

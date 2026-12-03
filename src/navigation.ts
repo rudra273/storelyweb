@@ -1,5 +1,5 @@
 import { can, type Capability } from './permissions'
-import { SALES } from './lib/vocabulary'
+import { billCopy } from './lib/billCopy'
 
 /**
  * The one definition of where things live. The sidebar, breadcrumbs, page titles and the
@@ -25,11 +25,11 @@ export interface NavGroup {
   items: Destination[]
 }
 
-export const NEW_INVOICE: Destination = { to: '/billing/new', label: SALES.newBill, needs: 'billing.create', icon: 'plus' }
+export const NEW_INVOICE: Destination = { to: '/billing/new', label: billCopy.createInvoice, needs: 'billing.create', icon: 'plus' }
 
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'overview', label: 'Overview', items: [
-    { to: '/', label: 'Dashboard', icon: 'home', end: true },
+    { to: '/', label: billCopy.dashboard, icon: 'home', end: true },
   ] },
   { id: 'sales', label: 'Sales', items: [
     { to: '/billing', label: 'Bills', needs: 'billing.create', icon: 'invoice', blurb: 'Create a bill, record a payment or find a past sale.' },

@@ -13,7 +13,7 @@ test('destinations are grouped by task and New bill is one click from anywhere',
   renderApp('/parties')
   await screen.findByRole('navigation', { name: 'Main' })
   for (const group of ['Sales', 'Inventory', 'Business', 'Administration']) expect(within(nav()).getByRole('group', { name: group })).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'New bill' })[0]).toHaveAttribute('href', '/billing/new')
+  expect(screen.getAllByRole('link', { name: 'Create bill / invoice' })[0]).toHaveAttribute('href', '/billing/new')
   expect(within(nav()).getByRole('link', { name: 'Parties' })).toHaveAttribute('aria-current', 'page')
   expect(document.title).toBe('Parties · Storely')
 })

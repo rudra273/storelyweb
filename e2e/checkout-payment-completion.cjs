@@ -21,7 +21,7 @@ function formatRupeesFromPaise(paise) {
 }
 
 async function assertCompletionSummary(completion, expected) {
-  await completion.getByRole('heading', { name: 'Invoice saved', exact: true }).waitFor()
+  await completion.getByRole('heading', { name: 'Bill saved', exact: true }).waitFor()
   const rows = await completion.locator('.completion-figures > div').evaluateAll(els =>
     els.map(el => [
       el.querySelector('dt')?.textContent?.trim() ?? '',
@@ -53,9 +53,9 @@ async function assertCompletionSummary(completion, expected) {
     await page.getByLabel('Password', { exact: true }).fill(fixture.password)
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 
-    const scan = page.getByLabel('Scan barcode or search products', { exact: true })
+    const scan = page.getByLabel('Scan barcode or search items', { exact: true })
     const quantity = page.getByLabel(`Quantity for ${original.name}`, { exact: true })
-    const create = () => page.getByRole('button', { name: /^Create invoice/ })
+    const create = () => page.getByRole('button', { name: /^Generate bill/ })
     const billsPath = `/v1/shops/${fixture.shop_id}/bills`
 
     async function addFixtureProduct() {
@@ -68,12 +68,12 @@ async function assertCompletionSummary(completion, expected) {
         return !!btn && !btn.disabled && !!total && total !== '—'
       })
       assert.equal(await page.getByLabel('Paid in full', { exact: true }).isChecked(), false)
-      assert.equal(await page.getByLabel('Part paid', { exact: true }).isChecked(), false)
+      assert.equal(await page.getByLabel('Partial', { exact: true }).isChecked(), false)
       assert.equal(await page.getByLabel('Not paid yet', { exact: true }).isChecked(), false)
       return (await page.locator('.grand-total dd').textContent()).trim()
     }
 
-    // Invoice 1: full cash checkout with counter-only change and New invoice continuation
+    // Invoice 1: full cash checkout with counter-only change and New bill continuation
     const totalText1 = await addFixtureProduct()
     const totalPaise1 = parseMoneyPaise(totalText1)
     await page.getByLabel('Paid in full', { exact: true }).check()
@@ -106,18 +106,18 @@ async function assertCompletionSummary(completion, expected) {
       ['Balance', '₹0.00'],
     ])
     await completion1.getByText(detail1.bill.bill_number, { exact: true }).waitFor()
-    await completion1.getByRole('button', { name: 'New invoice', exact: true }).click()
+    await completion1.getByRole('button', { name: 'New bill', exact: true }).click()
 
     await scan.waitFor()
-    assert.equal(await quantity.count(), 0, 'Cart cleared after New invoice')
-    await page.getByText('Scan or search to start this invoice', { exact: true }).waitFor()
+    assert.equal(await quantity.count(), 0, 'Cart cleared after New bill')
+    await page.getByText('Scan or search to start this bill', { exact: true }).waitFor()
     const draftAfterReset = await page.evaluate(shop => {
       const key = Object.keys(localStorage).find(k => k.startsWith('storely.draft.bill.') && k.endsWith(`.${shop}`))
       return key ? JSON.parse(localStorage.getItem(key))?.data ?? null : null
     }, fixture.shop_id)
-    assert.equal(draftAfterReset, null, 'Local draft cleared on New invoice')
+    assert.equal(draftAfterReset, null, 'Local draft cleared on New bill')
 
-    // Invoice 2: partial bank-transfer checkout with reference, completion summary, and View invoice detail verification
+    // Invoice 2: partial bank-transfer checkout with reference, completion summary, and View bill detail verification
     const totalText2 = await addFixtureProduct()
     const totalPaise2 = parseMoneyPaise(totalText2)
     const partialPaise = totalPaise2 / 2n
@@ -126,8 +126,8 @@ async function assertCompletionSummary(completion, expected) {
     const expectedReceived2 = formatRupeesFromPaise(partialPaise)
     const expectedDue2 = formatRupeesFromPaise(totalPaise2 - partialPaise)
 
-    await page.getByLabel('Part paid', { exact: true }).check()
-    await page.getByLabel('Paid now (₹)', { exact: true }).fill(partialInput)
+    await page.getByLabel('Partial', { exact: true }).check()
+    await page.getByLabel('Amount received (₹)', { exact: true }).fill(partialInput)
     await page.getByRole('combobox', { name: 'Paid by', exact: true }).selectOption({ label: 'Bank transfer' })
     await page.getByLabel('Reference', { exact: true }).fill('NEFT-E023-01')
     await page.getByLabel('Keep this balance unassigned', { exact: true }).check()
@@ -147,7 +147,7 @@ async function assertCompletionSummary(completion, expected) {
       ['Balance due', expectedDue2],
     ])
     await completion2.getByText(detail2.bill.bill_number, { exact: true }).waitFor()
-    await completion2.getByRole('link', { name: 'View invoice', exact: true }).click()
+    await completion2.getByRole('link', { name: 'View bill', exact: true }).click()
     await page.waitForURL(new RegExp(`/billing/${detail2.bill.uuid}$`))
 
     const amountsGroup = page.getByRole('group', { name: 'Amounts', exact: true })
@@ -164,6 +164,6 @@ async function assertCompletionSummary(completion, expected) {
     assert.ok(paymentsText.includes('NEFT-E023-01'), `Expected NEFT-E023-01 in payments: ${paymentsText}`)
     assert.ok(paymentsText.includes(expectedReceived2), `Expected ${expectedReceived2} in payments: ${paymentsText}`)
 
-    process.stdout.write('PASS cash change, New invoice reset, partial Bank transfer with reference, completion summary, and detail verification\n')
+    process.stdout.write('PASS cash change, New bill reset, partial Bank transfer with reference, completion summary, and detail verification\n')
   } finally { await browser.close() }
 })().catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1 })

@@ -30,7 +30,7 @@ test('staff get daily tools without restricted report or setup requests', async 
   const calls = fakeApi([...SIGNED_IN, shop('staff')])
   renderApp('/')
   expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-  for (const link of screen.getAllByRole('link', { name: /New bill/ })) expect(link).toHaveAttribute('href', '/billing/new')
+  for (const link of screen.getAllByRole('link', { name: /Create bill \/ invoice/ })) expect(link).toHaveAttribute('href', '/billing/new')
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Shortcuts' })).toBeInTheDocument())
   expect(calls.some(c => c.path.includes('/reports/') || c.path.includes('/bills?') || c.path.includes('/products?'))).toBe(false)
   expect(screen.queryByRole('heading', { name: 'Today' })).not.toBeInTheDocument()

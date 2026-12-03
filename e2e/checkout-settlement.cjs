@@ -3,7 +3,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const origin = process.env.STORELY_WEB_ORIGIN || 'http://127.0.0.1:5173'
-if (!['localhost', '127.0.0.1'].includes(new URL(origin).hostname)) throw new Error('Localhost origin required')
+if (!['localhost', '127.0.0.1', 'app.storely.localhost'].includes(new URL(origin).hostname)) throw new Error('Localhost origin required')
 if (!process.env.STORELY_FIXTURE) throw new Error('Run-owned STORELY_FIXTURE required')
 const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
 const artifacts = process.env.STORELY_ARTIFACT_DIR || '/tmp/storely-e02-checkout-browser'
@@ -35,16 +35,16 @@ fs.mkdirSync(artifacts, { recursive: true })
     page.on('request', request => {
       if (request.method() === 'POST' && new URL(request.url()).pathname === `/v1/shops/${fixture.shop_id}/bills`) { sent++; postedKeys.push(request.headers()['idempotency-key']) }
     })
-    const create = () => page.getByRole('button', { name: /^Create invoice/ })
+    const create = () => page.getByRole('button', { name: /^Generate bill/ })
     const consent = () => page.getByLabel('Keep this balance unassigned', { exact: true })
     async function add() {
-      const search = page.getByLabel('Scan barcode or search products', { exact: true })
+      const search = page.getByLabel('Scan barcode or search items', { exact: true })
       await search.fill(original.name)
       await search.press('Enter')
       await page.getByLabel(`Quantity for ${original.name}`, { exact: true }).waitFor()
       await page.waitForFunction(() => /118/.test(document.querySelector('.checkout-submit button')?.textContent || ''))
       assert.equal(await page.getByLabel('Paid in full', { exact: true }).isChecked(), false)
-      assert.equal(await page.getByLabel('Part paid', { exact: true }).isChecked(), false)
+      assert.equal(await page.getByLabel('Partial', { exact: true }).isChecked(), false)
       assert.equal(await page.getByLabel('Not paid yet', { exact: true }).isChecked(), false)
     }
     async function save(expectedPaid, expectedDue) {
@@ -63,8 +63,8 @@ fs.mkdirSync(artifacts, { recursive: true })
     await create().click()
     await page.getByText('Choose how the customer paid: in full, part or not yet.').waitFor()
     assert.equal(sent, 0, 'No implicit payment selection')
-    await page.getByLabel('Part paid', { exact: true }).check()
-    const amount = page.getByLabel('Paid now (₹)', { exact: true })
+    await page.getByLabel('Partial', { exact: true }).check()
+    const amount = page.getByLabel('Amount received (₹)', { exact: true })
     for (const invalid of ['0', '-1', '118', '119', '50.001']) {
       await amount.fill(invalid)
       await consent().check()
@@ -101,8 +101,9 @@ fs.mkdirSync(artifacts, { recursive: true })
       const settingsResponse = await context.request.get(settingsUrl, { headers })
       assert.ok(settingsResponse.ok())
       const settings = await settingsResponse.json()
+      const footer = 'Checkout review changed by isolated test'
       const updated = await context.request.patch(settingsUrl, {
-        headers, data: { expected_revision: settings.revision, footer_text: 'Checkout review changed by isolated test' },
+        headers, data: { expected_revision: settings.revision, footer_text: settings.footer_text === footer ? `${footer} again` : footer },
       })
       assert.ok(updated.ok(), 'Intervening settings update')
       return route.continue()
@@ -112,7 +113,7 @@ fs.mkdirSync(artifacts, { recursive: true })
     const stale = await staleResponse
     assert.equal(stale.status(), 409)
     assert.equal((await stale.json()).error.code, 'checkout_changed')
-    await page.getByText(/Review the updated invoice amounts and choose how the customer paid again/).waitFor()
+    await page.getByText(/Review the updated bill amounts and choose how the customer paid again/).waitFor()
     assert.equal(await page.getByLabel('Paid in full', { exact: true }).isChecked(), false)
     await page.getByLabel('Paid in full', { exact: true }).check()
     await page.screenshot({ path: `${artifacts}/latest-review.png`, fullPage: true })

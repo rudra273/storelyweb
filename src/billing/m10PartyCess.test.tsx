@@ -12,7 +12,7 @@ afterEach(() => vi.unstubAllGlobals())
 const SHOP = ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role: 'staff' }])
 const product = { uuid: 'p1', name: 'Cola', selling_price: '140.00', quantity: '10', barcode: '8901', track_stock: true, gst_percent: '28', tax_type: 'taxable', cess_percent: '12', item_type: 'product' }
 const preview = { reviewed_context: `br1:${'a'.repeat(64)}`, subtotal: '140.00', discount_amount: '0.00', taxable_amount: '100.00', cgst_amount: '14.00', sgst_amount: '14.00', igst_amount: '0.00', cess_amount: '12.00', round_off_amount: '0.00', total: '140.00', lines: [{ product_uuid: 'p1', name: 'Cola', quantity: '1', unit_price: '140.00', amount: '140.00', taxable_value: '100.00', gst: '28.00', cess: '12.00', cess_percent: '12', tax_type: 'taxable', item_type: 'product', discount_amount: '0', discount_mode: 'percent', discount_value: '0' }] }
-const RAVI = { uuid: 'cu1', name: 'Ravi Traders', phone: '9876543210', gstin: '27ABCDE1234F1Z5', gst_legal_name: null, gst_trade_name: null, address: null, place_of_supply_state_code: null }
+const RAVI = { uuid: 'cu1', name: 'Ravi Traders', phone: '9876543210', gstin: '27ABCDE1234F1Z5', gst_legal_name: null, gst_trade_name: null, address: null, place_of_supply_state_code: null, balance: '120.00' }
 const CHECKOUT = [
   ok('GET', /^\/v1\/shops\/s1\/products\?/, { items: [product], next_cursor: null, total: 1 }),
   ok('GET', /^\/v1\/shops\/s1\/products\/lookup\?code=8901$/, product),
@@ -36,14 +36,17 @@ test('Create bill starts with a Walk-in / Cash party bar, with scanning right be
 })
 
 test('the party bar finds a saved customer by name and can go back to Walk-in', async () => {
-  const calls = fakeApi([...SIGNED_IN, SHOP, ...CHECKOUT, ok('GET', /^\/v1\/shops\/s1\/customers\?q=Ravi$/, [RAVI])])
+  const path = '/v1/shops/s1/customers/accounts?q=Ravi&workspace_search=true&limit=6'
+  const calls = fakeApi([...SIGNED_IN, SHOP, ...CHECKOUT, ok('GET', path, { items: [RAVI] })])
   renderApp('/billing/new')
   const bar = await screen.findByRole('region', { name: 'Customer' })
   await userEvent.type(within(bar).getByLabelText('Find a customer'), 'Ravi')
-  await userEvent.click(await within(bar).findByRole('button', { name: /Ravi Traders · 9876543210/ }))
+  const customer = await within(bar).findByRole('button', { name: /Ravi Traders · 9876543210/ })
+  expect(within(customer).getByText('Balance ₹120.00')).toBeVisible()
+  await userEvent.click(customer)
   expect(within(bar).getByText('Ravi Traders')).toBeInTheDocument()
   expect(within(bar).getByText('Business')).toBeInTheDocument()
-  expect(calls.some(c => c.path === '/v1/shops/s1/customers?q=Ravi')).toBe(true)
+  expect(calls.some(c => c.path === path)).toBe(true)
   await userEvent.click(within(bar).getByRole('button', { name: 'Remove' }))
   expect(within(bar).getByText('Walk-in / Cash')).toBeInTheDocument()
 })
@@ -83,7 +86,7 @@ test('a picked customer is sent by uuid, the cart is priced again for them, and 
   const meena = { ...RAVI, uuid: 'cu2', name: 'Meena', phone: '9123456780', gstin: null }
   const calls = fakeApi([...SIGNED_IN, SHOP, ...CHECKOUT,
     ok('GET', '/v1/shops/s1/item-settings', { category_gst: false, wholesale_price: false, party_wise_price: true, serial_tracking: false, serial_label: 'Serial no.', serial_on_invoice: false }),
-    ok('GET', /^\/v1\/shops\/s1\/customers\?q=Meena$/, [meena]),
+    ok('GET', '/v1/shops/s1/customers/accounts?q=Meena&workspace_search=true&limit=6', { items: [meena] }),
     ok('GET', '/v1/shops/s1/customers/cu2/item-prices', [{ uuid: 'ip1', product_uuid: 'p1', product_name: 'Cola', price: '120.00', regular_price: '140.00', updated_at: 'x' }]),
   ])
   renderApp('/billing/new')

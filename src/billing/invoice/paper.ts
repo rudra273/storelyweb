@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useBillingQuery, type InvoiceSettings } from '../queries'
 import type { Paper } from './InvoiceDocument'
-import { clampCopies, pageDesign, thermalDesign } from './designs'
+import { clampCopies, MAX_COPIES, MIN_COPIES, PAGE_DESIGNS, pageDesign, THERMAL_DESIGNS, thermalDesign } from './designs'
 import type { DesignSettings } from './view/buildInvoiceView'
 
 export const PAPERS: { value: Paper; setting: 'a4' | 'a5' | '80mm' | '58mm'; label: string; guidance: string }[] = [
@@ -36,6 +36,17 @@ export interface InvoiceOptions {
   copies: number
 }
 
+export function readInvoiceOptions(value: unknown): Partial<InvoiceOptions> {
+  if (!value || typeof value !== 'object') return {}
+  const input = value as Partial<InvoiceOptions>
+  return {
+    ...(PAPERS.some(option => option.value === input.paper) ? { paper: input.paper } : {}),
+    ...(PAGE_DESIGNS.some(option => option.id === input.pageTemplate) ? { pageTemplate: input.pageTemplate } : {}),
+    ...(THERMAL_DESIGNS.some(option => option.id === input.thermalTemplate) ? { thermalTemplate: input.thermalTemplate } : {}),
+    ...(typeof input.copies === 'number' && Number.isInteger(input.copies) && input.copies >= MIN_COPIES && input.copies <= MAX_COPIES ? { copies: input.copies } : {}),
+  }
+}
+
 /** What the saved settings would print. */
 export function savedInvoiceOptions(settings: InvoiceSettings | undefined): InvoiceOptions {
   const s = settings as DesignSettings | undefined
@@ -49,9 +60,9 @@ export function savedInvoiceOptions(settings: InvoiceSettings | undefined): Invo
 
 /** The shop's saved paper and design, and choices for this print only. Picking here never
  * changes the saved defaults. */
-export function useInvoicePaper() {
+export function useInvoicePaper(initial?: unknown) {
   const settings = useBillingQuery<InvoiceSettings>('invoice-settings', 'invoice-settings')
-  const [chosen, setChosen] = useState<Partial<InvoiceOptions>>({})
+  const [chosen, setChosen] = useState(() => readInvoiceOptions(initial))
   const saved = savedInvoiceOptions(settings.data)
   const options: InvoiceOptions = { ...saved, ...chosen }
   const oneOff = (Object.keys(chosen) as (keyof InvoiceOptions)[]).some(key => chosen[key] !== saved[key])
