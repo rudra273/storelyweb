@@ -3,7 +3,7 @@
 // this only selects, labels, groups and formats them (exact BigInt paise; display only).
 import { paymentMethod } from '../../../components/labels'
 import { formatMoney, paiseToDecimal, toPaise } from '../../../lib/money'
-import { stateLabel } from '../../../lib/states'
+import { stateLabel, stateName } from '../../../lib/states'
 import { upiProblem } from '../../../lib/validate'
 import { amountInWords } from '../../../lib/words'
 import { imageSrc } from '../../../lib/images'
@@ -69,6 +69,13 @@ export function taxRate(percent: number | null): string {
 const receiptQuantity = (q: number) => (Number.isInteger(q) ? q.toFixed(0) : q.toFixed(3))
 const clean = (value: string | null | undefined) => { const t = (value ?? '').trim().replace(/\s+/g, ' '); return t || null }
 const cleanGstin = (value: string | null | undefined) => { const t = (value ?? '').trim().replace(/\s+/g, '').toUpperCase(); return t || null }
+/** Street, "city - pincode" and state on one line, as the phone's ShopProfile.fullAddress. */
+export function shopFullAddress(s: Pick<InvoiceSettings, 'shop_address' | 'shop_city' | 'shop_pincode' | 'shop_state_code'>): string | null {
+  const pincode = (s.shop_pincode ?? '').replace(/[^0-9]/g, '') || null
+  const cityPin = [clean(s.shop_city), pincode].filter(Boolean).join(' - ')
+  const parts = [clean(s.shop_address), cityPin, stateName(s.shop_state_code)].filter(Boolean)
+  return parts.length ? parts.join(', ') : null
+}
 const cleanState = (value: string | null | undefined) => { const d = (value ?? '').replace(/[^0-9]/g, ''); return d ? d.padStart(2, '0').slice(0, 2) : null }
 const stateText = (code: string) => stateLabel(code) ?? code
 
@@ -230,10 +237,11 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
 
   const seller = party('Seller / From', flag('show_shop_name'), [
     flag('show_shop_name') ? clean(settings.shop_name) ?? 'Storely' : null,
-    flag('show_shop_address') ? clean(settings.shop_address) : null,
+    flag('show_shop_address') ? clean(shopFullAddress(settings)) : null,
     flag('show_shop_phone') && clean(settings.shop_phone) ? `Phone: ${clean(settings.shop_phone)}` : null,
     flag('show_shop_email') && clean(settings.shop_email) ? `Email: ${clean(settings.shop_email)}` : null,
     flag('show_shop_gstin') && cleanGstin(settings.shop_gstin) ? `GSTIN: ${cleanGstin(settings.shop_gstin)}` : null,
+    flag('show_shop_gstin') && clean(settings.shop_pan) ? `PAN: ${clean(settings.shop_pan)}` : null,
   ])
 
   const upiId = (settings.upi_id ?? '').trim()
@@ -313,7 +321,7 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
     return {
       hasGst: totalsGst,
       title: document.type === 'creditNote' ? document.title : titleFor(settings, totalsGst, scheme),
-      shopLines: [settings.shop_address, settings.shop_phone ? `Ph: ${settings.shop_phone}` : null, settings.shop_gstin ? `GSTIN: ${settings.shop_gstin}` : null]
+      shopLines: [shopFullAddress(settings), settings.shop_phone ? `Ph: ${settings.shop_phone}` : null, settings.shop_gstin ? `GSTIN: ${settings.shop_gstin}` : null]
         .filter((v): v is string => !!v && !!v.trim()),
       customerName: b.customer_name ?? '',
       taxModeText: taxModeText(b),
@@ -347,7 +355,7 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
       itemCount: items.length,
       showShopName: flag('show_shop_name'),
       visibleShopLines: [
-        flag('show_shop_address') ? clean(settings.shop_address) : null,
+        flag('show_shop_address') ? clean(shopFullAddress(settings)) : null,
         flag('show_shop_phone') && shopPhone ? `Ph: ${shopPhone}` : null,
         flag('show_shop_gstin') && shopGstin ? `GSTIN: ${shopGstin}` : null,
       ].filter((v): v is string => !!v),

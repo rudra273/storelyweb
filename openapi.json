@@ -4549,6 +4549,30 @@
     "title": "ExpiringBatch",
     "type": "object"
    },
+   "ExtraDetail": {
+    "additionalProperties": false,
+    "description": "A free \"name = value\" line on the store profile, e.g. MSME number or website.",
+    "properties": {
+     "name": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "value"
+    ],
+    "title": "ExtraDetail",
+    "type": "object"
+   },
    "ForgotIn": {
     "properties": {
      "email": {
@@ -5237,6 +5261,32 @@
       ],
       "title": "Shop Address"
      },
+     "shop_business_types": {
+      "default": [],
+      "items": {
+       "enum": [
+        "retailer",
+        "wholesaler",
+        "distributor",
+        "manufacturer",
+        "services"
+       ],
+       "type": "string"
+      },
+      "title": "Shop Business Types",
+      "type": "array"
+     },
+     "shop_city": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop City"
+     },
      "shop_email": {
       "anyOf": [
        {
@@ -5248,6 +5298,14 @@
       ],
       "title": "Shop Email"
      },
+     "shop_extra_details": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ExtraDetail"
+      },
+      "title": "Shop Extra Details",
+      "type": "array"
+     },
      "shop_gstin": {
       "anyOf": [
        {
@@ -5258,6 +5316,33 @@
        }
       ],
       "title": "Shop Gstin"
+     },
+     "shop_industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Industry Type"
      },
      "shop_logo": {
       "anyOf": [
@@ -5274,6 +5359,17 @@
       "title": "Shop Name",
       "type": "string"
      },
+     "shop_pan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pan"
+     },
      "shop_phone": {
       "anyOf": [
        {
@@ -5284,6 +5380,38 @@
        }
       ],
       "title": "Shop Phone"
+     },
+     "shop_pincode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pincode"
+     },
+     "shop_state_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop State Code"
+     },
+     "shop_tcs_enabled": {
+      "default": false,
+      "title": "Shop Tcs Enabled",
+      "type": "boolean"
+     },
+     "shop_tds_enabled": {
+      "default": false,
+      "title": "Shop Tds Enabled",
+      "type": "boolean"
      },
      "show": {
       "additionalProperties": {
@@ -5671,6 +5799,39 @@
       ],
       "title": "Shop Address"
      },
+     "shop_business_types": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "retailer",
+          "wholesaler",
+          "distributor",
+          "manufacturer",
+          "services"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Business Types"
+     },
+     "shop_city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop City"
+     },
      "shop_email": {
       "anyOf": [
        {
@@ -5683,6 +5844,21 @@
       ],
       "title": "Shop Email"
      },
+     "shop_extra_details": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ExtraDetail"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Extra Details"
+     },
      "shop_gstin": {
       "anyOf": [
        {
@@ -5694,6 +5870,33 @@
        }
       ],
       "title": "Shop Gstin"
+     },
+     "shop_industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Industry Type"
      },
      "shop_logo": {
       "anyOf": [
@@ -5720,6 +5923,18 @@
       ],
       "title": "Shop Name"
      },
+     "shop_pan": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pan"
+     },
      "shop_phone": {
       "anyOf": [
        {
@@ -5731,6 +5946,52 @@
        }
       ],
       "title": "Shop Phone"
+     },
+     "shop_pincode": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pincode"
+     },
+     "shop_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 4,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop State Code"
+     },
+     "shop_tcs_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Tcs Enabled"
+     },
+     "shop_tds_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Tds Enabled"
      },
      "show": {
       "anyOf": [
@@ -14346,6 +14607,39 @@
       ],
       "title": "Address"
      },
+     "business_types": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "retailer",
+          "wholesaler",
+          "distributor",
+          "manufacturer",
+          "services"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Types"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
      "email": {
       "anyOf": [
        {
@@ -14357,6 +14651,21 @@
        }
       ],
       "title": "Email"
+     },
+     "extra_details": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ExtraDetail"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extra Details"
      },
      "gstin": {
       "anyOf": [
@@ -14370,11 +14679,50 @@
       ],
       "title": "Gstin"
      },
+     "industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Industry Type"
+     },
      "name": {
       "maxLength": 120,
       "minLength": 1,
       "title": "Name",
       "type": "string"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
      },
      "phone": {
       "anyOf": [
@@ -14388,6 +14736,18 @@
       ],
       "title": "Phone"
      },
+     "pincode": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
      "shop_id": {
       "anyOf": [
        {
@@ -14398,6 +14758,28 @@
        }
       ],
       "title": "Shop Id"
+     },
+     "state_code": {
+      "anyOf": [
+       {
+        "maxLength": 4,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State Code"
+     },
+     "tcs_enabled": {
+      "default": false,
+      "title": "Tcs Enabled",
+      "type": "boolean"
+     },
+     "tds_enabled": {
+      "default": false,
+      "title": "Tds Enabled",
+      "type": "boolean"
      }
     },
     "required": [
@@ -15951,7 +16333,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -15960,7 +16342,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -15975,7 +16357,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -15984,7 +16366,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }

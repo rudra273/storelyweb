@@ -28,6 +28,8 @@ import { formatTemplate, formatTemplateProblem, nextSequence, numberPreview, pre
 import { PreviewPanel } from './settings/PreviewPanel'
 import { Segmented, SettingsSection, SwitchRow } from './settings/rows'
 import { sampleBill } from './settings/sampleBill'
+import { BUSINESS_TYPES, extraDetailsProblem, INDUSTRIES, MAX_EXTRA_DETAILS, panFromGstin, panProblem, pincodeProblem } from './settings/storeProfile'
+import { STATE_OPTIONS } from '../../lib/states'
 
 type Change = components['schemas']['InvoiceSettingsIn']
 type ShowKey = keyof NonNullable<Change['show']>
@@ -95,7 +97,7 @@ function allSettingsReview(base: Settings, mine: Settings, latest: Settings) {
 
 /** Show/hide switches by section, in the phone's order and words. */
 const SWITCHES: Record<'business' | 'party' | 'invoiceInfo' | 'columns' | 'totals', [ShowKey, string][]> = {
-  business: [['show_shop_name', 'Shop name'], ['show_shop_address', 'Shop address'], ['show_shop_phone', 'Shop phone'], ['show_shop_email', 'Shop email'], ['show_shop_gstin', 'Shop GSTIN']],
+  business: [['show_shop_name', 'Store name'], ['show_shop_address', 'Store address'], ['show_shop_phone', 'Store phone'], ['show_shop_email', 'Store email'], ['show_shop_gstin', 'Store GSTIN and PAN']],
   party: [['show_customer_name', 'Customer name'], ['show_customer_phone', 'Customer phone'], ['show_customer_address', 'Customer address'], ['show_customer_gstin', 'Customer GSTIN'], ['show_customer_legal_name', 'Legal business name'], ['show_customer_trade_name', 'Trade name'], ['show_customer_place_of_supply', 'Customer place of supply']],
   invoiceInfo: [['show_invoice_number', 'Invoice number'], ['show_invoice_date', 'Invoice date'], ['show_invoice_place_of_supply', 'Place of supply'], ['show_invoice_supply_type', 'Supply type']],
   columns: [['show_item_serial_column', 'Serial number'], ['show_item_name_column', 'Item name'], ['show_hsn_column', 'HSN / SAC'], ['show_quantity_column', 'Quantity'], ['show_rate_column', 'Rate'], ['show_gst_percent_column', 'GST %'], ['show_gst_amount_column', 'GST amount'], ['show_amount_column', 'Amount']],
@@ -104,7 +106,7 @@ const SWITCHES: Record<'business' | 'party' | 'invoiceInfo' | 'columns' | 'total
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'invoice', label: 'Invoice' },
-  { id: 'shop', label: 'Shop details' },
+  { id: 'shop', label: 'Store profile' },
   { id: 'pricing', label: 'Pricing & tax' },
 ]
 /** Older links (?tab=printing) open the Print section of the Invoice tab. */
@@ -190,8 +192,25 @@ function Editor({ saved }: { saved: Settings }) {
   const show = (key: ShowKey) => (key === 'show_digital_signature' ? draft.show[key] === true : draft.show[key] !== false)
   const toggle = (key: ShowKey) => (on: boolean) => { setDraft(d => ({ ...d, show: { ...d.show, [key]: on } })); setDone(false) }
   const err = (key: string) => problems[key] || fieldErrors[key] || undefined
-  const text = (key: 'shop_name' | 'shop_address' | 'shop_phone' | 'shop_email' | 'shop_gstin' | 'invoice_title' | 'footer_text' | 'upi_id' | 'terms_text' | 'bank_details') =>
-    (e: { target: { value: string } }) => set(key, (key === 'shop_gstin' ? e.target.value.toUpperCase() : e.target.value) as never)
+  const text = (key: 'shop_name' | 'shop_address' | 'shop_phone' | 'shop_email' | 'shop_gstin' | 'shop_city' | 'shop_pincode' | 'shop_pan' | 'invoice_title' | 'footer_text' | 'upi_id' | 'terms_text' | 'bank_details') =>
+    (e: { target: { value: string } }) => set(key, (key === 'shop_gstin' || key === 'shop_pan' ? e.target.value.toUpperCase() : e.target.value) as never)
+  // A valid GSTIN carries the state code and the PAN: fill the blanks, as the phone does.
+  const onGstin = (e: { target: { value: string } }) => {
+    const gstin = e.target.value.toUpperCase()
+    const pan = panFromGstin(gstin)
+    setDraft(d => ({
+      ...d,
+      shop_gstin: gstin,
+      shop_pan: pan && !(d.shop_pan ?? '').trim() ? pan : d.shop_pan,
+      shop_state_code: pan && !d.shop_state_code && STATE_OPTIONS.some(([c]) => c === gstin.slice(0, 2)) ? gstin.slice(0, 2) : d.shop_state_code,
+    }))
+    setDone(false)
+    if (problems.shop_gstin) setProblems(p => ({ ...p, shop_gstin: '' }))
+  }
+  const businessTypes = draft.shop_business_types ?? []
+  const details = draft.shop_extra_details ?? []
+  const setDetail = (index: number, part: 'name' | 'value', value: string) =>
+    set('shop_extra_details', details.map((d, i) => (i === index ? { ...d, [part]: value } : d)))
 
   const paper: Paper = resolvePaper(draft.paper_size)
   const thermal = isThermal(paper)
@@ -209,8 +228,9 @@ function Editor({ saved }: { saved: Settings }) {
     const found: Record<string, string> = pricingSettingsProblems(baseline, draft)
     const thresholdProblem = lowStockThresholdProblem(baseline, draft)
     if (thresholdProblem) found.low_stock_threshold = thresholdProblem
-    if (!draft.shop_name.trim()) found.shop_name = 'Enter the shop name.'
-    const checks: [string, string | null][] = [['shop_phone', shopPhoneProblem(draft.shop_phone ?? '')], ['shop_email', emailProblem(draft.shop_email ?? '')], ['shop_gstin', gstinProblem(draft.shop_gstin ?? '')], ['upi_id', upiProblem(draft.upi_id ?? '')]]
+    if (!draft.shop_name.trim()) found.shop_name = 'Enter the store name.'
+    const checks: [string, string | null][] = [['shop_phone', shopPhoneProblem(draft.shop_phone ?? '')], ['shop_email', emailProblem(draft.shop_email ?? '')], ['shop_gstin', gstinProblem(draft.shop_gstin ?? '')],
+      ['shop_pan', panProblem(draft.shop_pan ?? '')], ['shop_pincode', pincodeProblem(draft.shop_pincode ?? '')], ['shop_extra_details', extraDetailsProblem(draft.shop_extra_details)], ['upi_id', upiProblem(draft.upi_id ?? '')]]
     for (const [key, problem] of checks) if (problem) found[key] = problem
     if (formatTemplate(draft).trim() !== formatTemplate(baseline).trim()) {
       const prefix = simplePrefix(formatTemplate(draft), resetPeriod(draft))
@@ -229,7 +249,7 @@ function Editor({ saved }: { saved: Settings }) {
     }
     setProblems(found)
     if (Object.keys(found).length) {
-      if (found.low_stock_threshold || found.shop_name || found.shop_phone || found.shop_email || found.shop_gstin) setTab('shop')
+      if (['low_stock_threshold', 'shop_name', 'shop_phone', 'shop_email', 'shop_gstin', 'shop_pan', 'shop_pincode', 'shop_extra_details'].some(key => found[key])) setTab('shop')
       else if (PRICING_SETTING_KEYS.some(key => found[key])) setTab('pricing')
       else setTab('invoice')
       setError('Some details need fixing. They are marked below.')
@@ -304,9 +324,9 @@ function Editor({ saved }: { saved: Settings }) {
               <NumberingCard draft={draft} next={nextNumber} set={set} err={err} />
             </SettingsSection>
 
-            <SettingsSection id="business" title="Business details" hint="Your shop's name, address and GSTIN are edited under Shop details.">
+            <SettingsSection id="business" title="Business details" hint="Your store's name, address and GSTIN are edited under Store profile.">
               <div className="image-pickers">
-                <ImagePicker label="Shop logo" box={[600, 300]} value={draft.shop_logo ?? null} shown={draft.show.show_shop_logo !== false} disabled={busy}
+                <ImagePicker label="Store logo" box={[600, 300]} value={draft.shop_logo ?? null} shown={draft.show.show_shop_logo !== false} disabled={busy}
                   onChange={v => { setDraft(d => ({ ...d, shop_logo: v, show: v ? { ...d.show, show_shop_logo: true } : d.show })); setDone(false) }}
                   onShow={toggle('show_shop_logo')} />
                 <ImagePicker label="Signature" box={[600, 200]} value={draft.digital_signature ?? null} shown={draft.show.show_digital_signature === true} disabled={busy}
@@ -355,14 +375,66 @@ function Editor({ saved }: { saved: Settings }) {
 
           <div {...panel('shop')}>
             <section className="card wide">
-              <h2 tabIndex={-1} data-settings-section="identity">Shop details</h2>
-              <Field label="Shop name" required maxLength={120} value={draft.shop_name} onChange={text('shop_name')} error={err('shop_name')} />
-              <label className="field-block">Address<textarea rows={2} maxLength={500} value={draft.shop_address ?? ''} onChange={text('shop_address')} /></label>
+              <h2 tabIndex={-1} data-settings-section="identity">Store profile</h2>
+              <Field label="Store name" required maxLength={120} value={draft.shop_name} onChange={text('shop_name')} error={err('shop_name')} />
               <div className="form-grid">
                 <Field label="Phone" type="tel" inputMode="tel" maxLength={30} error={err('shop_phone')} value={draft.shop_phone ?? ''} onChange={text('shop_phone')} />
                 <Field label="Email" type="email" maxLength={254} error={err('shop_email')} value={draft.shop_email ?? ''} onChange={text('shop_email')} />
-                <Field label="GSTIN" maxLength={15} placeholder="27ABCDE1234F1Z5" error={err('shop_gstin')} value={draft.shop_gstin ?? ''} onChange={text('shop_gstin')} hint="15 characters, starting with your state code." />
               </div>
+
+              <h3 tabIndex={-1} data-settings-section="store-tax">GST and tax</h3>
+              <div className="form-grid">
+                <Field label="GSTIN" maxLength={15} placeholder="27ABCDE1234F1Z5" error={err('shop_gstin')} value={draft.shop_gstin ?? ''} onChange={onGstin} hint="15 characters, starting with your state code. Fills PAN and state when they are empty." />
+                <Field label="PAN" maxLength={10} placeholder="ABCDE1234F" error={err('shop_pan')} value={draft.shop_pan ?? ''} onChange={text('shop_pan')} />
+              </div>
+
+              <h3 tabIndex={-1} data-settings-section="store-address">Business address</h3>
+              <label className="field-block">Street, building, area<textarea rows={2} maxLength={500} value={draft.shop_address ?? ''} onChange={text('shop_address')} /></label>
+              <div className="form-grid">
+                <Field label="City" maxLength={80} value={draft.shop_city ?? ''} onChange={text('shop_city')} />
+                <Field label="Pincode" inputMode="numeric" maxLength={6} error={err('shop_pincode')} value={draft.shop_pincode ?? ''} onChange={e => set('shop_pincode', e.target.value.replace(/[^0-9]/g, ''))} />
+                <div className="field">
+                  <label htmlFor="store-state">State</label>
+                  <select id="store-state" value={draft.shop_state_code ?? ''} onChange={e => set('shop_state_code', e.target.value || null)}>
+                    <option value="">Not set</option>
+                    {STATE_OPTIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <h3 tabIndex={-1} data-settings-section="store-business">Business</h3>
+              <fieldset className="store-types">
+                <legend>Business type</legend>
+                {BUSINESS_TYPES.map(([id, label]) => <label key={id} className="check"><input type="checkbox" checked={businessTypes.includes(id)}
+                  onChange={e => set('shop_business_types', e.target.checked ? [...businessTypes, id] : businessTypes.filter(t => t !== id))} /> {label}</label>)}
+              </fieldset>
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="store-industry">Industry type</label>
+                  <select id="store-industry" value={draft.shop_industry_type ?? ''} onChange={e => set('shop_industry_type', (e.target.value || null) as Settings['shop_industry_type'])}>
+                    <option value="">Not set</option>
+                    {INDUSTRIES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <h3 tabIndex={-1} data-settings-section="store-tds">TDS / TCS</h3>
+              <div className="switch-list">
+                <SwitchRow title="TDS (tax deducted at source)" checked={draft.shop_tds_enabled ?? false} onChange={on => set('shop_tds_enabled', on)} />
+                <SwitchRow title="TCS (tax collected at source)" checked={draft.shop_tcs_enabled ?? false} onChange={on => set('shop_tcs_enabled', on)} />
+              </div>
+              <p className="muted">Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.</p>
+
+              <h3 tabIndex={-1} data-settings-section="store-details">More details</h3>
+              <p className="muted">Add details like MSME number or website.</p>
+              {details.map((d, i) => <div key={i} className="form-grid store-detail">
+                <Field label={`Detail ${i + 1} name`} maxLength={40} value={d.name} onChange={e => setDetail(i, 'name', e.target.value)} />
+                <Field label={`Detail ${i + 1} value`} maxLength={200} value={d.value} onChange={e => setDetail(i, 'value', e.target.value)} />
+                <Button variant="ghost" onClick={() => set('shop_extra_details', details.filter((_, j) => j !== i))}>Remove detail {i + 1}</Button>
+              </div>)}
+              {err('shop_extra_details') && <p className="field-error" role="alert">{err('shop_extra_details')}</p>}
+              {details.length < MAX_EXTRA_DETAILS && <div className="store-add-detail"><Button onClick={() => set('shop_extra_details', [...details, { name: '', value: '' }])}>+ Add detail</Button></div>}
+
               <h3 tabIndex={-1} data-settings-section="stock">Stock alerts</h3>
               <Field label="Default low-stock threshold" inputMode="decimal" value={draft.low_stock_threshold ?? '5'} onChange={e => set('low_stock_threshold', e.target.value)} error={err('low_stock_threshold')} hint="Used when a product has no reorder level. Tracked stock at or below this threshold is low. Zero is valid. Use up to four decimal places." />
             </section>

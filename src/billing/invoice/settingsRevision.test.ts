@@ -23,7 +23,7 @@ test('explicit rebase merges only locally changed settings and individual visibi
 
 test('image reviews describe presence without exposing stored image data', () => {
   const rows = settingsReview(base, { ...base, shop_logo: 'private-image-data' }, { ...base, shop_logo: 'other-image-data' })
-  expect(rows).toEqual([{ label: 'Shop logo', current: 'Image set', mine: 'Image set' }])
+  expect(rows).toEqual([{ label: 'Store logo', current: 'Image set', mine: 'Image set' }])
   expect(JSON.stringify(rows)).not.toContain('image-data')
 })
 

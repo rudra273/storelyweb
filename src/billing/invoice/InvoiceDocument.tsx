@@ -5,6 +5,7 @@ import { formatMoney, formatQty, paiseToDecimal, toPaise } from '../../lib/money
 import { stateLabel } from '../../lib/states'
 import { amountInWords } from '../../lib/words'
 import { documentTitle } from './invoiceTitle'
+import { shopFullAddress } from './view/buildInvoiceView'
 import type { BillDetail, InvoiceSettings } from '../queries'
 
 export type Paper = 'A4' | 'A5' | '80mm' | '58mm'
@@ -85,16 +86,18 @@ export function InvoiceDocument({ detail, settings: s, paper, copyLabel = null }
     ['show_grand_total', 'Round-off', b.round_off_amount],
   ] as [string, string, string][]).filter(([key, label, value]) => show(key) && !(label.startsWith('Discount') && !Number(value)) && !(label === 'Round-off' && !Number(value)) && !(label === 'Taxable value' && !(hasGst || hasCess)))
 
+  const address = shopFullAddress(s)
   return (
     <article className={`invoice ${thermal ? `thermal paper-${paper}` : ''}`} aria-label="Invoice">
       {copyLabel && <p className="invoice-copy-label">{copyLabel}</p>}
       <header className={`invoice-head${logo ? ' with-logo' : ''}`}>
         {logo && <img className="invoice-logo" src={logo} alt={`${s.shop_name} logo`} />}
         {show('show_shop_name') && <h2>{s.shop_name}</h2>}
-        {show('show_shop_address') && s.shop_address && <p>{s.shop_address}</p>}
+        {show('show_shop_address') && address && <p>{address}</p>}
         {(show('show_shop_phone') && s.shop_phone) || (show('show_shop_email') && s.shop_email)
           ? <p>{[show('show_shop_phone') && s.shop_phone && `Phone: ${s.shop_phone}`, show('show_shop_email') && s.shop_email].filter(Boolean).join(' · ')}</p> : null}
         {show('show_shop_gstin') && s.shop_gstin && <p><strong>GSTIN: {s.shop_gstin}</strong></p>}
+        {show('show_shop_gstin') && s.shop_pan && <p>PAN: {s.shop_pan}</p>}
         {show('show_invoice_title') && <h3 className="invoice-title">{documentTitle(s, b)}</h3>}
         {s.gst_scheme === 'composition' && !hasGst && b.document_type !== 'credit_note' && <p className="invoice-note">Composition taxable person, not eligible to collect tax on supplies.</p>}
       </header>

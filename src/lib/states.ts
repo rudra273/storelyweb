@@ -10,6 +10,14 @@ const STATES: Record<string, string> = {
   '97': 'Other Territory',
 }
 
+// Older and special codes a stored address may still carry; not offered in pickers.
+const NAMES: Record<string, string> = { ...STATES, '25': 'Daman and Diu', '28': 'Andhra Pradesh (Old)', '99': 'Centre Jurisdiction' }
+
+/** The state's name alone ("Maharashtra"), or null for an unknown code. */
+export function stateName(code: string | null | undefined): string | null {
+  return (code && NAMES[code]) || null
+}
+
 export function stateLabel(code: string | null | undefined): string | null {
   if (!code) return null
   return STATES[code] ? `${code} - ${STATES[code]}` : code

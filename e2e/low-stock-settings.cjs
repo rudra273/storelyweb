@@ -47,7 +47,7 @@ const canonical = text => {
     await page.getByLabel('Email', { exact: true }).fill(fixture.email)
     await page.getByLabel('Password', { exact: true }).fill(fixture.password)
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-    await page.getByRole('tab', { name: 'Shop details', exact: true }).click()
+    await page.getByRole('tab', { name: 'Store profile', exact: true }).click()
     const threshold = page.getByLabel('Default low-stock threshold', { exact: true })
     const save = page.getByRole('button', { name: 'Save settings', exact: true })
     await threshold.fill('10.00001')
@@ -59,7 +59,7 @@ const canonical = text => {
     assert.equal(writes.length, 0, 'Invalid threshold sends no PATCH')
     async function settingsPage() {
       await page.goto(origin + '/settings')
-      await page.getByRole('tab', { name: 'Shop details', exact: true }).click()
+      await page.getByRole('tab', { name: 'Store profile', exact: true }).click()
     }
     async function setThreshold(value) {
       await threshold.fill(value)
@@ -84,7 +84,7 @@ const canonical = text => {
     }
     const belowText = await setThreshold('9.9999')
     await page.reload()
-    await page.getByRole('tab', { name: 'Shop details', exact: true }).click()
+    await page.getByRole('tab', { name: 'Store profile', exact: true }).click()
     assert.equal(await threshold.inputValue(), belowText, 'Exact threshold survives reload')
     const below = await state(false)
     await setThreshold('10')

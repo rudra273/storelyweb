@@ -175,6 +175,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -945,6 +954,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -1706,6 +1724,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -2285,6 +2312,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -2780,6 +2816,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -3459,6 +3504,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -4160,6 +4214,15 @@
           "email": null,
           "gstin": null,
           "address": "Station Road",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -5143,6 +5206,15 @@
           "email": null,
           "gstin": "09CCCCC0000C1Z5",
           "address": null,
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -5636,6 +5708,15 @@
           "email": null,
           "gstin": "09CCCCC0000C1Z5",
           "address": null,
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -6055,6 +6136,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -6593,6 +6683,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -7131,6 +7230,15 @@
           "email": null,
           "gstin": null,
           "address": "Station Road",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -7481,6 +7589,15 @@
           "email": null,
           "gstin": null,
           "address": null,
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -7840,6 +7957,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "Shop 4, MG Road, Camp, Pune 411001",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -8468,6 +8594,15 @@
           "email": "sales@acme.in",
           "gstin": "27AAAAA0000A1Z5",
           "address": "14 Market Road, Pune 411001",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-06-05T11:30:00.000",
           "updated_at": "2026-06-05T11:30:00.000",
           "deleted_at": null
@@ -9221,6 +9356,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -9984,6 +10128,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -10746,6 +10899,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -11509,6 +11671,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -12233,6 +12404,15 @@
           "email": "sharma@example.com",
           "gstin": "27AAAAA0000A1Z5",
           "address": "MG Road, Pune",
+          "city": null,
+          "state_code": null,
+          "pincode": null,
+          "pan": null,
+          "business_types": null,
+          "industry_type": null,
+          "tds_enabled": 0,
+          "tcs_enabled": 0,
+          "extra_details": null,
           "created_at": "2026-11-14T15:42:00.000",
           "updated_at": "2026-11-14T15:42:00.000",
           "deleted_at": null
@@ -12771,6 +12951,1548 @@
               "sgst": "0.00",
               "igst": "342.00",
               "cess": "19.00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "store_profile_address",
+      "covers": "store address from street, city, pincode and state, plus PAN",
+      "input": {
+        "bill": {
+          "uuid": "",
+          "shop_id": "",
+          "bill_number": "INV/2627/0042",
+          "invoice_series_uuid": null,
+          "bill_type": "b2c",
+          "customer_uuid": null,
+          "customer_name": "Asha Patil",
+          "customer_phone": "9123456780",
+          "customer_gstin": null,
+          "customer_gst_legal_name": null,
+          "customer_gst_trade_name": null,
+          "customer_address_snapshot": "Kothrud, Pune",
+          "place_of_supply_state_code": null,
+          "subtotal_amount": 1260.0,
+          "discount_percent": 5.0,
+          "discount_mode": "percent",
+          "discount_value": 5.0,
+          "discount_amount": 63.0,
+          "tax_mode": "inclusive",
+          "profit_commission_percent": 0.0,
+          "taxable_amount": 1104.5,
+          "cgst_amount": 46.25,
+          "sgst_amount": 46.25,
+          "igst_amount": 0.0,
+          "cess_amount": 0.0,
+          "round_off_amount": 0.0,
+          "round_off_mode": "nearest",
+          "round_off_increment": 1.0,
+          "document_type": "invoice",
+          "original_bill_uuid": null,
+          "original_bill_number": null,
+          "total_amount": 1197.0,
+          "item_count": 3,
+          "is_paid": 0,
+          "payment_method": "upi",
+          "paid_amount": 500.0,
+          "balance_due": 697.0,
+          "payment_status": "partial",
+          "lifecycle_status": "finalized",
+          "cancelled_at": null,
+          "cancel_reason": null,
+          "duplicated_from_bill_uuid": null,
+          "notes": "Deliver after 5 pm",
+          "device_id": null,
+          "created_at": "2026-11-14T15:42:00.000",
+          "updated_at": "2026-11-14T15:42:00.000",
+          "deleted_at": null
+        },
+        "items": [
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Basmati Rice 5kg",
+            "hsn_code_snapshot": "1006",
+            "hsn_type_snapshot": null,
+            "unit_name": "bag",
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 525.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 23.75,
+            "gst_percent_snapshot": 5.0,
+            "taxable_value_snapshot": 475.0,
+            "cgst_amount_snapshot": 11.875,
+            "sgst_amount_snapshot": 11.875,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 1.0,
+            "discount_mode": "percent",
+            "discount_value": 10.0,
+            "discount_amount": 52.5,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": 560.0,
+            "subtotal": 525.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          },
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Sunflower Oil 1L",
+            "hsn_code_snapshot": "1512",
+            "hsn_type_snapshot": null,
+            "unit_name": "ltr",
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 210.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 9.5,
+            "gst_percent_snapshot": 5.0,
+            "taxable_value_snapshot": 189.5,
+            "cgst_amount_snapshot": 4.75,
+            "sgst_amount_snapshot": 4.75,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 2.0,
+            "discount_mode": "percent",
+            "discount_value": 0.0,
+            "discount_amount": 0.0,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": null,
+            "subtotal": 420.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          },
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Detergent 2kg",
+            "hsn_code_snapshot": "3402",
+            "hsn_type_snapshot": null,
+            "unit_name": null,
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 315.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 45.0,
+            "gst_percent_snapshot": 18.0,
+            "taxable_value_snapshot": 250.5,
+            "cgst_amount_snapshot": 22.5,
+            "sgst_amount_snapshot": 22.5,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 1.0,
+            "discount_mode": "amount",
+            "discount_value": 10.0,
+            "discount_amount": 10.0,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": null,
+            "subtotal": 315.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          }
+        ],
+        "shop": {
+          "uuid": "",
+          "name": "Sharma Kirana Store",
+          "phone": "9876543210",
+          "email": "sharma@example.com",
+          "gstin": "27AAAAA0000A1Z5",
+          "address": "14 Market Road",
+          "city": "Pune",
+          "state_code": "27",
+          "pincode": "411001",
+          "pan": "AAAAA0000A",
+          "business_types": "retailer",
+          "industry_type": "hardware",
+          "tds_enabled": 0,
+          "tcs_enabled": 1,
+          "extra_details": "[{\"name\":\"MSME\",\"value\":\"UDYAM-MH-01-0000001\"}]",
+          "created_at": "2026-11-14T15:42:00.000",
+          "updated_at": "2026-11-14T15:42:00.000",
+          "deleted_at": null
+        },
+        "gst_scheme": "regular",
+        "settings": {
+          "uuid": "",
+          "shop_id": "",
+          "invoice_title": "TAX INVOICE",
+          "footer_text": "Thank you for your business.",
+          "show_invoice_title": 1,
+          "show_shop_logo": 1,
+          "shop_logo_base64": null,
+          "show_digital_signature": 0,
+          "digital_signature_base64": null,
+          "show_shop_name": 1,
+          "show_shop_address": 1,
+          "show_shop_phone": 1,
+          "show_shop_email": 1,
+          "show_shop_gstin": 1,
+          "show_customer_name": 1,
+          "show_customer_phone": 1,
+          "show_customer_address": 1,
+          "show_customer_gstin": 1,
+          "show_customer_legal_name": 1,
+          "show_customer_trade_name": 1,
+          "show_customer_place_of_supply": 1,
+          "show_invoice_number": 1,
+          "show_invoice_date": 1,
+          "show_invoice_place_of_supply": 1,
+          "show_invoice_supply_type": 1,
+          "show_payment_details": 1,
+          "show_gst_breakdown": 1,
+          "show_item_serial_column": 1,
+          "show_item_name_column": 1,
+          "show_hsn_column": 1,
+          "show_quantity_column": 1,
+          "show_rate_column": 1,
+          "show_gst_percent_column": 1,
+          "show_gst_amount_column": 1,
+          "show_amount_column": 1,
+          "show_subtotal": 1,
+          "show_discount": 1,
+          "show_taxable_amount": 1,
+          "show_cgst_sgst_igst": 1,
+          "show_gst_total": 1,
+          "show_grand_total": 1,
+          "show_footer_text": 1,
+          "round_off_total": 1,
+          "default_tax_mode": "inclusive",
+          "round_off_mode": "nearest",
+          "round_off_increment": 1.0,
+          "paper_size": "a4",
+          "upi_id": "",
+          "show_upi_qr": 1,
+          "show_amount_in_words": 1,
+          "show_hsn_summary": 1,
+          "terms_text": "",
+          "bank_details": "",
+          "invoice_template": "classic",
+          "thermal_template": "simple",
+          "theme_color": null,
+          "print_copies": 1,
+          "copy_labels": 1,
+          "created_at": "1970-01-01T05:30:00.000",
+          "updated_at": "1970-01-01T05:30:00.000",
+          "deleted_at": null
+        },
+        "paper": null,
+        "copies": null
+      },
+      "expected": {
+        "document": {
+          "type": "invoice",
+          "title": "TAX INVOICE",
+          "number_label": "Invoice No",
+          "legend": null,
+          "against_number": null,
+          "shows_balance": true,
+          "shows_mrp_saving": true
+        },
+        "paper": "a4",
+        "style": {
+          "page_template": "classic",
+          "thermal_template": "simple",
+          "theme_color": null
+        },
+        "number": "INV/2627/0042",
+        "raw_number": "INV/2627/0042",
+        "date_text": "14 Nov 2026, 03:42 PM",
+        "date_text_short": "14 Nov 26, 03:42 PM",
+        "shop_name": "Sharma Kirana Store",
+        "show_title": true,
+        "has_logo": false,
+        "has_signature": false,
+        "seller": {
+          "heading": "Seller / From",
+          "lines": [
+            "Sharma Kirana Store",
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Phone: 9876543210",
+            "Email: sharma@example.com",
+            "GSTIN: 27AAAAA0000A1Z5",
+            "PAN: AAAAA0000A"
+          ],
+          "has_name": true
+        },
+        "buyer": {
+          "heading": "Buyer / Bill To",
+          "lines": [
+            "Asha Patil",
+            "Phone: 9123456780",
+            "Address: Kothrud, Pune"
+          ],
+          "has_name": true
+        },
+        "consignee": null,
+        "meta": [
+          {
+            "kind": "number",
+            "label": "Invoice No",
+            "value": "INV/2627/0042"
+          },
+          {
+            "kind": "date",
+            "label": "Date",
+            "value": "14 Nov 2026, 03:42 PM"
+          },
+          {
+            "kind": "place_of_supply",
+            "label": "Place of Supply",
+            "value": "27 - Maharashtra"
+          },
+          {
+            "kind": "supply_type",
+            "label": "Supply Type",
+            "value": "Intra-state"
+          },
+          {
+            "kind": "tax_mode",
+            "label": "Tax Mode",
+            "value": "Prices incl. GST"
+          }
+        ],
+        "void_label": null,
+        "columns": [
+          {
+            "kind": "serial",
+            "label": "#"
+          },
+          {
+            "kind": "item",
+            "label": "Item"
+          },
+          {
+            "kind": "hsn",
+            "label": "HSN"
+          },
+          {
+            "kind": "quantity",
+            "label": "Qty"
+          },
+          {
+            "kind": "mrp",
+            "label": "MRP"
+          },
+          {
+            "kind": "rate",
+            "label": "Rate"
+          },
+          {
+            "kind": "discount",
+            "label": "Disc."
+          },
+          {
+            "kind": "gst_percent",
+            "label": "GST %"
+          },
+          {
+            "kind": "gst_amount",
+            "label": "GST"
+          },
+          {
+            "kind": "amount",
+            "label": "Amount"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "Basmati Rice 5kg",
+            "1006",
+            "1 bag",
+            "₹560.00",
+            "₹475.00",
+            "₹52.50 (10%)",
+            "5%",
+            "₹23.75",
+            "₹498.75"
+          ],
+          [
+            "2",
+            "Sunflower Oil 1L",
+            "1512",
+            "2 ltr",
+            "-",
+            "₹189.50",
+            "-",
+            "5%",
+            "₹19.00",
+            "₹398.00"
+          ],
+          [
+            "3",
+            "Detergent 2kg",
+            "3402",
+            "1",
+            "-",
+            "₹250.50",
+            "₹10.00",
+            "18%",
+            "₹45.00",
+            "₹295.50"
+          ]
+        ],
+        "totals": [
+          {
+            "kind": "discount",
+            "label": "Discount (5%) on ₹1,260.00",
+            "amount": "-63.00",
+            "text": "-₹63.00",
+            "style": "muted"
+          },
+          {
+            "kind": "taxable",
+            "label": "Taxable Amount",
+            "amount": "1104.50",
+            "text": "₹1,104.50",
+            "style": "normal"
+          },
+          {
+            "kind": "cgst",
+            "label": "CGST",
+            "amount": "46.25",
+            "text": "₹46.25",
+            "style": "normal"
+          },
+          {
+            "kind": "sgst",
+            "label": "SGST",
+            "amount": "46.25",
+            "text": "₹46.25",
+            "style": "normal"
+          },
+          {
+            "kind": "gst_total",
+            "label": "GST Total",
+            "amount": "92.50",
+            "text": "₹92.50",
+            "style": "normal"
+          },
+          {
+            "kind": "grand",
+            "label": "Grand total",
+            "amount": "1197.00",
+            "text": "₹1,197.00",
+            "style": "grand"
+          }
+        ],
+        "mrp_saving_text": "You saved ₹35.00 on MRP",
+        "amount_in_words": "Rupees One Thousand One Hundred Ninety Seven Only",
+        "hsn_summary": {
+          "headers": [
+            "HSN/SAC",
+            "Taxable",
+            "Rate",
+            "CGST",
+            "SGST",
+            "Total Tax"
+          ],
+          "rows": [
+            [
+              "1006",
+              "₹475.00",
+              "5%",
+              "₹11.88",
+              "₹11.87",
+              "₹23.75"
+            ],
+            [
+              "1512",
+              "₹379.00",
+              "5%",
+              "₹9.50",
+              "₹9.50",
+              "₹19.00"
+            ],
+            [
+              "3402",
+              "₹250.50",
+              "18%",
+              "₹22.50",
+              "₹22.50",
+              "₹45.00"
+            ]
+          ]
+        },
+        "tax_table": {
+          "columns": [
+            {
+              "kind": "serial",
+              "label": "#"
+            },
+            {
+              "kind": "item",
+              "label": "Item"
+            },
+            {
+              "kind": "hsn",
+              "label": "HSN/SAC"
+            },
+            {
+              "kind": "quantity",
+              "label": "Qty"
+            },
+            {
+              "kind": "unit",
+              "label": "Unit"
+            },
+            {
+              "kind": "rate",
+              "label": "Rate"
+            },
+            {
+              "kind": "discount",
+              "label": "Disc."
+            },
+            {
+              "kind": "taxable",
+              "label": "Taxable"
+            },
+            {
+              "kind": "cgst",
+              "label": "CGST"
+            },
+            {
+              "kind": "sgst",
+              "label": "SGST"
+            },
+            {
+              "kind": "amount",
+              "label": "Amount"
+            }
+          ],
+          "rows": [
+            [
+              "1",
+              "Basmati Rice 5kg",
+              "1006",
+              "1",
+              "bag",
+              "₹500.00",
+              "₹25.00",
+              "₹475.00",
+              "₹11.88",
+              "₹11.87",
+              "₹498.75"
+            ],
+            [
+              "2",
+              "Sunflower Oil 1L",
+              "1512",
+              "2",
+              "ltr",
+              "₹200.00",
+              "₹21.00",
+              "₹379.00",
+              "₹9.50",
+              "₹9.50",
+              "₹398.00"
+            ],
+            [
+              "3",
+              "Detergent 2kg",
+              "3402",
+              "1",
+              "",
+              "₹266.95",
+              "₹16.45",
+              "₹250.50",
+              "₹22.50",
+              "₹22.50",
+              "₹295.50"
+            ]
+          ],
+          "rates": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "2.50%",
+              "2.50%",
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "2.50%",
+              "2.50%",
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "9%",
+              "9%",
+              null
+            ]
+          ],
+          "totals": [
+            "",
+            "Total",
+            "",
+            "",
+            "",
+            "",
+            "₹62.45",
+            "₹1,104.50",
+            "₹43.88",
+            "₹43.87",
+            "₹1,192.25"
+          ]
+        },
+        "payment": {
+          "lines": [
+            {
+              "label": "Paid",
+              "value": "₹500.00 (UPI)",
+              "bold": false
+            },
+            {
+              "label": "Balance due",
+              "value": "₹697.00",
+              "bold": true
+            }
+          ],
+          "bank_details": null,
+          "upi": null
+        },
+        "notes": "Deliver after 5 pm",
+        "terms_text": null,
+        "footer_text": "Thank you for your business.",
+        "copies": [
+          null
+        ],
+        "receipt": {
+          "has_gst": true,
+          "title": "TAX INVOICE",
+          "shop_lines": [
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Ph: 9876543210",
+            "GSTIN: 27AAAAA0000A1Z5"
+          ],
+          "customer_name": "Asha Patil",
+          "tax_mode_text": "Prices incl. GST",
+          "void_reason": null,
+          "lines": [
+            {
+              "name": "Basmati Rice 5kg",
+              "quantity": "1",
+              "unit": "bag",
+              "price": "525.00",
+              "amount": "498.75",
+              "discount": "52.50",
+              "tax_rate": "5%"
+            },
+            {
+              "name": "Sunflower Oil 1L",
+              "quantity": "2",
+              "unit": "ltr",
+              "price": "210.00",
+              "amount": "398.00",
+              "discount": null,
+              "tax_rate": "5%"
+            },
+            {
+              "name": "Detergent 2kg",
+              "quantity": "1",
+              "unit": "",
+              "price": "315.00",
+              "amount": "295.50",
+              "discount": "10.00",
+              "tax_rate": "18%"
+            }
+          ],
+          "tax_lines": [
+            {
+              "label": "Taxable",
+              "amount": "1104.50",
+              "bold": false
+            },
+            {
+              "label": "CGST",
+              "amount": "46.25",
+              "bold": false
+            },
+            {
+              "label": "SGST",
+              "amount": "46.25",
+              "bold": false
+            }
+          ],
+          "discount": {
+            "amount": "63.00",
+            "amount_off": null,
+            "percent": "5.00"
+          },
+          "round_off": null,
+          "total": "1197.00",
+          "mrp_saved": "35.00",
+          "payment_lines": [
+            {
+              "label": "Paid",
+              "amount": "500.00",
+              "bold": false
+            },
+            {
+              "label": "Balance due",
+              "amount": "697.00",
+              "bold": true
+            }
+          ],
+          "upi": null,
+          "item_count": 3,
+          "show_shop_name": true,
+          "visible_shop_lines": [
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Ph: 9876543210",
+            "GSTIN: 27AAAAA0000A1Z5"
+          ],
+          "customer_lines": [
+            "Customer: Asha Patil",
+            "Ph: 9123456780"
+          ],
+          "show_number": true,
+          "show_date": true,
+          "show_tax_breakdown": true,
+          "subtotal": "1260.00",
+          "total_discount": "63.00",
+          "tax_added": null,
+          "tax_total": "92.50",
+          "tax_summary": [
+            {
+              "rate": "5%",
+              "taxable": "854.00",
+              "cgst": "21.38",
+              "sgst": "21.37",
+              "igst": "0.00",
+              "cess": "0.00"
+            },
+            {
+              "rate": "18%",
+              "taxable": "250.50",
+              "cgst": "22.50",
+              "sgst": "22.50",
+              "igst": "0.00",
+              "cess": "0.00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "store_profile_thermal",
+      "covers": "store full address on an 80mm receipt",
+      "input": {
+        "bill": {
+          "uuid": "",
+          "shop_id": "",
+          "bill_number": "INV/2627/0042",
+          "invoice_series_uuid": null,
+          "bill_type": "b2c",
+          "customer_uuid": null,
+          "customer_name": "Asha Patil",
+          "customer_phone": "9123456780",
+          "customer_gstin": null,
+          "customer_gst_legal_name": null,
+          "customer_gst_trade_name": null,
+          "customer_address_snapshot": "Kothrud, Pune",
+          "place_of_supply_state_code": null,
+          "subtotal_amount": 1260.0,
+          "discount_percent": 5.0,
+          "discount_mode": "percent",
+          "discount_value": 5.0,
+          "discount_amount": 63.0,
+          "tax_mode": "inclusive",
+          "profit_commission_percent": 0.0,
+          "taxable_amount": 1104.5,
+          "cgst_amount": 46.25,
+          "sgst_amount": 46.25,
+          "igst_amount": 0.0,
+          "cess_amount": 0.0,
+          "round_off_amount": 0.0,
+          "round_off_mode": "nearest",
+          "round_off_increment": 1.0,
+          "document_type": "invoice",
+          "original_bill_uuid": null,
+          "original_bill_number": null,
+          "total_amount": 1197.0,
+          "item_count": 3,
+          "is_paid": 0,
+          "payment_method": "upi",
+          "paid_amount": 500.0,
+          "balance_due": 697.0,
+          "payment_status": "partial",
+          "lifecycle_status": "finalized",
+          "cancelled_at": null,
+          "cancel_reason": null,
+          "duplicated_from_bill_uuid": null,
+          "notes": "Deliver after 5 pm",
+          "device_id": null,
+          "created_at": "2026-11-14T15:42:00.000",
+          "updated_at": "2026-11-14T15:42:00.000",
+          "deleted_at": null
+        },
+        "items": [
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Basmati Rice 5kg",
+            "hsn_code_snapshot": "1006",
+            "hsn_type_snapshot": null,
+            "unit_name": "bag",
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 525.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 23.75,
+            "gst_percent_snapshot": 5.0,
+            "taxable_value_snapshot": 475.0,
+            "cgst_amount_snapshot": 11.875,
+            "sgst_amount_snapshot": 11.875,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 1.0,
+            "discount_mode": "percent",
+            "discount_value": 10.0,
+            "discount_amount": 52.5,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": 560.0,
+            "subtotal": 525.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          },
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Sunflower Oil 1L",
+            "hsn_code_snapshot": "1512",
+            "hsn_type_snapshot": null,
+            "unit_name": "ltr",
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 210.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 9.5,
+            "gst_percent_snapshot": 5.0,
+            "taxable_value_snapshot": 189.5,
+            "cgst_amount_snapshot": 4.75,
+            "sgst_amount_snapshot": 4.75,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 2.0,
+            "discount_mode": "percent",
+            "discount_value": 0.0,
+            "discount_amount": 0.0,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": null,
+            "subtotal": 420.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          },
+          {
+            "uuid": "",
+            "shop_id": "",
+            "bill_uuid": null,
+            "product_uuid": null,
+            "product_name": "Detergent 2kg",
+            "hsn_code_snapshot": "3402",
+            "hsn_type_snapshot": null,
+            "unit_name": null,
+            "purchase_price_snapshot": 0.0,
+            "selling_price_snapshot": 315.0,
+            "cost_snapshot": 0.0,
+            "profit_snapshot": 0.0,
+            "commission_snapshot": 0.0,
+            "gst_snapshot": 45.0,
+            "gst_percent_snapshot": 18.0,
+            "taxable_value_snapshot": 250.5,
+            "cgst_amount_snapshot": 22.5,
+            "sgst_amount_snapshot": 22.5,
+            "igst_amount_snapshot": 0.0,
+            "item_type_snapshot": "product",
+            "tax_type_snapshot": "taxable",
+            "cess_percent_snapshot": 0.0,
+            "cess_amount_snapshot": 0.0,
+            "quantity": 1.0,
+            "discount_mode": "amount",
+            "discount_value": 10.0,
+            "discount_amount": 10.0,
+            "tax_mode": null,
+            "original_item_uuid": null,
+            "mrp_snapshot": null,
+            "subtotal": 315.0,
+            "device_id": null,
+            "created_at": "2026-11-14T15:42:00.000",
+            "updated_at": "2026-11-14T15:42:00.000",
+            "deleted_at": null
+          }
+        ],
+        "shop": {
+          "uuid": "",
+          "name": "Sharma Kirana Store",
+          "phone": "9876543210",
+          "email": "sharma@example.com",
+          "gstin": "27AAAAA0000A1Z5",
+          "address": "14 Market Road",
+          "city": "Pune",
+          "state_code": "27",
+          "pincode": "411001",
+          "pan": "AAAAA0000A",
+          "business_types": "retailer",
+          "industry_type": "hardware",
+          "tds_enabled": 0,
+          "tcs_enabled": 1,
+          "extra_details": "[{\"name\":\"MSME\",\"value\":\"UDYAM-MH-01-0000001\"}]",
+          "created_at": "2026-11-14T15:42:00.000",
+          "updated_at": "2026-11-14T15:42:00.000",
+          "deleted_at": null
+        },
+        "gst_scheme": "regular",
+        "settings": {
+          "uuid": "",
+          "shop_id": "",
+          "invoice_title": "TAX INVOICE",
+          "footer_text": "Thank you for your business.",
+          "show_invoice_title": 1,
+          "show_shop_logo": 1,
+          "shop_logo_base64": null,
+          "show_digital_signature": 0,
+          "digital_signature_base64": null,
+          "show_shop_name": 1,
+          "show_shop_address": 1,
+          "show_shop_phone": 1,
+          "show_shop_email": 1,
+          "show_shop_gstin": 1,
+          "show_customer_name": 1,
+          "show_customer_phone": 1,
+          "show_customer_address": 1,
+          "show_customer_gstin": 1,
+          "show_customer_legal_name": 1,
+          "show_customer_trade_name": 1,
+          "show_customer_place_of_supply": 1,
+          "show_invoice_number": 1,
+          "show_invoice_date": 1,
+          "show_invoice_place_of_supply": 1,
+          "show_invoice_supply_type": 1,
+          "show_payment_details": 1,
+          "show_gst_breakdown": 1,
+          "show_item_serial_column": 1,
+          "show_item_name_column": 1,
+          "show_hsn_column": 1,
+          "show_quantity_column": 1,
+          "show_rate_column": 1,
+          "show_gst_percent_column": 1,
+          "show_gst_amount_column": 1,
+          "show_amount_column": 1,
+          "show_subtotal": 1,
+          "show_discount": 1,
+          "show_taxable_amount": 1,
+          "show_cgst_sgst_igst": 1,
+          "show_gst_total": 1,
+          "show_grand_total": 1,
+          "show_footer_text": 1,
+          "round_off_total": 1,
+          "default_tax_mode": "inclusive",
+          "round_off_mode": "nearest",
+          "round_off_increment": 1.0,
+          "paper_size": "80mm",
+          "upi_id": "",
+          "show_upi_qr": 1,
+          "show_amount_in_words": 1,
+          "show_hsn_summary": 1,
+          "terms_text": "",
+          "bank_details": "",
+          "invoice_template": "classic",
+          "thermal_template": "simple",
+          "theme_color": null,
+          "print_copies": 1,
+          "copy_labels": 1,
+          "created_at": "1970-01-01T05:30:00.000",
+          "updated_at": "1970-01-01T05:30:00.000",
+          "deleted_at": null
+        },
+        "paper": null,
+        "copies": null
+      },
+      "expected": {
+        "document": {
+          "type": "invoice",
+          "title": "TAX INVOICE",
+          "number_label": "Invoice No",
+          "legend": null,
+          "against_number": null,
+          "shows_balance": true,
+          "shows_mrp_saving": true
+        },
+        "paper": "80mm",
+        "style": {
+          "page_template": "classic",
+          "thermal_template": "simple",
+          "theme_color": null
+        },
+        "number": "INV/2627/0042",
+        "raw_number": "INV/2627/0042",
+        "date_text": "14 Nov 2026, 03:42 PM",
+        "date_text_short": "14 Nov 26, 03:42 PM",
+        "shop_name": "Sharma Kirana Store",
+        "show_title": true,
+        "has_logo": false,
+        "has_signature": false,
+        "seller": {
+          "heading": "Seller / From",
+          "lines": [
+            "Sharma Kirana Store",
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Phone: 9876543210",
+            "Email: sharma@example.com",
+            "GSTIN: 27AAAAA0000A1Z5",
+            "PAN: AAAAA0000A"
+          ],
+          "has_name": true
+        },
+        "buyer": {
+          "heading": "Buyer / Bill To",
+          "lines": [
+            "Asha Patil",
+            "Phone: 9123456780",
+            "Address: Kothrud, Pune"
+          ],
+          "has_name": true
+        },
+        "consignee": null,
+        "meta": [
+          {
+            "kind": "number",
+            "label": "Invoice No",
+            "value": "INV/2627/0042"
+          },
+          {
+            "kind": "date",
+            "label": "Date",
+            "value": "14 Nov 2026, 03:42 PM"
+          },
+          {
+            "kind": "place_of_supply",
+            "label": "Place of Supply",
+            "value": "27 - Maharashtra"
+          },
+          {
+            "kind": "supply_type",
+            "label": "Supply Type",
+            "value": "Intra-state"
+          },
+          {
+            "kind": "tax_mode",
+            "label": "Tax Mode",
+            "value": "Prices incl. GST"
+          }
+        ],
+        "void_label": null,
+        "columns": [
+          {
+            "kind": "serial",
+            "label": "#"
+          },
+          {
+            "kind": "item",
+            "label": "Item"
+          },
+          {
+            "kind": "hsn",
+            "label": "HSN"
+          },
+          {
+            "kind": "quantity",
+            "label": "Qty"
+          },
+          {
+            "kind": "mrp",
+            "label": "MRP"
+          },
+          {
+            "kind": "rate",
+            "label": "Rate"
+          },
+          {
+            "kind": "discount",
+            "label": "Disc."
+          },
+          {
+            "kind": "gst_percent",
+            "label": "GST %"
+          },
+          {
+            "kind": "gst_amount",
+            "label": "GST"
+          },
+          {
+            "kind": "amount",
+            "label": "Amount"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "Basmati Rice 5kg",
+            "1006",
+            "1 bag",
+            "₹560.00",
+            "₹475.00",
+            "₹52.50 (10%)",
+            "5%",
+            "₹23.75",
+            "₹498.75"
+          ],
+          [
+            "2",
+            "Sunflower Oil 1L",
+            "1512",
+            "2 ltr",
+            "-",
+            "₹189.50",
+            "-",
+            "5%",
+            "₹19.00",
+            "₹398.00"
+          ],
+          [
+            "3",
+            "Detergent 2kg",
+            "3402",
+            "1",
+            "-",
+            "₹250.50",
+            "₹10.00",
+            "18%",
+            "₹45.00",
+            "₹295.50"
+          ]
+        ],
+        "totals": [
+          {
+            "kind": "discount",
+            "label": "Discount (5%) on ₹1,260.00",
+            "amount": "-63.00",
+            "text": "-₹63.00",
+            "style": "muted"
+          },
+          {
+            "kind": "taxable",
+            "label": "Taxable Amount",
+            "amount": "1104.50",
+            "text": "₹1,104.50",
+            "style": "normal"
+          },
+          {
+            "kind": "cgst",
+            "label": "CGST",
+            "amount": "46.25",
+            "text": "₹46.25",
+            "style": "normal"
+          },
+          {
+            "kind": "sgst",
+            "label": "SGST",
+            "amount": "46.25",
+            "text": "₹46.25",
+            "style": "normal"
+          },
+          {
+            "kind": "gst_total",
+            "label": "GST Total",
+            "amount": "92.50",
+            "text": "₹92.50",
+            "style": "normal"
+          },
+          {
+            "kind": "grand",
+            "label": "Grand total",
+            "amount": "1197.00",
+            "text": "₹1,197.00",
+            "style": "grand"
+          }
+        ],
+        "mrp_saving_text": "You saved ₹35.00 on MRP",
+        "amount_in_words": "Rupees One Thousand One Hundred Ninety Seven Only",
+        "hsn_summary": {
+          "headers": [
+            "HSN/SAC",
+            "Taxable",
+            "Rate",
+            "CGST",
+            "SGST",
+            "Total Tax"
+          ],
+          "rows": [
+            [
+              "1006",
+              "₹475.00",
+              "5%",
+              "₹11.88",
+              "₹11.87",
+              "₹23.75"
+            ],
+            [
+              "1512",
+              "₹379.00",
+              "5%",
+              "₹9.50",
+              "₹9.50",
+              "₹19.00"
+            ],
+            [
+              "3402",
+              "₹250.50",
+              "18%",
+              "₹22.50",
+              "₹22.50",
+              "₹45.00"
+            ]
+          ]
+        },
+        "tax_table": {
+          "columns": [
+            {
+              "kind": "serial",
+              "label": "#"
+            },
+            {
+              "kind": "item",
+              "label": "Item"
+            },
+            {
+              "kind": "hsn",
+              "label": "HSN/SAC"
+            },
+            {
+              "kind": "quantity",
+              "label": "Qty"
+            },
+            {
+              "kind": "unit",
+              "label": "Unit"
+            },
+            {
+              "kind": "rate",
+              "label": "Rate"
+            },
+            {
+              "kind": "discount",
+              "label": "Disc."
+            },
+            {
+              "kind": "taxable",
+              "label": "Taxable"
+            },
+            {
+              "kind": "cgst",
+              "label": "CGST"
+            },
+            {
+              "kind": "sgst",
+              "label": "SGST"
+            },
+            {
+              "kind": "amount",
+              "label": "Amount"
+            }
+          ],
+          "rows": [
+            [
+              "1",
+              "Basmati Rice 5kg",
+              "1006",
+              "1",
+              "bag",
+              "₹500.00",
+              "₹25.00",
+              "₹475.00",
+              "₹11.88",
+              "₹11.87",
+              "₹498.75"
+            ],
+            [
+              "2",
+              "Sunflower Oil 1L",
+              "1512",
+              "2",
+              "ltr",
+              "₹200.00",
+              "₹21.00",
+              "₹379.00",
+              "₹9.50",
+              "₹9.50",
+              "₹398.00"
+            ],
+            [
+              "3",
+              "Detergent 2kg",
+              "3402",
+              "1",
+              "",
+              "₹266.95",
+              "₹16.45",
+              "₹250.50",
+              "₹22.50",
+              "₹22.50",
+              "₹295.50"
+            ]
+          ],
+          "rates": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "2.50%",
+              "2.50%",
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "2.50%",
+              "2.50%",
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "9%",
+              "9%",
+              null
+            ]
+          ],
+          "totals": [
+            "",
+            "Total",
+            "",
+            "",
+            "",
+            "",
+            "₹62.45",
+            "₹1,104.50",
+            "₹43.88",
+            "₹43.87",
+            "₹1,192.25"
+          ]
+        },
+        "payment": {
+          "lines": [
+            {
+              "label": "Paid",
+              "value": "₹500.00 (UPI)",
+              "bold": false
+            },
+            {
+              "label": "Balance due",
+              "value": "₹697.00",
+              "bold": true
+            }
+          ],
+          "bank_details": null,
+          "upi": null
+        },
+        "notes": "Deliver after 5 pm",
+        "terms_text": null,
+        "footer_text": "Thank you for your business.",
+        "copies": [
+          null
+        ],
+        "receipt": {
+          "has_gst": true,
+          "title": "TAX INVOICE",
+          "shop_lines": [
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Ph: 9876543210",
+            "GSTIN: 27AAAAA0000A1Z5"
+          ],
+          "customer_name": "Asha Patil",
+          "tax_mode_text": "Prices incl. GST",
+          "void_reason": null,
+          "lines": [
+            {
+              "name": "Basmati Rice 5kg",
+              "quantity": "1",
+              "unit": "bag",
+              "price": "525.00",
+              "amount": "498.75",
+              "discount": "52.50",
+              "tax_rate": "5%"
+            },
+            {
+              "name": "Sunflower Oil 1L",
+              "quantity": "2",
+              "unit": "ltr",
+              "price": "210.00",
+              "amount": "398.00",
+              "discount": null,
+              "tax_rate": "5%"
+            },
+            {
+              "name": "Detergent 2kg",
+              "quantity": "1",
+              "unit": "",
+              "price": "315.00",
+              "amount": "295.50",
+              "discount": "10.00",
+              "tax_rate": "18%"
+            }
+          ],
+          "tax_lines": [
+            {
+              "label": "Taxable",
+              "amount": "1104.50",
+              "bold": false
+            },
+            {
+              "label": "CGST",
+              "amount": "46.25",
+              "bold": false
+            },
+            {
+              "label": "SGST",
+              "amount": "46.25",
+              "bold": false
+            }
+          ],
+          "discount": {
+            "amount": "63.00",
+            "amount_off": null,
+            "percent": "5.00"
+          },
+          "round_off": null,
+          "total": "1197.00",
+          "mrp_saved": "35.00",
+          "payment_lines": [
+            {
+              "label": "Paid",
+              "amount": "500.00",
+              "bold": false
+            },
+            {
+              "label": "Balance due",
+              "amount": "697.00",
+              "bold": true
+            }
+          ],
+          "upi": null,
+          "item_count": 3,
+          "show_shop_name": true,
+          "visible_shop_lines": [
+            "14 Market Road, Pune - 411001, Maharashtra",
+            "Ph: 9876543210",
+            "GSTIN: 27AAAAA0000A1Z5"
+          ],
+          "customer_lines": [
+            "Customer: Asha Patil",
+            "Ph: 9123456780"
+          ],
+          "show_number": true,
+          "show_date": true,
+          "show_tax_breakdown": true,
+          "subtotal": "1260.00",
+          "total_discount": "63.00",
+          "tax_added": null,
+          "tax_total": "92.50",
+          "tax_summary": [
+            {
+              "rate": "5%",
+              "taxable": "854.00",
+              "cgst": "21.38",
+              "sgst": "21.37",
+              "igst": "0.00",
+              "cess": "0.00"
+            },
+            {
+              "rate": "18%",
+              "taxable": "250.50",
+              "cgst": "22.50",
+              "sgst": "22.50",
+              "igst": "0.00",
+              "cess": "0.00"
             }
           ]
         }

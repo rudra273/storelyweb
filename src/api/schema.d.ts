@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        get: operations["health_health_get"];
+        get: operations["health_health_head"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        head: operations["health_health_get"];
+        head: operations["health_health_head"];
         patch?: never;
         trace?: never;
     };
@@ -4129,6 +4129,16 @@ export interface components {
             /** Unit */
             unit: string | null;
         };
+        /**
+         * ExtraDetail
+         * @description A free "name = value" line on the store profile, e.g. MSME number or website.
+         */
+        ExtraDetail: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** ForgotIn */
         ForgotIn: {
             /**
@@ -4433,16 +4443,46 @@ export interface components {
             series_name: string;
             /** Shop Address */
             shop_address: string | null;
+            /**
+             * Shop Business Types
+             * @default []
+             */
+            shop_business_types: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[];
+            /** Shop City */
+            shop_city?: string | null;
             /** Shop Email */
             shop_email: string | null;
+            /**
+             * Shop Extra Details
+             * @default []
+             */
+            shop_extra_details: components["schemas"]["ExtraDetail"][];
             /** Shop Gstin */
             shop_gstin: string | null;
+            /** Shop Industry Type */
+            shop_industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Shop Logo */
             shop_logo?: string | null;
             /** Shop Name */
             shop_name: string;
+            /** Shop Pan */
+            shop_pan?: string | null;
             /** Shop Phone */
             shop_phone: string | null;
+            /** Shop Pincode */
+            shop_pincode?: string | null;
+            /** Shop State Code */
+            shop_state_code?: string | null;
+            /**
+             * Shop Tcs Enabled
+             * @default false
+             */
+            shop_tcs_enabled: boolean;
+            /**
+             * Shop Tds Enabled
+             * @default false
+             */
+            shop_tds_enabled: boolean;
             /** Show */
             show: {
                 [key: string]: boolean;
@@ -4509,16 +4549,34 @@ export interface components {
             series_name?: string | null;
             /** Shop Address */
             shop_address?: string | null;
+            /** Shop Business Types */
+            shop_business_types?: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[] | null;
+            /** Shop City */
+            shop_city?: string | null;
             /** Shop Email */
             shop_email?: string | null;
+            /** Shop Extra Details */
+            shop_extra_details?: components["schemas"]["ExtraDetail"][] | null;
             /** Shop Gstin */
             shop_gstin?: string | null;
+            /** Shop Industry Type */
+            shop_industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Shop Logo */
             shop_logo?: string | null;
             /** Shop Name */
             shop_name?: string | null;
+            /** Shop Pan */
+            shop_pan?: string | null;
             /** Shop Phone */
             shop_phone?: string | null;
+            /** Shop Pincode */
+            shop_pincode?: string | null;
+            /** Shop State Code */
+            shop_state_code?: string | null;
+            /** Shop Tcs Enabled */
+            shop_tcs_enabled?: boolean | null;
+            /** Shop Tds Enabled */
+            shop_tds_enabled?: boolean | null;
             /** Show */
             show?: {
                 [key: string]: boolean;
@@ -7198,16 +7256,40 @@ export interface components {
         ShopIn: {
             /** Address */
             address?: string | null;
+            /** Business Types */
+            business_types?: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[] | null;
+            /** City */
+            city?: string | null;
             /** Email */
             email?: string | null;
+            /** Extra Details */
+            extra_details?: components["schemas"]["ExtraDetail"][] | null;
             /** Gstin */
             gstin?: string | null;
+            /** Industry Type */
+            industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Name */
             name: string;
+            /** Pan */
+            pan?: string | null;
             /** Phone */
             phone?: string | null;
+            /** Pincode */
+            pincode?: string | null;
             /** Shop Id */
             shop_id?: string | null;
+            /** State Code */
+            state_code?: string | null;
+            /**
+             * Tcs Enabled
+             * @default false
+             */
+            tcs_enabled: boolean;
+            /**
+             * Tds Enabled
+             * @default false
+             */
+            tds_enabled: boolean;
         };
         /** ShopOut */
         ShopOut: {
@@ -7710,7 +7792,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -7732,7 +7814,7 @@ export interface operations {
             };
         };
     };
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
