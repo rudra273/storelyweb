@@ -16333,7 +16333,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -16342,7 +16342,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -16357,7 +16357,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -16366,7 +16366,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -18083,6 +18083,29 @@
     "summary": "Status",
     "tags": [
      "premium requests"
+    ]
+   }
+  },
+  "/v1/reference/gst": {
+   "get": {
+    "description": "HSN/SAC codes and GST rate suggestions. Suggestions only: the user picks.",
+    "operationId": "gst_reference_v1_reference_gst_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "The GST reference bundle (JSON)"
+     },
+     "304": {
+      "description": "The caller already has this version"
+     }
+    },
+    "summary": "Gst Reference",
+    "tags": [
+     "reference"
     ]
    }
   },
