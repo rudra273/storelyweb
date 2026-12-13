@@ -11,6 +11,8 @@ export interface AuthValue {
   clearNotice: () => void
   /** Resolves with an `mfaToken` when a second step is needed, otherwise signs in. */
   login: (email: string, password: string) => Promise<{ mfaToken: string } | null>
+  /** Same answer as `login`, for a Google ID token from the redirect sign-in. */
+  googleLogin: (idToken: string, nonce: string) => Promise<{ mfaToken: string } | null>
   completeMfa: (mfaToken: string, code: string) => Promise<void>
   logout: () => Promise<void>
   reloadUser: () => Promise<void>

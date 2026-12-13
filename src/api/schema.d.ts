@@ -68,6 +68,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/google/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Config
+         * @description The client id the web app needs to start Google sign-in (not a secret).
+         */
+        get: operations["google_config_v1_auth_google_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -4288,6 +4308,11 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** GoogleConfigOut */
+        GoogleConfigOut: {
+            /** Client Id */
+            client_id: string | null;
+        };
         /** GoogleLoginIn */
         GoogleLoginIn: {
             /**
@@ -4299,6 +4324,8 @@ export interface components {
             device_label?: string | null;
             /** Id Token */
             id_token: string;
+            /** Nonce */
+            nonce?: string | null;
         };
         /** Gstr1 */
         Gstr1: {
@@ -8022,6 +8049,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_config_v1_auth_google_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleConfigOut"];
                 };
             };
         };

@@ -74,6 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await finish(result)
         return null
       },
+      googleLogin: async (idToken, nonce) => {
+        const result = await api.post<LoginResult>(
+          '/v1/auth/google',
+          { id_token: idToken, nonce, client: 'web', device_label: 'Web browser' },
+          false,
+        )
+        if (result.mfa_required && result.mfa_token) return { mfaToken: result.mfa_token }
+        await finish(result)
+        return null
+      },
       completeMfa: async (mfaToken, code) => {
         await finish(await api.post<LoginResult>('/v1/auth/mfa/verify', { mfa_token: mfaToken, code }, false))
       },

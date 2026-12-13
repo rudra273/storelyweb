@@ -21,6 +21,7 @@ import { DayBookPage, ProfitLossPage, ReceivablesPage } from './reports/Statemen
 import { ForgotPassword } from './pages/auth/ForgotPassword'
 import { Home } from './pages/dashboard/Home'
 import { Login } from './pages/auth/Login'
+import { GoogleReturn } from './pages/auth/GoogleReturn'
 import { ResetPassword } from './pages/auth/ResetPassword'
 import { ShopActivity } from './pages/shop/ShopActivity'
 import { Signup } from './pages/auth/Signup'
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/forgot" element={<ForgotPassword />} />
           <Route path="/reset" element={<ResetPassword />} />
         </Route>
+        <Route path="/auth/google" element={<GoogleReturn />} />
         <Route path="/delete-account" element={<DeleteAccount />} />
         <Route element={<RequireAuth />}>
           <Route element={<AccountLayout />}><Route path="request-premium" element={<PremiumRequestPage />} /></Route>

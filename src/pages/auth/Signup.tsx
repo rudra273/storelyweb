@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import { AuthLayout } from '../../components/layout/AuthLayout'
 import { useAction } from '../../components/useAction'
 import { Alert, Field } from '../../components/ui/ui'
+import { GoogleButton } from './GoogleButton'
 
 export function Signup() {
   const navigate = useNavigate()
@@ -28,6 +29,7 @@ export function Signup() {
 
   return (
     <AuthLayout title="Create your account">
+      <GoogleButton />
       <form onSubmit={submit} noValidate>
         {error && <Alert>{error}</Alert>}
         <Field label="Your name (optional)" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />

@@ -109,6 +109,9 @@
 .auth-card.wide { max-width: 40rem; }
 .auth-card h1 { margin-bottom: var(--space-5); }
 .auth-card .primary { width: 100%; margin-top: var(--space-1); }
+.auth-google .secondary { width: 100%; }
+.auth-or { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: var(--text-sm); }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
 .auth-form-brand { margin: 0 0 var(--space-6); }
 .auth-card .appearance { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 

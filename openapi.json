@@ -4789,6 +4789,26 @@
     "title": "GodownStockOut",
     "type": "object"
    },
+   "GoogleConfigOut": {
+    "properties": {
+     "client_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Id"
+     }
+    },
+    "required": [
+     "client_id"
+    ],
+    "title": "GoogleConfigOut",
+    "type": "object"
+   },
    "GoogleLoginIn": {
     "properties": {
      "client": {
@@ -4816,6 +4836,19 @@
       "minLength": 20,
       "title": "Id Token",
       "type": "string"
+     },
+     "nonce": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "minLength": 16,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nonce"
      }
     },
     "required": [
@@ -16636,6 +16669,28 @@
      }
     },
     "summary": "Google Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/v1/auth/google/config": {
+   "get": {
+    "description": "The client id the web app needs to start Google sign-in (not a secret).",
+    "operationId": "google_config_v1_auth_google_config_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GoogleConfigOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Google Config",
     "tags": [
      "auth"
     ]
