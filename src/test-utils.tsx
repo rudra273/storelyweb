@@ -54,6 +54,7 @@ export const ACTIVE_ENTITLEMENT = {
   starts_at: '2020-01-01T00:00:00Z', ends_at: '2099-01-01T00:00:00Z',
   revision: 1, updated_at: '2026-01-01T00:00:00Z',
   server_time: '2026-01-01T00:00:00Z', cloud_sync: true, web_access: true,
+  premium: true, tier: 'premium', web_write: true, staff: true, limits: null,
 }
 export const PAID_SHOP: Route[] = [
   ok('GET', /^\/v1\/shops\/[^/]+\/entitlement$/, (path: string) => ({ ...ACTIVE_ENTITLEMENT, shop_id: path.split('/')[3] })),

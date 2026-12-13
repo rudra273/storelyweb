@@ -47,8 +47,12 @@ dialog.modal.full { width: min(72rem, calc(100vw - 2rem)); max-height: 94vh; mar
 .detail-pricing h3 { margin: 0 0 var(--space-2); }
 
 /* Choices */
+.store-types { border: 0; padding: 0; margin: var(--space-3) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.store-types legend { width: 100%; }
+.store-add-detail { margin: var(--space-2) 0 var(--space-5); }
+.store-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: end; }
 .payment-choice, .scheme-choice { border: 0; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-2); }
-.payment-choice legend, .scheme-choice legend, .price-mode legend { font-size: var(--text-sm); font-weight: 500; margin-bottom: var(--space-1); padding: 0; }
+.payment-choice legend, .scheme-choice legend, .price-mode legend, .store-types legend { font-size: var(--text-sm); font-weight: 500; margin-bottom: var(--space-1); padding: 0; }
 .payment-choice[aria-invalid='true'] legend { color: var(--danger); }
 .price-mode { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
 .price-breakdown { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-2); }

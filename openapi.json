@@ -3739,15 +3739,32 @@
       "title": "Delete Owned Shops",
       "type": "boolean"
      },
+     "google_id_token": {
+      "anyOf": [
+       {
+        "maxLength": 4096,
+        "minLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Google Id Token"
+     },
      "password": {
-      "maxLength": 256,
-      "title": "Password",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
      }
     },
-    "required": [
-     "password"
-    ],
     "title": "DeleteAccountIn",
     "type": "object"
    },
@@ -3999,20 +4016,39 @@
    },
    "EmailChangeIn": {
     "properties": {
+     "google_id_token": {
+      "anyOf": [
+       {
+        "maxLength": 4096,
+        "minLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Google Id Token"
+     },
      "new_email": {
       "format": "email",
       "title": "New Email",
       "type": "string"
      },
      "password": {
-      "maxLength": 256,
-      "title": "Password",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
      }
     },
     "required": [
-     "new_email",
-     "password"
+     "new_email"
     ],
     "title": "EmailChangeIn",
     "type": "object"
@@ -4076,6 +4112,16 @@
       ],
       "title": "Ends At"
      },
+     "limits": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FreeLimits"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "plan": {
       "enum": [
        "free",
@@ -4083,6 +4129,11 @@
       ],
       "title": "Plan",
       "type": "string"
+     },
+     "premium": {
+      "default": false,
+      "title": "Premium",
+      "type": "boolean"
      },
      "revision": {
       "title": "Revision",
@@ -4096,6 +4147,11 @@
      "shop_id": {
       "title": "Shop Id",
       "type": "string"
+     },
+     "staff": {
+      "default": false,
+      "title": "Staff",
+      "type": "boolean"
      },
      "starts_at": {
       "anyOf": [
@@ -4119,13 +4175,37 @@
       "title": "Status",
       "type": "string"
      },
+     "tier": {
+      "default": "free",
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Tier",
+      "type": "string"
+     },
      "updated_at": {
       "format": "date-time",
       "title": "Updated At",
       "type": "string"
      },
+     "usage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FreeUsage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "web_access": {
       "title": "Web Access",
+      "type": "boolean"
+     },
+     "web_write": {
+      "default": false,
+      "title": "Web Write",
       "type": "boolean"
      }
     },
@@ -4549,6 +4629,30 @@
     "title": "ExpiringBatch",
     "type": "object"
    },
+   "ExtraDetail": {
+    "additionalProperties": false,
+    "description": "A free \"name = value\" line on the store profile, e.g. MSME number or website.",
+    "properties": {
+     "name": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "value"
+    ],
+    "title": "ExtraDetail",
+    "type": "object"
+   },
    "ForgotIn": {
     "properties": {
      "email": {
@@ -4561,6 +4665,48 @@
      "email"
     ],
     "title": "ForgotIn",
+    "type": "object"
+   },
+   "FreeLimits": {
+    "properties": {
+     "bills": {
+      "title": "Bills",
+      "type": "integer"
+     },
+     "devices": {
+      "title": "Devices",
+      "type": "integer"
+     },
+     "products": {
+      "title": "Products",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "products",
+     "bills",
+     "devices"
+    ],
+    "title": "FreeLimits",
+    "type": "object"
+   },
+   "FreeUsage": {
+    "description": "Cloud rows counted toward the free limits, deleted ones included.",
+    "properties": {
+     "bills": {
+      "title": "Bills",
+      "type": "integer"
+     },
+     "products": {
+      "title": "Products",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "products",
+     "bills"
+    ],
+    "title": "FreeUsage",
     "type": "object"
    },
    "GeneratedCodeOut": {
@@ -4641,6 +4787,42 @@
      "quantity"
     ],
     "title": "GodownStockOut",
+    "type": "object"
+   },
+   "GoogleLoginIn": {
+    "properties": {
+     "client": {
+      "enum": [
+       "mobile",
+       "web"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "device_label": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Label"
+     },
+     "id_token": {
+      "maxLength": 4096,
+      "minLength": 20,
+      "title": "Id Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id_token",
+     "client"
+    ],
+    "title": "GoogleLoginIn",
     "type": "object"
    },
    "Gstr1": {
@@ -5237,6 +5419,32 @@
       ],
       "title": "Shop Address"
      },
+     "shop_business_types": {
+      "default": [],
+      "items": {
+       "enum": [
+        "retailer",
+        "wholesaler",
+        "distributor",
+        "manufacturer",
+        "services"
+       ],
+       "type": "string"
+      },
+      "title": "Shop Business Types",
+      "type": "array"
+     },
+     "shop_city": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop City"
+     },
      "shop_email": {
       "anyOf": [
        {
@@ -5248,6 +5456,14 @@
       ],
       "title": "Shop Email"
      },
+     "shop_extra_details": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ExtraDetail"
+      },
+      "title": "Shop Extra Details",
+      "type": "array"
+     },
      "shop_gstin": {
       "anyOf": [
        {
@@ -5258,6 +5474,33 @@
        }
       ],
       "title": "Shop Gstin"
+     },
+     "shop_industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Industry Type"
      },
      "shop_logo": {
       "anyOf": [
@@ -5274,6 +5517,17 @@
       "title": "Shop Name",
       "type": "string"
      },
+     "shop_pan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pan"
+     },
      "shop_phone": {
       "anyOf": [
        {
@@ -5284,6 +5538,38 @@
        }
       ],
       "title": "Shop Phone"
+     },
+     "shop_pincode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pincode"
+     },
+     "shop_state_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop State Code"
+     },
+     "shop_tcs_enabled": {
+      "default": false,
+      "title": "Shop Tcs Enabled",
+      "type": "boolean"
+     },
+     "shop_tds_enabled": {
+      "default": false,
+      "title": "Shop Tds Enabled",
+      "type": "boolean"
      },
      "show": {
       "additionalProperties": {
@@ -5671,6 +5957,39 @@
       ],
       "title": "Shop Address"
      },
+     "shop_business_types": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "retailer",
+          "wholesaler",
+          "distributor",
+          "manufacturer",
+          "services"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Business Types"
+     },
+     "shop_city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop City"
+     },
      "shop_email": {
       "anyOf": [
        {
@@ -5683,6 +6002,21 @@
       ],
       "title": "Shop Email"
      },
+     "shop_extra_details": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ExtraDetail"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Extra Details"
+     },
      "shop_gstin": {
       "anyOf": [
        {
@@ -5694,6 +6028,33 @@
        }
       ],
       "title": "Shop Gstin"
+     },
+     "shop_industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Industry Type"
      },
      "shop_logo": {
       "anyOf": [
@@ -5720,6 +6081,18 @@
       ],
       "title": "Shop Name"
      },
+     "shop_pan": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pan"
+     },
      "shop_phone": {
       "anyOf": [
        {
@@ -5731,6 +6104,52 @@
        }
       ],
       "title": "Shop Phone"
+     },
+     "shop_pincode": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Pincode"
+     },
+     "shop_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 4,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop State Code"
+     },
+     "shop_tcs_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Tcs Enabled"
+     },
+     "shop_tds_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Tds Enabled"
      },
      "show": {
       "anyOf": [
@@ -6882,6 +7301,11 @@
       ],
       "title": "Full Name"
      },
+     "has_password": {
+      "default": true,
+      "title": "Has Password",
+      "type": "boolean"
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
@@ -6998,14 +7422,33 @@
       "title": "Code",
       "type": "string"
      },
+     "google_id_token": {
+      "anyOf": [
+       {
+        "maxLength": 4096,
+        "minLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Google Id Token"
+     },
      "password": {
-      "maxLength": 256,
-      "title": "Password",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
      }
     },
     "required": [
-     "password",
      "code"
     ],
     "title": "MfaDisableIn",
@@ -7100,6 +7543,22 @@
      "profit"
     ],
     "title": "MonthProfit",
+    "type": "object"
+   },
+   "MoveDeviceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "device_id": {
+      "maxLength": 64,
+      "minLength": 8,
+      "title": "Device Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "device_id"
+    ],
+    "title": "MoveDeviceIn",
     "type": "object"
    },
    "MovementOut": {
@@ -10102,21 +10561,6 @@
       "title": "Contract Version",
       "type": "integer"
      },
-     "request_binding_version": {
-      "anyOf": [
-       {
-        "enum": [
-         1,
-         2
-        ],
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Request Binding Version"
-     },
      "status": {
       "enum": [
        "committed",
@@ -10139,8 +10583,7 @@
     },
     "required": [
      "status",
-     "uuid",
-     "request_binding_version"
+     "uuid"
     ],
     "title": "PaymentRecoveryOut",
     "type": "object"
@@ -13593,6 +14036,17 @@
    },
    "Rejected": {
     "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
      "key": {
       "title": "Key",
       "type": "string"
@@ -14346,6 +14800,39 @@
       ],
       "title": "Address"
      },
+     "business_types": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "retailer",
+          "wholesaler",
+          "distributor",
+          "manufacturer",
+          "services"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Types"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
      "email": {
       "anyOf": [
        {
@@ -14357,6 +14844,21 @@
        }
       ],
       "title": "Email"
+     },
+     "extra_details": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ExtraDetail"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extra Details"
      },
      "gstin": {
       "anyOf": [
@@ -14370,11 +14872,50 @@
       ],
       "title": "Gstin"
      },
+     "industry_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "grocery",
+         "electronics",
+         "mobile",
+         "hardware",
+         "clothing",
+         "footwear",
+         "pharmacy",
+         "cosmetics",
+         "stationery",
+         "furniture",
+         "food",
+         "jewellery",
+         "auto",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Industry Type"
+     },
      "name": {
       "maxLength": 120,
       "minLength": 1,
       "title": "Name",
       "type": "string"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
      },
      "phone": {
       "anyOf": [
@@ -14388,6 +14929,18 @@
       ],
       "title": "Phone"
      },
+     "pincode": {
+      "anyOf": [
+       {
+        "maxLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
      "shop_id": {
       "anyOf": [
        {
@@ -14398,6 +14951,28 @@
        }
       ],
       "title": "Shop Id"
+     },
+     "state_code": {
+      "anyOf": [
+       {
+        "maxLength": 4,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State Code"
+     },
+     "tcs_enabled": {
+      "default": false,
+      "title": "Tcs Enabled",
+      "type": "boolean"
+     },
+     "tds_enabled": {
+      "default": false,
+      "title": "Tds Enabled",
+      "type": "boolean"
      }
     },
     "required": [
@@ -15951,7 +16526,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -15960,7 +16535,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -15975,7 +16550,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -15984,7 +16559,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -16021,6 +16596,48 @@
     "summary": "Ready",
     "tags": [
      "health"
+    ]
+   }
+  },
+  "/v1/auth/google": {
+   "post": {
+    "description": "Sign in (or sign up) with a Google ID token. Same answer shape as /login.",
+    "operationId": "google_login_v1_auth_google_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoogleLoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Google Login",
+    "tags": [
+     "auth"
     ]
    }
   },
@@ -16403,7 +17020,7 @@
   },
   "/v1/devices/register": {
    "post": {
-    "description": "The bill-number letter for this install; the web registers as a device too.",
+    "description": "The bill-number letter for this install.\n\nThe free plan allows one phone: a second one is refused with\n``free_device_limit`` and can take the shop over with ``devices/move``.",
     "operationId": "register_device_v1_devices_register_post",
     "requestBody": {
      "content": {
@@ -17701,6 +18318,29 @@
     "summary": "Status",
     "tags": [
      "premium requests"
+    ]
+   }
+  },
+  "/v1/reference/gst": {
+   "get": {
+    "description": "HSN/SAC codes and GST rate suggestions. Suggestions only: the user picks.",
+    "operationId": "gst_reference_v1_reference_gst_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "The GST reference bundle (JSON)"
+     },
+     "304": {
+      "description": "The caller already has this version"
+     }
+    },
+    "summary": "Gst Reference",
+    "tags": [
+     "reference"
     ]
    }
   },
@@ -20508,6 +21148,59 @@
     "summary": "Customer Statement Pdf",
     "tags": [
      "customers"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/devices/move": {
+   "post": {
+    "description": "Free plan: make this phone the shop's one phone; the old one stops syncing.\n\nEarlier phones keep their bill-number letters, so numbers are never reused.",
+    "operationId": "move_free_device_v1_shops__shop_id__devices_move_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MoveDeviceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeviceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Move Free Device",
+    "tags": [
+     "shops"
     ]
    }
   },

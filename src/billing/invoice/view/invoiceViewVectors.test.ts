@@ -49,6 +49,8 @@ function settings(input: Row): DesignSettings {
   const show = Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('show_')).map(([k, v]) => [k, v === 1 || v === true]))
   return {
     revision: 's1:1', shop_name: (shop?.name as string) ?? '', shop_phone: text(shop?.phone), shop_email: text(shop?.email), shop_gstin: text(shop?.gstin), shop_address: text(shop?.address),
+    shop_city: text(shop?.city), shop_state_code: text(shop?.state_code), shop_pincode: text(shop?.pincode), shop_pan: text(shop?.pan),
+    shop_business_types: [], shop_tds_enabled: false, shop_tcs_enabled: false, shop_extra_details: [],
     gst_registered: input.gst_scheme === 'regular', gst_scheme: (input.gst_scheme as 'regular') ?? 'unregistered', invoice_title: String(s.invoice_title ?? 'TAX INVOICE'),
     footer_text: String(s.footer_text ?? 'Thank you for your business.'), paper_size: String(s.paper_size ?? 'a4'), upi_id: text(s.upi_id), terms_text: text(s.terms_text),
     bank_details: text(s.bank_details), round_off_total: true, default_gst_percent: '18', low_stock_threshold: '5', default_tax_mode: 'inclusive', round_off_mode: 'nearest',

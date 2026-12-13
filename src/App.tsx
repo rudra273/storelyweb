@@ -37,6 +37,7 @@ import { PlatformShops } from './platform/Shops'
 import { PlatformRequests } from './platform/Requests'
 import { PlatformHistory } from './platform/History'
 import { RequirePaid, SubscriptionStatus } from './subscriptions/Status'
+import { RequireWritable } from './subscriptions/FreePlan'
 import { PremiumRequestPage } from './subscriptions/PremiumRequestPage'
 import { AccountLayout } from './components/layout/AccountLayout'
 import { PurchaseInvoicesPage } from './purchases/PurchaseInvoicesPage'
@@ -105,7 +106,7 @@ export default function App() {
               </Route>
               <Route element={<RequireCapability needs="products.edit" />}>
                 <Route path="purchases" element={<PurchaseInvoicesPage />} />
-                <Route path="purchases/new" element={<PurchaseWorkspacePage />} />
+                <Route element={<RequireWritable />}><Route path="purchases/new" element={<PurchaseWorkspacePage />} /></Route>
                 <Route path="purchases/:id" element={<PurchaseDetailPage />} />
                 <Route path="suppliers" element={<LegacyPartyRedirect type="supplier" />} />
                 <Route path="suppliers/:id" element={<LegacyPartyRedirect type="supplier" />} />
@@ -126,7 +127,7 @@ export default function App() {
               </Route>
               <Route element={<RequireCapability needs="billing.create" />}>
                 <Route path="billing" element={<BillsPage />} />
-                <Route path="billing/new" element={<NewBill />} />
+                <Route element={<RequireWritable />}><Route path="billing/new" element={<NewBill />} /></Route>
                 <Route path="billing/:id" element={<BillDetailPage />} />
               </Route>
               <Route element={<RequireCapability needs="customers.view" />}>

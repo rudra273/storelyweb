@@ -16,6 +16,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const blocked = blockedGeneration !== null && blockedGeneration === (query.data?.generation ?? 0)
   const value = query.data?.value
   const active = !!value?.web_access && value.shop_id === shop && !blocked && !query.error
+  const readOnly = active && value?.web_write !== true
   useEffect(() => subscribeShopAccess(event => {
     if (event.shopId !== shop) return
     if (event.roleOnly) {
@@ -55,5 +56,5 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     void client.cancelQueries(filter)
     client.removeQueries(filter)
   }, [client, shop])
-  return <AccessContext.Provider value={{ active, pending: query.isPending || (blocked && query.isFetching), error: query.error, entitlement: value, refresh: () => { setBlockedGeneration(query.data?.generation ?? 0); void query.refetch() } }}>{children}</AccessContext.Provider>
+  return <AccessContext.Provider value={{ active, readOnly, pending: query.isPending || (blocked && query.isFetching), error: query.error, entitlement: value, refresh: () => { setBlockedGeneration(query.data?.generation ?? 0); void query.refetch() } }}>{children}</AccessContext.Provider>
 }

@@ -81,7 +81,7 @@ test('stale settings keep typed input and rebase only dirty fields and show keys
   expect(footer).toHaveValue('My footer')
   expect(screen.getByLabelText('HSN / SAC')).not.toBeChecked()
   expect(screen.getByLabelText('Item name')).not.toBeChecked()
-  await userEvent.click(screen.getByRole('tab', { name: 'Shop details' }))
+  await userEvent.click(screen.getByRole('tab', { name: 'Store profile' }))
   expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveValue('9876543210')
   await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
   await waitFor(() => expect(calls.filter(call => call.method === 'PATCH')).toHaveLength(2))
@@ -237,7 +237,7 @@ test('invalid pricing submitted from another tab reveals and focuses the retaine
 
 const STOCK_SETTINGS = { ...PRICING_SETTINGS, low_stock_threshold: '5' }
 for (const invalid of ['', '-0', '.5', '1e1', '10.00001', '1000000000']) {
-  test(`invalid low-stock threshold ${JSON.stringify(invalid)} reveals Shop details and retains input`, async () => {
+  test(`invalid low-stock threshold ${JSON.stringify(invalid)} reveals Store profile and retains input`, async () => {
     const calls = fakeApi([...SIGNED_IN, SHOP('owner'), ok('GET', '/v1/shops/s1/invoice-settings', STOCK_SETTINGS)])
     renderApp('/settings?tab=shop')
     const threshold = await screen.findByLabelText('Default low-stock threshold')
@@ -245,7 +245,7 @@ for (const invalid of ['', '-0', '.5', '1e1', '10.00001', '1000000000']) {
     if (invalid) await userEvent.type(threshold, invalid)
     await userEvent.click(screen.getByRole('tab', { name: 'Pricing & tax' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Shop details' })).toHaveAttribute('aria-selected', 'true'))
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Store profile' })).toHaveAttribute('aria-selected', 'true'))
     expect(threshold).toHaveFocus()
     expect(threshold).toHaveAttribute('aria-invalid', 'true')
     expect(threshold).toHaveValue(invalid)
@@ -319,7 +319,7 @@ test('settings finder opens the existing section while preserving unsaved edits 
   expect(footer).toHaveValue('Keep my draft footer')
   await userEvent.type(search, 'reorder')
   await userEvent.click(within(screen.getByRole('region', { name: 'Settings search results' })).getByRole('button', { name: 'Stock alerts' }))
-  expect(screen.getByRole('tab', { name: 'Shop details' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: 'Store profile' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('heading', { name: 'Stock alerts' })).toHaveFocus()
   await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
   await waitFor(() => expect(calls.find(call => call.method === 'PATCH')?.body).toEqual({ footer_text: 'Keep my draft footer', expected_revision: 's1:7' }))
@@ -357,7 +357,7 @@ test('settings finder clears its query when the workspace changes', async () => 
   await userEvent.type(input, 'thermal')
   expect(screen.getByRole('region', { name: 'Settings search results' })).toBeInTheDocument()
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Shop' }), 's2')
-  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Shop name' })).toHaveValue('Second Stores'))
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Store name' })).toHaveValue('Second Stores'))
   expect(screen.getByLabelText('Search settings')).toHaveValue('')
   expect(screen.queryByRole('region', { name: 'Settings search results' })).not.toBeInTheDocument()
   expect(calls.filter(call => call.method === 'PATCH')).toHaveLength(0)

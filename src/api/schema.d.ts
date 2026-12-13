@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        get: operations["health_health_get"];
+        get: operations["health_health_head"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        head: operations["health_health_get"];
+        head: operations["health_health_head"];
         patch?: never;
         trace?: never;
     };
@@ -42,6 +42,26 @@ export interface paths {
         get: operations["ready_health_ready_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Login
+         * @description Sign in (or sign up) with a Google ID token. Same answer shape as /login.
+         */
+        post: operations["google_login_v1_auth_google_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -232,7 +252,10 @@ export interface paths {
         put?: never;
         /**
          * Register Device
-         * @description The bill-number letter for this install; the web registers as a device too.
+         * @description The bill-number letter for this install.
+         *
+         *     The free plan allows one phone: a second one is refused with
+         *     ``free_device_limit`` and can take the shop over with ``devices/move``.
          */
         post: operations["register_device_v1_devices_register_post"];
         delete?: never;
@@ -701,6 +724,26 @@ export interface paths {
         put?: never;
         /** Status */
         post: operations["status_v1_premium_requests__request_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reference/gst": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gst Reference
+         * @description HSN/SAC codes and GST rate suggestions. Suggestions only: the user picks.
+         */
+        get: operations["gst_reference_v1_reference_gst_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1354,6 +1397,28 @@ export interface paths {
         get: operations["customer_statement_pdf_v1_shops__shop_id__customers__customer_id__statement_pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/devices/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Free Device
+         * @description Free plan: make this phone the shop's one phone; the old one stops syncing.
+         *
+         *     Earlier phones keep their bill-number letters, so numbers are never reused.
+         */
+        post: operations["move_free_device_v1_shops__shop_id__devices_move_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3830,8 +3895,10 @@ export interface components {
              * @default false
              */
             delete_owned_shops: boolean;
+            /** Google Id Token */
+            google_id_token?: string | null;
             /** Password */
-            password: string;
+            password?: string | null;
         };
         /** DeleteShopIn */
         DeleteShopIn: {
@@ -3940,13 +4007,15 @@ export interface components {
         };
         /** EmailChangeIn */
         EmailChangeIn: {
+            /** Google Id Token */
+            google_id_token?: string | null;
             /**
              * New Email
              * Format: email
              */
             new_email: string;
             /** Password */
-            password: string;
+            password?: string | null;
         };
         /** EmailConfirmIn */
         EmailConfirmIn: {
@@ -3972,11 +4041,17 @@ export interface components {
             effective_status: "free" | "active" | "expired" | "suspended" | "scheduled";
             /** Ends At */
             ends_at: string | null;
+            limits?: components["schemas"]["FreeLimits"] | null;
             /**
              * Plan
              * @enum {string}
              */
             plan: "free" | "premium";
+            /**
+             * Premium
+             * @default false
+             */
+            premium: boolean;
             /** Revision */
             revision: number;
             /**
@@ -3986,6 +4061,11 @@ export interface components {
             server_time: string;
             /** Shop Id */
             shop_id: string;
+            /**
+             * Staff
+             * @default false
+             */
+            staff: boolean;
             /** Starts At */
             starts_at: string | null;
             /**
@@ -3994,12 +4074,24 @@ export interface components {
              */
             status: "free" | "active" | "expired" | "suspended";
             /**
+             * Tier
+             * @default free
+             * @enum {string}
+             */
+            tier: "free" | "premium";
+            /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
+            usage?: components["schemas"]["FreeUsage"] | null;
             /** Web Access */
             web_access: boolean;
+            /**
+             * Web Write
+             * @default false
+             */
+            web_write: boolean;
         };
         /** EventOut */
         EventOut: {
@@ -4129,6 +4221,16 @@ export interface components {
             /** Unit */
             unit: string | null;
         };
+        /**
+         * ExtraDetail
+         * @description A free "name = value" line on the store profile, e.g. MSME number or website.
+         */
+        ExtraDetail: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** ForgotIn */
         ForgotIn: {
             /**
@@ -4136,6 +4238,25 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** FreeLimits */
+        FreeLimits: {
+            /** Bills */
+            bills: number;
+            /** Devices */
+            devices: number;
+            /** Products */
+            products: number;
+        };
+        /**
+         * FreeUsage
+         * @description Cloud rows counted toward the free limits, deleted ones included.
+         */
+        FreeUsage: {
+            /** Bills */
+            bills: number;
+            /** Products */
+            products: number;
         };
         /** GeneratedCodeOut */
         GeneratedCodeOut: {
@@ -4166,6 +4287,18 @@ export interface components {
             quantity: string;
             /** Uuid */
             uuid: string;
+        };
+        /** GoogleLoginIn */
+        GoogleLoginIn: {
+            /**
+             * Client
+             * @enum {string}
+             */
+            client: "mobile" | "web";
+            /** Device Label */
+            device_label?: string | null;
+            /** Id Token */
+            id_token: string;
         };
         /** Gstr1 */
         Gstr1: {
@@ -4433,16 +4566,46 @@ export interface components {
             series_name: string;
             /** Shop Address */
             shop_address: string | null;
+            /**
+             * Shop Business Types
+             * @default []
+             */
+            shop_business_types: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[];
+            /** Shop City */
+            shop_city?: string | null;
             /** Shop Email */
             shop_email: string | null;
+            /**
+             * Shop Extra Details
+             * @default []
+             */
+            shop_extra_details: components["schemas"]["ExtraDetail"][];
             /** Shop Gstin */
             shop_gstin: string | null;
+            /** Shop Industry Type */
+            shop_industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Shop Logo */
             shop_logo?: string | null;
             /** Shop Name */
             shop_name: string;
+            /** Shop Pan */
+            shop_pan?: string | null;
             /** Shop Phone */
             shop_phone: string | null;
+            /** Shop Pincode */
+            shop_pincode?: string | null;
+            /** Shop State Code */
+            shop_state_code?: string | null;
+            /**
+             * Shop Tcs Enabled
+             * @default false
+             */
+            shop_tcs_enabled: boolean;
+            /**
+             * Shop Tds Enabled
+             * @default false
+             */
+            shop_tds_enabled: boolean;
             /** Show */
             show: {
                 [key: string]: boolean;
@@ -4509,16 +4672,34 @@ export interface components {
             series_name?: string | null;
             /** Shop Address */
             shop_address?: string | null;
+            /** Shop Business Types */
+            shop_business_types?: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[] | null;
+            /** Shop City */
+            shop_city?: string | null;
             /** Shop Email */
             shop_email?: string | null;
+            /** Shop Extra Details */
+            shop_extra_details?: components["schemas"]["ExtraDetail"][] | null;
             /** Shop Gstin */
             shop_gstin?: string | null;
+            /** Shop Industry Type */
+            shop_industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Shop Logo */
             shop_logo?: string | null;
             /** Shop Name */
             shop_name?: string | null;
+            /** Shop Pan */
+            shop_pan?: string | null;
             /** Shop Phone */
             shop_phone?: string | null;
+            /** Shop Pincode */
+            shop_pincode?: string | null;
+            /** Shop State Code */
+            shop_state_code?: string | null;
+            /** Shop Tcs Enabled */
+            shop_tcs_enabled?: boolean | null;
+            /** Shop Tds Enabled */
+            shop_tds_enabled?: boolean | null;
             /** Show */
             show?: {
                 [key: string]: boolean;
@@ -4929,6 +5110,11 @@ export interface components {
             /** Full Name */
             full_name: string | null;
             /**
+             * Has Password
+             * @default true
+             */
+            has_password: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -4976,8 +5162,10 @@ export interface components {
         MfaDisableIn: {
             /** Code */
             code: string;
+            /** Google Id Token */
+            google_id_token?: string | null;
             /** Password */
-            password: string;
+            password?: string | null;
         };
         /** MfaEnableOut */
         MfaEnableOut: {
@@ -5011,6 +5199,11 @@ export interface components {
             month: string;
             /** Profit */
             profit: string;
+        };
+        /** MoveDeviceIn */
+        MoveDeviceIn: {
+            /** Device Id */
+            device_id: string;
         };
         /** MovementOut */
         MovementOut: {
@@ -5841,8 +6034,6 @@ export interface components {
              * @constant
              */
             contract_version: 1;
-            /** Request Binding Version */
-            request_binding_version: (1 | 2) | null;
             /**
              * Status
              * @enum {string}
@@ -6922,6 +7113,8 @@ export interface components {
         };
         /** Rejected */
         Rejected: {
+            /** Code */
+            code?: string | null;
             /** Key */
             key: string;
             /** Message */
@@ -7198,16 +7391,40 @@ export interface components {
         ShopIn: {
             /** Address */
             address?: string | null;
+            /** Business Types */
+            business_types?: ("retailer" | "wholesaler" | "distributor" | "manufacturer" | "services")[] | null;
+            /** City */
+            city?: string | null;
             /** Email */
             email?: string | null;
+            /** Extra Details */
+            extra_details?: components["schemas"]["ExtraDetail"][] | null;
             /** Gstin */
             gstin?: string | null;
+            /** Industry Type */
+            industry_type?: ("grocery" | "electronics" | "mobile" | "hardware" | "clothing" | "footwear" | "pharmacy" | "cosmetics" | "stationery" | "furniture" | "food" | "jewellery" | "auto" | "other") | null;
             /** Name */
             name: string;
+            /** Pan */
+            pan?: string | null;
             /** Phone */
             phone?: string | null;
+            /** Pincode */
+            pincode?: string | null;
             /** Shop Id */
             shop_id?: string | null;
+            /** State Code */
+            state_code?: string | null;
+            /**
+             * Tcs Enabled
+             * @default false
+             */
+            tcs_enabled: boolean;
+            /**
+             * Tds Enabled
+             * @default false
+             */
+            tds_enabled: boolean;
         };
         /** ShopOut */
         ShopOut: {
@@ -7710,7 +7927,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -7732,7 +7949,7 @@ export interface operations {
             };
         };
     };
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -7772,6 +7989,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+        };
+    };
+    google_login_v1_auth_google_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9019,6 +9269,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    gst_reference_v1_reference_gst_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The GST reference bundle (JSON) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The caller already has this version */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10471,6 +10748,41 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_free_device_v1_shops__shop_id__devices_move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveDeviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"];
                 };
             };
             /** @description Validation Error */

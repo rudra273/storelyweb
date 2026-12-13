@@ -40,7 +40,7 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
       assert.equal(await footer.inputValue(), 'Unsaved settings search acceptance', 'Switching destination retains draft')
     }
     await find('  THERMAL  ', 'Printing', 'Printing', 'printing')
-    await find('reorder', 'Stock alerts', 'Shop details', 'stock')
+    await find('reorder', 'Stock alerts', 'Store profile', 'stock')
     await find('GST scheme', 'Tax and pricing defaults', 'Pricing & tax', 'tax')
     await find('invoice layout', 'Invoice appearance', 'Invoice appearance', 'invoice')
     await find('logo picture', 'Logo and signature', 'Shop details', 'images')
