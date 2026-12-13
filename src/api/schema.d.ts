@@ -48,6 +48,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/email-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Email Code
+         * @description Email a 6-digit sign-in code; the account is created on first use.
+         */
+        post: operations["send_email_code_v1_auth_email_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Email Code
+         * @description Sign in with the emailed code. Same answer shape as /login.
+         */
+        post: operations["verify_email_code_v1_auth_email_code_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/google": {
         parameters: {
             query?: never;
@@ -522,6 +562,26 @@ export interface paths {
         put?: never;
         /** Claim Android Web */
         post: operations["claim_android_web_v1_me_premium_requests__request_id__claim_android_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/reauth-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Reauth Code
+         * @description Email a code that confirms a sensitive change (delete, email change, 2FA off).
+         */
+        post: operations["send_reauth_code_v1_me_reauth_code_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3915,6 +3975,8 @@ export interface components {
              * @default false
              */
             delete_owned_shops: boolean;
+            /** Email Code */
+            email_code?: string | null;
             /** Google Id Token */
             google_id_token?: string | null;
             /** Password */
@@ -4027,6 +4089,8 @@ export interface components {
         };
         /** EmailChangeIn */
         EmailChangeIn: {
+            /** Email Code */
+            email_code?: string | null;
             /** Google Id Token */
             google_id_token?: string | null;
             /**
@@ -4036,6 +4100,23 @@ export interface components {
             new_email: string;
             /** Password */
             password?: string | null;
+        };
+        /** EmailCodeIn */
+        EmailCodeIn: {
+            /**
+             * Client
+             * @enum {string}
+             */
+            client: "mobile" | "web";
+            /** Code */
+            code: string;
+            /** Device Label */
+            device_label?: string | null;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
         };
         /** EmailConfirmIn */
         EmailConfirmIn: {
@@ -5189,6 +5270,8 @@ export interface components {
         MfaDisableIn: {
             /** Code */
             code: string;
+            /** Email Code */
+            email_code?: string | null;
             /** Google Id Token */
             google_id_token?: string | null;
             /** Password */
@@ -8020,6 +8103,72 @@ export interface operations {
             };
         };
     };
+    send_email_code_v1_auth_email_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_email_code_v1_auth_email_code_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     google_login_v1_auth_google_post: {
         parameters: {
             query?: never;
@@ -8900,6 +9049,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_reauth_code_v1_me_reauth_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
                 };
             };
         };

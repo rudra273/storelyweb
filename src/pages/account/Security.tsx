@@ -3,9 +3,10 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { AccountHeader } from '../../components/layout/AccountHeader'
-import { api, setAccessToken } from '../../api/client'
+import { api } from '../../api/client'
 import type { MfaSetup, MfaStatus, SecurityEvent, Session } from '../../api/types'
 import { useAuth } from '../../auth/context'
+import { ConfirmCodeField } from '../../components/ConfirmCodeField'
 import { useAction } from '../../components/useAction'
 import { Alert, Card, Field, Loading } from '../../components/ui/ui'
 import { when } from '../../components/format'
@@ -15,51 +16,10 @@ export function Security() {
     <div className="settings-page security-page">
       <AccountHeader title="Security" description="Protect your account and stay in control of where you’re signed in." />
       <div className="settings-grid">
-      <PasswordCard />
       <TwoFactorCard />
       <SessionsCard />
       </div><div className="settings-activity"><ActivityCard /></div>
     </div>
-  )
-}
-
-function PasswordCard() {
-  const [current, setCurrent] = useState('')
-  const [next, setNext] = useState('')
-  const [again, setAgain] = useState('')
-  const [done, setDone] = useState(false)
-  const { busy, error, run, setError } = useAction()
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setDone(false)
-    if (next !== again) {
-      setError('The two new passwords do not match.')
-      return
-    }
-    const out = await run(() => api.post<{ access_token: string }>('/v1/me/password', { current_password: current, new_password: next }))
-    if (out) {
-      // Other devices were signed out; this one continues with a fresh token.
-      setAccessToken(out.access_token)
-      setCurrent('')
-      setNext('')
-      setAgain('')
-      setDone(true)
-    }
-  }
-
-  return (
-    <Card title="Password">
-      <p className="setting-description">Use a unique password. Changing it signs out your other devices.</p>
-      <form onSubmit={submit} noValidate>
-        {error && <Alert>{error}</Alert>}
-        {done && <Alert kind="success">Password changed. Your other devices were signed out.</Alert>}
-        <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
-        <Field label="New password" type="password" autoComplete="new-password" hint="At least 8 characters." value={next} onChange={(e) => setNext(e.target.value)} required />
-        <Field label="Repeat new password" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />
-        <button className="primary" disabled={busy || !current || !next}>Change password</button>
-      </form>
-    </Card>
   )
 }
 
@@ -69,7 +29,7 @@ function TwoFactorCard() {
   const [setup, setSetup] = useState<MfaSetup | null>(null)
   const [codes, setCodes] = useState<string[] | null>(null)
   const [code, setCode] = useState('')
-  const [password, setPassword] = useState('')
+  const [emailCode, setEmailCode] = useState('')
   const [disabling, setDisabling] = useState(false)
   const action = useAction()
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['mfa'] })
@@ -91,12 +51,12 @@ function TwoFactorCard() {
   async function disable(e: FormEvent) {
     e.preventDefault()
     const ok = await action.run(async () => {
-      await api.post('/v1/me/mfa/disable', { password, code: code.trim() })
+      await api.post('/v1/me/mfa/disable', { email_code: emailCode, code: code.trim() })
       return true
     })
     if (ok) {
       setDisabling(false)
-      setPassword('')
+      setEmailCode('')
       setCode('')
       await refresh()
     }
@@ -147,9 +107,9 @@ function TwoFactorCard() {
 
       {disabling && (
         <form onSubmit={disable} noValidate>
-          <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <ConfirmCodeField value={emailCode} onChange={setEmailCode} />
           <Field label="Code from your app (or a recovery code)" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} required />
-          <button className="danger-button" disabled={action.busy || !password || code.trim().length < 6}>Turn off two-step sign-in</button>
+          <button className="danger-button" disabled={action.busy || emailCode.length !== 6 || code.trim().length < 6}>Turn off two-step sign-in</button>
           <button type="button" className="link" onClick={() => setDisabling(false)}>Cancel</button>
         </form>
       )}
