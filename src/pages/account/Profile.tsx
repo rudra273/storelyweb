@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { AccountHeader } from '../../components/layout/AccountHeader'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/context'
+import { ConfirmCodeField } from '../../components/ConfirmCodeField'
 import { useAction } from '../../components/useAction'
 import { Alert, Card, Field } from '../../components/ui/ui'
 
@@ -13,7 +14,7 @@ export function Profile() {
   const profile = useAction()
 
   const [newEmail, setNewEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [proof, setProof] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const email = useAction()
@@ -32,12 +33,12 @@ export function Profile() {
   async function requestChange(e: FormEvent) {
     e.preventDefault()
     const ok = await email.run(async () => {
-      await api.post('/v1/me/email', { new_email: newEmail.trim(), password })
+      await api.post('/v1/me/email', { new_email: newEmail.trim(), email_code: proof })
       return true
     })
     if (ok) {
       setCodeSent(true)
-      setPassword('')
+      setProof('')
     }
   }
 
@@ -76,8 +77,8 @@ export function Profile() {
         {!codeSent ? (
           <form onSubmit={requestChange} noValidate>
             <Field label="New email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
-            <Field label="Current password" hint="To confirm it is you." type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <button className="primary" disabled={email.busy || !newEmail || !password}>Send code to the new address</button>
+            <ConfirmCodeField value={proof} onChange={setProof} />
+            <button className="primary" disabled={email.busy || !newEmail || proof.length !== 6}>Send code to the new address</button>
           </form>
         ) : (
           <form onSubmit={confirmChange} noValidate>

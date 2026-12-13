@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import { DirtyProvider } from './lib/DirtyProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { ToastProvider } from './components/ui/Toast'
@@ -18,15 +18,11 @@ import { Analytics } from './reports/Analytics'
 import { ExpiringPage, PurchasesPage, StockValuePage, TaxPage } from './reports/Registers'
 import { ReportsLayout } from './reports/ReportsLayout'
 import { DayBookPage, ProfitLossPage, ReceivablesPage } from './reports/Statements'
-import { ForgotPassword } from './pages/auth/ForgotPassword'
 import { Home } from './pages/dashboard/Home'
 import { Login } from './pages/auth/Login'
 import { GoogleReturn } from './pages/auth/GoogleReturn'
-import { ResetPassword } from './pages/auth/ResetPassword'
 import { ShopActivity } from './pages/shop/ShopActivity'
-import { Signup } from './pages/auth/Signup'
 import { Team } from './pages/shop/Team'
-import { VerifyEmail } from './pages/auth/VerifyEmail'
 import { DeleteAccount } from './pages/account/DeleteAccount'
 import { Profile } from './pages/account/Profile'
 import { Security } from './pages/account/Security'
@@ -66,10 +62,8 @@ export default function App() {
       <Routes>
         <Route element={<PublicOnly />}>
           <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/verify" element={<VerifyEmail />} />
-          <Route path="/forgot" element={<ForgotPassword />} />
-          <Route path="/reset" element={<ResetPassword />} />
+          {/* Old password pages: the web signs in with Google or an emailed code now. */}
+          {['/signup', '/verify', '/forgot', '/reset'].map((path) => <Route key={path} path={path} element={<Navigate to="/login" replace />} />)}
         </Route>
         <Route path="/auth/google" element={<GoogleReturn />} />
         <Route path="/delete-account" element={<DeleteAccount />} />

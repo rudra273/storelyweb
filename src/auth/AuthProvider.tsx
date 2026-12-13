@@ -64,10 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       notice,
       clearNotice: () => setNotice(null),
-      login: async (email, password) => {
+      sendEmailCode: async (email) => {
+        await api.post('/v1/auth/email-code', { email }, false)
+      },
+      verifyEmailCode: async (email, code) => {
         const result = await api.post<LoginResult>(
-          '/v1/auth/login',
-          { email, password, client: 'web', device_label: 'Web browser' },
+          '/v1/auth/email-code/verify',
+          { email, code, client: 'web', device_label: 'Web browser' },
           false,
         )
         if (result.mfa_required && result.mfa_token) return { mfaToken: result.mfa_token }

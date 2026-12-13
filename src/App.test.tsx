@@ -16,59 +16,70 @@ test('a visitor with no session is sent to the sign-in page', async () => {
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
 })
 
-test('signing in lands on the home page for the shop and role', async () => {
+const CODE_SENT = ok('POST', '/v1/auth/email-code', { status: 'code_sent' }, 202)
+
+async function signInWithEmail(email = 'a@b.c', code = '246810') {
+  await userEvent.click(await screen.findByRole('button', { name: 'Continue with email' }))
+  await userEvent.type(screen.getByLabelText('Email'), email)
+  await userEvent.click(screen.getByRole('button', { name: 'Email me a code' }))
+  await userEvent.type(await screen.findByLabelText('6-digit code'), code)
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+}
+
+test('the sign-in page offers only Google and email, with no password field', async () => {
+  fakeApi([SIGNED_OUT])
+  renderApp('/login')
+  expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Continue with email' })).toBeInTheDocument()
+  expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+})
+
+test('the old password pages send visitors to sign in', async () => {
+  fakeApi([SIGNED_OUT])
+  renderApp('/signup')
+  expect(await screen.findByRole('button', { name: 'Continue with email' })).toBeInTheDocument()
+})
+
+test('signing in with an emailed code lands on the home page for the shop and role', async () => {
   const calls = fakeApi([
     SIGNED_OUT,
     ...PAID_SHOP,
-    ok('POST', '/v1/auth/login', { access_token: 't', token_type: 'bearer', expires_in: 900, mfa_required: false }),
+    CODE_SENT,
+    ok('POST', '/v1/auth/email-code/verify', { access_token: 't', token_type: 'bearer', expires_in: 900, mfa_required: false }),
     ok('GET', '/v1/me', { id: 'u1', email: 'a@b.c', full_name: 'Asha', email_verified: true }),
     SHOP('owner'),
   ])
   renderApp('/')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.c')
-  await userEvent.type(screen.getByLabelText('Password'), 'pw-123456789')
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  await signInWithEmail()
   expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-  const login = calls.find((c) => c.path === '/v1/auth/login')!
-  expect(login.body).toMatchObject({ client: 'web', email: 'a@b.c' })
+  expect(calls.find((c) => c.path === '/v1/auth/email-code')!.body).toEqual({ email: 'a@b.c' })
+  expect(calls.find((c) => c.path === '/v1/auth/email-code/verify')!.body).toMatchObject({ client: 'web', email: 'a@b.c', code: '246810' })
 })
 
 test('two-step sign-in asks for the code and sends it with the challenge token', async () => {
   const calls = fakeApi([
     SIGNED_OUT,
     ...PAID_SHOP,
-    ok('POST', '/v1/auth/login', { mfa_required: true, mfa_token: 'chal-1', expires_in: 300, token_type: 'bearer' }),
+    CODE_SENT,
+    ok('POST', '/v1/auth/email-code/verify', { mfa_required: true, mfa_token: 'chal-1', expires_in: 300, token_type: 'bearer' }),
     ok('POST', '/v1/auth/mfa/verify', { access_token: 't', token_type: 'bearer', expires_in: 900, mfa_required: false }),
     ok('GET', '/v1/me', { id: 'u1', email: 'a@b.c', full_name: null, email_verified: true }),
     SHOP('admin'),
   ])
   renderApp('/')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.c')
-  await userEvent.type(screen.getByLabelText('Password'), 'pw-123456789')
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  await signInWithEmail()
   await userEvent.type(await screen.findByLabelText('Code'), '123456')
   await userEvent.click(screen.getByRole('button', { name: 'Verify' }))
   expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   expect(calls.find((c) => c.path === '/v1/auth/mfa/verify')!.body).toEqual({ mfa_token: 'chal-1', code: '123456' })
 })
 
-test('an unverified account is taken to the verification page', async () => {
-  fakeApi([SIGNED_OUT, ok('POST', '/v1/auth/login', { error: { code: 'email_not_verified', message: 'Verify first.' } }, 403)])
+test('a wrong code shows the server message and stays on the code step', async () => {
+  fakeApi([SIGNED_OUT, CODE_SENT, ok('POST', '/v1/auth/email-code/verify', { error: { code: 'invalid_code', message: 'That code is wrong or has expired.' } }, 400)])
   renderApp('/login')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.c')
-  await userEvent.type(screen.getByLabelText('Password'), 'pw-123456789')
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-  expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
-  expect(screen.getByLabelText('Email')).toHaveValue('a@b.c')
-})
-
-test('wrong credentials show the server message and stay on the page', async () => {
-  fakeApi([SIGNED_OUT, ok('POST', '/v1/auth/login', { error: { code: 'invalid_credentials', message: 'Wrong email or password.' } }, 401)])
-  renderApp('/login')
-  await userEvent.type(await screen.findByLabelText('Email'), 'a@b.c')
-  await userEvent.type(screen.getByLabelText('Password'), 'nope')
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.')
+  await signInWithEmail()
+  expect(await screen.findByRole('alert')).toHaveTextContent('That code is wrong or has expired.')
+  expect(screen.getByLabelText('6-digit code')).toBeInTheDocument()
 })
 
 function menu() {
@@ -154,7 +165,7 @@ test('the public delete-account page asks a signed-out visitor to sign in first'
   fakeApi([SIGNED_OUT])
   renderApp('/delete-account')
   expect(await screen.findByRole('heading', { name: 'Delete your account' })).toBeInTheDocument()
-  expect(await screen.findByLabelText('Password')).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Continue with email' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument()
 })
 

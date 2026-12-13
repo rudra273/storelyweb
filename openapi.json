@@ -3739,6 +3739,20 @@
       "title": "Delete Owned Shops",
       "type": "boolean"
      },
+     "email_code": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "minLength": 6,
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Code"
+     },
      "google_id_token": {
       "anyOf": [
        {
@@ -4016,6 +4030,20 @@
    },
    "EmailChangeIn": {
     "properties": {
+     "email_code": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "minLength": 6,
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Code"
+     },
      "google_id_token": {
       "anyOf": [
        {
@@ -4051,6 +4079,49 @@
      "new_email"
     ],
     "title": "EmailChangeIn",
+    "type": "object"
+   },
+   "EmailCodeIn": {
+    "properties": {
+     "client": {
+      "enum": [
+       "mobile",
+       "web"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "code": {
+      "maxLength": 6,
+      "minLength": 6,
+      "pattern": "^\\d{6}$",
+      "title": "Code",
+      "type": "string"
+     },
+     "device_label": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Label"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "code",
+     "client"
+    ],
+    "title": "EmailCodeIn",
     "type": "object"
    },
    "EmailConfirmIn": {
@@ -7454,6 +7525,20 @@
       "minLength": 6,
       "title": "Code",
       "type": "string"
+     },
+     "email_code": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "minLength": 6,
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Code"
      },
      "google_id_token": {
       "anyOf": [
@@ -16632,6 +16717,90 @@
     ]
    }
   },
+  "/v1/auth/email-code": {
+   "post": {
+    "description": "Email a 6-digit sign-in code; the account is created on first use.",
+    "operationId": "send_email_code_v1_auth_email_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Email Code",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/v1/auth/email-code/verify": {
+   "post": {
+    "description": "Sign in with the emailed code. Same answer shape as /login.",
+    "operationId": "verify_email_code_v1_auth_email_code_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailCodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Email Code",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/v1/auth/google": {
    "post": {
     "description": "Sign in (or sign up) with a Google ID token. Same answer shape as /login.",
@@ -17704,6 +17873,28 @@
     "summary": "Claim Android Web",
     "tags": [
      "premium requests"
+    ]
+   }
+  },
+  "/v1/me/reauth-code": {
+   "post": {
+    "description": "Email a code that confirms a sensitive change (delete, email change, 2FA off).",
+    "operationId": "send_reauth_code_v1_me_reauth_code_post",
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Send Reauth Code",
+    "tags": [
+     "me"
     ]
    }
   },

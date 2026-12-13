@@ -5,7 +5,8 @@ import { useAuth } from '../../auth/context'
 import { AuthLayout } from '../../components/layout/AuthLayout'
 import { useAction } from '../../components/useAction'
 import { Alert, Field } from '../../components/ui/ui'
-import { LoginForm } from '../auth/LoginForm'
+import { ConfirmCodeField } from '../../components/ConfirmCodeField'
+import { SignInOptions } from '../auth/SignInOptions'
 
 /**
  * Public page where anyone can ask for their account to be deleted (Google Play requires
@@ -15,7 +16,7 @@ export function DeleteAccount() {
   const { status, logout } = useAuth()
   const navigate = useNavigate()
   const { busy, error, run } = useAction()
-  const [password, setPassword] = useState('')
+  const [emailCode, setEmailCode] = useState('')
   const [code, setCode] = useState('')
   const [ownedShops, setOwnedShops] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
@@ -23,7 +24,7 @@ export function DeleteAccount() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     const ok = await run(async () => {
-      await api.delete('/v1/me', { password, code: code.trim() || null, delete_owned_shops: ownedShops })
+      await api.delete('/v1/me', { email_code: emailCode, code: code.trim() || null, delete_owned_shops: ownedShops })
       return true
     })
     if (ok) {
@@ -42,13 +43,13 @@ export function DeleteAccount() {
       {status === 'anonymous' && (
         <>
           <p>Sign in first so we know the request is yours.</p>
-          <LoginForm onNeedsVerification={() => navigate('/verify')} />
+          <SignInOptions from="/delete-account" />
         </>
       )}
       {status === 'authenticated' && (
         <form onSubmit={submit} noValidate>
           {error && <Alert>{error}</Alert>}
-          <Field label="Current password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <ConfirmCodeField value={emailCode} onChange={setEmailCode} />
           <Field label="Two-step code (only if you use one)" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} />
           <label className="check">
             <input type="checkbox" checked={ownedShops} onChange={(e) => setOwnedShops(e.target.checked)} />
@@ -58,7 +59,7 @@ export function DeleteAccount() {
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
             I understand this cannot be undone
           </label>
-          <button className="danger-button" disabled={busy || !password || !confirmed}>
+          <button className="danger-button" disabled={busy || emailCode.length !== 6 || !confirmed}>
             {busy ? 'Deleting…' : 'Delete my account'}
           </button>
           <p className="links"><Link to="/">Cancel</Link></p>
