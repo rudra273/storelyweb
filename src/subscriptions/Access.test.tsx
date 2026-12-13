@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ACCOUNT_SESSION, ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp } from '../test-utils'
 import { reportShopAccess } from '../api/shopAccessEvents'
+import { NO_ACCESS_TITLE, NO_SHOP_TITLE } from './SubscribersOnly'
 
 const shop = {shop_id:'s1',name:'Asha Stores',role:'owner'}
 const shops = ok('GET','/v1/shops',[shop])
 const requests = ok('GET','/v1/me/premium-requests',[])
-const SUBSCRIBERS = 'Storely web is for subscribers'
+const SUBSCRIBERS = NO_ACCESS_TITLE
 const roleMenu = () => within(screen.getByRole('navigation',{name:'Main'})).queryAllByRole('link').map(a => a.textContent)
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
@@ -98,10 +99,10 @@ describe('paid web access', () => {
     expect(await screen.findByRole('heading',{name:'Security'})).toBeInTheDocument()
     expect(calls.some(c => c.path==='/v1/shops' || c.path.endsWith('/entitlement'))).toBe(false)
   })
-  it('a person with no shop gets the subscribers screen and no shop is created', async () => {
+  it('a person with no shop is told to create it in the app, and no shop is created', async () => {
     const calls=fakeApi([...ACCOUNT_SESSION,ok('GET','/v1/shops',[])])
     renderApp('/')
-    expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
+    expect(await screen.findByRole('heading',{name:NO_SHOP_TITLE})).toBeInTheDocument()
     expect(screen.queryByRole('button',{name:'Create shop'})).not.toBeInTheDocument()
     expect(calls.some(c => c.method==='POST' && c.path==='/v1/shops')).toBe(false)
   })

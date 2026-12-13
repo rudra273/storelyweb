@@ -115,12 +115,13 @@ test('staff who type an admin address get "No access" and the page never loads i
   }
 })
 
-test('a person with no shop sees one plain subscribers-only screen and can sign out', async () => {
+test('a person with no shop is told to create it in the Android app and can sign out', async () => {
   const calls = fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', []), ok('POST', '/v1/auth/logout', {})])
   renderApp('/')
-  expect(await screen.findByRole('heading', { name: 'Storely web is for subscribers' })).toBeInTheDocument()
-  expect(screen.getByText(/Subscribe from the Storely Android app/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Request Premium' })).toHaveAttribute('href', '/request-premium')
+  expect(await screen.findByRole('heading', { name: 'Create your shop in the Storely app' })).toBeInTheDocument()
+  expect(screen.getByText(/sign in with the same account/)).toHaveTextContent('a@b.c')
+  expect(screen.getByText(/Cloud sync is free/)).toBeInTheDocument()
+  expect(screen.queryByText(/subscribers/i)).not.toBeInTheDocument()
   // No accept-invite list: invites are joined automatically on sign-in.
   expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument()
   expect(calls.some(c => c.path.startsWith('/v1/invites'))).toBe(false)
