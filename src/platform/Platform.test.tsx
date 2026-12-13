@@ -40,7 +40,7 @@ describe('developer console', () => {
   })
   it('reviews a phone request with verified account, interval, reason and revision', async () => {
     const user = userEvent.setup()
-    const calls=fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/premium-requests\?/, [premium]),ok('PUT','/v1/platform/premium-requests/r1',{...premium,status:'approved'})])
+    const calls=fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/premium-requests\?/, [premium]),ok('PUT','/v1/platform/premium-requests/r1',{...premium,status:'activated'})])
     renderApp('/platform/requests')
     await user.click(await screen.findByRole('button',{name:'Review Asha Store'}))
     const dialog=screen.getByRole('dialog')
@@ -56,6 +56,8 @@ describe('developer console', () => {
     expect(body.ends_at).toBeTruthy()
     expect(body.receipt_secret).toBeUndefined()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    // A shop already in the cloud is upgraded by the approval itself.
+    expect(await screen.findByText('Premium is on for Asha Store.')).toBeInTheDocument()
   })
   it('requires deliberate subscription confirmation and reports concurrent edits', async () => {
     const user=userEvent.setup()
