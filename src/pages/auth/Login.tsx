@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/context'
 import { AuthLayout } from '../../components/layout/AuthLayout'
 import { Alert } from '../../components/ui/ui'
+import { GoogleButton } from './GoogleButton'
 import { LoginForm } from './LoginForm'
 
 export function Login() {
@@ -15,6 +16,7 @@ export function Login() {
     <AuthLayout title="Sign in">
       {state?.message && <Alert kind="success">{state.message}</Alert>}
       {notice && <Alert kind="info">{notice}</Alert>}
+      <GoogleButton from={from} />
       <LoginForm
         onNeedsVerification={(email) => navigate(`/verify?email=${encodeURIComponent(email)}`)}
         onDone={() => {

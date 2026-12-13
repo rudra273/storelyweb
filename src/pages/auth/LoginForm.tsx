@@ -3,15 +3,15 @@ import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/context'
 import { useAction } from '../../components/useAction'
 import { Alert, Field } from '../../components/ui/ui'
+import { MfaStep } from './MfaStep'
 
 /** Email + password, then the second step when the account has two-factor on. */
 export function LoginForm({ onNeedsVerification, onDone }: { onNeedsVerification: (email: string) => void; onDone?: () => void }) {
-  const { login, completeMfa } = useAuth()
-  const { busy, error, run, setError } = useAction()
+  const { login } = useAuth()
+  const { busy, error, run } = useAction()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
-  const [code, setCode] = useState('')
 
   async function submitCredentials(e: FormEvent) {
     e.preventDefault()
@@ -32,31 +32,7 @@ export function LoginForm({ onNeedsVerification, onDone }: { onNeedsVerification
     })
   }
 
-  async function submitCode(e: FormEvent) {
-    e.preventDefault()
-    if (!mfaToken) return
-    const ok = await run(async () => {
-      await completeMfa(mfaToken, code.trim())
-      return true
-    })
-    if (ok) onDone?.()
-  }
-
-  if (mfaToken) {
-    return (
-      <form onSubmit={submitCode} noValidate>
-        <p>Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
-        {error && <Alert>{error}</Alert>}
-        <Field label="Code" autoComplete="one-time-code" inputMode="text" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
-        <button className="primary" disabled={busy || code.trim().length < 6}>
-          {busy ? 'Checking…' : 'Verify'}
-        </button>
-        <button type="button" className="link" onClick={() => { setMfaToken(null); setCode(''); setError(null) }}>
-          Start over
-        </button>
-      </form>
-    )
-  }
+  if (mfaToken) return <MfaStep mfaToken={mfaToken} onDone={onDone} onRestart={() => setMfaToken(null)} />
 
   return (
     <form onSubmit={submitCredentials} noValidate>

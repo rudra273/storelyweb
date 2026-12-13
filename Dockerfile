@@ -26,7 +26,7 @@ COPY docker/caddy-build/go.mod docker/caddy-build/go.sum ./
 RUN go mod download
 COPY docker/caddy-build/main.go ./
 RUN go build -mod=readonly -trimpath -tags nobadger,nomysql,nopgx \
-    -ldflags="-s -w -X github.com/caddyserver/caddy/v2.CustomVersion=v2.11.7-storely.2" \
+    -ldflags="-s -w -X github.com/caddyserver/caddy/v2.CustomVersion=v2.11.7-storely.3" \
     -o /out/caddy .
 
 # Shared by the front proxy and static web server. Keep security package fixes
