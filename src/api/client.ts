@@ -1,5 +1,5 @@
 import type { LoginResult } from './types'
-import { reportShopAccess } from './shopAccessEvents'
+import { reportShopAccess, reportUpgradeNeeded } from './shopAccessEvents'
 
 /**
  * The only module that talks to the API. Two rules live here:
@@ -194,6 +194,7 @@ export async function request<T>(
     if (match?.[1] && (error.code === 'premium_required' || error.code === 'forbidden' || (error.status === 404 && error.message === 'No such shop.'))) {
       reportShopAccess({ shopId: decodeURIComponent(match[1]), membership: error.code !== 'premium_required', roleOnly: error.code === 'forbidden' })
     }
+    if (error.code === 'free_web_read_only') reportUpgradeNeeded()
     throw error
   }
   if (response.status === 204) return undefined as T

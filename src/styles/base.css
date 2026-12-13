@@ -229,6 +229,7 @@ tr.selected, tr.selected:hover { background: var(--accent-subtle); }
 .empty-actions { justify-content: center; }
 .refreshing { opacity: .6; transition: opacity .2s; }
 .offline-banner { padding: var(--space-2) var(--space-6); background: var(--warning-subtle); color: var(--warning); border-bottom: 1px solid var(--warning-border); font-size: var(--text-sm); }
+.read-only-banner { padding: var(--space-2) var(--space-6); background: var(--info-subtle); color: var(--text); border-bottom: 1px solid var(--info-border); font-size: var(--text-sm); }
 .toast-region { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); z-index: 200; pointer-events: none; }
 .toast { background: var(--toast-bg); color: var(--toast-fg); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover); font-size: var(--text-sm); font-weight: 500; animation: toast-in .2s ease-out; }
 .toast span { color: var(--success); margin-right: var(--space-1); }
@@ -298,6 +299,6 @@ dialog.modal :is(input, select, textarea, button, summary, a[href]) { scroll-mar
   .tabs a, .settings-tabs a, .settings-tabs button { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
 }
 @media print {
-  .toast-region, .offline-banner, .skip-link { display: none !important; }
+  .toast-region, .offline-banner, .read-only-banner, .skip-link { display: none !important; }
   .card, .kpi { break-inside: avoid; }
 }

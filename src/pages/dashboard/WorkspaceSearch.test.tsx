@@ -22,7 +22,7 @@ type Scope = { user: string; shop: string; role: 'owner' | 'staff' | null; activ
 const initial: Scope = { user: 'a', shop: 'one', role: 'staff', active: true }
 function mount(scope = initial) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const tree = (scope: Scope) => <QueryClientProvider client={client}><MemoryRouter><AuthContext.Provider value={{ user: { id: scope.user } } as AuthValue}><ShopContext.Provider value={{ current: { shop_id: scope.shop }, role: scope.role } as ShopValue}><AccessContext.Provider value={{ active: scope.active, pending: false, error: null, entitlement: undefined, refresh: () => {} }}><WorkspaceSearch><p>Normal Home content</p></WorkspaceSearch></AccessContext.Provider></ShopContext.Provider></AuthContext.Provider></MemoryRouter></QueryClientProvider>
+  const tree = (scope: Scope) => <QueryClientProvider client={client}><MemoryRouter><AuthContext.Provider value={{ user: { id: scope.user } } as AuthValue}><ShopContext.Provider value={{ current: { shop_id: scope.shop }, role: scope.role } as ShopValue}><AccessContext.Provider value={{ active: scope.active, readOnly: false, pending: false, error: null, entitlement: undefined, refresh: () => {} }}><WorkspaceSearch><p>Normal Home content</p></WorkspaceSearch></AccessContext.Provider></ShopContext.Provider></AuthContext.Provider></MemoryRouter></QueryClientProvider>
   const view = render(tree(scope))
   return { ...view, scope(next: Scope) { view.rerender(tree(next)) } }
 }

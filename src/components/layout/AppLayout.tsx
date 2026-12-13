@@ -8,6 +8,7 @@ import { can } from '../../permissions'
 import { useShop } from '../../shops/context'
 import { shopLabel } from '../../shops/label'
 import { useShopAccess } from '../../subscriptions/context'
+import { ReadOnlyBanner, UpgradeNudge } from '../../subscriptions/FreePlan'
 import { OfflineBanner } from '../ui/states'
 import { WorkspaceThemeBinding } from '../../theme/WorkspaceThemeBinding'
 import { AccountMenu } from './AccountMenu'
@@ -17,7 +18,7 @@ const isFlag = (v: unknown): v is boolean => typeof v === 'boolean'
 
 export function AppLayout() {
   const { shops, current, role, select } = useShop()
-  const { active, pending } = useShopAccess()
+  const { active, pending, readOnly } = useShopAccess()
   const confirmLeave = useConfirmLeave()
   const { pathname } = useLocation()
   const meta = routeMeta(pathname)
@@ -69,7 +70,7 @@ export function AppLayout() {
               <p className="shop-name" title={currentLabel}>{current?.name}</p>
             )}
           </div>
-          {(active || pending) && can(role, NEW_INVOICE.needs!) && (
+          {(active || pending) && !readOnly && can(role, NEW_INVOICE.needs!) && (
             <Link className="ui-button accent new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label} lang={billingLanguage}>
               <NavIcon name={NEW_INVOICE.icon} /><span className="nav-text">{NEW_INVOICE.label}</span>
             </Link>
@@ -80,7 +81,7 @@ export function AppLayout() {
         </div>
       </aside>
       {open && <div className="drawer-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
-      <div className="workspace"><OfflineBanner />
+      <div className="workspace"><OfflineBanner /><ReadOnlyBanner /><UpgradeNudge />
         <header className="topbar">
           <nav className="breadcrumb" aria-label="Breadcrumb"><ol>{meta.crumbs.map((c, i) => <li key={c}>{i === meta.crumbs.length - 1 ? <span aria-current="page">{c}</span> : c}</li>)}</ol></nav>
           <div className="topbar-actions"><AccountMenu /></div>

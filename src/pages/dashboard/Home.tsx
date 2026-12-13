@@ -10,6 +10,7 @@ import { Link } from 'react-router'
 import { can } from '../../permissions'
 import { ALL_DESTINATIONS } from '../../navigation'
 import { useShop } from '../../shops/context'
+import { useShopAccess } from '../../subscriptions/context'
 import { Tile } from '../../reports/ReportBits'
 import { useReport, type Kpis } from '../../reports/queries'
 import { State } from '../../reports/State'
@@ -19,14 +20,15 @@ import { formatMoney } from '../../lib/money'
 
 export function Home() {
   const { role } = useShop()
+  const { readOnly } = useShopAccess()
   const shortcuts = ALL_DESTINATIONS.filter(item => item.blurb && (!item.needs || can(role, item.needs)))
   return (
     <div className="home-page">
       <PageHeader title={billCopy.dashboard} />
-      {can(role, 'billing.create') && <Link className={buttonClass('accent', 'lg', 'home-create-bill')} to="/billing/new" lang={billingLanguage}>{billCopy.createInvoice}</Link>}
+      {!readOnly && can(role, 'billing.create') && <Link className={buttonClass('accent', 'lg', 'home-create-bill')} to="/billing/new" lang={billingLanguage}>{billCopy.createInvoice}</Link>}
       <WorkspaceSearch>
       <NeedsAction />
-      {can(role, 'products.edit') && <GettingStarted />}
+      {!readOnly && can(role, 'products.edit') && <GettingStarted />}
       {can(role, 'reports.view') && <DailySummary />}
       <section className="home-shortcuts" aria-labelledby="shortcuts-heading">
         <div className="section-heading"><h2 id="shortcuts-heading">Shortcuts</h2></div>

@@ -3,6 +3,8 @@ import type { components } from '../api/schema'
 export type Entitlement = components['schemas']['EntitlementOut']
 export interface ShopAccess {
   active: boolean
+  /** Free plan: the shop opens on the web but nothing can be changed. */
+  readOnly: boolean
   pending: boolean
   error: Error | null
   entitlement: Entitlement | undefined

@@ -94,7 +94,7 @@
   .shell[data-compact='true'] .shop-switch select { background-image: var(--select-chevron); text-align: start; text-align-last: auto; padding: 0 var(--space-8) 0 var(--space-3); font-size: var(--text-sm); }
   .topbar, .workspace-header { padding: 0 var(--space-4); }
   .content { padding: var(--space-5) var(--space-4); }
-  .offline-banner { padding: var(--space-2) var(--space-4); }
+  .offline-banner, .read-only-banner { padding: var(--space-2) var(--space-4); }
 }
 .topbar-actions > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {
