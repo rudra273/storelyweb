@@ -76,6 +76,7 @@ function matches(item: Destination, pathname: string): boolean {
 
 export function routeMeta(pathname: string): RouteMeta {
   if (pathname.startsWith('/account')) return { group: null, item: null, crumbs: ['Your account'], title: 'Your account' }
+  if (pathname === '/businesses/new') return { group: null, item: null, crumbs: ['Businesses', 'Add business'], title: 'Add business · Storely' }
   const group = NAV_GROUPS.find(g => g.items.some(i => matches(i, pathname))) ?? null
   const item = group?.items.find(i => matches(i, pathname)) ?? null
   const crumbs = [group?.label, item?.label].filter((x): x is string => !!x)

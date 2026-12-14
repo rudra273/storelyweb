@@ -15,6 +15,182 @@
     "title": "AcceptIn",
     "type": "object"
    },
+   "AccountPremiumOut": {
+    "description": "The account's Premium. It covers every business the account owns.",
+    "properties": {
+     "effective_status": {
+      "enum": [
+       "free",
+       "active",
+       "expired",
+       "suspended",
+       "scheduled"
+      ],
+      "title": "Effective Status",
+      "type": "string"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts At"
+     }
+    },
+    "required": [
+     "plan",
+     "effective_status",
+     "starts_at",
+     "ends_at"
+    ],
+    "title": "AccountPremiumOut",
+    "type": "object"
+   },
+   "AccountSubscriptionOut": {
+    "description": "One account's Premium for the platform console; it covers every shop it owns.",
+    "properties": {
+     "business_limit": {
+      "title": "Business Limit",
+      "type": "integer"
+     },
+     "cloud_sync": {
+      "title": "Cloud Sync",
+      "type": "boolean"
+     },
+     "effective_status": {
+      "enum": [
+       "free",
+       "active",
+       "expired",
+       "suspended",
+       "scheduled"
+      ],
+      "title": "Effective Status",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "owned_businesses": {
+      "title": "Owned Businesses",
+      "type": "integer"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "premium": {
+      "title": "Premium",
+      "type": "boolean"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "server_time": {
+      "format": "date-time",
+      "title": "Server Time",
+      "type": "string"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts At"
+     },
+     "status": {
+      "enum": [
+       "free",
+       "active",
+       "expired",
+       "suspended"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     },
+     "web_access": {
+      "title": "Web Access",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "user_id",
+     "email",
+     "plan",
+     "status",
+     "effective_status",
+     "starts_at",
+     "ends_at",
+     "revision",
+     "updated_at",
+     "server_time",
+     "premium",
+     "cloud_sync",
+     "web_access",
+     "owned_businesses",
+     "business_limit"
+    ],
+    "title": "AccountSubscriptionOut",
+    "type": "object"
+   },
    "AdjustIn": {
     "properties": {
      "delta": {
@@ -7386,6 +7562,11 @@
    },
    "MeOut": {
     "properties": {
+     "business_limit": {
+      "default": 5,
+      "title": "Business Limit",
+      "type": "integer"
+     },
      "email": {
       "title": "Email",
       "type": "string"
@@ -7414,13 +7595,22 @@
       "format": "uuid",
       "title": "Id",
       "type": "string"
+     },
+     "owned_businesses": {
+      "title": "Owned Businesses",
+      "type": "integer"
+     },
+     "premium": {
+      "$ref": "#/components/schemas/AccountPremiumOut"
      }
     },
     "required": [
      "id",
      "email",
      "full_name",
-     "email_verified"
+     "email_verified",
+     "premium",
+     "owned_businesses"
     ],
     "title": "MeOut",
     "type": "object"
@@ -7791,6 +7981,17 @@
      "shop_id": {
       "title": "Shop Id",
       "type": "string"
+     },
+     "shop_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Name"
      }
     },
     "required": [
@@ -10760,6 +10961,18 @@
    },
    "PlatformAuditOut": {
     "properties": {
+     "account_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Id"
+     },
      "action": {
       "title": "Action",
       "type": "string"
@@ -10921,6 +11134,7 @@
     "type": "object"
    },
    "PlatformKpisOut": {
+    "description": "Shop counts are live shops; plan counts (active_premium ... expiring_7d) are accounts.",
     "properties": {
      "active_premium": {
       "title": "Active Premium",
@@ -10951,6 +11165,14 @@
       ],
       "title": "Oldest Request At"
      },
+     "premium_shops": {
+      "title": "Premium Shops",
+      "type": "integer"
+     },
+     "registered_accounts": {
+      "title": "Registered Accounts",
+      "type": "integer"
+     },
      "registered_shops": {
       "title": "Registered Shops",
       "type": "integer"
@@ -10975,6 +11197,8 @@
     "required": [
      "as_of",
      "registered_shops",
+     "registered_accounts",
+     "premium_shops",
      "active_premium",
      "scheduled",
      "expired",
@@ -11124,6 +11348,7 @@
     "type": "object"
    },
    "PlatformShopOut": {
+    "description": "A live shop with its owner; plan fields are the owner's account subscription.",
     "properties": {
      "created_at": {
       "format": "date-time",
@@ -11173,6 +11398,29 @@
       "title": "Name",
       "type": "string"
      },
+     "owner_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Email"
+     },
+     "owner_user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner User Id"
+     },
      "plan": {
       "enum": [
        "free",
@@ -11216,6 +11464,8 @@
      "shop_id",
      "name",
      "created_at",
+     "owner_user_id",
+     "owner_email",
      "plan",
      "status",
      "effective_status",
@@ -15059,6 +15309,17 @@
       ],
       "title": "Pincode"
      },
+     "preset_units": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset Units"
+     },
      "shop_id": {
       "anyOf": [
        {
@@ -15101,8 +15362,20 @@
    },
    "ShopOut": {
     "properties": {
+     "is_owner": {
+      "title": "Is Owner",
+      "type": "boolean"
+     },
      "name": {
       "title": "Name",
+      "type": "string"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
       "type": "string"
      },
      "role": {
@@ -15117,7 +15390,9 @@
     "required": [
      "shop_id",
      "name",
-     "role"
+     "role",
+     "plan",
+     "is_owner"
     ],
     "title": "ShopOut",
     "type": "object"
@@ -16644,7 +16919,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -16653,7 +16928,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -16668,7 +16943,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -16677,7 +16952,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -18009,6 +18284,100 @@
     ]
    }
   },
+  "/v1/platform/accounts/{user_id}/subscription": {
+   "get": {
+    "operationId": "platform_subscription_v1_platform_accounts__user_id__subscription_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountSubscriptionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Platform Subscription",
+    "tags": [
+     "subscriptions"
+    ]
+   },
+   "put": {
+    "operationId": "change_subscription_v1_platform_accounts__user_id__subscription_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubscriptionChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountSubscriptionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Subscription",
+    "tags": [
+     "subscriptions"
+    ]
+   }
+  },
   "/v1/platform/history": {
    "get": {
     "operationId": "history_v1_platform_history_get",
@@ -18029,6 +18398,23 @@
         }
        ],
        "title": "Shop Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Account Id"
       }
      },
      {
@@ -18325,98 +18711,6 @@
     "summary": "Shops",
     "tags": [
      "platform"
-    ]
-   }
-  },
-  "/v1/platform/shops/{shop_id}/subscription": {
-   "get": {
-    "operationId": "platform_subscription_v1_platform_shops__shop_id__subscription_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shop_id",
-      "required": true,
-      "schema": {
-       "title": "Shop Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/EntitlementOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Platform Subscription",
-    "tags": [
-     "subscriptions"
-    ]
-   },
-   "put": {
-    "operationId": "change_subscription_v1_platform_shops__shop_id__subscription_put",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shop_id",
-      "required": true,
-      "schema": {
-       "title": "Shop Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/SubscriptionChange"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/EntitlementOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Change Subscription",
-    "tags": [
-     "subscriptions"
     ]
    }
   },

@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        get: operations["health_health_head"];
+        get: operations["health_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else.
          */
-        head: operations["health_health_head"];
+        head: operations["health_health_get"];
         patch?: never;
         trace?: never;
     };
@@ -656,6 +656,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/accounts/{user_id}/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Platform Subscription */
+        get: operations["platform_subscription_v1_platform_accounts__user_id__subscription_get"];
+        /** Change Subscription */
+        put: operations["change_subscription_v1_platform_accounts__user_id__subscription_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/history": {
         parameters: {
             query?: never;
@@ -734,24 +752,6 @@ export interface paths {
         /** Shops */
         get: operations["shops_v1_platform_shops_get"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/platform/shops/{shop_id}/subscription": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Platform Subscription */
-        get: operations["platform_subscription_v1_platform_shops__shop_id__subscription_get"];
-        /** Change Subscription */
-        put: operations["change_subscription_v1_platform_shops__shop_id__subscription_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2833,6 +2833,80 @@ export interface components {
         AcceptIn: {
             /** Shop Id */
             shop_id: string;
+        };
+        /**
+         * AccountPremiumOut
+         * @description The account's Premium. It covers every business the account owns.
+         */
+        AccountPremiumOut: {
+            /**
+             * Effective Status
+             * @enum {string}
+             */
+            effective_status: "free" | "active" | "expired" | "suspended" | "scheduled";
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
+            /** Starts At */
+            starts_at: string | null;
+        };
+        /**
+         * AccountSubscriptionOut
+         * @description One account's Premium for the platform console; it covers every shop it owns.
+         */
+        AccountSubscriptionOut: {
+            /** Business Limit */
+            business_limit: number;
+            /** Cloud Sync */
+            cloud_sync: boolean;
+            /**
+             * Effective Status
+             * @enum {string}
+             */
+            effective_status: "free" | "active" | "expired" | "suspended" | "scheduled";
+            /** Email */
+            email: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Owned Businesses */
+            owned_businesses: number;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
+            /** Premium */
+            premium: boolean;
+            /** Revision */
+            revision: number;
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+            /** Starts At */
+            starts_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "free" | "active" | "expired" | "suspended";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Web Access */
+            web_access: boolean;
         };
         /** AdjustIn */
         AdjustIn: {
@@ -5211,6 +5285,11 @@ export interface components {
         };
         /** MeOut */
         MeOut: {
+            /**
+             * Business Limit
+             * @default 5
+             */
+            business_limit: number;
             /** Email */
             email: string;
             /** Email Verified */
@@ -5227,6 +5306,9 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Owned Businesses */
+            owned_businesses: number;
+            premium: components["schemas"]["AccountPremiumOut"];
         };
         /** MemberOut */
         MemberOut: {
@@ -5349,6 +5431,8 @@ export interface components {
             role: string;
             /** Shop Id */
             shop_id: string;
+            /** Shop Name */
+            shop_name?: string | null;
         };
         /** MyPremiumRequestOut */
         MyPremiumRequestOut: {
@@ -6169,6 +6253,8 @@ export interface components {
         };
         /** PlatformAuditOut */
         PlatformAuditOut: {
+            /** Account Id */
+            account_id?: string | null;
             /** Action */
             action: string;
             /** Actor Id */
@@ -6209,7 +6295,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** PlatformKpisOut */
+        /**
+         * PlatformKpisOut
+         * @description Shop counts are live shops; plan counts (active_premium ... expiring_7d) are accounts.
+         */
         PlatformKpisOut: {
             /** Active Premium */
             active_premium: number;
@@ -6224,6 +6313,10 @@ export interface components {
             expiring_7d: number;
             /** Oldest Request At */
             oldest_request_at: string | null;
+            /** Premium Shops */
+            premium_shops: number;
+            /** Registered Accounts */
+            registered_accounts: number;
             /** Registered Shops */
             registered_shops: number;
             /** Request Backlog */
@@ -6293,7 +6386,10 @@ export interface components {
              */
             updated_at: string;
         };
-        /** PlatformShopOut */
+        /**
+         * PlatformShopOut
+         * @description A live shop with its owner; plan fields are the owner's account subscription.
+         */
         PlatformShopOut: {
             /**
              * Created At
@@ -6313,6 +6409,10 @@ export interface components {
             last_sync_at: string | null;
             /** Name */
             name: string;
+            /** Owner Email */
+            owner_email: string | null;
+            /** Owner User Id */
+            owner_user_id: string | null;
             /**
              * Plan
              * @enum {string}
@@ -7521,6 +7621,8 @@ export interface components {
             phone?: string | null;
             /** Pincode */
             pincode?: string | null;
+            /** Preset Units */
+            preset_units?: boolean | null;
             /** Shop Id */
             shop_id?: string | null;
             /** State Code */
@@ -7538,8 +7640,15 @@ export interface components {
         };
         /** ShopOut */
         ShopOut: {
+            /** Is Owner */
+            is_owner: boolean;
             /** Name */
             name: string;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
             /** Role */
             role: string;
             /** Shop Id */
@@ -8037,7 +8146,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -8059,7 +8168,7 @@ export interface operations {
             };
         };
     };
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -9164,10 +9273,77 @@ export interface operations {
             };
         };
     };
+    platform_subscription_v1_platform_accounts__user_id__subscription_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSubscriptionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_subscription_v1_platform_accounts__user_id__subscription_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSubscriptionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     history_v1_platform_history_get: {
         parameters: {
             query?: {
                 shop_id?: string | null;
+                account_id?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -9306,72 +9482,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformShopsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    platform_subscription_v1_platform_shops__shop_id__subscription_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                shop_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EntitlementOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_subscription_v1_platform_shops__shop_id__subscription_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                shop_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubscriptionChange"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EntitlementOut"];
                 };
             };
             /** @description Validation Error */

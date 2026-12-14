@@ -4,10 +4,12 @@ module.exports = async function lifecycle({ browser, ctx, call, signup, owner, p
   const expect=(ok,message)=>{if(!ok) throw new Error(message)}
   const say=message=>process.stdout.write(message+'\n')
   const admin=(await call('POST','/v1/auth/refresh',{})).access_token
-  const current=(await call('GET',`/v1/platform/shops/${shopId}/subscription`,undefined,admin))
+  // Premium is on the owner's account and covers all their businesses.
+  const ownerId=(await call('GET','/v1/me',undefined,ownerLogin.access_token)).id
+  const current=(await call('GET',`/v1/platform/accounts/${ownerId}/subscription`,undefined,admin))
   let revision=current.revision
   async function subscription(status,ended=false) {
-    const result=await call('PUT',`/v1/platform/shops/${shopId}/subscription`,{
+    const result=await call('PUT',`/v1/platform/accounts/${ownerId}/subscription`,{
       status, starts_at:current.starts_at,ends_at:ended?new Date(Date.now()-1000).toISOString():current.ends_at,
       expected_revision:revision,reason:`Browser lifecycle ${status}${ended?' elapsed':''}`,
     },admin)

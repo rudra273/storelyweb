@@ -28,6 +28,7 @@ import { Profile } from './pages/account/Profile'
 import { Security } from './pages/account/Security'
 import { ShopGate } from './shops/ShopGate'
 import { ShopProvider } from './shops/ShopProvider'
+import { NewBusinessPage } from './shops/Businesses'
 import { PlatformLayout, PlatformGate } from './platform/PlatformLayout'
 import { PlatformOverview } from './platform/Overview'
 import { PlatformShops } from './platform/Shops'
@@ -92,6 +93,7 @@ export default function App() {
           >
             <Route element={<AppLayout />}>
               <Route path="subscription" element={<SubscriptionStatus />} />
+              <Route path="businesses/new" element={<NewBusinessPage />} />
               <Route element={<RequirePaid />}>
               <Route index element={<Home />} />
               <Route element={<RequireCapability needs="products.view" />}>
