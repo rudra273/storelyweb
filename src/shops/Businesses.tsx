@@ -9,23 +9,24 @@ import { buttonClass } from '../components/ui/buttonClass'
 import { describeError, fieldErrorsOf } from '../components/errorText'
 import { STATE_OPTIONS } from '../lib/states'
 import { businessAllowance, useAccount } from './account'
+import { PremiumUpgradeCard } from '../subscriptions/PremiumBenefits'
 import { useShop } from './context'
 
 const REQUEST_PREMIUM = '/request-premium'
 export const NEW_BUSINESS_PATH = '/businesses/new'
 
-/** Sidebar: add a business (Premium owners under the limit), or say why not. */
+/** Sidebar: add a business. Free owners land on the page that shows what Premium unlocks; at the limit it says why not. */
 export function AddBusinessAction() {
   const me = useAccount().data
   const allowance = businessAllowance(me)
   // People who only work in someone else's shop do not own a business to add to.
   if (!me || allowance.owned === 0) return null
-  if (allowance.canAdd) {
+  if (allowance.canAdd || !allowance.premium) {
     return <div className="add-business"><Link className={buttonClass('secondary', 'sm', 'add-business-link')} to={NEW_BUSINESS_PATH}>Add business</Link></div>
   }
   return <div className="add-business">
     <Button size="sm" disabled aria-describedby="add-business-reason">Add business</Button>
-    <small id="add-business-reason" className="muted">{allowance.reason}{!allowance.premium && <> <Link to={REQUEST_PREMIUM}>Request Premium</Link></>}</small>
+    <small id="add-business-reason" className="muted">{allowance.reason}</small>
   </div>
 }
 
@@ -78,10 +79,13 @@ export function NewBusinessPage() {
   const premiumMissing = failure instanceof ApiError && failure.code === 'premium_required'
   return <>
     <PageHeader title="Add a business" description={`Premium covers all your businesses. Businesses: ${allowance.owned} of ${allowance.limit}.`} />
-    {!allowance.canAdd && !failure ? <Card>
+    {!allowance.premium && !failure ? <>
+      <PremiumUpgradeCard limit={allowance.limit} title="Another business needs Premium">{allowance.reason} One plan covers your account and all your businesses.</PremiumUpgradeCard>
+      <p><Link className={buttonClass('secondary')} to="/">Back to dashboard</Link></p>
+    </> : !allowance.canAdd && !failure ? <Card>
       <Alert kind="info">{allowance.reason}</Alert>
-      <p>{allowance.premium ? 'Your businesses stay as they are.' : 'Premium covers all your businesses, up to ' + allowance.limit + '.'}</p>
-      <p>{!allowance.premium && <Link className={buttonClass('primary')} to={REQUEST_PREMIUM}>Request Premium</Link>} <Link className={buttonClass('secondary')} to="/">Back to dashboard</Link></p>
+      <p>Your businesses stay as they are.</p>
+      <p><Link className={buttonClass('secondary')} to="/">Back to dashboard</Link></p>
     </Card> : <Card>
       <form onSubmit={submit}>
         {!!failure && <Alert>{describeError(failure)}{premiumMissing && <> <Link to={REQUEST_PREMIUM}>Request Premium</Link></>}</Alert>}

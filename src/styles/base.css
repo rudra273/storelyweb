@@ -302,3 +302,10 @@ dialog.modal :is(input, select, textarea, button, summary, a[href]) { scroll-mar
   .toast-region, .offline-banner, .read-only-banner, .skip-link { display: none !important; }
   .card, .kpi { break-inside: avoid; }
 }
+
+/* Free accounts: what Premium unlocks */
+.premium-upgrade { border-color: var(--accent); background: linear-gradient(var(--accent-subtle), var(--surface) 96px); }
+.premium-upgrade > h2:first-child { font-size: var(--text-md); margin-bottom: var(--space-2); }
+.premium-benefits { list-style: none; padding: 0; margin: var(--space-3) 0 var(--space-4); display: grid; gap: var(--space-2); }
+.premium-benefits li { position: relative; padding-left: 24px; line-height: 1.45; }
+.premium-benefits li::before { content: ''; position: absolute; left: 2px; top: .3em; width: 12px; height: 7px; border-left: 2px solid var(--accent-text); border-bottom: 2px solid var(--accent-text); transform: rotate(-45deg); }
