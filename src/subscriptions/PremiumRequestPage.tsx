@@ -1,21 +1,32 @@
 import { useState, type FormEvent } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import type { components } from '../api/schema'
+import type { Shop } from '../api/types'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../auth/context'
 import { Alert, Card, Field } from '../components/ui/ui'
 import { Button, PageHeader } from '../components/ui/workspace'
 import { useAction } from '../components/useAction'
 import { RequestStatus } from './Status'
+import { businessAllowance, useAccount } from '../shops/account'
+import { remembered } from '../shops/selection'
 
 type RequestBody = components['schemas']['WebRequestIn']
 export function PremiumRequestPage() {
   const { user } = useAuth()
   const client = useQueryClient()
   const [kind, setKind] = useState<RequestBody['request_kind']>('existing_android')
-  const [shop, setShop] = useState('')
-  const [name, setName] = useState('')
+  // Owners pick one of their own shops (the open one first) instead of copying its code.
+  const shops = useQuery({ queryKey: ['shops'], queryFn: () => api.get<Shop[]>('/v1/shops') })
+  const owned = (shops.data ?? []).filter(s => s.is_owner)
+  const preferred = owned.find(s => s.shop_id === remembered(user?.id ?? '')) ?? owned[0]
+  const allowance = businessAllowance(useAccount().data)
+  const [typedShop, setShop] = useState<string | null>(null)
+  const [typedName, setName] = useState<string | null>(null)
+  const shop = typedShop ?? preferred?.shop_id ?? ''
+  const picked = owned.find(s => s.shop_id === shop)
+  const name = typedName ?? picked?.name ?? ''
   const [contact, setContact] = useState(user?.full_name ?? '')
   const [phone, setPhone] = useState('')
   const [consent, setConsent] = useState(false)
@@ -41,12 +52,14 @@ export function PremiumRequestPage() {
   return <><PageHeader title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
     <p><Link to="/">Back to workspace</Link> · <Link to="/account/security">Account security</Link></p>
     <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : <form onSubmit={submit}>
-      <p>Requesting as <strong>{user?.email}</strong>. Approval and activation will be tied to this verified account.</p>
+      <p>Requesting as <strong>{user?.email}</strong>. Premium is for this verified account and covers all your businesses.</p>
+      {allowance.premium && <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}.</Alert>}
       {error && <Alert>{error} You can retry the same request or refresh its status below. A request may already have been received.</Alert>}
       {attempt && !sent && !busy && <p className="muted">The submitted details are kept for a safe retry. Check your requests below before starting another.</p>}
       <fieldset disabled={busy || attempt !== null} className="ui-form-section"><legend>Which shop is this for?</legend>
         <label className="check"><input type="radio" name="shop-kind" value="existing_android" checked={kind==='existing_android'} onChange={()=>setKind('existing_android')} />My existing Android shop</label>
         <label className="check"><input type="radio" name="shop-kind" value="new_cloud" checked={kind==='new_cloud'} onChange={()=>setKind('new_cloud')} />A new shop starting on the web</label>
+        {kind==='existing_android' && owned.length > 0 && <label className="field-block">Your business<select value={picked ? shop : ''} onChange={e => { setShop(e.target.value); setName(null) }}>{owned.map(s => <option key={s.shop_id} value={s.shop_id}>{s.name}</option>)}<option value="">Another shop (enter its code)</option></select></label>}
         {kind==='existing_android' ? <Field label="Android shop code" value={shop} onChange={e=>setShop(e.target.value)} required minLength={8} maxLength={64} pattern={'[A-Za-z0-9_\\-]{8,64}'} hint="Copy it from Store → Cloud Backup & Sync → Request Premium on your phone. This keeps your existing shop identity and data." /> : <p>Choose this only if you do not already have Android shop data to bring over. After approval, you can explicitly activate a new empty cloud shop here.</p>}
         <Field label="Shop name" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} />
         <Field label="Contact name" required maxLength={120} value={contact} onChange={e=>setContact(e.target.value)} />
@@ -54,7 +67,7 @@ export function PremiumRequestPage() {
         <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required />I agree that the Storely team may contact me about this premium request.</label>
       </fieldset>
       <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.trim()) || (kind==='existing_android' && !/^[A-Za-z0-9_-]{8,64}$/.test(shop.trim()))}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
-      <p className="muted">For an already registered cloud shop, arrange renewal or recovery with the Storely team; do not create a duplicate shop.</p>
+      <p className="muted">Premium is on your account and covers all your businesses. To renew it, contact the Storely team; one request is enough for every business you own.</p>
     </form>}</Card>
     <RequestStatus />
   </>

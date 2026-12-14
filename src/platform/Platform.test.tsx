@@ -5,9 +5,10 @@ import { fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
 
 const access = ok('GET','/v1/platform/access',{ platform_admin: true })
 const stamp = '2026-10-28T10:00:00Z'
-const shop = { shop_id:'shop-12345678', name:'Asha Store', created_at:stamp, plan:'premium',status:'active',effective_status:'active',starts_at:stamp, ends_at:'2026-11-28T10:00:00Z', revision:3,device_count:2,last_sync_at:null }
+const shop = { shop_id:'shop-12345678', name:'Asha Store', created_at:stamp, plan:'premium',status:'active',effective_status:'active',starts_at:stamp, ends_at:'2026-11-28T10:00:00Z', revision:3,device_count:2,last_sync_at:null,owner_user_id:'owner-1',owner_email:'asha@example.com' }
+const account = { user_id:'owner-1', email:'asha@example.com', plan:'premium', status:'active', effective_status:'active', starts_at:stamp, ends_at:'2026-11-28T10:00:00Z', revision:4, updated_at:stamp, server_time:stamp, premium:true, cloud_sync:true, web_access:true, owned_businesses:2, business_limit:5 }
 const premium = { id:'r1',local_shop_id:shop.shop_id,shop_name:shop.name,contact_name:'Asha',phone:'+919876543210',consent_at:stamp,status:'pending',revision:2,created_at:stamp,updated_at:stamp,starts_at:null,ends_at:null,approved_email:null }
-const kpis = { as_of:stamp, registered_shops:12, active_premium:7,scheduled:1,expired:2,suspended:1,expiring_7d:3,synced_24h:4,request_backlog:5,oldest_request_at:stamp }
+const kpis = { as_of:stamp, registered_shops:12, active_premium:7,scheduled:1,expired:2,suspended:1,expiring_7d:3,synced_24h:4,request_backlog:5,oldest_request_at:stamp,registered_accounts:30,premium_shops:9 }
 afterEach(() => vi.unstubAllGlobals())
 
 describe('developer console', () => {
@@ -57,22 +58,40 @@ describe('developer console', () => {
     expect(body.receipt_secret).toBeUndefined()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     // A shop already in the cloud is upgraded by the approval itself.
-    expect(await screen.findByText('Premium is on for Asha Store.')).toBeInTheDocument()
+    expect(await screen.findByText('Premium is on for the account of Asha Store.')).toBeInTheDocument()
   })
-  it('requires deliberate subscription confirmation and reports concurrent edits', async () => {
+  it('edits the owner account subscription, for all its businesses, and reports concurrent edits', async () => {
     const user=userEvent.setup()
-    const calls=fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/shops\?/, {items:[shop],total:1}),ok('PUT',`/v1/platform/shops/${shop.shop_id}/subscription`,{error:{code:'subscription_changed',message:'The subscription changed. Reload before saving.'}},409)])
+    const calls=fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/shops\?/, {items:[shop],total:1}),ok('GET','/v1/platform/accounts/owner-1/subscription',account),ok('PUT','/v1/platform/accounts/owner-1/subscription',{error:{code:'subscription_changed',message:'The subscription changed. Reload before saving.'}},409)])
     renderApp('/platform/shops')
-    await user.click(await screen.findByRole('button',{name:'Manage Asha Store'}))
-    const d=screen.getByRole('dialog')
+    expect(await screen.findByText('asha@example.com')).toBeInTheDocument()
+    expect(screen.getByRole('link',{name:'Account history'})).toHaveAttribute('href','/platform/history?account_id=owner-1')
+    await user.click(screen.getByRole('button',{name:'Manage Asha Store'}))
+    const d=await screen.findByRole('dialog',{name:'Subscription: asha@example.com'})
+    expect(await within(d).findByText(/applies to all their businesses \(2 of 5\)/)).toBeInTheDocument()
     await user.selectOptions(within(d).getByLabelText('Action'),'suspend')
     await user.type(within(d).getByLabelText('Reason'),'Owner requested pause')
     expect(within(d).getByRole('button',{name:'Save subscription'})).toBeDisabled()
     await user.click(within(d).getByRole('checkbox'))
     await user.click(within(d).getByRole('button',{name:'Save subscription'}))
     expect(await within(d).findByRole('alert')).toHaveTextContent('subscription changed')
-    expect(calls.find(c => c.method==='PUT')?.body).toMatchObject({status:'suspended',expected_revision:3,reason:'Owner requested pause'})
+    expect(calls.find(c => c.method==='PUT')?.body).toMatchObject({status:'suspended',expected_revision:4,reason:'Owner requested pause'})
+    expect(calls.some(c => c.path.includes('/v1/platform/shops/') && c.path.endsWith('/subscription'))).toBe(false)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+  it('offers no subscription editor for a shop without an owner account', async () => {
+    fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/shops\?/, {items:[{...shop,owner_user_id:null,owner_email:null}],total:1})])
+    renderApp('/platform/shops')
+    expect(await screen.findByText('No owner')).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:'Manage Asha Store'})).not.toBeInTheDocument()
+  })
+  it('shows account KPIs next to shop KPIs', async () => {
+    fakeApi([...SIGNED_IN,access,ok('GET','/v1/platform/kpis',kpis)])
+    renderApp('/platform')
+    expect(await screen.findByText('30')).toBeInTheDocument()
+    expect(screen.getByRole('heading',{name:'Registered accounts'})).toBeInTheDocument()
+    expect(screen.getByRole('heading',{name:'Premium shops'})).toBeInTheDocument()
+    expect(screen.getByRole('heading',{name:'Active premium accounts'})).toBeInTheDocument()
   })
   it('handles empty queues, paging and filters', async () => {
     const user=userEvent.setup()
@@ -98,5 +117,14 @@ describe('developer console', () => {
     expect(screen.getByText('Actor: developer-uuid')).toBeInTheDocument()
     expect(calls.some(c => c.path.includes(`shop_id=${shop.shop_id}`))).toBe(true)
     expect(calls.some(c => c.method==='PUT' || c.method==='DELETE')).toBe(false)
+  })
+  it('filters history by account and shows the account of each entry', async () => {
+    const state={status:'active',plan:'premium',starts_at:stamp,ends_at:stamp,revision:'1',request_id:null}
+    const calls=fakeApi([...SIGNED_IN,access,ok('GET',/^\/v1\/platform\/history\?/, {total:1,items:[{id:2,actor_id:'developer-uuid',shop_id:null,account_id:'owner-1',action:'subscription_changed',reason:'Account renewed',created_at:stamp,before_state:state,after_state:state}]})])
+    renderApp('/platform/history?account_id=owner-1')
+    expect(await screen.findByText('Account renewed')).toBeInTheDocument()
+    expect(screen.getByText('Account: owner-1')).toBeInTheDocument()
+    expect(screen.getByLabelText('Filter by account ID')).toHaveValue('owner-1')
+    expect(calls.some(c => c.path.includes('account_id=owner-1'))).toBe(true)
   })
 })

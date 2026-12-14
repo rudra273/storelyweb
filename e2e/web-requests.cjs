@@ -58,7 +58,7 @@ module.exports=async function webRequests({browser,page,call,owner,password,owne
     log('PASS web form -> pending admin queue -> requester-bound approval -> explicit new-shop activation -> paid workspace')
     const android=await submit('existing_android',`Web Android ${run}`)
     await approve(`Web Android ${run}`)
-    await view.getByText(/Awaiting activation: sign in with this account on the original Android phone/).waitFor()
+    await view.getByText(/sign in with this account on the original Android phone/).waitFor()
     assert(await view.getByRole('button',{name:'Activate new web shop',exact:true}).count()===0,'Android shop must activate on the phone')
     assert(android.local_shop_id===`platform-android-${run}`,'Android shop code was changed')
     await view.screenshot({path:'/shots/web-request-android-approved.png',fullPage:true})

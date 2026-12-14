@@ -7,6 +7,7 @@ import { billingLanguage } from '../../lib/billCopy'
 import { can } from '../../permissions'
 import { useShop } from '../../shops/context'
 import { shopLabel } from '../../shops/label'
+import { AddBusinessAction } from '../../shops/Businesses'
 import { useShopAccess } from '../../subscriptions/context'
 import { ReadOnlyBanner, UpgradeNudge } from '../../subscriptions/FreePlan'
 import { OfflineBanner } from '../ui/states'
@@ -44,6 +45,9 @@ export function AppLayout() {
     if (confirmLeave('Switch shop? Changes you have not saved in this shop will be lost.')) select(id)
   }
   const currentLabel = current ? shopLabel(current, shops) : ''
+  // Businesses of different owners (or a lapsed Premium) can differ in plan: say which is which.
+  const mixedPlans = new Set(shops.map(s => s.plan)).size > 1
+  const optionLabel = (s: typeof shops[number]) => mixedPlans ? `${shopLabel(s, shops)} · ${s.plan === 'premium' ? 'Premium' : 'Free'}` : shopLabel(s, shops)
 
   return (
     <div className="shell" data-compact={compact}><WorkspaceThemeBinding /><a className="skip-link" href="#main-content">Skip to content</a>
@@ -63,12 +67,13 @@ export function AppLayout() {
               <label className="shop-switch">
                 <span className="sr-only">Shop</span>
                 <select aria-label="Shop" value={current?.shop_id ?? ''} title={currentLabel} onChange={e => switchShop(e.target.value)}>
-                  {shops.map(s => <option key={s.shop_id} value={s.shop_id}>{shopLabel(s, shops)}</option>)}
+                  {shops.map(s => <option key={s.shop_id} value={s.shop_id}>{optionLabel(s)}</option>)}
                 </select>
               </label>
             ) : (
               <p className="shop-name" title={currentLabel}>{current?.name}</p>
             )}
+            <AddBusinessAction />
           </div>
           {(active || pending) && !readOnly && can(role, NEW_INVOICE.needs!) && (
             <Link className="ui-button accent new-invoice" to={NEW_INVOICE.to} title={NEW_INVOICE.label} lang={billingLanguage}>
