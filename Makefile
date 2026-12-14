@@ -59,7 +59,7 @@ e2e:             ## browser end-to-end test of sign-in, roles, two-step, session
 # Bounded current-onboarding smoke. Start the shared API and a current-checkout
 # Vite server first; this target never restarts the API or changes rate limits.
 # PLAYWRIGHT_MODULE may point at an isolated runtime; optional CHROME_EXECUTABLE
-# selects an already-installed compatible Chromium. See docs/refactor-e00-baseline.md.
+# selects an already-installed compatible Chromium.
 e2e-onboarding:
 	node e2e/onboarding.cjs
 

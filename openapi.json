@@ -7798,6 +7798,11 @@
    },
    "MfaStatusOut": {
     "properties": {
+     "available": {
+      "default": false,
+      "title": "Available",
+      "type": "boolean"
+     },
      "enabled": {
       "title": "Enabled",
       "type": "boolean"

@@ -5373,6 +5373,11 @@ export interface components {
         };
         /** MfaStatusOut */
         MfaStatusOut: {
+            /**
+             * Available
+             * @default false
+             */
+            available: boolean;
             /** Enabled */
             enabled: boolean;
             /** Recovery Codes Remaining */

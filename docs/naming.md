@@ -1,6 +1,6 @@
 # Storely web: names and wording
 
-The contract for customer-facing text, from `refractor.md`. Code lives in
+The contract for customer-facing text. Code lives in
 `src/lib/vocabulary.ts` and `src/navigation.ts`; screens import from there
 instead of retyping a label. Internal API and route names do not have to match.
 
