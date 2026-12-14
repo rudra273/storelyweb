@@ -62,11 +62,13 @@ function TwoFactorCard() {
     }
   }
 
+  // Two-step sign-in is for developer accounts (the developer console) only. Shop
+  // owners and staff never see it, unless an older account already has it on.
+  if (!status.data || (!status.data.available && !status.data.enabled)) return null
+
   return (
     <Card title="Two-step sign-in">
       <p className="setting-description">Add a second layer of protection with an authenticator app.</p>
-      {status.isPending && <Loading />}
-      {status.error && <Alert>Could not load this setting. <button className="link" onClick={() => void status.refetch()}>Retry setting</button></Alert>}
       {action.error && <Alert>{action.error}</Alert>}
 
       {codes && (
@@ -77,7 +79,7 @@ function TwoFactorCard() {
         </div>
       )}
 
-      {!codes && status.data && !status.data.enabled && !setup && (
+      {!codes && !status.data.enabled && !setup && (
         <div>
           <p>Add a second step: a 6-digit code from an authenticator app each time you sign in.</p>
           <button className="primary" onClick={start} disabled={action.busy}>Set up</button>
@@ -98,7 +100,7 @@ function TwoFactorCard() {
         </form>
       )}
 
-      {!codes && status.data?.enabled && !disabling && (
+      {!codes && status.data.enabled && !disabling && (
         <div>
           <p>Two-step sign-in is <strong>on</strong>. Recovery codes left: {status.data.recovery_codes_remaining}.</p>
           <button className="danger-button" onClick={() => setDisabling(true)}>Turn off</button>

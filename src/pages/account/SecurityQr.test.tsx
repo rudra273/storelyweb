@@ -7,9 +7,9 @@ const setup = {
   secret:'JBSWY3DPEHPK3PXP',
   otpauth_uri:'otpauth://totp/Storely:fixture%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Storely&algorithm=SHA1&digits=6&period=30',
 }
-const routes = () => [
+const routes = (available = true) => [
   ...ACCOUNT_SESSION,
-  ok('GET','/v1/me/mfa',{enabled:false,recovery_codes_remaining:0}),
+  ok('GET','/v1/me/mfa',{enabled:false,recovery_codes_remaining:0,available}),
   ok('GET','/v1/me/sessions',[]),ok('GET','/v1/me/security-events',[]),
   ok('POST','/v1/me/mfa/setup',setup),
 ]
@@ -46,4 +46,12 @@ test('successful enable clears the QR/secret and shows recovery codes',async()=>
   await waitFor(()=>expect(screen.queryByRole('img',{name:'Authenticator setup QR code'})).not.toBeInTheDocument())
   expect(screen.queryByLabelText('Setup key')).not.toBeInTheDocument()
   expect(calls.find(c=>c.path==='/v1/me/mfa/enable')?.body).toEqual({code:'123456'})
+})
+test('shop owners and staff never see two-step sign-in',async()=>{
+  const calls=fakeApi(routes(false))
+  renderApp('/account/security')
+  await waitFor(()=>expect(calls.some(c=>c.method==='GET'&&c.path==='/v1/me/mfa')).toBe(true))
+  await new Promise(r=>setTimeout(r,50))
+  expect(screen.queryByRole('heading',{name:'Two-step sign-in'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Set up'})).not.toBeInTheDocument()
 })

@@ -41,7 +41,7 @@ test('the security page has no password card, and turning off two-step uses an e
   const calls = fakeApi([
     ...ACCOUNT_SESSION,
     CODE_SENT,
-    ok('GET', '/v1/me/mfa', { enabled: true, recovery_codes_remaining: 8 }),
+    ok('GET', '/v1/me/mfa', { enabled: true, recovery_codes_remaining: 8, available: true }),
     ok('GET', '/v1/me/sessions', []),
     ok('GET', '/v1/me/security-events', []),
     ok('POST', '/v1/me/mfa/disable', undefined, 204),
