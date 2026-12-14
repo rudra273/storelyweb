@@ -44,14 +44,26 @@ test('a Premium owner under the limit adds a business, which opens at once', asy
   await waitFor(() => expect(screen.queryByRole('heading', { name: 'Add a business' })).not.toBeInTheDocument())
 })
 
-test('a free owner sees why a business cannot be added, with a way to request Premium', async () => {
-  fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })])])
+test('a free owner can tap Add business and sees what Premium unlocks', async () => {
+  const user = userEvent.setup()
+  const calls = fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })])])
   renderApp('/')
-  const button = await screen.findByRole('button', { name: 'Add business' })
-  expect(button).toBeDisabled()
-  expect(button).toHaveAccessibleDescription(/needs Premium on your account/)
-  expect(within(nav()).getByRole('link', { name: 'Request Premium' })).toHaveAttribute('href', '/request-premium')
-  expect(screen.queryByRole('link', { name: 'Add business' })).not.toBeInTheDocument()
+  const add = await screen.findByRole('link', { name: 'Add business' })
+  expect(add).toHaveAttribute('href', '/businesses/new')
+  await user.click(add)
+  expect(await screen.findByRole('heading', { name: 'Another business needs Premium' })).toBeInTheDocument()
+  const benefits = screen.getByRole('list', { name: 'What Premium unlocks' })
+  expect(within(benefits).getAllByRole('listitem').map(li => li.textContent)).toEqual([
+    'Multiple businesses, up to 5',
+    'Unlimited cloud sync, no 100 item or 500 bill limit',
+    'Add staff who sign in on their own phones',
+    'Use your business on more phones',
+    'Add and edit from the web app',
+    'And more Premium features as they arrive',
+  ])
+  expect(screen.getByRole('link', { name: 'Upgrade to Premium' })).toHaveAttribute('href', '/request-premium')
+  expect(screen.queryByLabelText('Business name')).not.toBeInTheDocument()
+  expect(calls.some(c => c.method === 'POST' && c.path === '/v1/shops')).toBe(false)
 })
 
 test('an owner at the limit cannot add another business', async () => {
@@ -96,14 +108,25 @@ for (const [code, status, message] of [
   })
 }
 
-test('the create page shows no form to a free account', async () => {
-  const calls = fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })])])
-  renderApp('/businesses/new')
-  expect(await screen.findByRole('heading', { name: 'Add a business' })).toBeInTheDocument()
-  expect(screen.getByText('Adding another business needs Premium on your account.', { selector: '.alert' })).toBeInTheDocument()
-  expect(screen.queryByLabelText('Business name')).not.toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'Request Premium' }).length).toBeGreaterThan(0)
-  expect(calls.some(c => c.method === 'POST' && c.path === '/v1/shops')).toBe(false)
+test('free owners see the upgrade card on Subscription', async () => {
+  fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })]), ok('GET', '/v1/me/premium-requests', [])])
+  renderApp('/subscription')
+  expect(await screen.findByRole('heading', { name: 'Upgrade to Premium' })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'What Premium unlocks' })).toBeInTheDocument()
+})
+
+test('free owners see what Premium unlocks on Request Premium', async () => {
+  fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })]), ok('GET', '/v1/me/premium-requests', [])])
+  renderApp('/request-premium')
+  expect(await screen.findByRole('heading', { name: 'What Premium unlocks' })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'What Premium unlocks' })).toBeInTheDocument()
+})
+
+test('Premium owners see no upgrade card', async () => {
+  fakeApi([me(PREMIUM, 2), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'One'), shop('s2', 'Two')]), ok('GET', '/v1/me/premium-requests', [])])
+  renderApp('/subscription')
+  await screen.findByRole('heading', { name: 'Premium is active on your account' })
+  expect(screen.queryByRole('list', { name: 'What Premium unlocks' })).not.toBeInTheDocument()
 })
 
 test('the subscription page shows the account Premium and businesses used', async () => {

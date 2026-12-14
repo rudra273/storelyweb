@@ -11,6 +11,7 @@ import { useAction } from '../components/useAction'
 import { RequestStatus } from './Status'
 import { businessAllowance, useAccount } from '../shops/account'
 import { remembered } from '../shops/selection'
+import { PremiumUpgradeCard } from './PremiumBenefits'
 
 type RequestBody = components['schemas']['WebRequestIn']
 export function PremiumRequestPage() {
@@ -51,6 +52,7 @@ export function PremiumRequestPage() {
   }
   return <><PageHeader title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
     <p><Link to="/">Back to workspace</Link> · <Link to="/account/security">Account security</Link></p>
+    {!allowance.premium && <PremiumUpgradeCard limit={allowance.limit} title="What Premium unlocks" action={false} />}
     <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : <form onSubmit={submit}>
       <p>Requesting as <strong>{user?.email}</strong>. Premium is for this verified account and covers all your businesses.</p>
       {allowance.premium && <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}.</Alert>}

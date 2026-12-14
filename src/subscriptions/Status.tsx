@@ -15,6 +15,7 @@ import { date } from './format'
 import { describeError } from '../components/useAction'
 import { businessAllowance, useAccount } from '../shops/account'
 import { NEW_BUSINESS_PATH } from '../shops/Businesses'
+import { PremiumUpgradeCard } from './PremiumBenefits'
 
 type MyRequest = components['schemas']['MyPremiumRequestOut']
 
@@ -74,6 +75,7 @@ export function SubscriptionStatus() {
   const owner = role === 'owner'
   return <><PageHeader title="Subscription" description={`${current?.name ?? 'Your shop'} · Cloud sync and web access`} actions={<Button onClick={access.refresh}>Refresh access</Button>} />
     <AccountPremium />
+    <UpgradeForOwner />
     {access.pending ? <Loading label="Checking subscription…" /> : access.error ? <Alert>{describeError(access.error)} Business screens stay closed until access can be verified.</Alert> : <Card title={access.readOnly ? 'Free plan' : access.active ? 'Premium is active' : state?.effective_status === 'expired' ? 'Your subscription has expired' : state?.effective_status === 'suspended' ? 'Your subscription is suspended' : state?.effective_status === 'scheduled' ? 'Premium starts soon' : 'Premium is required for web access'}>
       {!access.active && <Status value={state?.effective_status ?? 'unavailable'} />}
       <p>Premium interval: {date(state?.starts_at)} → {date(state?.ends_at)}</p>
@@ -102,6 +104,13 @@ function AccountPremium() {
     <p><strong>Businesses: {allowance.owned} of {allowance.limit}</strong></p>
     <p>Premium covers all your businesses. {allowance.premium ? allowance.canAdd ? <Link to={NEW_BUSINESS_PATH}>Add a business</Link> : allowance.reason : 'When Premium ends, every business stays and follows the free plan.'}</p>
   </Card>
+}
+
+/** Free owners: what Premium unlocks, above the shop's own plan. */
+function UpgradeForOwner() {
+  const allowance = businessAllowance(useAccount().data)
+  if (allowance.premium || allowance.owned === 0) return null
+  return <PremiumUpgradeCard limit={allowance.limit} />
 }
 
 export function RequirePaid() {
