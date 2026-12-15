@@ -420,21 +420,6 @@
     "title": "Analytics",
     "type": "object"
    },
-   "AndroidWebClaimIn": {
-    "additionalProperties": false,
-    "properties": {
-     "shop_id": {
-      "pattern": "^[A-Za-z0-9_-]{8,64}$",
-      "title": "Shop Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "shop_id"
-    ],
-    "title": "AndroidWebClaimIn",
-    "type": "object"
-   },
    "Archive": {
     "additionalProperties": false,
     "properties": {
@@ -13447,21 +13432,6 @@
     "title": "QuantityOut",
     "type": "object"
    },
-   "Receipt": {
-    "additionalProperties": false,
-    "properties": {
-     "receipt_secret": {
-      "pattern": "^[A-Za-z0-9_-]{43,128}$",
-      "title": "Receipt Secret",
-      "type": "string"
-     }
-    },
-    "required": [
-     "receipt_secret"
-    ],
-    "title": "Receipt",
-    "type": "object"
-   },
    "ReceiptIn": {
     "additionalProperties": false,
     "properties": {
@@ -14436,59 +14406,6 @@
     "title": "Rejected",
     "type": "object"
    },
-   "RequestIn": {
-    "additionalProperties": false,
-    "properties": {
-     "contact_consent": {
-      "const": true,
-      "title": "Contact Consent",
-      "type": "boolean"
-     },
-     "contact_name": {
-      "maxLength": 120,
-      "minLength": 1,
-      "title": "Contact Name",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "local_shop_id": {
-      "pattern": "^[A-Za-z0-9_-]{8,64}$",
-      "title": "Local Shop Id",
-      "type": "string"
-     },
-     "phone": {
-      "pattern": "^\\+[1-9][0-9]{7,14}$",
-      "title": "Phone",
-      "type": "string"
-     },
-     "receipt_secret": {
-      "pattern": "^[A-Za-z0-9_-]{43,128}$",
-      "title": "Receipt Secret",
-      "type": "string"
-     },
-     "shop_name": {
-      "maxLength": 120,
-      "minLength": 1,
-      "title": "Shop Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "receipt_secret",
-     "id",
-     "local_shop_id",
-     "shop_name",
-     "contact_name",
-     "phone",
-     "contact_consent"
-    ],
-    "title": "RequestIn",
-    "type": "object"
-   },
    "RequestOut": {
     "properties": {
      "created_at": {
@@ -14799,18 +14716,6 @@
    "ReviewIn": {
     "additionalProperties": false,
     "properties": {
-     "approved_email": {
-      "anyOf": [
-       {
-        "format": "email",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Approved Email"
-     },
      "ends_at": {
       "anyOf": [
        {
@@ -14830,10 +14735,16 @@
       "type": "integer"
      },
      "reason": {
-      "maxLength": 500,
-      "minLength": 1,
-      "title": "Reason",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
      },
      "starts_at": {
       "anyOf": [
@@ -14859,8 +14770,7 @@
     },
     "required": [
      "status",
-     "expected_revision",
-     "reason"
+     "expected_revision"
     ],
     "title": "ReviewIn",
     "type": "object"
@@ -16853,6 +16763,7 @@
    },
    "WebRequestIn": {
     "additionalProperties": false,
+    "description": "A Premium request from the signed-in account (phone or web).",
     "properties": {
      "contact_consent": {
       "const": true,
@@ -18011,7 +17922,8 @@
     ]
    },
    "post": {
-    "operationId": "submit_web_v1_me_premium_requests_post",
+    "description": "Requests Premium for the signed-in account, from the phone or the web.",
+    "operationId": "submit_v1_me_premium_requests_post",
     "requestBody": {
      "content": {
       "application/json": {
@@ -18044,7 +17956,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Submit Web",
+    "summary": "Submit",
     "tags": [
      "premium requests"
     ]
@@ -18052,7 +17964,8 @@
   },
   "/v1/me/premium-requests/{request_id}/activate": {
    "post": {
-    "operationId": "activate_web_v1_me_premium_requests__request_id__activate_post",
+    "description": "Creates the new cloud business of an approved 'new_cloud' request.",
+    "operationId": "activate_new_cloud_v1_me_premium_requests__request_id__activate_post",
     "parameters": [
      {
       "in": "path",
@@ -18097,60 +18010,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Activate Web",
-    "tags": [
-     "premium requests"
-    ]
-   }
-  },
-  "/v1/me/premium-requests/{request_id}/claim-android": {
-   "post": {
-    "operationId": "claim_android_web_v1_me_premium_requests__request_id__claim_android_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "request_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Request Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/AndroidWebClaimIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/RequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Claim Android Web",
+    "summary": "Activate New Cloud",
     "tags": [
      "premium requests"
     ]
@@ -18582,6 +18442,7 @@
   },
   "/v1/platform/premium-requests/{request_id}": {
    "put": {
+    "description": "Approval grants Premium to the requesting account at once.",
     "operationId": "review_v1_platform_premium_requests__request_id__put",
     "parameters": [
      {
@@ -18716,153 +18577,6 @@
     "summary": "Shops",
     "tags": [
      "platform"
-    ]
-   }
-  },
-  "/v1/premium-requests": {
-   "post": {
-    "operationId": "submit_v1_premium_requests_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/RequestIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/RequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Submit",
-    "tags": [
-     "premium requests"
-    ]
-   }
-  },
-  "/v1/premium-requests/{request_id}/claim": {
-   "post": {
-    "operationId": "claim_v1_premium_requests__request_id__claim_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "request_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Request Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/Receipt"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/RequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Claim",
-    "tags": [
-     "premium requests"
-    ]
-   }
-  },
-  "/v1/premium-requests/{request_id}/status": {
-   "post": {
-    "operationId": "status_v1_premium_requests__request_id__status_post",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "request_id",
-      "required": true,
-      "schema": {
-       "format": "uuid",
-       "title": "Request Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/Receipt"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/RequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Status",
-    "tags": [
-     "premium requests"
     ]
    }
   },

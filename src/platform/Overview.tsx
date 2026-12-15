@@ -18,6 +18,6 @@ export function PlatformOverview() {
       ['Suspended', stats.suspended, 'Accounts manually suspended by a developer.'],
       ['Scheduled', stats.scheduled, 'Accounts with Premium whose start is in the future.'],
       ['Synced in 24 hours', stats.synced_24h, 'Distinct shops with a completed pull or a push without rejected rows in the last 24 hours.'],
-    ] as const).map(([label, value, hint]) => <Card key={label} title={label}><strong className="platform-number">{value}</strong><p className="muted">{hint}</p></Card>)}</div><Card title="Oldest open request"><p>{date(stats.oldest_request_at)}</p><p className="muted">Earliest submission still pending or contacted. Approval turns Premium on for the owner’s account at once; the shop is linked when the owner claims it. Sync activity starts with this release; it is not an uptime or error-rate metric.</p></Card></>}
+    ] as const).map(([label, value, hint]) => <Card key={label} title={label}><strong className="platform-number">{value}</strong><p className="muted">{hint}</p></Card>)}</div><Card title="Oldest open request"><p>{date(stats.oldest_request_at)}</p><p className="muted">Earliest submission still pending or contacted. Approval turns Premium on for the requesting account at once and covers all its businesses. Sync activity starts with this release; it is not an uptime or error-rate metric.</p></Card></>}
   </>
 }

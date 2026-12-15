@@ -526,8 +526,11 @@ export interface paths {
         /** My Requests */
         get: operations["my_requests_v1_me_premium_requests_get"];
         put?: never;
-        /** Submit Web */
-        post: operations["submit_web_v1_me_premium_requests_post"];
+        /**
+         * Submit
+         * @description Requests Premium for the signed-in account, from the phone or the web.
+         */
+        post: operations["submit_v1_me_premium_requests_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -543,25 +546,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate Web */
-        post: operations["activate_web_v1_me_premium_requests__request_id__activate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/premium-requests/{request_id}/claim-android": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Claim Android Web */
-        post: operations["claim_android_web_v1_me_premium_requests__request_id__claim_android_post"];
+        /**
+         * Activate New Cloud
+         * @description Creates the new cloud business of an approved 'new_cloud' request.
+         */
+        post: operations["activate_new_cloud_v1_me_premium_requests__request_id__activate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -733,7 +722,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Review */
+        /**
+         * Review
+         * @description Approval grants Premium to the requesting account at once.
+         */
         put: operations["review_v1_platform_premium_requests__request_id__put"];
         post?: never;
         delete?: never;
@@ -753,57 +745,6 @@ export interface paths {
         get: operations["shops_v1_platform_shops_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/premium-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit */
-        post: operations["submit_v1_premium_requests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/premium-requests/{request_id}/claim": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Claim */
-        post: operations["claim_v1_premium_requests__request_id__claim_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/premium-requests/{request_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Status */
-        post: operations["status_v1_premium_requests__request_id__status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2974,11 +2915,6 @@ export interface components {
             top_by_revenue: components["schemas"]["TopProduct"][];
             /** Top By Units */
             top_by_units: components["schemas"]["TopUnits"][];
-        };
-        /** AndroidWebClaimIn */
-        AndroidWebClaimIn: {
-            /** Shop Id */
-            shop_id: string;
         };
         /** Archive */
         Archive: {
@@ -7024,11 +6960,6 @@ export interface components {
             /** Quantity */
             quantity: string;
         };
-        /** Receipt */
-        Receipt: {
-            /** Receipt Secret */
-            receipt_secret: string;
-        };
         /** ReceiptIn */
         ReceiptIn: {
             /** Allow Duplicate Import Keys */
@@ -7335,29 +7266,6 @@ export interface components {
             /** Message */
             message: string;
         };
-        /** RequestIn */
-        RequestIn: {
-            /**
-             * Contact Consent
-             * @constant
-             */
-            contact_consent: true;
-            /** Contact Name */
-            contact_name: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Local Shop Id */
-            local_shop_id: string;
-            /** Phone */
-            phone: string;
-            /** Receipt Secret */
-            receipt_secret: string;
-            /** Shop Name */
-            shop_name: string;
-        };
         /** RequestOut */
         RequestOut: {
             /**
@@ -7482,14 +7390,12 @@ export interface components {
         };
         /** ReviewIn */
         ReviewIn: {
-            /** Approved Email */
-            approved_email?: string | null;
             /** Ends At */
             ends_at?: string | null;
             /** Expected Revision */
             expected_revision: number;
             /** Reason */
-            reason: string;
+            reason?: string | null;
             /** Starts At */
             starts_at?: string | null;
             /**
@@ -8116,7 +8022,10 @@ export interface components {
              */
             confirm_new_shop: true;
         };
-        /** WebRequestIn */
+        /**
+         * WebRequestIn
+         * @description A Premium request from the signed-in account (phone or web).
+         */
         WebRequestIn: {
             /**
              * Contact Consent
@@ -9064,7 +8973,7 @@ export interface operations {
             };
         };
     };
-    submit_web_v1_me_premium_requests_post: {
+    submit_v1_me_premium_requests_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9097,7 +9006,7 @@ export interface operations {
             };
         };
     };
-    activate_web_v1_me_premium_requests__request_id__activate_post: {
+    activate_new_cloud_v1_me_premium_requests__request_id__activate_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9109,41 +9018,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WebActivationIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    claim_android_web_v1_me_premium_requests__request_id__claim_android_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AndroidWebClaimIn"];
             };
         };
         responses: {
@@ -9487,109 +9361,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformShopsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_v1_premium_requests_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    claim_v1_premium_requests__request_id__claim_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Receipt"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    status_v1_premium_requests__request_id__status_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Receipt"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOut"];
                 };
             };
             /** @description Validation Error */

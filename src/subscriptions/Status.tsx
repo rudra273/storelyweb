@@ -19,14 +19,13 @@ import { PremiumUpgradeCard } from './PremiumBenefits'
 
 type MyRequest = components['schemas']['MyPremiumRequestOut']
 
-/** What a request means for the owner now. Premium is on the account from approval; the shop is linked or created on claim. */
+/** What a request means for the owner now. Premium is on the account from approval; a new web shop is created on activation. */
 function requestText(r: MyRequest, linked: boolean): string {
   if (r.status === 'pending' || r.status === 'contacted') return 'Our team will contact you using the phone number you provided. Approval is still pending.'
   if (r.status === 'rejected') return 'This request was declined. Contact our team for help.'
   const newWeb = r.channel === 'web' && r.request_kind === 'new_cloud'
-  if (r.status === 'approved') return newWeb ? 'Approved. Confirm below to create your new cloud shop.' : 'Awaiting activation: sign in with this account on the original Android phone, open your premium request, then back up and consent to upload.'
-  if (linked) return 'Premium is on for your account. It covers all your businesses.'
-  return newWeb ? 'Premium is on for your account. Confirm below to create your new cloud shop.' : 'Premium is on for your account. To bring this shop over, sign in with this account on the original Android phone, open your premium request, then back up and consent to upload.'
+  if (newWeb && !linked) return r.status === 'approved' ? 'Approved. Confirm below to create your new cloud shop.' : 'Premium is on for your account. Confirm below to create your new cloud shop.'
+  return 'Premium is on for your account. It covers all your businesses.'
 }
 
 export function RequestStatus({ compact = false }: { compact?: boolean }) {
@@ -35,7 +34,7 @@ export function RequestStatus({ compact = false }: { compact?: boolean }) {
   const shops = useQuery({ queryKey: ['shops'], queryFn: () => api.get<Shop[]>('/v1/shops') })
   const linked = (r: MyRequest) => !!shops.data?.some(s => s.shop_id === r.local_shop_id)
   const canCreate = (r: MyRequest) => r.channel === 'web' && r.request_kind === 'new_cloud' && (r.status === 'approved' || (r.status === 'activated' && !shops.isPending && !linked(r)))
-  return <Card title="Your premium requests">{query.isPending && <Loading />}{query.error && <Alert>{describeError(query.error)} <Button onClick={() => void query.refetch()}>Retry request status</Button></Alert>}{query.data && !query.error && <>{query.data.length === 0 ? compact ? <div className="onboarding-request-empty"><p><strong>No requests yet</strong></p><p className="muted">Submit a web request to track it here. Android requests stay on your phone until approval links your account.</p></div> : <Empty title="No account-bound requests yet">Submit a web request to track it here. Pending requests submitted on Android stay on that phone until approval binds your verified account.</Empty> : <ul className="plain">{query.data.map(r => <li key={r.id}><strong>{r.shop_name}</strong> · <Status value={r.status} />
+  return <Card title="Your premium requests">{query.isPending && <Loading />}{query.error && <Alert>{describeError(query.error)} <Button onClick={() => void query.refetch()}>Retry request status</Button></Alert>}{query.data && !query.error && <>{query.data.length === 0 ? compact ? <div className="onboarding-request-empty"><p><strong>No requests yet</strong></p><p className="muted">Requests you send from the web or the Storely app appear here.</p></div> : <Empty title="No requests yet">Requests you send from the web or the Storely app on your phone appear here.</Empty> : <ul className="plain">{query.data.map(r => <li key={r.id}><strong>{r.shop_name}</strong> · <Status value={r.status} />
     <p>{requestText(r, linked(r))}</p>
     <p className="muted">{date(r.starts_at)} → {date(r.ends_at)}</p>
     {canCreate(r) && <ActivateWeb requestId={r.id} />}
@@ -82,7 +81,7 @@ export function SubscriptionStatus() {
       {!owner && <p className="muted">This shop’s plan comes from its owner’s account.</p>}
       {access.readOnly && <><p>Your phone backs up the first {state?.limits?.products ?? 100} items and {state?.limits?.bills ?? 500} bills to the cloud. In the cloud now: {state?.usage?.products ?? 0} items, {state?.usage?.bills ?? 0} bills. The web shows them but cannot change anything.</p><p>Premium adds editing on the web, more phones and staff, more businesses, and no limits.</p></>}
       {access.active ? <p><Link to="/">Open your workspace</Link></p> : <p>Free Storely works independently on Android. Your phone’s records and retained cloud records are not deleted when access stops.</p>}
-      <p>{owner ? 'Premium is on your account and covers all your businesses. To start it, send a request from the web or from Store → Cloud Backup & Sync on the phone. Pending: wait for approval. Expired or suspended: contact the Storely team to renew your account’s Premium; every business you own follows it.' : 'Ask your shop owner to arrange activation or renewal with the Storely team.'}</p>
+      <p>{owner ? 'Premium is on your account and covers all your businesses. To start it, send a request from the web or from the Storely app on your phone. Pending: wait for approval. Expired or suspended: contact the Storely team to renew your account’s Premium; every business you own follows it.' : 'Ask your shop owner to arrange activation or renewal with the Storely team.'}</p>
       <p className="muted">No automatic payment or renewal is enabled. Approval alone does not upload phone data.</p>
     </Card>}
     {(!access.active || access.readOnly) && <p><Link to="/request-premium">Request Premium from the web</Link></p>}

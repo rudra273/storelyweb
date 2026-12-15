@@ -1,4 +1,4 @@
-// Invoked by platform.cjs after real developer MFA/review/claim checks.
+// Invoked by platform.cjs after real developer MFA and review checks.
 module.exports = async function lifecycle({ browser, ctx, call, signup, owner, password, ownerLogin, shopId, run }) {
   const ORIGIN='https://app.storely.localhost'
   const expect=(ok,message)=>{if(!ok) throw new Error(message)}
