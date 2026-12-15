@@ -47,8 +47,9 @@ function totp(s) {
  try {
    await signup(developer); await signup(owner)
    const ownerLogin=await call('POST','/v1/auth/login',{email:owner,password,client:'mobile'})
-   const receipt=crypto.randomBytes(32).toString('base64url')
-   const requested=await call('POST','/v1/premium-requests',{id:crypto.randomUUID(),receipt_secret:receipt,local_shop_id:shopId,shop_name:shopName,contact_name:'Browser Owner',phone:'+91'+String(1000000000+crypto.randomInt(8000000000)),contact_consent:true})
+   // Everyone signs in: the owner creates a business, then asks for Premium for it.
+   await call('POST','/v1/shops',{shop_id:shopId,name:shopName},ownerLogin.access_token)
+   await call('POST','/v1/me/premium-requests',{id:crypto.randomUUID(),request_kind:'existing_android',shop_id:shopId,shop_name:shopName,contact_name:'Browser Owner',phone:'+91'+String(1000000000+crypto.randomInt(8000000000)),contact_consent:true},ownerLogin.access_token)
    await page.goto(ORIGIN+'/platform')
    await page.getByLabel('Email',{exact:true}).fill(developer)
    await page.getByLabel('Password',{exact:true}).fill(password)
@@ -93,16 +94,16 @@ function totp(s) {
    await page.getByRole('button',{name:`Review ${shopName}`,exact:true}).click()
    const dialog=page.getByRole('dialog')
    await dialog.getByLabel('Decision').selectOption('approved')
-   await dialog.getByLabel('Verified owner email').fill(owner)
-   await dialog.getByLabel('Reason',{exact:true}).fill('Browser verified owner and contact')
+   assert((await dialog.getByText(/Premium goes to:/).textContent()).includes(owner),'Approval is not bound to the requesting account')
+   await dialog.getByLabel('Reason (optional)',{exact:true}).fill('Browser verified owner and contact')
    await dialog.getByRole('button',{name:'Save review'}).click()
    await dialog.waitFor({state:'hidden'})
-   const approved=await call('POST',`/v1/premium-requests/${requested.id}/status`,{receipt_secret:receipt})
-   // Approval turns Premium on for the owner's account at once; the claim links the shop.
-   assert(approved.status==='activated','Review did not activate the account')
-   const claimed=await call('POST',`/v1/premium-requests/${requested.id}/claim`,{receipt_secret:receipt},ownerLogin.access_token)
-   assert(claimed.status==='activated','Owner claim failed')
-   say('PASS browser review -> verified owner activation')
+   // Approval turns Premium on for the requesting account at once, for all its businesses.
+   const me=await call('GET','/v1/me',undefined,ownerLogin.access_token)
+   assert(me.premium?.effective_status==='active','Review did not activate the account')
+   const entitlement=await call('GET',`/v1/shops/${shopId}/entitlement`,undefined,ownerLogin.access_token)
+   assert(entitlement.cloud_sync&&entitlement.web_access,'Owned business did not follow account Premium')
+   say('PASS browser review -> requesting account activation')
    await page.getByRole('link',{name:'Shops',exact:true}).click()
    await page.getByLabel('Search shop name, ID or owner email').fill(shopId)
    await page.getByRole('button',{name:`Manage ${shopName}`,exact:true}).click()
@@ -134,7 +135,7 @@ function totp(s) {
      await require('./lifecycle.cjs')({ browser, ctx, page, call, signup, owner, password, ownerLogin, shopId, run })
    }
    if (process.env.STORELY_WEB_REQUEST_TEST === '1') {
-     await require('./web-requests.cjs')({ browser, page, call, owner, password, ownerLogin, run })
+     await require('./web-requests.cjs')({ browser, page, call, signup, password, run })
    }
    assert(errors.length===0,errors.join('\n'))
    say('ALL PLATFORM BROWSER STEPS PASSED')

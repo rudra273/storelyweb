@@ -17,17 +17,19 @@ type RequestBody = components['schemas']['WebRequestIn']
 export function PremiumRequestPage() {
   const { user } = useAuth()
   const client = useQueryClient()
-  const [kind, setKind] = useState<RequestBody['request_kind']>('existing_android')
-  // Owners pick one of their own shops (the open one first) instead of copying its code.
+  const [chosenKind, setKind] = useState<RequestBody['request_kind'] | null>(null)
+  // Owners pick one of the businesses they own (the open one first); the server refuses any other.
   const shops = useQuery({ queryKey: ['shops'], queryFn: () => api.get<Shop[]>('/v1/shops') })
   const owned = (shops.data ?? []).filter(s => s.is_owner)
   const preferred = owned.find(s => s.shop_id === remembered(user?.id ?? '')) ?? owned[0]
   const allowance = businessAllowance(useAccount().data)
-  const [typedShop, setShop] = useState<string | null>(null)
+  // With no owned business only a new web shop can be requested.
+  const kind: RequestBody['request_kind'] = owned.length === 0 ? 'new_cloud' : chosenKind ?? 'existing_android'
+  const [pickedShop, setShop] = useState<string | null>(null)
   const [typedName, setName] = useState<string | null>(null)
-  const shop = typedShop ?? preferred?.shop_id ?? ''
-  const picked = owned.find(s => s.shop_id === shop)
-  const name = typedName ?? picked?.name ?? ''
+  const picked = owned.find(s => s.shop_id === pickedShop) ?? preferred
+  const shop = picked?.shop_id ?? ''
+  const name = typedName ?? (kind === 'existing_android' ? picked?.name ?? '' : '')
   const [contact, setContact] = useState(user?.full_name ?? '')
   const [phone, setPhone] = useState('')
   const [consent, setConsent] = useState(false)
@@ -36,7 +38,7 @@ export function PremiumRequestPage() {
   const { busy, error, run } = useAction()
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop.trim() : null, shop_name: name.trim(), contact_name: contact.trim(), phone: phone.trim(), contact_consent: true }
+    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop : null, shop_name: name.trim(), contact_name: contact.trim(), phone: phone.trim(), contact_consent: true }
     setAttempt(body)
     const result = await run(async () => {
       try { return await api.post<components['schemas']['MyPremiumRequestOut']>('/v1/me/premium-requests', body) }
@@ -59,16 +61,16 @@ export function PremiumRequestPage() {
       {error && <Alert>{error} You can retry the same request or refresh its status below. A request may already have been received.</Alert>}
       {attempt && !sent && !busy && <p className="muted">The submitted details are kept for a safe retry. Check your requests below before starting another.</p>}
       <fieldset disabled={busy || attempt !== null} className="ui-form-section"><legend>Which shop is this for?</legend>
-        <label className="check"><input type="radio" name="shop-kind" value="existing_android" checked={kind==='existing_android'} onChange={()=>setKind('existing_android')} />My existing Android shop</label>
-        <label className="check"><input type="radio" name="shop-kind" value="new_cloud" checked={kind==='new_cloud'} onChange={()=>setKind('new_cloud')} />A new shop starting on the web</label>
-        {kind==='existing_android' && owned.length > 0 && <label className="field-block">Your business<select value={picked ? shop : ''} onChange={e => { setShop(e.target.value); setName(null) }}>{owned.map(s => <option key={s.shop_id} value={s.shop_id}>{s.name}</option>)}<option value="">Another shop (enter its code)</option></select></label>}
-        {kind==='existing_android' ? <Field label="Android shop code" value={shop} onChange={e=>setShop(e.target.value)} required minLength={8} maxLength={64} pattern={'[A-Za-z0-9_\\-]{8,64}'} hint="Copy it from Store → Cloud Backup & Sync → Request Premium on your phone. This keeps your existing shop identity and data." /> : <p>Choose this only if you do not already have Android shop data to bring over. After approval, you can explicitly activate a new empty cloud shop here.</p>}
+        <label className="check"><input type="radio" name="shop-kind" value="existing_android" checked={kind==='existing_android'} disabled={owned.length === 0} onChange={()=>{ setKind('existing_android'); setName(null) }} />One of my businesses</label>
+        <label className="check"><input type="radio" name="shop-kind" value="new_cloud" checked={kind==='new_cloud'} onChange={()=>{ setKind('new_cloud'); setName(null) }} />A new shop starting on the web</label>
+        {owned.length === 0 && !shops.isPending && <p className="muted">You do not own a business yet, so this request is for a new shop.</p>}
+        {kind==='existing_android' ? <label className="field-block">Your business<select value={shop} onChange={e => { setShop(e.target.value); setName(null) }}>{owned.map(s => <option key={s.shop_id} value={s.shop_id}>{s.name}</option>)}</select></label> : <p>Choose this only if you do not already have a business to bring over. After approval, you can explicitly activate a new empty cloud shop here.</p>}
         <Field label="Shop name" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} />
         <Field label="Contact name" required maxLength={120} value={contact} onChange={e=>setContact(e.target.value)} />
         <Field label="Phone with country code" type="tel" required pattern="\+[1-9][0-9]{7,14}" maxLength={16} placeholder="+919876543210" value={phone} onChange={e=>setPhone(e.target.value)} />
         <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required />I agree that the Storely team may contact me about this premium request.</label>
       </fieldset>
-      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.trim()) || (kind==='existing_android' && !/^[A-Za-z0-9_-]{8,64}$/.test(shop.trim()))}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
+      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.trim()) || (kind==='existing_android' && !picked)}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
       <p className="muted">Premium is on your account and covers all your businesses. To renew it, contact the Storely team; one request is enough for every business you own.</p>
     </form>}</Card>
     <RequestStatus />
