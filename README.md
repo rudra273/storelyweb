@@ -44,9 +44,10 @@ the live database. For an isolated preview, supply a separate backend origin;
 without this variable the Vercel configuration intentionally refuses to build.
 Redeploy after changing the variable.
 
-After deploying, check `/health/ready` on the Vercel hostname, refresh `/login`
-directly, then verify signup/email confirmation, login, reload/session refresh,
-password reset and logout. A successful static build does not verify live cookie
+After deploying, check that `/v1/auth/google/config` answers on the Vercel
+hostname (only `/v1` is forwarded; the API's `/health` checks are not public here),
+refresh `/login` directly, then verify Google and email-code sign-in, reload/session
+refresh and logout. A successful static build does not verify live cookie
 forwarding or account flows.
 
 ## Local development

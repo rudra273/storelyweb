@@ -1,4 +1,7 @@
-/** Same-origin API routing keeps the existing secure refresh cookies working. */
+/**
+ * Same-origin API routing keeps the existing secure refresh cookies working. Only `/v1`
+ * goes to the API: the health checks are for the host's own monitor, not the public web.
+ */
 export function vercelConfig(apiOrigin: string | undefined) {
   if (!apiOrigin) throw new Error('Set STORELY_API_ORIGIN to your backend HTTPS origin in Vercel.')
   const url = new URL(apiOrigin)
@@ -12,9 +15,7 @@ export function vercelConfig(apiOrigin: string | undefined) {
     outputDirectory: 'dist',
     rewrites: [
       { source: '/v1/:path*', destination: `${origin}/v1/:path*` },
-      { source: '/health', destination: `${origin}/health` },
-      { source: '/health/:path*', destination: `${origin}/health/:path*` },
-      { source: '/((?!assets/|v1(?:/|$)|health(?:/|$)).*)', destination: '/index.html' },
+      { source: '/((?!assets/|v1(?:/|$)).*)', destination: '/index.html' },
     ],
     headers: [
       {
@@ -24,10 +25,11 @@ export function vercelConfig(apiOrigin: string | undefined) {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'no-referrer' },
-          { key: 'Permissions-Policy', value: 'geolocation=(), camera=(), microphone=(), payment=()' },
+          { key: 'Permissions-Policy', value: 'accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
           { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
-          { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" },
+          { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+          { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests" },
           { key: 'Cache-Control', value: 'no-store' },
         ],
       },
