@@ -13,18 +13,18 @@ export interface paths {
         };
         /**
          * Health
-         * @description Liveness: the process is up. Touches nothing else.
+         * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_get"];
+        get: operations["health_health_head"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         /**
          * Health
-         * @description Liveness: the process is up. Touches nothing else.
+         * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_get"];
+        head: operations["health_health_head"];
         patch?: never;
         trace?: never;
     };
@@ -38,6 +38,10 @@ export interface paths {
         /**
          * Ready
          * @description Readiness: the database answers over an encrypted connection.
+         *
+         *     With STORELY_HEALTH_TOKEN set, only a caller with that X-Health-Token sees it
+         *     (404 for anyone else). Either way the database is asked at most once every
+         *     health_cache_seconds; repeated calls get the cached answer (F11).
          */
         get: operations["ready_health_ready_get"];
         put?: never;
@@ -122,6 +126,26 @@ export interface paths {
         get: operations["google_config_v1_auth_google_config_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google/nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Nonce Issue
+         * @description A one-time value for the next Google sign-in (10 minutes, single use).
+         */
+        post: operations["google_nonce_issue_v1_auth_google_nonce_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4488,6 +4512,13 @@ export interface components {
              */
             email: string;
         };
+        /** ForgotOut */
+        ForgotOut: {
+            /** Reset Id */
+            reset_id: string;
+            /** Status */
+            status: string;
+        };
         /** FreeLimits */
         FreeLimits: {
             /** Bills */
@@ -4551,10 +4582,19 @@ export interface components {
             client: "mobile" | "web";
             /** Device Label */
             device_label?: string | null;
+            /** Email Code */
+            email_code?: string | null;
             /** Id Token */
             id_token: string;
             /** Nonce */
             nonce?: string | null;
+        };
+        /** GoogleNonceOut */
+        GoogleNonceOut: {
+            /** Expires In */
+            expires_in: number;
+            /** Nonce */
+            nonce: string;
         };
         /** Gstr1 */
         Gstr1: {
@@ -7447,6 +7487,8 @@ export interface components {
             email: string;
             /** New Password */
             new_password: string;
+            /** Reset Id */
+            reset_id: string;
         };
         /** ReturnPreview */
         ReturnPreview: {
@@ -8199,7 +8241,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -8221,7 +8263,7 @@ export interface operations {
             };
         };
     };
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -8384,6 +8426,26 @@ export interface operations {
             };
         };
     };
+    google_nonce_issue_v1_auth_google_nonce_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleNonceOut"];
+                };
+            };
+        };
+    };
     login_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -8518,7 +8580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StatusOut"];
+                    "application/json": components["schemas"]["ForgotOut"];
                 };
             };
             /** @description Validation Error */

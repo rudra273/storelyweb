@@ -5218,6 +5218,24 @@
     "title": "ForgotIn",
     "type": "object"
    },
+   "ForgotOut": {
+    "properties": {
+     "reset_id": {
+      "title": "Reset Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "reset_id"
+    ],
+    "title": "ForgotOut",
+    "type": "object"
+   },
    "FreeLimits": {
     "properties": {
      "bills": {
@@ -5382,6 +5400,20 @@
       ],
       "title": "Device Label"
      },
+     "email_code": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "minLength": 6,
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Code"
+     },
      "id_token": {
       "maxLength": 4096,
       "minLength": 20,
@@ -5407,6 +5439,24 @@
      "client"
     ],
     "title": "GoogleLoginIn",
+    "type": "object"
+   },
+   "GoogleNonceOut": {
+    "properties": {
+     "expires_in": {
+      "title": "Expires In",
+      "type": "integer"
+     },
+     "nonce": {
+      "title": "Nonce",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nonce",
+     "expires_in"
+    ],
+    "title": "GoogleNonceOut",
     "type": "object"
    },
    "Gstr1": {
@@ -14806,9 +14856,9 @@
    "ResetIn": {
     "properties": {
      "code": {
-      "maxLength": 6,
-      "minLength": 6,
-      "pattern": "^\\d{6}$",
+      "maxLength": 10,
+      "minLength": 8,
+      "pattern": "^\\d{8,10}$",
       "title": "Code",
       "type": "string"
      },
@@ -14821,11 +14871,19 @@
       "maxLength": 256,
       "title": "New Password",
       "type": "string"
+     },
+     "reset_id": {
+      "maxLength": 64,
+      "minLength": 16,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "title": "Reset Id",
+      "type": "string"
      }
     },
     "required": [
      "email",
      "code",
+     "reset_id",
      "new_password"
     ],
     "title": "ResetIn",
@@ -17157,8 +17215,8 @@
  "paths": {
   "/health": {
    "get": {
-    "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "description": "Liveness: the process is up. Touches nothing else (no database).",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -17167,7 +17225,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -17181,8 +17239,8 @@
     ]
    },
    "head": {
-    "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "description": "Liveness: the process is up. Touches nothing else (no database).",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -17191,7 +17249,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -17207,7 +17265,7 @@
   },
   "/health/ready": {
    "get": {
-    "description": "Readiness: the database answers over an encrypted connection.",
+    "description": "Readiness: the database answers over an encrypted connection.\n\nWith STORELY_HEALTH_TOKEN set, only a caller with that X-Health-Token sees it\n(404 for anyone else). Either way the database is asked at most once every\nhealth_cache_seconds; repeated calls get the cached answer (F11).",
     "operationId": "ready_health_ready_get",
     "responses": {
      "200": {
@@ -17379,6 +17437,28 @@
     ]
    }
   },
+  "/v1/auth/google/nonce": {
+   "post": {
+    "description": "A one-time value for the next Google sign-in (10 minutes, single use).",
+    "operationId": "google_nonce_issue_v1_auth_google_nonce_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GoogleNonceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Google Nonce Issue",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/v1/auth/login": {
    "post": {
     "operationId": "login_v1_auth_login_post",
@@ -17528,7 +17608,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StatusOut"
+         "$ref": "#/components/schemas/ForgotOut"
         }
        }
       },
