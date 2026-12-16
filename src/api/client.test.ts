@@ -96,6 +96,26 @@ test('server errors keep their code, message and Retry-After; nothing else leaks
   })
 })
 
+test('a busy server keeps its Retry-After and is asked once, not in a loop', async () => {
+  mockFetch(() => reply(503, { error: { code: 'busy', message: 'busy' } }, { 'Retry-After': '5' }))
+  await expect(api.post('/v1/auth/email-code', { email: 'a@b.c' }, false)).rejects.toMatchObject({ status: 503, code: 'busy', retryAfter: 5 })
+  expect(calls).toHaveLength(1)
+})
+
+test('a bare {"detail": code} answer still yields the code', async () => {
+  mockFetch(() => reply(413, { detail: 'body_too_large' }))
+  await expect(api.post('/v1/auth/email-code', { email: 'a@b.c' }, false)).rejects.toMatchObject({ status: 413, code: 'body_too_large' })
+  mockFetch(() => reply(503, { detail: 'busy' }, { 'Retry-After': '2' }))
+  await expect(api.post('/v1/auth/google', {}, false)).rejects.toMatchObject({ code: 'busy', retryAfter: 2 })
+})
+
+test('link_required carries the email it names, from either answer shape', async () => {
+  mockFetch(() => reply(409, { error: { code: 'link_required', message: 'x', email: 'owner@shop.in' } }))
+  await expect(api.post('/v1/auth/google', {}, false)).rejects.toMatchObject({ code: 'link_required', email: 'owner@shop.in' })
+  mockFetch(() => reply(409, { detail: 'link_required', email: 'owner@shop.in' }))
+  await expect(api.post('/v1/auth/google', {}, false)).rejects.toMatchObject({ code: 'link_required', email: 'owner@shop.in' })
+})
+
 test('a non-JSON error page becomes a generic message', async () => {
   mockFetch(() => new Response('<html>502 Bad Gateway nginx/1.2</html>', { status: 502 }))
   const error = await api.get('/v1/me').catch((e: ApiError) => e)

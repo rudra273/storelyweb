@@ -89,12 +89,26 @@ const BY_STATUS: Record<number, string> = {
   504: 'Storely took too long to answer. Please try again in a moment.',
 }
 
+/**
+ * Answers whose meaning the client owns, whatever text the server sent. Busy and
+ * locked answers carry Retry-After, but nothing retries them by itself.
+ */
+const BY_CODE: Record<string, string> = {
+  busy: 'The server is busy. Try again in a moment.',
+  body_too_large: 'This is too much to send at once. Make it smaller and try again.',
+  code_locked: 'Too many wrong codes. Try again later.',
+  mfa_locked: 'Too many wrong codes. Try again later.',
+  link_required: 'This email already has a Storely account. Confirm it with a code to add Google sign-in.',
+}
+
 // Messages that only restate the HTTP status (framework defaults, proxies, our own fallback).
 const GENERIC = new Set(['', 'bad request', 'unauthorized', 'forbidden', 'not found', 'method not allowed', 'request timeout', 'conflict', 'payload too large', 'request entity too large', 'content too large', 'unsupported media type', 'too many requests', 'internal server error', 'bad gateway', 'service unavailable', 'gateway timeout', 'something went wrong.', 'something went wrong. please try again.'])
 
 export function describeError(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Something went wrong. Please try again.'
   let text: string
+  const known = BY_CODE[error.code]
+  if (known) return known
   if (error.code === 'validation_error' || (error.status === 422 && error.fields.length)) {
     const fields = Object.values(fieldErrorsOf(error))
     text = fields.length ? fields.join(' ') : 'Some details are not valid. Check the form and try again.'

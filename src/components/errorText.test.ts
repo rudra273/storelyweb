@@ -28,3 +28,10 @@ test('server and timeout failures include the support request id when available'
   const timeout = new ApiError(408, 'timeout', 'The server took too long to answer. Please try again.', null, [], 'req-5678')
   expect(describeError(timeout)).toContain('(Ref: req-5678)')
 })
+
+test('busy, too large and locked answers get short fixed messages, without a countdown', () => {
+  expect(describeError(new ApiError(503, 'busy', 'busy', 5))).toBe('The server is busy. Try again in a moment.')
+  expect(describeError(new ApiError(413, 'body_too_large', 'body_too_large'))).toBe('This is too much to send at once. Make it smaller and try again.')
+  expect(describeError(new ApiError(429, 'code_locked', 'x', 86400))).toBe('Too many wrong codes. Try again later.')
+  expect(describeError(new ApiError(429, 'mfa_locked', 'x', 900))).toBe('Too many wrong codes. Try again later.')
+})
