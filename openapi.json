@@ -2511,6 +2511,64 @@
     "title": "CartItem",
     "type": "object"
    },
+   "CashierSnapshot": {
+    "additionalProperties": false,
+    "description": "No financial inputs or cost comparison oracle for a cashier.",
+    "properties": {
+     "hsn_code_snapshot": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hsn Code Snapshot"
+     },
+     "hsn_type_snapshot": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hsn Type Snapshot"
+     },
+     "unit_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Name"
+     },
+     "visibility": {
+      "const": "cashier",
+      "title": "Visibility",
+      "type": "string"
+     }
+    },
+    "required": [
+     "visibility",
+     "hsn_code_snapshot",
+     "hsn_type_snapshot",
+     "unit_name"
+    ],
+    "title": "CashierSnapshot",
+    "type": "object"
+   },
    "CategoryIn": {
     "additionalProperties": false,
     "properties": {
@@ -2817,6 +2875,184 @@
     "title": "CategoryTotal",
     "type": "object"
    },
+   "ChangeEntry": {
+    "properties": {
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "row": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Row"
+     },
+     "table": {
+      "enum": [
+       "shops",
+       "app_settings",
+       "bill_settings",
+       "categories",
+       "units",
+       "suppliers",
+       "customers",
+       "products",
+       "invoice_series",
+       "bills",
+       "bill_items",
+       "bill_payments",
+       "stock_movements",
+       "expenses",
+       "audit_log",
+       "held_bills",
+       "user_preferences",
+       "party_item_prices",
+       "godowns"
+      ],
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "table",
+     "revision",
+     "row"
+    ],
+    "title": "ChangeEntry",
+    "type": "object"
+   },
+   "ChangesIn": {
+    "properties": {
+     "after": {
+      "default": 0,
+      "maximum": 9.223372036854776e+18,
+      "minimum": 0.0,
+      "title": "After",
+      "type": "integer"
+     },
+     "generation": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Generation"
+     },
+     "limit": {
+      "default": 500,
+      "maximum": 500.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "table": {
+      "anyOf": [
+       {
+        "enum": [
+         "shops",
+         "app_settings",
+         "bill_settings",
+         "categories",
+         "units",
+         "suppliers",
+         "customers",
+         "products",
+         "invoice_series",
+         "bills",
+         "bill_items",
+         "bill_payments",
+         "stock_movements",
+         "expenses",
+         "audit_log",
+         "held_bills",
+         "user_preferences",
+         "party_item_prices",
+         "godowns"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Table"
+     },
+     "through": {
+      "anyOf": [
+       {
+        "maximum": 9.223372036854776e+18,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Through"
+     }
+    },
+    "title": "ChangesIn",
+    "type": "object"
+   },
+   "ChangesOut": {
+    "properties": {
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/ChangeEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+     },
+     "generation": {
+      "title": "Generation",
+      "type": "string"
+     },
+     "more": {
+      "title": "More",
+      "type": "boolean"
+     },
+     "restore": {
+      "title": "Restore",
+      "type": "boolean"
+     },
+     "through": {
+      "title": "Through",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "generation",
+     "through",
+     "restore",
+     "more",
+     "entries"
+    ],
+    "title": "ChangesOut",
+    "type": "object"
+   },
    "CommissionIn": {
     "additionalProperties": false,
     "properties": {
@@ -2865,6 +3101,12 @@
       "const": 1,
       "default": 1,
       "title": "Native Billing Commands",
+      "type": "integer"
+     },
+     "native_sale_cashier_proof": {
+      "const": 1,
+      "default": 1,
+      "title": "Native Sale Cashier Proof",
       "type": "integer"
      },
      "native_sale_posting": {
@@ -4187,6 +4429,83 @@
      "created_at"
     ],
     "title": "DraftHandoffSummary",
+    "type": "object"
+   },
+   "EditsIn": {
+    "properties": {
+     "expected_versions": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "maxProperties": 500,
+      "title": "Expected Versions",
+      "type": "object"
+     },
+     "rows": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+     },
+     "table": {
+      "enum": [
+       "products",
+       "customers",
+       "suppliers",
+       "categories",
+       "units"
+      ],
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "table",
+     "rows",
+     "expected_versions"
+    ],
+    "title": "EditsIn",
+    "type": "object"
+   },
+   "EditsOut": {
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "integer"
+     },
+     "rejected": {
+      "items": {
+       "$ref": "#/components/schemas/Rejected"
+      },
+      "title": "Rejected",
+      "type": "array"
+     },
+     "versions": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Versions",
+      "type": "object"
+     }
+    },
+    "required": [
+     "accepted",
+     "rejected",
+     "versions"
+    ],
+    "title": "EditsOut",
     "type": "object"
    },
    "EmailChangeIn": {
@@ -9048,9 +9367,13 @@
         "$ref": "#/components/schemas/NativeSaleLineSnapshot"
        },
        {
+        "$ref": "#/components/schemas/CashierSnapshot"
+       },
+       {
         "type": "null"
        }
-      ]
+      ],
+      "title": "Snapshot"
      },
      "subtotal": {
       "anyOf": [
@@ -26888,6 +27211,112 @@
     "tags": [
      "catalog",
      "supplier payments"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/sync/changes": {
+   "post": {
+    "description": "Capture a restore boundary or fetch a bounded window of shared records.",
+    "operationId": "pull_changes_v1_shops__shop_id__sync_changes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pull Changes",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/sync/edits": {
+   "post": {
+    "description": "Compare the server versions seen on the device before saving shared edits.",
+    "operationId": "edits_v1_shops__shop_id__sync_edits_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EditsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EditsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edits",
+    "tags": [
+     "sync"
     ]
    }
   },
