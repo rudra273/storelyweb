@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, api, clearAccessToken, refreshSession, setSessionLostHandler, storeLogin } from '../api/client'
 import type { LoginResult, Me } from '../api/types'
+import { describeError } from '../components/errorText'
 import { clearAllDrafts } from '../lib/drafts'
 import { AuthContext, type AuthStatus, type AuthValue } from './context'
 
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         else setStatus('anonymous')
       } catch (error) {
         setStatus('anonymous')
-        if (error instanceof ApiError && error.code === 'network') setNotice(error.message)
+        if (error instanceof ApiError && (error.code === 'network' || error.code === 'busy')) setNotice(describeError(error))
       }
     })()
   }, [loadUser])
@@ -77,10 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await finish(result)
         return null
       },
-      googleLogin: async (idToken, nonce) => {
+      googleLogin: async (idToken, nonce, emailCode) => {
         const result = await api.post<LoginResult>(
           '/v1/auth/google',
-          { id_token: idToken, nonce, client: 'web', device_label: 'Web browser' },
+          { id_token: idToken, nonce, client: 'web', device_label: 'Web browser', ...(emailCode ? { email_code: emailCode } : {}) },
           false,
         )
         if (result.mfa_required && result.mfa_token) return { mfaToken: result.mfa_token }

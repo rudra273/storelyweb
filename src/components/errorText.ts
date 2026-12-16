@@ -96,6 +96,7 @@ const BY_STATUS: Record<number, string> = {
 const BY_CODE: Record<string, string> = {
   busy: 'The server is busy. Try again in a moment.',
   body_too_large: 'This is too much to send at once. Make it smaller and try again.',
+  json_too_deep: 'This is too much to send at once. Make it smaller and try again.',
   code_locked: 'Too many wrong codes. Try again later.',
   mfa_locked: 'Too many wrong codes. Try again later.',
   link_required: 'This email already has a Storely account. Confirm it with a code to add Google sign-in.',
