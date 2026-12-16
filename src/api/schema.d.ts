@@ -2690,6 +2690,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/sync/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pull Changes
+         * @description Capture a restore boundary or fetch a bounded window of shared records.
+         */
+        post: operations["pull_changes_v1_shops__shop_id__sync_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/sync/edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edits
+         * @description Compare the server versions seen on the device before saving shared edits.
+         */
+        post: operations["edits_v1_shops__shop_id__sync_edits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/sync/pull": {
         parameters: {
             query?: never;
@@ -3528,6 +3568,23 @@ export interface components {
             /** Unit Price */
             unit_price?: number | string | null;
         };
+        /**
+         * CashierSnapshot
+         * @description No financial inputs or cost comparison oracle for a cashier.
+         */
+        CashierSnapshot: {
+            /** Hsn Code Snapshot */
+            hsn_code_snapshot: string | null;
+            /** Hsn Type Snapshot */
+            hsn_type_snapshot: string | null;
+            /** Unit Name */
+            unit_name: string | null;
+            /**
+             * Visibility
+             * @constant
+             */
+            visibility: "cashier";
+        };
         /** CategoryIn */
         CategoryIn: {
             /** Cess Percent */
@@ -3599,6 +3656,54 @@ export interface components {
             /** Category */
             category: string;
         };
+        /** ChangeEntry */
+        ChangeEntry: {
+            /** Revision */
+            revision: number;
+            /** Row */
+            row: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Table
+             * @enum {string}
+             */
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+        };
+        /** ChangesIn */
+        ChangesIn: {
+            /**
+             * After
+             * @default 0
+             */
+            after: number;
+            /** Generation */
+            generation?: string | null;
+            /**
+             * Limit
+             * @default 500
+             */
+            limit: number;
+            /** Position */
+            position?: number | null;
+            /** Table */
+            table?: ("shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns") | null;
+            /** Through */
+            through?: number | null;
+        };
+        /** ChangesOut */
+        ChangesOut: {
+            /** Entries */
+            entries: components["schemas"]["ChangeEntry"][];
+            /** Generation */
+            generation: string;
+            /** More */
+            more: boolean;
+            /** Restore */
+            restore: boolean;
+            /** Through */
+            through: number;
+        };
         /** CommissionIn */
         CommissionIn: {
             /** Percent */
@@ -3633,6 +3738,12 @@ export interface components {
              * @constant
              */
             native_billing_commands: 1;
+            /**
+             * Native Sale Cashier Proof
+             * @default 1
+             * @constant
+             */
+            native_sale_cashier_proof: 1;
             /**
              * Native Sale Posting
              * @default 1
@@ -4096,6 +4207,33 @@ export interface components {
              * Format: uuid
              */
             uuid: string;
+        };
+        /** EditsIn */
+        EditsIn: {
+            /** Expected Versions */
+            expected_versions: {
+                [key: string]: string | null;
+            };
+            /** Rows */
+            rows: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Table
+             * @enum {string}
+             */
+            table: "products" | "customers" | "suppliers" | "categories" | "units";
+        };
+        /** EditsOut */
+        EditsOut: {
+            /** Accepted */
+            accepted: number;
+            /** Rejected */
+            rejected: components["schemas"]["Rejected"][];
+            /** Versions */
+            versions: {
+                [key: string]: string;
+            };
         };
         /** EmailChangeIn */
         EmailChangeIn: {
@@ -5706,7 +5844,8 @@ export interface components {
             product_uuid?: string | null;
             /** Quantity */
             quantity: number | string;
-            snapshot?: components["schemas"]["NativeSaleLineSnapshot"] | null;
+            /** Snapshot */
+            snapshot?: components["schemas"]["NativeSaleLineSnapshot"] | components["schemas"]["CashierSnapshot"] | null;
             /** Subtotal */
             subtotal: number | string;
             /** Tax Amount */
@@ -13796,6 +13935,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierStatementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pull_changes_v1_shops__shop_id__sync_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edits_v1_shops__shop_id__sync_edits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditsOut"];
                 };
             };
             /** @description Validation Error */
