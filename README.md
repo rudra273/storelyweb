@@ -1,5 +1,7 @@
 # storelyweb
 
+**Storely Assist planning** — [merchant AI and developer console](docs/AI_IMPLEMENTATION.md) and [cross-repository orchestration](../Storely/docs/AI_ORCHESTRATION.md).
+
 Desktop web app for Storely shop owners and staff (React, TypeScript, Vite, Node 26).
 For **Vercel**, set `STORELY_API_ORIGIN` to the backend HTTPS origin. `vercel.ts`
 configures API forwarding, SPA routes, and security headers. Use Node 24.x,
