@@ -274,6 +274,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/replace-mobile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Mobile
+         * @description Confirm the specific previous session after login returned mobile_session_active.
+         */
+        post: operations["replace_mobile_v1_auth_replace_mobile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/resend-verification": {
         parameters: {
             query?: never;
@@ -336,10 +356,7 @@ export interface paths {
         put?: never;
         /**
          * Register Device
-         * @description The bill-number letter for this install.
-         *
-         *     The free plan allows one phone: a second one is refused with
-         *     ``free_device_limit`` and can take the shop over with ``devices/move``.
+         * @description Register a billing origin. The shop keeps its code permanently.
          */
         post: operations["register_device_v1_devices_register_post"];
         delete?: never;
@@ -455,6 +472,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Installation
+         * @description Optional usage reporting. Never use this client-supplied identifier for access.
+         */
+        post: operations["record_installation_v1_me_installation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/mfa": {
         parameters: {
             query?: never;
@@ -517,6 +554,26 @@ export interface paths {
         put?: never;
         /** Mfa Setup */
         post: operations["mfa_setup_v1_me_mfa_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/mobile-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mobile Access
+         * @description Check mobile access without joining invitations or fetching profile data.
+         */
+        get: operations["mobile_access_v1_me_mobile_access_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1459,9 +1516,7 @@ export interface paths {
         put?: never;
         /**
          * Move Free Device
-         * @description Free plan: make this phone the shop's one phone; the old one stops syncing.
-         *
-         *     Earlier phones keep their bill-number letters, so numbers are never reused.
+         * @description Legacy mobile clients only. Register without displacing another device.
          */
         post: operations["move_free_device_v1_shops__shop_id__devices_move_post"];
         delete?: never;
@@ -4523,8 +4578,6 @@ export interface components {
         FreeLimits: {
             /** Bills */
             bills: number;
-            /** Devices */
-            devices: number;
             /** Products */
             products: number;
         };
@@ -4703,6 +4756,16 @@ export interface components {
              * @default false
              */
             requires_choice: boolean;
+        };
+        /** InstallationIn */
+        InstallationIn: {
+            /** App Version */
+            app_version: string;
+            /**
+             * Installation Id
+             * Format: uuid
+             */
+            installation_id: string;
         };
         /** InviteIn */
         InviteIn: {
@@ -5503,6 +5566,15 @@ export interface components {
             code: string;
             /** Mfa Token */
             mfa_token: string;
+        };
+        /** MobileAccessOut */
+        MobileAccessOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            premium: components["schemas"]["AccountPremiumOut"];
         };
         /** MonthProfit */
         MonthProfit: {
@@ -7445,6 +7517,11 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ReplaceMobileIn */
+        ReplaceMobileIn: {
+            /** Replacement Token */
+            replacement_token: string;
+        };
         /** RequestOut */
         RequestOut: {
             /**
@@ -8660,6 +8737,39 @@ export interface operations {
             };
         };
     };
+    replace_mobile_v1_auth_replace_mobile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceMobileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resend_verification_v1_auth_resend_verification_post: {
         parameters: {
             query?: never;
@@ -9017,6 +9127,37 @@ export interface operations {
             };
         };
     };
+    record_installation_v1_me_installation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mfa_status_v1_me_mfa_get: {
         parameters: {
             query?: never;
@@ -9117,6 +9258,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MfaSetupOut"];
+                };
+            };
+        };
+    };
+    mobile_access_v1_me_mobile_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileAccessOut"];
                 };
             };
         };

@@ -5242,10 +5242,6 @@
       "title": "Bills",
       "type": "integer"
      },
-     "devices": {
-      "title": "Devices",
-      "type": "integer"
-     },
      "products": {
       "title": "Products",
       "type": "integer"
@@ -5253,8 +5249,7 @@
     },
     "required": [
      "products",
-     "bills",
-     "devices"
+     "bills"
     ],
     "title": "FreeLimits",
     "type": "object"
@@ -5757,6 +5752,28 @@
      "name"
     ],
     "title": "ImportRow",
+    "type": "object"
+   },
+   "InstallationIn": {
+    "properties": {
+     "app_version": {
+      "maxLength": 48,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9.+_-]+$",
+      "title": "App Version",
+      "type": "string"
+     },
+     "installation_id": {
+      "format": "uuid",
+      "title": "Installation Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "installation_id",
+     "app_version"
+    ],
+    "title": "InstallationIn",
     "type": "object"
    },
    "InviteIn": {
@@ -8192,6 +8209,24 @@
      "code"
     ],
     "title": "MfaVerifyIn",
+    "type": "object"
+   },
+   "MobileAccessOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "premium": {
+      "$ref": "#/components/schemas/AccountPremiumOut"
+     }
+    },
+    "required": [
+     "id",
+     "premium"
+    ],
+    "title": "MobileAccessOut",
     "type": "object"
    },
    "MonthProfit": {
@@ -14779,6 +14814,21 @@
     "title": "Rejected",
     "type": "object"
    },
+   "ReplaceMobileIn": {
+    "properties": {
+     "replacement_token": {
+      "maxLength": 64,
+      "minLength": 64,
+      "title": "Replacement Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "replacement_token"
+    ],
+    "title": "ReplaceMobileIn",
+    "type": "object"
+   },
    "RequestOut": {
     "properties": {
      "created_at": {
@@ -17713,6 +17763,48 @@
     ]
    }
   },
+  "/v1/auth/replace-mobile": {
+   "post": {
+    "description": "Confirm the specific previous session after login returned mobile_session_active.",
+    "operationId": "replace_mobile_v1_auth_replace_mobile_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplaceMobileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replace Mobile",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/v1/auth/resend-verification": {
    "post": {
     "operationId": "resend_verification_v1_auth_resend_verification_post",
@@ -17838,7 +17930,7 @@
   },
   "/v1/devices/register": {
    "post": {
-    "description": "The bill-number letter for this install.\n\nThe free plan allows one phone: a second one is refused with\n``free_device_limit`` and can take the shop over with ``devices/move``.",
+    "description": "Register a billing origin. The shop keeps its code permanently.",
     "operationId": "register_device_v1_devices_register_post",
     "requestBody": {
      "content": {
@@ -18142,6 +18234,41 @@
     ]
    }
   },
+  "/v1/me/installation": {
+   "post": {
+    "description": "Optional usage reporting. Never use this client-supplied identifier for access.",
+    "operationId": "record_installation_v1_me_installation_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstallationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Installation",
+    "tags": [
+     "me"
+    ]
+   }
+  },
   "/v1/me/mfa": {
    "get": {
     "operationId": "mfa_status_v1_me_mfa_get",
@@ -18254,6 +18381,28 @@
      }
     },
     "summary": "Mfa Setup",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/v1/me/mobile-access": {
+   "get": {
+    "description": "Check mobile access without joining invitations or fetching profile data.",
+    "operationId": "mobile_access_v1_me_mobile_access_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MobileAccessOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Mobile Access",
     "tags": [
      "me"
     ]
@@ -21815,7 +21964,7 @@
   },
   "/v1/shops/{shop_id}/devices/move": {
    "post": {
-    "description": "Free plan: make this phone the shop's one phone; the old one stops syncing.\n\nEarlier phones keep their bill-number letters, so numbers are never reused.",
+    "description": "Legacy mobile clients only. Register without displacing another device.",
     "operationId": "move_free_device_v1_shops__shop_id__devices_move_post",
     "parameters": [
      {

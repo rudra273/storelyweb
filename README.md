@@ -104,11 +104,12 @@ credentials are bundled. All console API types are generated from OpenAPI.
 Run `make test-platform-console` in `../storelyapi` for the real local browser
 workflow. It uses unique throwaway users and cleans up their developer grant.
 
-Paid web business access is checked before rendering. Free, expired, suspended and
-scheduled shops see `/subscription`; account/security remains available without a
-shop. First activation is requested and completed on Android; renewals are manual
-updates to the existing shop by the Storely team. Approved request status is bound
-to the verified account UUID. Pending requests remain tracked privately on Android.
+Free owners can read synced shop data on the web. Each Free business can
+sync 100 products and 500 bills including deleted rows. The single active
+mobile session belongs to the account. Web sign-in and refresh leave the
+mobile login alone. Premium adds editing and staff access. The entitlement
+limits object contains `products` and `bills`. See the API contract and
+[mobile architecture](../Storely/docs/mobile-access-architecture.md).
 
 In the API repo, `make test-subscription-lifecycle` exercises real browser access,
 expiry/renewal and staff revocation; `make test-local-load` adds a bounded local TLS
