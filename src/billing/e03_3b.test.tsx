@@ -151,7 +151,10 @@ test('BillDetailPage shows date+time, notes, and lets admin edit posted bill det
     customer_name: 'Meera Nair',
     customer_phone: '9123456789',
     customer_gstin: null,
+    customer_gst_legal_name: null,
+    customer_gst_trade_name: null,
     customer_address: 'Pune',
+    place_of_supply_state_code: null,
     notes: 'Updated note',
   }))
   expect(await screen.findByText(/customer_name: Ravi Kumar -> Meera Nair/)).toBeInTheDocument()
@@ -165,11 +168,11 @@ test('InvoiceSettingsPage edits invoice numbering controls, shows live preview, 
     ok('PATCH', '/v1/shops/s1/invoice-settings', {
       ...SETTINGS,
       revision: 's1:10',
-      format_template: 'BILL/{YY}/{SEQ}',
+      format_template: 'B/{YY}{MM}/{SEQ}',
       sequence_padding: 5,
       reset_period: 'monthly',
       next_sequence: 42,
-      next_bill_number_preview: 'BILL/26/00042',
+      next_bill_number_preview: 'B/2612/00042',
     }),
   ])
 
@@ -182,7 +185,7 @@ test('InvoiceSettingsPage edits invoice numbering controls, shows live preview, 
   expect(activityLinks.length).toBeGreaterThanOrEqual(2)
   expect(activityLinks.every(link => link.getAttribute('href') === '/activity')).toBe(true)
 
-  fireEvent.change(tpl, { target: { value: 'BILL/{YY}/{SEQ}' } })
+  fireEvent.change(tpl, { target: { value: 'B/{YY}{MM}/{SEQ}' } })
   const pad = screen.getByLabelText('Sequence padding')
   await userEvent.clear(pad)
   await userEvent.type(pad, '5')
@@ -191,11 +194,11 @@ test('InvoiceSettingsPage edits invoice numbering controls, shows live preview, 
   await userEvent.clear(nextSeq)
   await userEvent.type(nextSeq, '42')
 
-  expect(screen.getByTestId('next-bill-number-preview').textContent).toMatch(/^BILL\/\d{2}\/00042$/)
+  expect(screen.getByTestId('next-bill-number-preview').textContent).toMatch(/^B\/\d{4}\/00042$/)
 
   await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
   await waitFor(() => expect(calls.find(c => c.method === 'PATCH')?.body).toEqual({
-    format_template: 'BILL/{YY}/{SEQ}',
+    format_template: 'B/{YY}{MM}/{SEQ}',
     sequence_padding: 5,
     reset_period: 'monthly',
     next_sequence: 42,

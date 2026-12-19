@@ -42,7 +42,7 @@ export function UpgradeNudge() {
   return (
     <Modal title="Upgrade to Premium" onClose={() => setOpen(false)}>
       <div>
-        <p>On the free plan the web is <strong>view only</strong>, and the cloud keeps 100 items and 500 bills per business. You can sign in on one phone at a time. Free accounts need an internet check every 24 hours.</p>
+        <p>On the free plan the web is <strong>view only</strong>, and the cloud keeps 100 items and 500 bills per business. You can sign in on one phone at a time.</p>
         <p>Premium lets you create and edit on the web, use more phones and staff, and back up everything.</p>
         <div className="actions">
           <Button onClick={() => setOpen(false)}>Not now</Button>

@@ -28,14 +28,19 @@ import { billReminderLink } from './billReminder'
 
 type BillWithNotes = BillDetail['bill'] & {
   notes?: string | null
+  customer_gst_legal_name?: string | null
   customer_gst_trade_name?: string | null
+  place_of_supply_state_code?: string | null
 }
 
 interface BillMetadataPatch {
   customer_name: string | null
   customer_phone: string | null
   customer_gstin: string | null
+  customer_gst_legal_name: string | null
+  customer_gst_trade_name: string | null
   customer_address: string | null
+  place_of_supply_state_code: string | null
   notes: string | null
 }
 
@@ -134,7 +139,7 @@ function Detail({ detail }: { detail: BillDetail }) {
             {!isNote && Number(b.balance_due) > 0 && <button type="button" disabled={!b.customer_phone} title={b.customer_phone ? undefined : 'This bill has no phone number'} onClick={remind}>Remind</button>}
             {!isNote && detail.profit && <button type="button" onClick={() => setShowProfit(true)}>View Profit</button>}
             {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setAction('return')}>Return items</button>}
-            {can(role, 'billing.cancel') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
+            {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
           </div>}
           {live && can(role, 'billing.cancel') && <ActionMenu><button type="button" className="danger-link" onClick={() => setAction('cancel')}>Void {kind.toLowerCase()}</button></ActionMenu>}
         </section>
@@ -182,9 +187,12 @@ function EditBillDetailsModal({ detail, close }: { detail: BillDetail; close: ()
   const [customerName, setCustomerName] = useState(b.customer_name ?? '')
   const [customerPhone, setCustomerPhone] = useState(b.customer_phone ?? '')
   const [customerGstin, setCustomerGstin] = useState(b.customer_gstin ?? '')
+  const [customerLegalName, setCustomerLegalName] = useState(b.customer_gst_legal_name ?? '')
+  const [customerTradeName, setCustomerTradeName] = useState(b.customer_gst_trade_name ?? '')
   const [customerAddress, setCustomerAddress] = useState(b.customer_address_snapshot ?? '')
+  const [placeOfSupply, setPlaceOfSupply] = useState(b.place_of_supply_state_code ?? '')
   const [notes, setNotes] = useState(b.notes ?? '')
-  const [errors, setErrors] = useState<{ phone?: string; gstin?: string }>({})
+  const [errors, setErrors] = useState<{ phone?: string; gstin?: string; state?: string }>({})
 
   const mutation = useBillingMutation((base, body: BillMetadataPatch) =>
     api.patch<BillDetail>(`${base}/bills/${encodeURIComponent(b.uuid)}`, body),
@@ -194,8 +202,10 @@ function EditBillDetailsModal({ detail, close }: { detail: BillDetail; close: ()
     e.preventDefault()
     const phoneErr = phoneProblem(customerPhone)
     const gstinErr = gstinProblem(customerGstin.trim())
-    if (phoneErr || gstinErr) {
-      setErrors({ phone: phoneErr ?? undefined, gstin: gstinErr ?? undefined })
+    const trimmedState = placeOfSupply.trim()
+    const stateErr = trimmedState && !/^\d{2}$/.test(trimmedState) ? 'Enter a 2-digit state code, like 27.' : undefined
+    if (phoneErr || gstinErr || stateErr) {
+      setErrors({ phone: phoneErr ?? undefined, gstin: gstinErr ?? undefined, state: stateErr })
       return
     }
     setErrors({})
@@ -203,7 +213,10 @@ function EditBillDetailsModal({ detail, close }: { detail: BillDetail; close: ()
       customer_name: customerName.trim() || null,
       customer_phone: customerPhone.trim() || null,
       customer_gstin: customerGstin.trim().toUpperCase() || null,
+      customer_gst_legal_name: customerLegalName.trim() || null,
+      customer_gst_trade_name: customerTradeName.trim() || null,
       customer_address: customerAddress.trim() || null,
+      place_of_supply_state_code: trimmedState || null,
       notes: notes.trim() || null,
     }
     const updated = await mutation.mutateAsync(payload)
@@ -217,9 +230,12 @@ function EditBillDetailsModal({ detail, close }: { detail: BillDetail; close: ()
       <form onSubmit={e => void submit(e)}>
         <fieldset disabled={mutation.isPending}>
           <Field label="Customer name" maxLength={120} value={customerName} onChange={e => setCustomerName(e.target.value)} />
-          <Field label="Customer phone" type="tel" inputMode="tel" maxLength={30} value={customerPhone} error={errors.phone} onChange={e => { setCustomerPhone(e.target.value); if (errors.phone) setErrors({ ...errors, phone: undefined }) }} />
+          <Field label="Customer phone" type="tel" inputMode="tel" maxLength={20} value={customerPhone} error={errors.phone} onChange={e => { setCustomerPhone(e.target.value); if (errors.phone) setErrors({ ...errors, phone: undefined }) }} />
           <Field label="Customer GSTIN" maxLength={15} value={customerGstin} error={errors.gstin} onChange={e => { setCustomerGstin(e.target.value.toUpperCase()); if (errors.gstin) setErrors({ ...errors, gstin: undefined }) }} />
-          <label className="field-block">Customer address<textarea rows={2} maxLength={500} value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} /></label>
+          <Field label="GST legal name" maxLength={150} value={customerLegalName} onChange={e => setCustomerLegalName(e.target.value)} />
+          <Field label="GST trade name" maxLength={150} value={customerTradeName} onChange={e => setCustomerTradeName(e.target.value)} />
+          <Field label="Place of supply state code" inputMode="numeric" maxLength={2} placeholder="27" value={placeOfSupply} error={errors.state} onChange={e => { setPlaceOfSupply(e.target.value.replace(/\D/g, '').slice(0, 2)); if (errors.state) setErrors({ ...errors, state: undefined }) }} />
+          <label className="field-block">Customer address<textarea rows={2} maxLength={300} value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} /></label>
           <label className="field-block">Notes<textarea rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional bill notes" /></label>
         </fieldset>
         {mutation.error && <Alert>{describeError(mutation.error)}</Alert>}

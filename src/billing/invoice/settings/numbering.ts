@@ -20,8 +20,9 @@ export const RESET_PERIODS: { value: ResetPeriod; label: string }[] = [
   { value: 'never', label: 'Never' },
 ]
 
-/** GST allows 16 characters in an invoice number. */
+/** GST allows 16 characters in an expanded invoice number. */
 export const MAX_NUMBER_LENGTH = 16
+export const MAX_TEMPLATE_LENGTH = 40
 const TOKENS = new Set(['FY', 'YYYY', 'YY', 'MM', 'DD', 'SEQ', 'DEVICE'])
 const SIMPLE = /^(?:([A-Za-z0-9-]+)\/)?\{FY\}\/\{SEQ\}$/
 
@@ -48,16 +49,33 @@ export function prefixProblem(prefix: string): string | null {
   return /^[A-Za-z0-9-]*$/.test(prefix.trim()) ? null : 'Use only letters, numbers and "-".'
 }
 
-export function formatTemplateProblem(raw: string): string | null {
+export function formatTemplateProblem(raw: string, padding = 4, reset: ResetPeriod = 'financial_year'): string | null {
   const trimmed = raw.trim()
   if (!trimmed) return 'Enter an invoice number format template.'
-  if (trimmed.length > MAX_NUMBER_LENGTH) return `Format template can be at most ${MAX_NUMBER_LENGTH} characters.`
+  if (trimmed.length > MAX_TEMPLATE_LENGTH) return `Format template can be at most ${MAX_TEMPLATE_LENGTH} characters.`
+  if (!trimmed.includes('{SEQ}')) return 'Pattern must include {SEQ}.'
   for (const match of trimmed.matchAll(/\{([^}]*)\}/g)) {
     const token = match[1] ?? ''
     if (!TOKENS.has(token)) return `Unknown token {${token}}. Allowed: {FY}, {YYYY}, {YY}, {MM}, {DD}, {SEQ}, {DEVICE}.`
   }
-  const stripped = trimmed.replace(/\{[^}]*\}/g, '')
-  if (stripped.includes('{') || stripped.includes('}')) return 'Unmatched brace in format template.'
+  const literal = trimmed.replace(/\{[^}]*\}/g, '')
+  if (literal.includes('{') || literal.includes('}')) return 'Unmatched brace in format template.'
+  if (!/^[A-Za-z0-9/-]*$/.test(literal)) return 'Use only letters, numbers, "-" and "/".'
+  const hasYear = trimmed.includes('{YYYY}') || trimmed.includes('{YY}')
+  const hasFy = trimmed.includes('{FY}')
+  if (reset === 'daily' && !(trimmed.includes('{DD}') && trimmed.includes('{MM}') && (hasYear || hasFy))) {
+    return 'With this reset the pattern needs {DD}, {MM} and a year ({FY} or {YYYY}), otherwise numbers repeat.'
+  }
+  if (reset === 'monthly' && !(trimmed.includes('{MM}') && (hasYear || hasFy))) {
+    return 'With this reset the pattern needs {MM} and a year ({FY} or {YYYY}), otherwise numbers repeat.'
+  }
+  if (reset === 'financial_year' && !(hasFy || (trimmed.includes('{MM}') && hasYear))) {
+    return 'With this reset the pattern needs {FY}, otherwise numbers repeat.'
+  }
+  // Mirror server validation (billing_math.py): worst-case multi-device code is "BB".
+  const withDevice = trimmed.includes('{DEVICE}') ? trimmed : trimmed.replace('{SEQ}', '{DEVICE}{SEQ}')
+  const longest = numberPreview(withDevice.replaceAll('{DEVICE}', 'BB'), padding, 1, new Date(2026, 11, 31))
+  if (longest.length > MAX_NUMBER_LENGTH) return `Too long: ${longest.length} characters (GST allows ${MAX_NUMBER_LENGTH}).`
   return null
 }
 

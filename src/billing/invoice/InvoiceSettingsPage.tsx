@@ -204,10 +204,14 @@ function Editor({ saved }: { saved: Settings }) {
     const checks: [string, string | null][] = [['shop_phone', shopPhoneProblem(draft.shop_phone ?? '')], ['shop_email', emailProblem(draft.shop_email ?? '')], ['shop_gstin', gstinProblem(draft.shop_gstin ?? '')],
       ['shop_pan', panProblem(draft.shop_pan ?? '')], ['shop_pincode', pincodeProblem(draft.shop_pincode ?? '')], ['shop_extra_details', extraDetailsProblem(draft.shop_extra_details)], ['upi_id', upiProblem(draft.upi_id ?? '')]]
     for (const [key, problem] of checks) if (problem) found[key] = problem
-    if (formatTemplate(draft).trim() !== formatTemplate(baseline).trim()) {
+    if (
+      formatTemplate(draft).trim() !== formatTemplate(baseline).trim() ||
+      sequencePadding(draft) !== sequencePadding(baseline) ||
+      resetPeriod(draft) !== resetPeriod(baseline)
+    ) {
       const prefix = simplePrefix(formatTemplate(draft), resetPeriod(draft))
       const problem = prefix !== null ? prefixProblem(prefix) : null
-      const tplProblem = formatTemplateProblem(formatTemplate(draft))
+      const tplProblem = formatTemplateProblem(formatTemplate(draft), sequencePadding(draft), resetPeriod(draft))
       if (problem) found.prefix = problem
       else if (tplProblem) found.format_template = tplProblem
     }

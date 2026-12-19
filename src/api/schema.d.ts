@@ -3249,6 +3249,8 @@ export interface components {
             customer_phone?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code?: string | null;
         };
         /** BillPage */
         BillPage: {

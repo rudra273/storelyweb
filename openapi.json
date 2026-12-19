@@ -1158,6 +1158,18 @@
        }
       ],
       "title": "Notes"
+     },
+     "place_of_supply_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 2,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Of Supply State Code"
      }
     },
     "title": "BillMetadataPatchIn",

@@ -52,7 +52,7 @@ test('rejects missing consent or malformed contact phone in the form',async()=>{
   renderApp('/request-premium')
   await screen.findByRole('heading',{name:'Request Premium'})
   expect(screen.getByRole('button',{name:'Send premium request'})).toBeDisabled()
-  expect(screen.getByLabelText('Phone with country code')).toHaveAttribute('pattern','\\+[1-9][0-9]{7,14}')
+  expect(screen.getByLabelText('Phone with country code')).toHaveAttribute('pattern','\\+[1-9][0-9\\s()-]{7,20}')
 })
 test('only approved new cloud requests offer confirmed web activation',async()=>{
   const calls=fakeApi([...ACCOUNT_SESSION,ok('GET','/v1/me/premium-requests',[{...row,status:'approved'},{...row,id:'android-request',request_kind:'existing_android',status:'approved',shop_name:'Phone shop'}]),ok('POST','/v1/me/premium-requests/request-id/activate',{...row,status:'activated'}),ok('GET','/v1/shops',[]),ok('GET','/v1/invites/pending',[])])

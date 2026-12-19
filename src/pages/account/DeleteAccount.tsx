@@ -65,6 +65,11 @@ export function DeleteAccount() {
           <p className="links"><Link to="/">Cancel</Link></p>
         </form>
       )}
+      <p className="links">
+        <Link to="/privacy">Privacy Policy</Link>
+        {' · '}
+        <Link to="/terms">Terms of Service</Link>
+      </p>
     </AuthLayout>
   )
 }

@@ -58,9 +58,10 @@ test('a payment sends the entered decimal and reference to the correct bill', as
   const dialog = screen.getByRole('dialog')
   await userEvent.clear(within(dialog).getByLabelText('Amount received (₹)'))
   await userEvent.type(within(dialog).getByLabelText('Amount received (₹)'), '50.25')
+  await userEvent.selectOptions(within(dialog).getByLabelText('Payment method'), 'upi')
   await userEvent.type(within(dialog).getByLabelText('Reference'), 'UPI123')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Record payment' }))
-  await waitFor(() => expect(calls.some(c => c.path.endsWith('/payments') && c.method === 'POST' && (c.body as { amount: string }).amount === '50.25')).toBe(true))
+  await waitFor(() => expect(calls.some(c => c.path.endsWith('/payments') && c.method === 'POST' && (c.body as { amount: string; method: string; reference: string }).amount === '50.25' && (c.body as { method: string }).method === 'upi' && (c.body as { reference: string }).reference === 'UPI123')).toBe(true))
 })
 
 test('owners can issue a return for selected quantities', async () => {

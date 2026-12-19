@@ -36,9 +36,10 @@ export function PremiumRequestPage() {
   const [attempt, setAttempt] = useState<RequestBody | null>(null)
   const [sent, setSent] = useState(false)
   const { busy, error, run } = useAction()
+  const normalisedPhone = (value: string) => value.replace(/[\s()-]/g, '')
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop : null, shop_name: name.trim(), contact_name: contact.trim(), phone: phone.trim(), contact_consent: true }
+    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop : null, shop_name: name.trim(), contact_name: contact.trim(), phone: normalisedPhone(phone), contact_consent: true }
     setAttempt(body)
     const result = await run(async () => {
       try { return await api.post<components['schemas']['MyPremiumRequestOut']>('/v1/me/premium-requests', body) }
@@ -67,10 +68,10 @@ export function PremiumRequestPage() {
         {kind==='existing_android' ? <label className="field-block">Your business<select value={shop} onChange={e => { setShop(e.target.value); setName(null) }}>{owned.map(s => <option key={s.shop_id} value={s.shop_id}>{s.name}</option>)}</select></label> : <p>Choose this only if you do not already have a business to bring over. After approval, you can explicitly activate a new empty cloud shop here.</p>}
         <Field label="Shop name" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} />
         <Field label="Contact name" required maxLength={120} value={contact} onChange={e=>setContact(e.target.value)} />
-        <Field label="Phone with country code" type="tel" required pattern="\+[1-9][0-9]{7,14}" maxLength={16} placeholder="+919876543210" value={phone} onChange={e=>setPhone(e.target.value)} />
+        <Field label="Phone with country code" type="tel" required pattern="\+[1-9][0-9\s()-]{7,20}" maxLength={24} placeholder="+919876543210" value={phone} onChange={e=>setPhone(e.target.value)} />
         <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required />I agree that the Storely team may contact me about this premium request.</label>
       </fieldset>
-      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.trim()) || (kind==='existing_android' && !picked)}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
+      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(normalisedPhone(phone)) || (kind==='existing_android' && !picked)}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
       <p className="muted">Premium is on your account and covers all your businesses. To renew it, contact the Storely team; one request is enough for every business you own.</p>
     </form>}</Card>
     <RequestStatus />

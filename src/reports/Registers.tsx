@@ -121,7 +121,7 @@ export function TaxPage() {
             <State query={gst}>
               {(g) => (
                 <>
-                  {!g.gstin && <Alert kind="info">Add your GSTIN to the shop profile on the phone app so it appears on the workbook.</Alert>}
+                  {!g.gstin && <Alert kind="info">Add your GSTIN in Settings so it appears on the workbook.</Alert>}
                   <ul className="plain">
                     {Object.entries(g.sheets).map(([name, rows]) => (
                       <li key={name} className="row"><span>{name}</span><span className="muted">{Math.max(0, rows.length - 1)} row{rows.length === 2 ? '' : 's'}</span></li>
