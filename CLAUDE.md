@@ -11,7 +11,7 @@ Related projects:
   contract; generate the TypeScript client from it, do not hand-write types.
 - Mobile app: `/Users/rudra/projects/Storely` (Flutter). Match its look
   (light theme, gold `#F5A623` + navy accent) and its business rules (GST,
-  round-off, invoice numbering).
+  invoice numbering).
 
 ## Local development
 Test and debug against the local stack, not production.

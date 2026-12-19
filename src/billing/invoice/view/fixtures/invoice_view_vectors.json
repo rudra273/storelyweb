@@ -32,9 +32,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -232,10 +229,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -722,7 +716,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -811,9 +804,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -1011,10 +1001,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -1496,7 +1483,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -1581,9 +1567,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -1781,10 +1764,7 @@
           "show_gst_total": 0,
           "show_grand_total": 1,
           "show_footer_text": 0,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 0,
@@ -2096,7 +2076,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [],
@@ -2169,9 +2148,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -2369,10 +2345,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -2642,7 +2615,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -2682,7 +2654,7 @@
     },
     {
       "name": "igst_b2b",
-      "covers": "IGST inter-state B2B, legal/trade names, cess, exclusive tax, amount discount, negative round off",
+      "covers": "IGST inter-state B2B, legal/trade names, cess, exclusive tax, amount discount",
       "input": {
         "bill": {
           "uuid": "",
@@ -2710,18 +2682,15 @@
           "sgst_amount": 0.0,
           "igst_amount": 342.0,
           "cess_amount": 19.0,
-          "round_off_amount": -0.4,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 2260.6,
+          "total_amount": 2261.0,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 2260.6,
+          "balance_due": 2261.0,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -2873,10 +2842,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -3075,22 +3041,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.40",
-            "text": "-₹0.40",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "2260.60",
-            "text": "₹2,260.60",
+            "amount": "2261.00",
+            "text": "₹2,261.00",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty and Sixty Paise Only",
+        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty One Only",
         "hsn_summary": {
           "headers": [
             "HSN/SAC",
@@ -3245,16 +3204,16 @@
             },
             {
               "label": "Balance due",
-              "value": "₹2,260.60",
+              "value": "₹2,261.00",
               "bold": true
             }
           ],
           "bank_details": "Sharma Kirana Store\nA/c 001122334455\nIFSC HDFC0000123",
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2260.60&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
-            "amount": "2260.60",
-            "caption": "Scan to pay ₹2,260.60"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2261.00&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
+            "amount": "2261.00",
+            "caption": "Scan to pay ₹2,261.00"
           }
         },
         "notes": null,
@@ -3316,8 +3275,7 @@
             "amount_off": "100.00",
             "percent": null
           },
-          "round_off": "-0.40",
-          "total": "2260.60",
+          "total": "2261.00",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -3327,14 +3285,14 @@
             },
             {
               "label": "Balance due",
-              "amount": "2260.60",
+              "amount": "2261.00",
               "bold": true
             }
           ],
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2260.60&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
-            "amount": "2260.60"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2261.00&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
+            "amount": "2261.00"
           },
           "item_count": 2,
           "show_shop_name": true,
@@ -3398,18 +3356,15 @@
           "sgst_amount": 0.0,
           "igst_amount": 342.0,
           "cess_amount": 19.0,
-          "round_off_amount": -0.4,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 2260.6,
+          "total_amount": 2261.0,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 2260.6,
+          "balance_due": 2261.0,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -3561,10 +3516,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -3758,22 +3710,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.40",
-            "text": "-₹0.40",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "2260.60",
-            "text": "₹2,260.60",
+            "amount": "2261.00",
+            "text": "₹2,261.00",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty and Sixty Paise Only",
+        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty One Only",
         "hsn_summary": {
           "headers": [
             "HSN/SAC",
@@ -3928,7 +3873,7 @@
             },
             {
               "label": "Balance due",
-              "value": "₹2,260.60",
+              "value": "₹2,261.00",
               "bold": true
             }
           ],
@@ -3994,8 +3939,7 @@
             "amount_off": "100.00",
             "percent": null
           },
-          "round_off": "-0.40",
-          "total": "2260.60",
+          "total": "2261.00",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -4005,7 +3949,7 @@
             },
             {
               "label": "Balance due",
-              "amount": "2260.60",
+              "amount": "2261.00",
               "bold": true
             }
           ],
@@ -4043,7 +3987,7 @@
     },
     {
       "name": "non_gst",
-      "covers": "non-GST bill, unregistered shop, fractional qty, round off",
+      "covers": "non-GST bill, unregistered shop, fractional qty",
       "input": {
         "bill": {
           "uuid": "",
@@ -4066,23 +4010,20 @@
           "discount_amount": 20.0,
           "tax_mode": "inclusive",
           "profit_commission_percent": 0.0,
-          "taxable_amount": 417.0,
+          "taxable_amount": 417.25,
           "cgst_amount": 0.0,
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": -0.25,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 417.0,
+          "total_amount": 417.25,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 417.0,
+          "balance_due": 417.25,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -4271,10 +4212,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -4419,22 +4357,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.25",
-            "text": "-₹0.25",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "417.00",
-            "text": "₹417.00",
+            "amount": "417.25",
+            "text": "₹417.25",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Four Hundred Seventeen Only",
+        "amount_in_words": "Rupees Four Hundred Seventeen and Twenty Five Paise Only",
         "hsn_summary": null,
         "tax_table": null,
         "payment": {
@@ -4446,16 +4377,16 @@
             },
             {
               "label": "Balance due",
-              "value": "₹417.00",
+              "value": "₹417.25",
               "bold": true
             }
           ],
           "bank_details": "Sharma Kirana Store\nA/c 001122334455\nIFSC HDFC0000123",
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Ravi%20General&am=417.00&cu=INR&tn=Bill%20BILL-0007&tr=BILL-0007",
-            "amount": "417.00",
-            "caption": "Scan to pay ₹417.00"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Ravi%20General&am=417.25&cu=INR&tn=Bill%20BILL-0007&tr=BILL-0007",
+            "amount": "417.25",
+            "caption": "Scan to pay ₹417.25"
           }
         },
         "notes": null,
@@ -4515,8 +4446,7 @@
             "amount_off": "20.00",
             "percent": null
           },
-          "round_off": "-0.25",
-          "total": "417.00",
+          "total": "417.25",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -4526,14 +4456,14 @@
             },
             {
               "label": "Balance due",
-              "amount": "417.00",
+              "amount": "417.25",
               "bold": true
             }
           ],
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Ravi%20General&am=417.00&cu=INR&tn=Bill%20BILL-0007&tr=BILL-0007",
-            "amount": "417.00"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Ravi%20General&am=417.25&cu=INR&tn=Bill%20BILL-0007&tr=BILL-0007",
+            "amount": "417.25"
           },
           "item_count": 3,
           "show_shop_name": true,
@@ -4580,23 +4510,20 @@
           "discount_amount": 20.0,
           "tax_mode": "inclusive",
           "profit_commission_percent": 0.0,
-          "taxable_amount": 417.0,
+          "taxable_amount": 417.25,
           "cgst_amount": 0.0,
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": -0.25,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 417.0,
+          "total_amount": 417.25,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 417.0,
+          "balance_due": 417.25,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -4766,10 +4693,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -4912,22 +4836,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.25",
-            "text": "-₹0.25",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "417.00",
-            "text": "₹417.00",
+            "amount": "417.25",
+            "text": "₹417.25",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Four Hundred Seventeen Only",
+        "amount_in_words": "Rupees Four Hundred Seventeen and Twenty Five Paise Only",
         "hsn_summary": null,
         "tax_table": null,
         "payment": {
@@ -4939,7 +4856,7 @@
             },
             {
               "label": "Balance due",
-              "value": "₹417.00",
+              "value": "₹417.25",
               "bold": true
             }
           ],
@@ -5000,8 +4917,7 @@
             "amount_off": "20.00",
             "percent": null
           },
-          "round_off": "-0.25",
-          "total": "417.00",
+          "total": "417.25",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -5011,7 +4927,7 @@
             },
             {
               "label": "Balance due",
-              "amount": "417.00",
+              "amount": "417.25",
               "bold": true
             }
           ],
@@ -5058,23 +4974,20 @@
           "discount_amount": 20.0,
           "tax_mode": "inclusive",
           "profit_commission_percent": 0.0,
-          "taxable_amount": 417.0,
+          "taxable_amount": 417.25,
           "cgst_amount": 0.0,
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": -0.25,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 417.0,
+          "total_amount": 417.25,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 417.0,
+          "balance_due": 417.25,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -5263,10 +5176,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -5410,22 +5320,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.25",
-            "text": "-₹0.25",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "417.00",
-            "text": "₹417.00",
+            "amount": "417.25",
+            "text": "₹417.25",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Four Hundred Seventeen Only",
+        "amount_in_words": "Rupees Four Hundred Seventeen and Twenty Five Paise Only",
         "hsn_summary": null,
         "tax_table": null,
         "payment": {
@@ -5437,7 +5340,7 @@
             },
             {
               "label": "Balance due",
-              "value": "₹417.00",
+              "value": "₹417.25",
               "bold": true
             }
           ],
@@ -5500,8 +5403,7 @@
             "amount_off": "20.00",
             "percent": null
           },
-          "round_off": "-0.25",
-          "total": "417.00",
+          "total": "417.25",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -5511,7 +5413,7 @@
             },
             {
               "label": "Balance due",
-              "amount": "417.00",
+              "amount": "417.25",
               "bold": true
             }
           ],
@@ -5560,23 +5462,20 @@
           "discount_amount": 20.0,
           "tax_mode": "inclusive",
           "profit_commission_percent": 0.0,
-          "taxable_amount": 417.0,
+          "taxable_amount": 417.25,
           "cgst_amount": 0.0,
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": -0.25,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 417.0,
+          "total_amount": 417.25,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 417.0,
+          "balance_due": 417.25,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -5765,10 +5664,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -5912,22 +5808,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.25",
-            "text": "-₹0.25",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "417.00",
-            "text": "₹417.00",
+            "amount": "417.25",
+            "text": "₹417.25",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Four Hundred Seventeen Only",
+        "amount_in_words": "Rupees Four Hundred Seventeen and Twenty Five Paise Only",
         "hsn_summary": null,
         "tax_table": null,
         "payment": {
@@ -5939,7 +5828,7 @@
             },
             {
               "label": "Balance due",
-              "value": "₹417.00",
+              "value": "₹417.25",
               "bold": true
             }
           ],
@@ -6002,8 +5891,7 @@
             "amount_off": "20.00",
             "percent": null
           },
-          "round_off": "-0.25",
-          "total": "417.00",
+          "total": "417.25",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -6013,7 +5901,7 @@
             },
             {
               "label": "Balance due",
-              "amount": "417.00",
+              "amount": "417.25",
               "bold": true
             }
           ],
@@ -6067,9 +5955,6 @@
           "sgst_amount": -5.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "credit_note",
           "original_bill_uuid": null,
           "original_bill_number": "INV/2627/0042",
@@ -6193,10 +6078,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -6543,7 +6425,6 @@
             }
           ],
           "discount": null,
-          "round_off": null,
           "total": "210.00",
           "mrp_saved": null,
           "payment_lines": [
@@ -6614,9 +6495,6 @@
           "sgst_amount": -5.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "credit_note",
           "original_bill_uuid": null,
           "original_bill_number": "INV/2627/0042",
@@ -6740,10 +6618,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -7090,7 +6965,6 @@
             }
           ],
           "discount": null,
-          "round_off": null,
           "total": "210.00",
           "mrp_saved": null,
           "payment_lines": [
@@ -7161,9 +7035,6 @@
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -7287,10 +7158,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -7465,7 +7333,6 @@
             }
           ],
           "discount": null,
-          "round_off": null,
           "total": "300.00",
           "mrp_saved": null,
           "payment_lines": [],
@@ -7520,9 +7387,6 @@
           "sgst_amount": 0.0,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -7646,10 +7510,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -7830,7 +7691,6 @@
             }
           ],
           "discount": null,
-          "round_off": null,
           "total": "120.00",
           "mrp_saved": null,
           "payment_lines": [
@@ -7888,9 +7748,6 @@
           "sgst_amount": 28.0,
           "igst_amount": 0.0,
           "cess_amount": 24.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -8014,10 +7871,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -8380,7 +8234,6 @@
             }
           ],
           "discount": null,
-          "round_off": null,
           "total": "280.00",
           "mrp_saved": null,
           "payment_lines": [
@@ -8451,18 +8304,15 @@
           "sgst_amount": 15.39,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.22,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 202.0,
+          "total_amount": 201.78,
           "item_count": 3,
           "is_paid": 0,
           "payment_method": "upi",
           "paid_amount": 100.0,
-          "balance_due": 102.0,
+          "balance_due": 101.78,
           "payment_status": "partial",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -8651,10 +8501,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -8863,22 +8710,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "0.22",
-            "text": "₹0.22",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "202.00",
-            "text": "₹202.00",
+            "amount": "201.78",
+            "text": "₹201.78",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Two Hundred Two Only",
+        "amount_in_words": "Rupees Two Hundred One and Seventy Eight Paise Only",
         "hsn_summary": {
           "headers": [
             "HSN/SAC",
@@ -9051,16 +8891,16 @@
             },
             {
               "label": "Balance due",
-              "value": "₹102.00",
+              "value": "₹101.78",
               "bold": true
             }
           ],
           "bank_details": null,
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Acme%20Traders&am=102.00&cu=INR&tn=Bill%20INV%2F26-27%2F0042&tr=INV%2F26-27%2F0042",
-            "amount": "102.00",
-            "caption": "Scan to pay ₹102.00"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Acme%20Traders&am=101.78&cu=INR&tn=Bill%20INV%2F26-27%2F0042&tr=INV%2F26-27%2F0042",
+            "amount": "101.78",
+            "caption": "Scan to pay ₹101.78"
           }
         },
         "notes": null,
@@ -9131,8 +8971,7 @@
             "amount_off": null,
             "percent": "10.00"
           },
-          "round_off": "0.22",
-          "total": "202.00",
+          "total": "201.78",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -9142,14 +8981,14 @@
             },
             {
               "label": "Balance due",
-              "amount": "102.00",
+              "amount": "101.78",
               "bold": true
             }
           ],
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Acme%20Traders&am=102.00&cu=INR&tn=Bill%20INV%2F26-27%2F0042&tr=INV%2F26-27%2F0042",
-            "amount": "102.00"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Acme%20Traders&am=101.78&cu=INR&tn=Bill%20INV%2F26-27%2F0042&tr=INV%2F26-27%2F0042",
+            "amount": "101.78"
           },
           "item_count": 3,
           "show_shop_name": true,
@@ -9213,9 +9052,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -9413,10 +9249,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -9900,7 +9733,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -9985,9 +9817,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -10185,10 +10014,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -10671,7 +10497,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -10756,9 +10581,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -10956,10 +10778,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -11443,7 +11262,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -11528,9 +11346,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -11728,10 +11543,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -12213,7 +12025,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -12298,18 +12109,15 @@
           "sgst_amount": 0.0,
           "igst_amount": 342.0,
           "cess_amount": 19.0,
-          "round_off_amount": -0.4,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
-          "total_amount": 2260.6,
+          "total_amount": 2261.0,
           "item_count": 2,
           "is_paid": 0,
           "payment_method": "cash",
           "paid_amount": 0.0,
-          "balance_due": 2260.6,
+          "balance_due": 2261.0,
           "payment_status": "unpaid",
           "lifecycle_status": "finalized",
           "cancelled_at": null,
@@ -12461,10 +12269,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "80mm",
           "upi_id": "sharma@okaxis",
           "show_upi_qr": 1,
@@ -12663,22 +12468,15 @@
             "style": "normal"
           },
           {
-            "kind": "round_off",
-            "label": "Round off",
-            "amount": "-0.40",
-            "text": "-₹0.40",
-            "style": "normal"
-          },
-          {
             "kind": "grand",
             "label": "Grand total",
-            "amount": "2260.60",
-            "text": "₹2,260.60",
+            "amount": "2261.00",
+            "text": "₹2,261.00",
             "style": "grand"
           }
         ],
         "mrp_saving_text": null,
-        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty and Sixty Paise Only",
+        "amount_in_words": "Rupees Two Thousand Two Hundred Sixty One Only",
         "hsn_summary": {
           "headers": [
             "HSN/SAC",
@@ -12833,16 +12631,16 @@
             },
             {
               "label": "Balance due",
-              "value": "₹2,260.60",
+              "value": "₹2,261.00",
               "bold": true
             }
           ],
           "bank_details": "Sharma Kirana Store\nA/c 001122334455\nIFSC HDFC0000123",
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2260.60&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
-            "amount": "2260.60",
-            "caption": "Scan to pay ₹2,260.60"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2261.00&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
+            "amount": "2261.00",
+            "caption": "Scan to pay ₹2,261.00"
           }
         },
         "notes": null,
@@ -12904,8 +12702,7 @@
             "amount_off": "100.00",
             "percent": null
           },
-          "round_off": "-0.40",
-          "total": "2260.60",
+          "total": "2261.00",
           "mrp_saved": null,
           "payment_lines": [
             {
@@ -12915,14 +12712,14 @@
             },
             {
               "label": "Balance due",
-              "amount": "2260.60",
+              "amount": "2261.00",
               "bold": true
             }
           ],
           "upi": {
             "upi_id": "sharma@okaxis",
-            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2260.60&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
-            "amount": "2260.60"
+            "link": "upi://pay?pa=sharma%40okaxis&pn=Sharma%20Kirana%20Store&am=2261.00&cu=INR&tn=Bill%20INV%2F2627%2F0043&tr=INV%2F2627%2F0043",
+            "amount": "2261.00"
           },
           "item_count": 2,
           "show_shop_name": true,
@@ -12986,9 +12783,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -13186,10 +12980,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "a4",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -13672,7 +13463,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [
@@ -13757,9 +13547,6 @@
           "sgst_amount": 46.25,
           "igst_amount": 0.0,
           "cess_amount": 0.0,
-          "round_off_amount": 0.0,
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "document_type": "invoice",
           "original_bill_uuid": null,
           "original_bill_number": null,
@@ -13957,10 +13744,7 @@
           "show_gst_total": 1,
           "show_grand_total": 1,
           "show_footer_text": 1,
-          "round_off_total": 1,
           "default_tax_mode": "inclusive",
-          "round_off_mode": "nearest",
-          "round_off_increment": 1.0,
           "paper_size": "80mm",
           "upi_id": "",
           "show_upi_qr": 1,
@@ -14443,7 +14227,6 @@
             "amount_off": null,
             "percent": "5.00"
           },
-          "round_off": null,
           "total": "1197.00",
           "mrp_saved": "35.00",
           "payment_lines": [

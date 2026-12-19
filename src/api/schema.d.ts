@@ -3140,10 +3140,6 @@ export interface components {
             place_of_supply_state_code?: string | null;
             /** Reviewed Context */
             reviewed_context?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Settlement Choice */
             settlement_choice?: ("full" | "partial" | "unpaid") | null;
             /** Tax Mode */
@@ -3349,19 +3345,6 @@ export interface components {
             payment_status: string;
             /** Place Of Supply State Code */
             place_of_supply_state_code: string | null;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal Amount */
@@ -3600,10 +3583,6 @@ export interface components {
             items: components["schemas"]["CartItem"][];
             /** Place Of Supply State Code */
             place_of_supply_state_code?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
         };
@@ -4901,19 +4880,6 @@ export interface components {
             /** Revision */
             revision: string;
             /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
-            /** Round Off Total */
-            round_off_total: boolean;
-            /**
              * Sequence Padding
              * @default 4
              */
@@ -5019,12 +4985,6 @@ export interface components {
             print_copies?: number | null;
             /** Reset Period */
             reset_period?: ("never" | "financial_year" | "monthly" | "daily") | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
-            /** Round Off Total */
-            round_off_total?: boolean | null;
             /** Sequence Padding */
             sequence_padding?: number | null;
             /** Series Name */
@@ -5904,8 +5864,6 @@ export interface components {
             payment: components["schemas"]["Payment"];
             /** Payment Uuid */
             payment_uuid?: string | null;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /**
              * Settlement Choice
              * @enum {string}
@@ -6011,8 +5969,6 @@ export interface components {
             lines: components["schemas"]["NativeSaleRecordedLine"][];
             /** Paid Amount */
             paid_amount: number | string;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /** Sgst Amount */
             sgst_amount: number | string;
             /** Subtotal */
@@ -6661,19 +6617,6 @@ export interface components {
             lines: components["schemas"]["PreviewLine"][];
             /** Reviewed Context */
             reviewed_context: string;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal */
@@ -7594,8 +7537,6 @@ export interface components {
             reduces_invoice_due: string;
             /** Refund To Customer */
             refund_to_customer: string;
-            /** Round Off Amount */
-            round_off_amount: string;
             /** Settlement */
             settlement: string;
             /** Sgst Amount */

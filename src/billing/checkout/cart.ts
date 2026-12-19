@@ -4,7 +4,6 @@ import type { Product } from '../../products/queries'
 
 export type DiscountMode = 'percent' | 'amount'
 export type TaxMode = 'inclusive' | 'exclusive'
-export type RoundOffMode = 'none' | 'nearest' | 'up' | 'down'
 
 export interface CartItem {
   product: Product

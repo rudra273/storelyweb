@@ -47,7 +47,6 @@ class Kit {
       ...(r.subtotal !== null ? [this.pair('Subtotal', money(r.subtotal))] : []),
       ...(r.totalDiscount !== null ? [this.pair('Discount', money(String(-Number(r.totalDiscount))))] : []),
       ...(r.taxAdded !== null ? [this.pair('GST', money(r.taxAdded))] : []),
-      ...(r.roundOff !== null ? [this.pair('Round off', money(r.roundOff))] : []),
     ]
   }
   total(): Line { return this.pair('TOTAL', money(this.r.total), { bold: true, large: true }) }
@@ -190,7 +189,6 @@ export function SimpleReceipt({ view }: { view: InvoiceView }) {
   const r = view.receipt
   const d = r.discount
   const discountLabel = d ? (d.amountOff ? `Discount (${formatMoney(d.amountOff)} off)` : d.percent ? `Discount (${Number(d.percent).toFixed(0)}%)` : 'Discount') : ''
-  const signed = (v: string) => `${Number(v) < 0 ? '-' : '+'}${formatMoney(String(Math.abs(Number(v))))}`
   const pair = (label: string, value: string, bold = false) => <div className={`rcp-row${bold ? ' strong' : ''}`} style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}><span>{label}</span><span className="right">{value}</span></div>
   return <article className={`rcp rcp-simple ${view.paper === '58mm' ? 'rcp-58' : 'rcp-80'}`} aria-label="Invoice" data-design="thermal-simple">
     {view.copyLabel && <p className="rcp-text center strong">{view.copyLabel}</p>}
@@ -213,7 +211,6 @@ export function SimpleReceipt({ view }: { view: InvoiceView }) {
     <hr className="rcp-rule" />
     {r.taxLines.map(l => <div key={l.label}>{pair(l.label, formatMoney(l.amount))}</div>)}
     {d && pair(discountLabel, `-${formatMoney(d.amount)}`)}
-    {r.roundOff && pair('Round off', signed(r.roundOff))}
     <div className="rcp-row strong large" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}><span>TOTAL</span><span className="right">{formatMoney(r.total)}</span></div>
     {r.mrpSaved && <p className="rcp-text center strong">You saved {formatMoney(r.mrpSaved)} on MRP</p>}
     {r.paymentLines.map(l => <div key={l.label}>{pair(l.label, formatMoney(l.amount), l.bold)}</div>)}

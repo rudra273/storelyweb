@@ -20,7 +20,6 @@ const preview = {
   cgst_amount: '7.63',
   sgst_amount: '7.62',
   igst_amount: '0.00',
-  round_off_amount: '0.00',
   total: '100.00',
   lines: [{ product_uuid: 'p1', name: 'Rice', quantity: '1', unit_price: '100.00', taxable_value: '84.75', gst: '15.25', amount: '100.00' }],
 }
@@ -28,8 +27,8 @@ const SETTINGS = {
   revision: 's1:9',
   shop_name: 'Asha Stores', shop_phone: null, shop_email: null, shop_gstin: '27ABCDE1234F1Z5', shop_address: 'Pune',
   gst_registered: true, gst_scheme: 'regular', invoice_title: 'TAX INVOICE', footer_text: 'Thank you.',
-  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, round_off_total: true,
-  default_tax_mode: 'inclusive' as const, round_off_mode: 'nearest' as const, round_off_increment: '1.00',
+  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null,
+  default_tax_mode: 'inclusive' as const,
   series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4,
   reset_period: 'financial_year' as const, next_sequence: 12, next_bill_number_preview: 'INV/2627/0012',
   show: {},
@@ -93,8 +92,6 @@ test('Send to another device publishes draft handoff, clears cart, and refreshes
         discount: '0',
         discountMode: 'percent',
         taxMode: null,
-        roundOffMode: null,
-        roundOffIncrement: null,
         billDate: '2026-10-15',
         notes: 'Pack separately',
       },
@@ -163,8 +160,6 @@ test('lists remote cloud handoffs and claims one into NewBill', async () => {
       discount: '10',
       discountMode: 'amount',
       taxMode: 'exclusive',
-      roundOffMode: 'up',
-      roundOffIncrement: '5.00',
       billDate: '2026-10-15',
       notes: 'Ring bell',
     },
@@ -199,8 +194,6 @@ test('lists remote cloud handoffs and claims one into NewBill', async () => {
   expect(screen.getByLabelText('Bill date')).toHaveValue('2026-10-15')
   expect(screen.getByLabelText('Discount mode')).toHaveValue('amount')
   expect(screen.getByLabelText('Tax mode')).toHaveValue('exclusive')
-  expect(screen.getByLabelText('Round-off')).toHaveValue('up')
-  expect(screen.getByLabelText('Round-off increment')).toHaveValue('5.00')
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Cloud handoffs' })).not.toBeInTheDocument())
 })
 

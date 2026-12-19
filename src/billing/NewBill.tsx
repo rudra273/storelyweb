@@ -20,7 +20,7 @@ import { GST_RATES, saveProduct, useProductMutation, type Product, type ProductD
 import { useShop } from '../shops/context'
 import { can } from '../permissions'
 import { CustomItemEditor, type CustomLine, type QuickProduct } from './CustomItem'
-import { addOrIncrement, MAX_LINES, outOfStock, stockProblem, stockText, type CartItem, type DiscountMode, type RoundOffMode, type TaxMode } from './checkout/cart'
+import { addOrIncrement, MAX_LINES, outOfStock, stockProblem, stockText, type CartItem, type DiscountMode, type TaxMode } from './checkout/cart'
 import { Completion } from './checkout/Completion'
 import { CustomerPanel } from './checkout/CustomerPanel'
 import { BLANK_CUSTOMER, type BillType, type CustomerFields } from './checkout/customerFields'
@@ -34,8 +34,6 @@ import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type 
 
 type BillingControlSettings = InvoiceSettings & {
   default_tax_mode?: TaxMode
-  round_off_mode?: RoundOffMode
-  round_off_increment?: string
 }
 
 type ExtendedCartLine = CartInput['items'][number] & {
@@ -49,8 +47,6 @@ type ExtendedCartInput = Omit<CartInput, 'items'> & {
   discount_mode?: DiscountMode
   discount_value?: string
   tax_mode?: TaxMode
-  round_off_mode?: RoundOffMode
-  round_off_increment?: string
   bill_date?: string | null
 }
 
@@ -59,8 +55,6 @@ type ExtendedBillInput = Omit<BillInput, 'items'> & {
   discount_mode?: DiscountMode
   discount_value?: string
   tax_mode?: TaxMode
-  round_off_mode?: RoundOffMode
-  round_off_increment?: string
   bill_date?: string | null
   notes?: string | null
 }
@@ -170,22 +164,6 @@ function localToday(): string {
   return `${y}-${m}-${d}`
 }
 
-const ROUND_OFF_INCREMENTS = [
-  { value: '0.50', label: '₹0.50' },
-  { value: '1.00', label: '₹1' },
-  { value: '5.00', label: '₹5' },
-  { value: '10.00', label: '₹10' },
-] as const
-
-const normalizeIncrement = (raw: string | number | null | undefined): string => {
-  if (raw === null || raw === undefined || raw === '') return '1.00'
-  const n = Number(raw)
-  if (n === 0.5) return '0.50'
-  if (n === 5) return '5.00'
-  if (n === 10) return '10.00'
-  return '1.00'
-}
-
 const lineDiscountOk = (mode: DiscountMode | undefined, value: string | undefined): boolean => {
   if (value === undefined || value.trim() === '') return true
   if (!isAmount(value)) return false
@@ -234,8 +212,6 @@ interface BillDraft {
   discount: string
   discountMode?: DiscountMode
   taxMode?: TaxMode | null
-  roundOffMode?: RoundOffMode | null
-  roundOffIncrement?: string | null
   paid: PaymentFields['paid']
   amount: string
   method: PaymentFields['method']
@@ -264,8 +240,6 @@ function isBillDraft(value: unknown): value is BillDraft {
   if (value.billDate !== undefined && typeof value.billDate !== 'string') return false
   if (value.notes !== undefined && typeof value.notes !== 'string') return false
   if (value.taxMode !== undefined && value.taxMode !== null && value.taxMode !== 'inclusive' && value.taxMode !== 'exclusive') return false
-  if (value.roundOffMode !== undefined && value.roundOffMode !== null && !['none', 'nearest', 'up', 'down'].includes(String(value.roundOffMode))) return false
-  if (value.roundOffIncrement !== undefined && value.roundOffIncrement !== null && typeof value.roundOffIncrement !== 'string') return false
   if (!['b2c', 'b2b'].includes(String(value.billType)) || ![null, 'full', 'part', 'none'].includes(value.paid as null | string)) return false
   if (!['cash', 'upi', 'card', 'bank', 'online'].includes(String(value.method))) return false
   if ((value.cash !== undefined && typeof value.cash !== 'string') || (value.allowUnassigned !== undefined && typeof value.allowUnassigned !== 'boolean')) return false
@@ -279,7 +253,7 @@ function isBillDraft(value: unknown): value is BillDraft {
 }
 
 function hasInvoiceDraft(draft: BillDraft): boolean {
-  return !!(draft.items.length || draft.custom.length || Object.values(draft.customer).some(value => value !== '') || draft.billType !== 'b2c' || draft.billDate || draft.notes || Object.keys(readInvoiceOptions(draft.printOptions)).length || draft.discount !== '0' || draft.discountMode === 'amount' || draft.taxMode != null || draft.roundOffMode != null || draft.roundOffIncrement != null || draft.paid || draft.amount || draft.method !== 'cash' || draft.reference || draft.cash || draft.pendingCatalogProduct || draft.attempt)
+  return !!(draft.items.length || draft.custom.length || Object.values(draft.customer).some(value => value !== '') || draft.billType !== 'b2c' || draft.billDate || draft.notes || Object.keys(readInvoiceOptions(draft.printOptions)).length || draft.discount !== '0' || draft.discountMode === 'amount' || draft.taxMode != null || draft.paid || draft.amount || draft.method !== 'cash' || draft.reference || draft.cash || draft.pendingCatalogProduct || draft.attempt)
 }
 
 function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void; lastSaved?: SavedBill }) {
@@ -319,8 +293,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   const [discount, setDiscount] = useState(saved?.discount ?? '0')
   const [discountMode, setDiscountMode] = useState<DiscountMode>(saved?.discountMode ?? 'percent')
   const [taxMode, setTaxMode] = useState<TaxMode | null>(saved?.taxMode ?? null)
-  const [roundOffMode, setRoundOffMode] = useState<RoundOffMode | null>(saved?.roundOffMode ?? null)
-  const [roundOffIncrement, setRoundOffIncrement] = useState<string | null>(saved?.roundOffIncrement ?? null)
   const [openLineKeys, setOpenLineKeys] = useState<Record<string, boolean>>({})
   const [cartExpanded, setCartExpanded] = useState(false)
   const shopSettings = useBillingQuery<BillingControlSettings>('invoice-settings', 'invoice-settings').data
@@ -330,14 +302,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   const configuredGst = String(Number(shopSettings?.default_gst_percent ?? '0'))
   const defaultGst = gstEnabled && GST_RATES.includes(configuredGst) ? configuredGst : '0'
   const shopDefaultTaxMode: TaxMode = shopSettings?.default_tax_mode === 'exclusive' ? 'exclusive' : 'inclusive'
-  const shopDefaultRoundOffMode: RoundOffMode =
-    shopSettings?.round_off_mode === 'none' || shopSettings?.round_off_mode === 'nearest' || shopSettings?.round_off_mode === 'up' || shopSettings?.round_off_mode === 'down'
-      ? shopSettings.round_off_mode
-      : shopSettings?.round_off_total === false ? 'none' : 'nearest'
-  const shopDefaultRoundOffIncrement = normalizeIncrement(shopSettings?.round_off_increment)
   const effectiveTaxMode: TaxMode = taxMode ?? shopDefaultTaxMode
-  const effectiveRoundOffMode: RoundOffMode = roundOffMode ?? shopDefaultRoundOffMode
-  const effectiveRoundOffIncrement = roundOffIncrement ?? shopDefaultRoundOffIncrement
   // No default: the cashier says how the customer paid, so an unpaid bill is never an accident.
   const [payment, setPayment] = useState<PaymentFields>({ paid: saved?.paid ?? null, amount: saved?.amount ?? '', method: saved?.method ?? 'cash', reference: saved?.reference ?? '', cash: saved?.cash ?? '' })
   const [paidError, setPaidError] = useState('')
@@ -365,7 +330,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     mounted.current = true
     return () => { mounted.current = false }
   }, [])
-  const draftText = JSON.stringify({ items, custom, customer, billType, billDate, notes, printOptions, discount, discountMode, taxMode, roundOffMode, roundOffIncrement, paid: payment.paid, amount: payment.amount, method: payment.method, reference: payment.reference, cash: payment.cash, reviewedContext, allowUnassigned, consentContext, pendingCatalogProduct, attempt } satisfies BillDraft)
+  const draftText = JSON.stringify({ items, custom, customer, billType, billDate, notes, printOptions, discount, discountMode, taxMode, paid: payment.paid, amount: payment.amount, method: payment.method, reference: payment.reference, cash: payment.cash, reviewedContext, allowUnassigned, consentContext, pendingCatalogProduct, attempt } satisfies BillDraft)
   useEffect(() => {
     if (done || !userId || creating || preparing) return
     const draft = JSON.parse(draftText) as BillDraft
@@ -375,7 +340,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   }, [draftText, userId, shop, done, draftStore, creating, preparing])
   function resetCartState() {
     commit([]); setCustom([]); setCustomer(BLANK_CUSTOMER); setBillType('b2c'); setBillDate(''); setNotes(''); setDiscount('0')
-    setDiscountMode('percent'); setTaxMode(null); setRoundOffMode(null); setRoundOffIncrement(null); setOpenLineKeys({})
+    setDiscountMode('percent'); setTaxMode(null); setOpenLineKeys({})
     setCartExpanded(false)
     setPrintOptions({})
     setPayment({ paid: null, amount: '', method: 'cash', reference: '', cash: '' }); setPaidError('')
@@ -441,8 +406,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     discount_mode: discountMode,
     discount_value: discount,
     tax_mode: effectiveTaxMode,
-    round_off_mode: effectiveRoundOffMode,
-    round_off_increment: effectiveRoundOffIncrement,
     ...(explicitBillDate ? { bill_date: explicitBillDate } : {}),
     items: lines,
   }
@@ -454,8 +417,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     discount_mode: discountMode,
     discount_value: discount,
     tax_mode: effectiveTaxMode,
-    round_off_mode: effectiveRoundOffMode,
-    round_off_increment: effectiveRoundOffIncrement,
     ...(explicitBillDate ? { bill_date: explicitBillDate } : {}),
     customer_gstin: cart.customer_gstin,
     place_of_supply_state_code: cart.place_of_supply_state_code,
@@ -677,8 +638,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
           discount,
           discountMode,
           taxMode,
-          roundOffMode,
-          roundOffIncrement,
           billDate,
           notes,
         },
@@ -712,13 +671,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const nextDiscountMode: DiscountMode = meta.discountMode === 'amount' || meta.discount_mode === 'amount' ? 'amount' : 'percent'
       const rawTaxMode = meta.taxMode ?? meta.tax_mode
       const nextTaxMode: TaxMode | null = rawTaxMode === 'inclusive' || rawTaxMode === 'exclusive' ? rawTaxMode : null
-      const rawRoundOffMode = meta.roundOffMode ?? meta.round_off_mode
-      const nextRoundOffMode: RoundOffMode | null =
-        rawRoundOffMode === 'none' || rawRoundOffMode === 'nearest' || rawRoundOffMode === 'up' || rawRoundOffMode === 'down'
-          ? rawRoundOffMode
-          : null
-      const rawRoundOffInc = meta.roundOffIncrement ?? meta.round_off_increment
-      const nextRoundOffInc = rawRoundOffInc === null || rawRoundOffInc === undefined || rawRoundOffInc === '' ? null : normalizeIncrement(asString(rawRoundOffInc))
       const nextBillDate = asString(meta.billDate ?? meta.bill_date)
       const nextNotes = asString(meta.notes)
 
@@ -732,8 +684,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       setDiscount(nextDiscount)
       setDiscountMode(nextDiscountMode)
       setTaxMode(nextTaxMode)
-      setRoundOffMode(nextRoundOffMode)
-      setRoundOffIncrement(nextRoundOffInc)
       setOpenLineKeys({})
       setCartExpanded(false)
       setPayment({ paid: null, amount: '', method: 'cash', reference: '', cash: '' })
@@ -862,11 +812,10 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     finally { sending.current = false; if (mounted.current) setPreparing(false) }
   }
   const canSave = !creating && !draftConflict && !preparing && !mutation.isPending && (!!attempt || canCreate)
-  const rows: [string, string][] = totals ? ([[copy.subtotal, totals.subtotal], [copy.discount, totals.discount_amount], ['CGST', totals.cgst_amount], ['SGST', totals.sgst_amount], ['IGST', totals.igst_amount], ['Cess', totals.cess_amount ?? '0'], [copy.roundOff, totals.round_off_amount]] as [string, string][]).filter(([k, v]) => k === copy.subtotal || Number(v) !== 0) : []
+  const rows: [string, string][] = totals ? ([[copy.subtotal, totals.subtotal], [copy.discount, totals.discount_amount], ['CGST', totals.cgst_amount], ['SGST', totals.sgst_amount], ['IGST', totals.igst_amount], ['Cess', totals.cess_amount ?? '0']] as [string, string][]).filter(([k, v]) => k === copy.subtotal || Number(v) !== 0) : []
   const canAddCustom = canCustom && lineCount < MAX_LINES
   const canQuickCreate = canAddCustom && canCreateProduct && !pendingCatalogProduct
   const cartFoldable = lineCount > 3
-  const roundSummary = [copy.roundOffMode[effectiveRoundOffMode], effectiveRoundOffMode !== 'none' ? ROUND_OFF_INCREMENTS.find(inc => inc.value === effectiveRoundOffIncrement)?.label : null].filter(Boolean).join(' ')
   return <div className="checkout-page" lang={billingLanguage}>
     <PageHeader title={copy.createInvoice} actions={<Link className="button secondary" to="/billing">{copy.backToBills}</Link>} />
     {lastSaved && !lineCount && <p className="muted" role="status">{copy.saved} · <Link to={`/billing/${lastSaved.bill.uuid}`} state={{ printOptions: lastSaved.printOptions }}>{lastSaved.bill.bill_number}</Link></p>}
@@ -1032,15 +981,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
                   </select>
                 </div>
                 {!discountOk && <small className="field-error" role="alert">{discountMode === 'percent' ? 'Enter a discount between 0% and 100%.' : 'Enter a valid discount amount (0 or more).'}</small>}
-              </details>
-              <details className="checkout-extra">
-                <summary>+ {copy.roundOff}<span> · {roundSummary}</span></summary>
-                <label>{copy.roundOff}<select aria-label={copy.roundOff} value={effectiveRoundOffMode} onChange={e => setRoundOffMode(e.target.value as RoundOffMode)}>
-                  {Object.entries(copy.roundOffMode).map(([mode, label]) => <option value={mode} key={mode}>{label}</option>)}
-                </select></label>
-                {effectiveRoundOffMode !== 'none' && <label>{copy.roundOffIncrement}<select aria-label={copy.roundOffIncrement} value={effectiveRoundOffIncrement} onChange={e => setRoundOffIncrement(e.target.value)}>
-                  {ROUND_OFF_INCREMENTS.map(inc => <option key={inc.value} value={inc.value}>{inc.label}</option>)}
-                </select></label>}
               </details>
             </>}
             <details className="checkout-extra">

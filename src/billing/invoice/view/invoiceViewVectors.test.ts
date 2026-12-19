@@ -36,7 +36,7 @@ function line(i: Row, billTaxMode: string) {
 
 function detail(input: Row): BillDetail {
   const b = input.bill as Row
-  const moneyKeys = ['subtotal_amount', 'discount_amount', 'taxable_amount', 'cgst_amount', 'sgst_amount', 'igst_amount', 'cess_amount', 'round_off_amount', 'total_amount', 'paid_amount', 'balance_due']
+  const moneyKeys = ['subtotal_amount', 'discount_amount', 'taxable_amount', 'cgst_amount', 'sgst_amount', 'igst_amount', 'cess_amount', 'total_amount', 'paid_amount', 'balance_due']
   const bill: Row = { ...b, cancelled: !!b.cancelled_at || b.lifecycle_status === 'cancelled' || b.lifecycle_status === 'voided' }
   for (const k of moneyKeys) bill[k] = money(n(b[k]))
   for (const k of ['discount_value', 'discount_percent']) bill[k] = String(b[k] ?? 0)
@@ -53,8 +53,8 @@ function settings(input: Row): DesignSettings {
     shop_business_types: [], shop_tds_enabled: false, shop_tcs_enabled: false, shop_extra_details: [],
     gst_registered: input.gst_scheme === 'regular', gst_scheme: (input.gst_scheme as 'regular') ?? 'unregistered', invoice_title: String(s.invoice_title ?? 'TAX INVOICE'),
     footer_text: String(s.footer_text ?? 'Thank you for your business.'), paper_size: String(s.paper_size ?? 'a4'), upi_id: text(s.upi_id), terms_text: text(s.terms_text),
-    bank_details: text(s.bank_details), round_off_total: true, default_gst_percent: '18', low_stock_threshold: '5', default_tax_mode: 'inclusive', round_off_mode: 'nearest',
-    round_off_increment: '1.00', series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4, reset_period: 'financial_year', next_sequence: 1, next_bill_number_preview: '',
+    bank_details: text(s.bank_details), default_gst_percent: '18', low_stock_threshold: '5', default_tax_mode: 'inclusive',
+    series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4, reset_period: 'financial_year', next_sequence: 1, next_bill_number_preview: '',
     shop_logo: text(s.shop_logo_base64), digital_signature: text(s.digital_signature_base64), show,
     invoice_template: text(s.invoice_template) ?? undefined, thermal_template: text(s.thermal_template) ?? undefined, theme_color: text(s.theme_color),
     print_copies: s.print_copies == null ? undefined : n(s.print_copies), copy_labels: s.copy_labels == null ? undefined : s.copy_labels === 1 || s.copy_labels === true,
@@ -87,7 +87,7 @@ function contract(v: InvoiceView) {
       has_gst: r.hasGst, title: r.title, shop_lines: r.shopLines, customer_name: r.customerName, tax_mode_text: r.taxModeText, void_reason: r.voidReason,
       lines: r.lines.map(l => ({ name: l.name, quantity: l.quantity, unit: l.unit, price: l.price, amount: l.amount, discount: l.discount, tax_rate: l.taxRate })),
       tax_lines: r.taxLines, discount: r.discount && { amount: r.discount.amount, amount_off: r.discount.amountOff, percent: r.discount.percent },
-      round_off: r.roundOff, total: r.total, mrp_saved: r.mrpSaved, payment_lines: r.paymentLines, upi: r.upi && { upi_id: r.upi.upiId, link: r.upi.link, amount: r.upi.amount },
+      total: r.total, mrp_saved: r.mrpSaved, payment_lines: r.paymentLines, upi: r.upi && { upi_id: r.upi.upiId, link: r.upi.link, amount: r.upi.amount },
       item_count: r.itemCount, show_shop_name: r.showShopName, visible_shop_lines: r.visibleShopLines, customer_lines: r.customerLines, show_number: r.showNumber, show_date: r.showDate,
       show_tax_breakdown: r.showTaxBreakdown, subtotal: r.subtotal, total_discount: r.totalDiscount, tax_added: r.taxAdded, tax_total: r.taxTotal, tax_summary: r.taxSummary,
     },

@@ -43,7 +43,7 @@ export type InvoiceColumnKind =
 export interface InvoiceColumn { kind: InvoiceColumnKind; label: string }
 
 export type InvoiceTotalStyle = 'normal' | 'muted' | 'grand'
-export type InvoiceTotalKind = 'subtotal' | 'discount' | 'taxable' | 'cgst' | 'sgst' | 'igst' | 'cess' | 'gstTotal' | 'roundOff' | 'grand'
+export type InvoiceTotalKind = 'subtotal' | 'discount' | 'taxable' | 'cgst' | 'sgst' | 'igst' | 'cess' | 'gstTotal' | 'grand'
 
 export interface InvoiceTotalLine {
   label: string
@@ -114,7 +114,6 @@ export interface ReceiptView {
   /** Taxable + CGST/SGST/IGST/Cess on a GST bill, else Subtotal. */
   taxLines: ReceiptAmount[]
   discount: { amount: string; amountOff: string | null; percent: string | null } | null
-  roundOff: string | null
   total: string
   mrpSaved: string | null
   paymentLines: ReceiptAmount[]

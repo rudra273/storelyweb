@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { findSettings } from './settingsSearch'
 
 test('settings labels and aliases use trimmed case-insensitive literal substring matching', () => {
-  expect(findSettings('  RoUnD oFf  ').map(entry => entry.id)).toEqual(['tax'])
+  expect(findSettings('  TaX mOdE  ').map(entry => entry.id)).toEqual(['tax'])
   expect(findSettings('profit margin')).toEqual([])
   expect(findSettings('thermal').map(entry => entry.id)).toEqual(['design'])
   expect(findSettings('reorder').map(entry => entry.id)).toEqual(['stock'])
