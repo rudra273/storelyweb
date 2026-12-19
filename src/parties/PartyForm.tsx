@@ -114,8 +114,12 @@ export function PartyForm({ type: startType, initialType = 'customer', party, on
       credit_limit: d.creditLimit.trim() ? Number(d.creditLimit).toFixed(2) : null,
       email: nullIfBlank(d.email),
       notes: nullIfBlank(d.notes),
-      // Values of fields the shop has since removed are kept.
-      custom_fields: Object.fromEntries(Object.entries(d.custom).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()])),
+      // Drop values for custom fields removed from shop settings so the API does not reject them.
+      custom_fields: Object.fromEntries(
+        Object.entries(d.custom)
+          .filter(([k, v]) => v.trim() && (!settings.isSuccess || fields.some(f => f.id === k)))
+          .map(([k, v]) => [k, v.trim()]),
+      ),
     }
     const base = `/v1/shops/${shop}/${type === 'customer' ? 'customers' : 'suppliers'}`
     const saved = await action.run(async () => {

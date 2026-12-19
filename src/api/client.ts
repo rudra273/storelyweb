@@ -203,8 +203,8 @@ export async function request<T>(
   if (!response.ok) {
     const error = await parseError(response)
     const match = /^\/v1\/shops\/([^/]+)\/(?!entitlement(?:\?|$))/.exec(path)
-    if (match?.[1] && (error.code === 'premium_required' || error.code === 'forbidden' || (error.status === 404 && error.message === 'No such shop.'))) {
-      reportShopAccess({ shopId: decodeURIComponent(match[1]), membership: error.code !== 'premium_required', roleOnly: error.code === 'forbidden' })
+    if (match?.[1] && (error.code === 'premium_required' || error.code === 'shop_suspended' || error.code === 'forbidden' || (error.status === 404 && error.message === 'No such shop.'))) {
+      reportShopAccess({ shopId: decodeURIComponent(match[1]), membership: error.code !== 'premium_required' && error.code !== 'shop_suspended', roleOnly: error.code === 'forbidden' })
     }
     if (error.code === 'free_web_read_only') reportUpgradeNeeded()
     throw error
@@ -212,6 +212,28 @@ export async function request<T>(
   if (response.status === 204) return undefined as T
   if (options.as === 'blob') return (await response.blob()) as T
   return (await response.json()) as T
+}
+
+export async function requestDownload(path: string, signal?: AbortSignal): Promise<{ blob: Blob; filename: string | null }> {
+  let response = await send('GET', path, undefined, true, undefined, signal)
+  if (response.status === 401) {
+    if (await refreshSession()) {
+      response = await send('GET', path, undefined, true, undefined, signal)
+    } else {
+      onSessionLost?.()
+    }
+  }
+  if (!response.ok) throw await parseError(response)
+  const disposition = response.headers.get('content-disposition') ?? ''
+  const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
+  const plainMatch = /filename="([^"]+)"|filename=([^;\s]+)/i.exec(disposition)
+  let filename: string | null = null
+  if (utf8Match?.[1]) {
+    try { filename = decodeURIComponent(utf8Match[1].trim()) } catch { filename = utf8Match[1].trim() }
+  } else if (plainMatch) {
+    filename = (plainMatch[1] ?? plainMatch[2] ?? '').trim() || null
+  }
+  return { blob: await response.blob(), filename }
 }
 
 export const api = {

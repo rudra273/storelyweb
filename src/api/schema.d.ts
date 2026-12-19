@@ -3249,6 +3249,8 @@ export interface components {
             customer_phone?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code?: string | null;
         };
         /** BillPage */
         BillPage: {
@@ -3726,7 +3728,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** ChangesIn */
         ChangesIn: {
@@ -3745,7 +3747,7 @@ export interface components {
             /** Position */
             position?: number | null;
             /** Table */
-            table?: ("shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns") | null;
+            table?: ("shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences") | null;
             /** Through */
             through?: number | null;
         };
@@ -4064,6 +4066,8 @@ export interface components {
             name: string;
             /** Notes */
             notes: string | null;
+            /** Oldest Due At */
+            oldest_due_at?: string | null;
             /** Opening Balance */
             opening_balance: string;
             /** Pan */
@@ -6981,7 +6985,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** PurchaseReturnIn */
         PurchaseReturnIn: {
@@ -7140,7 +7144,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** PushOut */
         PushOut: {

@@ -8,7 +8,7 @@ import { importFile, useProductMutation, type ImportReport } from '../queries'
 
 const SHOWN_PROBLEMS = 8
 
-const SAMPLE = 'product_name,quantity,purchase_price,selling_price,mrp_price,unit,category,gst_percent,hsn_code,barcode,product_code,reorder_level\r\nParle-G Biscuit 100 g,48,8,10,10,pcs,Biscuits,18,1905,8901719101038,PG100,12\r\nBasmati Rice 1 kg,20,92,110,120,pkt,Grains,5,1006,,RICE1,5\r\n'
+const SAMPLE = 'product_name,quantity,purchase_price,selling_price,mrp_price,unit,category,gst_percent,hsn_code,barcode,product_code,reorder_level,item_type,tax_type,cess_percent\r\nParle-G Biscuit 100 g,48,8,10,10,pcs,Biscuits,18,1905,8901719101038,PG100,12,product,taxable,0\r\nBasmati Rice 1 kg,20,92,110,120,pkt,Grains,5,1006,,RICE1,5,product,taxable,0\r\nFresh Milk 500 ml,30,25,28,28,pkt,Dairy,0,0401,,MILK1,10,product,exempt,0\r\nHome delivery,0,0,50,,,Services,18,9968,,DELIVERY,,service,taxable,0\r\n'
 
 function downloadSample() {
   const url = URL.createObjectURL(new Blob([SAMPLE], { type: 'text/csv' }))

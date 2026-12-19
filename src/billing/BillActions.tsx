@@ -28,6 +28,7 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
   const [reason, setReason] = useState('')
   const [reference, setReference] = useState('')
   const [reasonError, setReasonError] = useState('')
+  const canAdjust = Number(detail.bill.balance_due) > 0
   const [settlement, setSettlement] = useState<CreditInput['settlement']>('refund')
   const [quantities, setQuantities] = useState<Record<string, string>>({})
   type Attempt = { body: PaymentInput | CreditInput | { reason: string | null }; key?: string }
@@ -87,11 +88,15 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
     {action === 'return' && <>
       <p>Enter how many of each item are coming back. Returns are credited at the price originally charged.</p>
       {detail.items.map(i => { const row = review.data?.lines.find(l => l.item_uuid === i.uuid); return <Field key={i.uuid} label={`Return ${i.product_name}`} type="text" inputMode="decimal" error={quantityErrors[i.uuid]} value={quantities[i.uuid] ?? ''} hint={row ? `Sold ${formatQty(row.sold)} · returned before ${formatQty(row.already_returned)} · can return ${formatQty(row.remaining)}` : undefined} onChange={e => setQuantities({ ...quantities, [i.uuid]: e.target.value })} /> })}
-      <label>Settlement<select value={settlement} onChange={e => setSettlement(e.target.value as typeof settlement)}><option value="refund">Refund customer</option><option value="adjust">Reduce bill due</option></select></label>
+      <label>Settlement<select value={canAdjust ? settlement : 'refund'} disabled={!canAdjust} onChange={e => setSettlement(e.target.value as typeof settlement)}><option value="refund">Refund customer</option>{canAdjust && <option value="adjust">Reduce bill due</option>}</select></label>
       {review.error && <Alert>{describeError(review.error)}</Alert>}
       {quantitiesWithinRemaining && Object.keys(picked).length > 0 && !review.error && <section aria-label="Return summary" aria-live="polite">
         {!reviewCurrent ? <Loading label="Calculating the credit…" /> : <dl className="bill-totals">
-          {[['Items', review.data.subtotal], ['Tax', review.data.tax_amount]].map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{formatMoney(v!)}</dd></div>)}
+          {[
+            ['Items', review.data.subtotal],
+            ['Tax', review.data.tax_amount],
+            ...(Number(review.data.cess_amount ?? 0) > 0 ? [['Cess', review.data.cess_amount]] : []),
+          ].map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{formatMoney(v!)}</dd></div>)}
           <div className="row grand-total"><dt>Credit note total</dt><dd>{formatMoney(review.data.credit_total)}</dd></div>
           {settlement === 'refund'
             ? <div className="row"><dt>Refund to customer</dt><dd>{formatMoney(review.data.refund_to_customer)}</dd></div>
@@ -100,8 +105,8 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
         {reviewCurrent && review.data.lines.some(l => Number(l.returning) > 0 && l.goes_back_to_stock) && <p className="muted">Returned items are added back to stock.</p>}
       </section>}
     </>}
-    {action !== 'cancel' && <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{['cash', 'upi', 'card', 'bank', 'online'].map(m => <option key={m} value={m}>{paymentMethod(m)}</option>)}</select></label>}
-    {action === 'payment' && <Field label="Reference" maxLength={100} value={reference} onChange={e => setReference(e.target.value)} />}
+    {action !== 'cancel' && !(action === 'return' && settlement === 'adjust') && <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{['cash', 'upi', 'card', 'bank', 'online'].map(m => <option key={m} value={m}>{paymentMethod(m)}</option>)}</select></label>}
+    {action === 'payment' && method !== 'cash' && <Field label="Reference" maxLength={100} value={reference} onChange={e => setReference(e.target.value)} />}
     <Field label={action === 'payment' ? 'Notes' : action === 'cancel' ? 'Reason for voiding' : 'Reason for the return'} hint={action === 'payment' ? undefined : 'Optional'} maxLength={200} value={reason} error={reasonError || undefined} onChange={e => { setReason(e.target.value); setReasonError('') }} />
     </fieldset>{mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Details are locked. Retry to safely confirm the original request.' : 'Check the bill before trying again if the connection was interrupted.'}</Alert>}
     <div className="actions sticky-actions"><button className={action === 'cancel' ? 'danger-button' : 'primary'} disabled={mutation.isPending || uncertainCancel || (action === 'cancel' && detail.credit_notes.length > 0) || (action === 'return' && !attempt && !(Object.keys(picked).length > 0 && reviewCurrent && review.data.can_return))}>{mutation.isPending ? 'Saving…' : attempt ? `Retry ${action === 'payment' ? 'payment' : 'return'}` : title}</button><button type="button" disabled={mutation.isPending || !!attempt} onClick={leave}>{ACTION.cancel}</button></div>
@@ -112,7 +117,7 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
 function VoidImpact({ detail }: { detail: BillDetail }) {
   const b = detail.bill
   const isNote = b.document_type === 'credit_note'
-  const stocked = detail.items.filter(i => i.product_uuid).length
+  const stocked = detail.items.filter(i => i.product_uuid && i.item_type !== 'service').length
   if (detail.credit_notes.length) return <Alert>This bill has {detail.credit_notes.length === 1 ? 'a credit note' : 'credit notes'} ({detail.credit_notes.map(n => n.bill_number).join(', ')}). Void {detail.credit_notes.length === 1 ? 'it' : 'them'} first.</Alert>
   return <section className="void-impact" aria-label="What voiding does">
     <p><strong>{b.bill_number}</strong> will stay on record as voided. Nothing is deleted.</p>

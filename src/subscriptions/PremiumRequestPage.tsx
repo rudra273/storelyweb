@@ -36,9 +36,10 @@ export function PremiumRequestPage() {
   const [attempt, setAttempt] = useState<RequestBody | null>(null)
   const [sent, setSent] = useState(false)
   const { busy, error, run } = useAction()
+  const normalisedPhone = (value: string) => value.replace(/[\s()-]/g, '')
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop : null, shop_name: name.trim(), contact_name: contact.trim(), phone: phone.trim(), contact_consent: true }
+    const body: RequestBody = attempt ?? { id: crypto.randomUUID(), request_kind: kind, shop_id: kind === 'existing_android' ? shop : null, shop_name: name.trim(), contact_name: contact.trim(), phone: normalisedPhone(phone), contact_consent: true }
     setAttempt(body)
     const result = await run(async () => {
       try { return await api.post<components['schemas']['MyPremiumRequestOut']>('/v1/me/premium-requests', body) }
@@ -55,9 +56,8 @@ export function PremiumRequestPage() {
   return <><PageHeader title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
     <p><Link to="/">Back to workspace</Link> · <Link to="/account/security">Account security</Link></p>
     {!allowance.premium && <PremiumUpgradeCard limit={allowance.limit} title="What Premium unlocks" action={false} />}
-    <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : <form onSubmit={submit}>
+    <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : allowance.premium && !attempt ? <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}. To renew it, contact the Storely team.</Alert> : <form onSubmit={submit}>
       <p>Requesting as <strong>{user?.email}</strong>. Premium is for this verified account and covers all your businesses.</p>
-      {allowance.premium && <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}.</Alert>}
       {error && <Alert>{error} You can retry the same request or refresh its status below. A request may already have been received.</Alert>}
       {attempt && !sent && !busy && <p className="muted">The submitted details are kept for a safe retry. Check your requests below before starting another.</p>}
       <fieldset disabled={busy || attempt !== null} className="ui-form-section"><legend>Which shop is this for?</legend>
@@ -67,10 +67,10 @@ export function PremiumRequestPage() {
         {kind==='existing_android' ? <label className="field-block">Your business<select value={shop} onChange={e => { setShop(e.target.value); setName(null) }}>{owned.map(s => <option key={s.shop_id} value={s.shop_id}>{s.name}</option>)}</select></label> : <p>Choose this only if you do not already have a business to bring over. After approval, you can explicitly activate a new empty cloud shop here.</p>}
         <Field label="Shop name" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} />
         <Field label="Contact name" required maxLength={120} value={contact} onChange={e=>setContact(e.target.value)} />
-        <Field label="Phone with country code" type="tel" required pattern="\+[1-9][0-9]{7,14}" maxLength={16} placeholder="+919876543210" value={phone} onChange={e=>setPhone(e.target.value)} />
+        <Field label="Phone with country code" type="tel" required pattern="\+[1-9][0-9\s()-]{7,20}" maxLength={24} placeholder="+919876543210" value={phone} onChange={e=>setPhone(e.target.value)} />
         <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required />I agree that the Storely team may contact me about this premium request.</label>
       </fieldset>
-      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.trim()) || (kind==='existing_android' && !picked)}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
+      <Button type="submit" variant="primary" disabled={busy || !consent || !name.trim() || !contact.trim() || !/^\+[1-9][0-9]{7,14}$/.test(normalisedPhone(phone)) || (kind==='existing_android' && !picked)}>{busy ? 'Sending…' : attempt ? 'Retry same request' : 'Send premium request'}</Button>
       <p className="muted">Premium is on your account and covers all your businesses. To renew it, contact the Storely team; one request is enough for every business you own.</p>
     </form>}</Card>
     <RequestStatus />

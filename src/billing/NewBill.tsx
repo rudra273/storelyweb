@@ -107,14 +107,18 @@ function parseHandoffItems(rawItems: Record<string, unknown>[]): { catalog: Cart
         : {
             uuid: productUuid,
             name: asString(raw.name ?? raw.product_name, 'Item'),
-            selling_price: asString(raw.selling_price ?? raw.unit_price, '0'),
+            selling_price: asString(raw.selling_price ?? raw.selling_price_snapshot ?? raw.unit_price, '0'),
             quantity: asString(raw.stock_quantity, '0'),
-            track_stock: false,
+            track_stock: (raw.item_type ?? raw.item_type_snapshot) !== 'service',
             barcode: asNullableString(raw.barcode),
             product_code: asNullableString(raw.product_code),
-            gst_percent: asString(raw.gst_percent, '0'),
+            hsn_code: asNullableString(raw.hsn_code ?? raw.hsn_code_snapshot),
+            gst_percent: asString(raw.gst_percent ?? raw.gst_percent_snapshot, '0'),
+            tax_type: asString(raw.tax_type ?? raw.tax_type_snapshot, 'taxable'),
+            cess_percent: asString(raw.cess_percent ?? raw.cess_percent_snapshot, '0'),
+            item_type: asString(raw.item_type ?? raw.item_type_snapshot, 'product'),
             unit_name: asNullableString(raw.unit_name ?? raw.unit),
-            mrp_price: asNullableString(raw.mrp_price),
+            mrp_price: asNullableString(raw.mrp_price ?? raw.mrp),
           }) as unknown as Product
       catalog.push({
         product,
@@ -126,13 +130,13 @@ function parseHandoffItems(rawItems: Record<string, unknown>[]): { catalog: Cart
     } else {
       customLines.push({
         key: asString(raw.key) || crypto.randomUUID(),
-        name: asString(raw.name, 'Custom item'),
-        unit_price: asString(raw.unit_price ?? raw.selling_price, '0'),
-        gst_percent: asString(raw.gst_percent, '0'),
+        name: asString(raw.name ?? raw.product_name, 'Custom item'),
+        unit_price: asString(raw.unit_price ?? raw.selling_price ?? raw.selling_price_snapshot, '0'),
+        gst_percent: asString(raw.gst_percent ?? raw.gst_percent_snapshot, '0'),
         quantity: asString(raw.quantity, '1') || '1',
-        cost: asString(raw.cost),
-        hsn_code: asString(raw.hsn_code),
-        unit: asString(raw.unit),
+        cost: asString(raw.cost ?? raw.cost_snapshot),
+        hsn_code: asString(raw.hsn_code ?? raw.hsn_code_snapshot),
+        unit: asString(raw.unit ?? raw.unit_name),
         discount_mode: discountMode,
         discount_value: discountValue,
         tax_mode: taxMode,
@@ -143,16 +147,17 @@ function parseHandoffItems(rawItems: Record<string, unknown>[]): { catalog: Cart
 }
 
 function parseHandoffCustomer(metadata: Record<string, unknown>): CustomerFields {
-  const src = isRecord(metadata.customer) ? metadata.customer : metadata
+  const raw = isRecord(metadata.raw) ? metadata.raw : null
+  const src = isRecord(metadata.customer) ? metadata.customer : (raw ?? metadata)
   return {
     customer_uuid: asString(src.customer_uuid),
-    customer_name: asString(src.customer_name),
-    customer_phone: asString(src.customer_phone),
-    customer_gstin: asString(src.customer_gstin),
-    customer_gst_legal_name: asString(src.customer_gst_legal_name),
-    customer_gst_trade_name: asString(src.customer_gst_trade_name),
-    customer_address: asString(src.customer_address),
-    place_of_supply_state_code: asString(src.place_of_supply_state_code),
+    customer_name: asString(src.customer_name ?? src.name),
+    customer_phone: asString(src.customer_phone ?? src.phone),
+    customer_gstin: asString(src.customer_gstin ?? src.gstin),
+    customer_gst_legal_name: asString(src.customer_gst_legal_name ?? src.legal),
+    customer_gst_trade_name: asString(src.customer_gst_trade_name ?? src.trade),
+    customer_address: asString(src.customer_address ?? src.address),
+    place_of_supply_state_code: asString(src.place_of_supply_state_code ?? src.state),
   }
 }
 
@@ -666,13 +671,16 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       if (!mounted.current) return
       const { catalog, customLines } = parseHandoffItems(Array.isArray(claimed.items) ? claimed.items : [])
       const meta = isRecord(claimed.metadata) ? claimed.metadata : {}
-      const nextBillType: BillType = meta.billType === 'b2b' || meta.bill_type === 'b2b' ? 'b2b' : 'b2c'
-      const nextDiscount = asString(meta.discount ?? meta.discount_value, '0') || '0'
-      const nextDiscountMode: DiscountMode = meta.discountMode === 'amount' || meta.discount_mode === 'amount' ? 'amount' : 'percent'
-      const rawTaxMode = meta.taxMode ?? meta.tax_mode
+      const rawMeta = isRecord(meta.raw) ? meta.raw : {}
+      const rawBillType = meta.billType ?? meta.bill_type ?? rawMeta.billType ?? rawMeta.bill_type
+      const nextBillType: BillType = rawBillType === 'b2b' ? 'b2b' : 'b2c'
+      const nextDiscount = asString(meta.discount ?? meta.discount_value ?? rawMeta.discount ?? rawMeta.discount_value, '0') || '0'
+      const rawDiscountMode = meta.discountMode ?? meta.discount_mode ?? rawMeta.discountMode ?? rawMeta.discount_mode
+      const nextDiscountMode: DiscountMode = rawDiscountMode === 'amount' ? 'amount' : 'percent'
+      const rawTaxMode = meta.taxMode ?? meta.tax_mode ?? rawMeta.taxMode ?? rawMeta.tax_mode
       const nextTaxMode: TaxMode | null = rawTaxMode === 'inclusive' || rawTaxMode === 'exclusive' ? rawTaxMode : null
-      const nextBillDate = asString(meta.billDate ?? meta.bill_date)
-      const nextNotes = asString(meta.notes)
+      const nextBillDate = asString(meta.billDate ?? meta.bill_date ?? rawMeta.billDate ?? rawMeta.bill_date)
+      const nextNotes = asString(meta.notes ?? rawMeta.notes)
 
       commit(catalog)
       setCustom(customLines)

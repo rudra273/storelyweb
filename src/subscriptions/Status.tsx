@@ -75,7 +75,7 @@ export function SubscriptionStatus() {
   return <><PageHeader title="Subscription" description={`${current?.name ?? 'Your shop'} · Cloud sync and web access`} actions={<Button onClick={access.refresh}>Refresh access</Button>} />
     <AccountPremium />
     <UpgradeForOwner />
-    {access.pending ? <Loading label="Checking subscription…" /> : access.error ? <Alert>{describeError(access.error)} Business screens stay closed until access can be verified.</Alert> : <Card title={access.readOnly ? 'Free plan' : access.active ? 'Premium is active' : state?.effective_status === 'expired' ? 'Your subscription has expired' : state?.effective_status === 'suspended' ? 'Your subscription is suspended' : state?.effective_status === 'scheduled' ? 'Premium starts soon' : 'Premium is required for web access'}>
+    {access.pending ? <Loading label="Checking subscription…" /> : access.error ? <Alert>{describeError(access.error)} Business screens stay closed until access can be verified.</Alert> : <Card title={state?.effective_status === 'expired' ? 'Your subscription has expired' : state?.effective_status === 'suspended' ? 'Your subscription is suspended' : state?.effective_status === 'scheduled' ? 'Premium starts soon' : access.readOnly ? 'Free plan' : access.active ? 'Premium is active' : 'Premium is required for web access'}>
       {!access.active && <Status value={state?.effective_status ?? 'unavailable'} />}
       <p>Premium interval: {date(state?.starts_at)} → {date(state?.ends_at)}</p>
       {!owner && <p className="muted">This shop’s plan comes from its owner’s account.</p>}

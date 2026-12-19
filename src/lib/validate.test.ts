@@ -35,5 +35,7 @@ test('shop phone and UPI id', async () => {
   expect(shopPhoneProblem('020-2553 1234')).toBeNull()
   expect(shopPhoneProblem('12345')).toMatch(/10 digits/)
   expect(upiProblem('shop@okaxis')).toBeNull()
+  expect(upiProblem('shop@upi2')).toBeNull()
+  expect(upiProblem('shop@2upi')).toMatch(/shopname@okaxis/)
   expect(upiProblem('shop')).toMatch(/shopname@okaxis/)
 })

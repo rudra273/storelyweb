@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/context'
 import { AuthLayout } from '../../components/layout/AuthLayout'
 import { Alert } from '../../components/ui/ui'
@@ -22,6 +22,11 @@ export function Login() {
           navigate(from, { replace: true })
         }}
       />
+      <p className="links">
+        <Link to="/terms">Terms of Service</Link>
+        {' · '}
+        <Link to="/privacy">Privacy Policy</Link>
+      </p>
     </AuthLayout>
   )
 }

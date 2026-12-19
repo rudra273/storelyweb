@@ -24,6 +24,8 @@ import { GoogleReturn } from './pages/auth/GoogleReturn'
 import { ShopActivity } from './pages/shop/ShopActivity'
 import { Team } from './pages/shop/Team'
 import { DeleteAccount } from './pages/account/DeleteAccount'
+import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicy'
+import { TermsOfServicePage } from './pages/legal/TermsOfService'
 import { Profile } from './pages/account/Profile'
 import { Security } from './pages/account/Security'
 import { ShopGate } from './shops/ShopGate'
@@ -68,6 +70,8 @@ export default function App() {
         </Route>
         <Route path="/auth/google" element={<GoogleReturn />} />
         <Route path="/delete-account" element={<DeleteAccount />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
         <Route element={<RequireAuth />}>
           <Route element={<AccountLayout />}><Route path="request-premium" element={<PremiumRequestPage />} /></Route>
           <Route path="account" element={<AccountLayout />}>
