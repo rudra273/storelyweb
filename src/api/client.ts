@@ -17,6 +17,8 @@ export class ApiError extends Error {
   readonly retryAfter: number | null
   readonly fields: { field: string; message: string }[]
   readonly requestId: string | null
+  /** The address a `link_required` answer names (Google sign-in for an existing account). */
+  readonly email: string | null
 
   constructor(
     status: number,
@@ -25,6 +27,7 @@ export class ApiError extends Error {
     retryAfter: number | null = null,
     fields: { field: string; message: string }[] = [],
     requestId: string | null = null,
+    email: string | null = null,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -33,6 +36,7 @@ export class ApiError extends Error {
     this.retryAfter = retryAfter
     this.fields = fields
     this.requestId = requestId
+    this.email = email
   }
 }
 
@@ -73,21 +77,29 @@ async function parseError(response: Response): Promise<ApiError> {
   let message = 'Something went wrong. Please try again.'
   let fields: { field: string; message: string }[] = []
   let bodyRequestId: string | null = null
+  let email: string | null = null
   try {
     const body = (await response.json()) as {
-      error?: { code?: string; message?: string; fields?: typeof fields; request_id?: string }
+      error?: { code?: string; message?: string; fields?: typeof fields; request_id?: string; email?: unknown }
+      detail?: unknown
+      email?: unknown
     }
+    // Guards that answer before the routes (busy, body_too_large) may send the bare
+    // `{"detail": "<code>"}` shape instead of the usual `{"error": {...}}` envelope.
+    if (!body.error && typeof body.detail === 'string' && /^[a-z_]+$/.test(body.detail)) code = body.detail
     code = body.error?.code ?? code
     message = body.error?.message ?? message
     fields = body.error?.fields ?? []
     bodyRequestId = body.error?.request_id ?? null
+    const named = body.error?.email ?? body.email
+    email = typeof named === 'string' && named.includes('@') ? named : null
   } catch {
     // not JSON (a proxy error page, say): keep the generic message
   }
   const headerId = response.headers.get('X-Request-ID')
   const requestId = bodyRequestId || (headerId ? headerId.trim() : null) || null
   const retry = Number(response.headers.get('Retry-After'))
-  return new ApiError(response.status, code, message, Number.isFinite(retry) && retry > 0 ? retry : null, fields, requestId)
+  return new ApiError(response.status, code, message, Number.isFinite(retry) && retry > 0 ? retry : null, fields, requestId, email)
 }
 
 async function send(

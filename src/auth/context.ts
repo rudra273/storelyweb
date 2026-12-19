@@ -13,8 +13,12 @@ export interface AuthValue {
   sendEmailCode: (email: string) => Promise<void>
   /** Resolves with an `mfaToken` when a second step is needed, otherwise signs in. */
   verifyEmailCode: (email: string, code: string) => Promise<{ mfaToken: string } | null>
-  /** Same answer as `login`, for a Google ID token from the redirect sign-in. */
-  googleLogin: (idToken: string, nonce: string) => Promise<{ mfaToken: string } | null>
+  /**
+   * Signs in with a Google ID token from the redirect. Throws `link_required` when the
+   * email already has an account Google cannot vouch for; repeat with a fresh token and
+   * the code emailed by `sendEmailCode` to link it.
+   */
+  googleLogin: (idToken: string, nonce: string, emailCode?: string) => Promise<{ mfaToken: string } | null>
   completeMfa: (mfaToken: string, code: string) => Promise<void>
   logout: () => Promise<void>
   reloadUser: () => Promise<void>

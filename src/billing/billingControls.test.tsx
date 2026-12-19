@@ -22,8 +22,7 @@ const preview = {
   cgst_amount: '13.50',
   sgst_amount: '13.50',
   igst_amount: '0.00',
-  round_off_amount: '3.00',
-  total: '180.00',
+  total: '177.00',
   lines: [{ product_uuid: 'p1', name: 'Rice', quantity: '2', unit_price: '100.00', taxable_value: '150.00', gst: '27.00', amount: '177.00' }],
 }
 const bill = {
@@ -31,7 +30,7 @@ const bill = {
   customer_name: 'Walk-in', customer_phone: null, customer_gstin: null, customer_address_snapshot: null,
   place_of_supply_state_code: null, subtotal_amount: '200.00', discount_percent: '0', discount_amount: '50.00',
   taxable_amount: '150.00', cgst_amount: '13.50', sgst_amount: '13.50', igst_amount: '0.00',
-  round_off_amount: '3.00', total_amount: '180.00', paid_amount: '180.00', balance_due: '0.00',
+  total_amount: '177.00', paid_amount: '177.00', balance_due: '0.00',
   payment_status: 'paid', cancelled: false, created_at: '2026-10-26T12:00:00',
 }
 const detail = {
@@ -45,8 +44,8 @@ const SETTINGS = {
   revision: 's1:9',
   shop_name: 'Asha Stores', shop_phone: null, shop_email: null, shop_gstin: '27ABCDE1234F1Z5', shop_address: 'Pune',
   gst_registered: true, gst_scheme: 'regular', invoice_title: 'TAX INVOICE', footer_text: 'Thank you.',
-  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, round_off_total: true,
-  default_tax_mode: 'inclusive' as const, round_off_mode: 'nearest' as const, round_off_increment: '1.00',
+  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null,
+  default_tax_mode: 'inclusive' as const,
   show: Object.fromEntries(KEYS.map(k => [k, true])),
 }
 
@@ -54,11 +53,11 @@ async function scan(code: string) {
   await userEvent.type(await screen.findByLabelText('Scan barcode or search items'), `${code}{Enter}`)
 }
 
-test('checkout sends per-line discount, per-line tax mode, fixed document discount, exclusive tax, and round-off controls', async () => {
+test('checkout sends per-line discount, per-line tax mode, fixed document discount, and exclusive tax controls', async () => {
   const calls = fakeApi([
     ...SIGNED_IN, SHOP('owner'), products, lookup,
     ok('GET', '/v1/shops/s1/categories', []),
-    ok('GET', '/v1/shops/s1/invoice-settings', { ...SETTINGS, default_tax_mode: 'exclusive', round_off_mode: 'up', round_off_increment: '5.00' }),
+    ok('GET', '/v1/shops/s1/invoice-settings', { ...SETTINGS, default_tax_mode: 'exclusive' }),
     ok('POST', '/v1/shops/s1/bills/preview', preview),
     ok('POST', '/v1/shops/s1/bills', detail),
     ok('GET', '/v1/shops/s1/bills/b1', detail),
@@ -69,8 +68,6 @@ test('checkout sends per-line discount, per-line tax mode, fixed document discou
 
   // Initialized from shop defaults
   await waitFor(() => expect(screen.getByLabelText('Tax mode')).toHaveValue('exclusive'))
-  expect(screen.getByLabelText('Round-off')).toHaveValue('up')
-  expect(screen.getByLabelText('Round-off increment')).toHaveValue('5.00')
 
   // Expand per-line controls and set ₹20 line discount + inclusive override
   await userEvent.click(screen.getByRole('button', { name: 'Line options for Rice' }))
@@ -84,9 +81,6 @@ test('checkout sends per-line discount, per-line tax mode, fixed document discou
   await userEvent.clear(docDiscount)
   await userEvent.type(docDiscount, '120')
 
-  // Override round-off increment to ₹10
-  await userEvent.selectOptions(screen.getByLabelText('Round-off increment'), '10.00')
-
   await waitFor(() => {
     const lastPreview = [...calls].reverse().find(c => c.path === '/v1/shops/s1/bills/preview')?.body as Record<string, unknown> | undefined
     expect(lastPreview).toMatchObject({
@@ -94,8 +88,6 @@ test('checkout sends per-line discount, per-line tax mode, fixed document discou
       discount_value: '120',
       discount_percent: '0',
       tax_mode: 'exclusive',
-      round_off_mode: 'up',
-      round_off_increment: '10.00',
       items: [{ product_uuid: 'p1', quantity: '1', discount_mode: 'amount', discount_value: '20', tax_mode: 'inclusive' }],
     })
   })
@@ -110,8 +102,6 @@ test('checkout sends per-line discount, per-line tax mode, fixed document discou
     discount_value: '120',
     discount_percent: '0',
     tax_mode: 'exclusive',
-    round_off_mode: 'up',
-    round_off_increment: '10.00',
     items: [{ product_uuid: 'p1', quantity: '1', discount_mode: 'amount', discount_value: '20', tax_mode: 'inclusive' }],
   })
 })
@@ -132,16 +122,12 @@ test('billing controls persist in drafts and older saved drafts without new fiel
   await userEvent.clear(screen.getByLabelText('Discount (₹)'))
   await userEvent.type(screen.getByLabelText('Discount (₹)'), '25')
   await userEvent.selectOptions(screen.getByLabelText('Tax mode'), 'exclusive')
-  await userEvent.selectOptions(screen.getByLabelText('Round-off'), 'down')
-  await userEvent.selectOptions(screen.getByLabelText('Round-off increment'), '0.50')
   await waitFor(() => expect(localStorage.getItem('storely.draft.bill.u1.s1')).toContain('"discountMode":"amount"'))
   first.unmount()
 
   const second = renderApp('/billing/new')
   expect(await screen.findByLabelText('Discount (₹)')).toHaveValue(25)
   expect(screen.getByLabelText('Tax mode')).toHaveValue('exclusive')
-  expect(screen.getByLabelText('Round-off')).toHaveValue('down')
-  expect(screen.getByLabelText('Round-off increment')).toHaveValue('0.50')
   expect(screen.getByText(/Disc 10%/)).toBeInTheDocument()
   second.unmount()
 
@@ -149,8 +135,6 @@ test('billing controls persist in drafts and older saved drafts without new fiel
   const raw = JSON.parse(localStorage.getItem('storely.draft.bill.u1.s1')!)
   delete raw.data.discountMode
   delete raw.data.taxMode
-  delete raw.data.roundOffMode
-  delete raw.data.roundOffIncrement
   delete raw.data.items[0].discount_mode
   delete raw.data.items[0].discount_value
   delete raw.data.items[0].tax_mode
@@ -178,29 +162,21 @@ test('percentage discount rejects values over 100% locally', async () => {
   expect(screen.getByRole('button', { name: /^Generate bill/ })).toBeDisabled()
 })
 
-test('invoice settings saves default tax mode, round-off mode, and increment synchronized with round_off_total', async () => {
+test('invoice settings saves default tax mode', async () => {
   const calls = fakeApi([
     ...SIGNED_IN, SHOP('owner'),
     ok('GET', '/v1/shops/s1/invoice-settings', SETTINGS),
     ok('PATCH', '/v1/shops/s1/invoice-settings', {
-      ...SETTINGS, revision: 's1:10', default_tax_mode: 'exclusive', round_off_mode: 'up', round_off_increment: '5.00', round_off_total: true,
+      ...SETTINGS, revision: 's1:10', default_tax_mode: 'exclusive',
     }),
   ])
   renderApp('/settings?tab=pricing')
   const taxSelect = await screen.findByLabelText('Default rate tax mode')
   expect(taxSelect).toHaveValue('inclusive')
   await userEvent.selectOptions(taxSelect, 'exclusive')
-  const roundMode = screen.getByLabelText('Round-off mode')
-  await userEvent.selectOptions(roundMode, 'none')
-  expect(screen.queryByLabelText('Round-off increment')).not.toBeInTheDocument()
-  await userEvent.selectOptions(roundMode, 'up')
-  await userEvent.selectOptions(screen.getByLabelText('Round-off increment'), '5.00')
   await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
   await waitFor(() => expect(calls.find(c => c.method === 'PATCH')?.body).toEqual({
     default_tax_mode: 'exclusive',
-    round_off_mode: 'up',
-    round_off_total: true,
-    round_off_increment: '5.00',
     expected_revision: 's1:9',
   }))
 })

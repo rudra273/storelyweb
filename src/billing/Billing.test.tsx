@@ -9,10 +9,10 @@ import { installInvoiceLocks } from './checkout/invoiceLocksTestSupport'
 beforeEach(() => installInvoiceLocks())
 
 const SHOP = (role: string) => ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role }])
-const bill = { uuid: 'b1', bill_number: 'INV/2627/A0001', bill_type: 'b2c', document_type: 'invoice', customer_name: 'Ravi', customer_phone: null, customer_gstin: null, customer_address_snapshot: null, place_of_supply_state_code: null, subtotal_amount: '210.00', discount_amount: '21.00', taxable_amount: '180.00', cgst_amount: '4.50', sgst_amount: '4.50', igst_amount: '0.00', round_off_amount: '0.00', total_amount: '189.00', paid_amount: '0.00', balance_due: '189.00', payment_status: 'unpaid', cancelled: false, created_at: '2026-10-26T12:00:00' }
+const bill = { uuid: 'b1', bill_number: 'INV/2627/A0001', bill_type: 'b2c', document_type: 'invoice', customer_name: 'Ravi', customer_phone: null, customer_gstin: null, customer_address_snapshot: null, place_of_supply_state_code: null, subtotal_amount: '210.00', discount_amount: '21.00', taxable_amount: '180.00', cgst_amount: '4.50', sgst_amount: '4.50', igst_amount: '0.00', total_amount: '189.00', paid_amount: '0.00', balance_due: '189.00', payment_status: 'unpaid', cancelled: false, created_at: '2026-10-26T12:00:00' }
 const detail = { bill, items: [{ uuid: 'i1', product_uuid: 'p1', product_name: 'Rice', quantity: '2', selling_price: '105.00', subtotal: '210.00', taxable_value: '90.00', gst: '4.50', line_taxable_value: '180.00', line_gst: '9.00', amount: '189.00', gst_percent: '5', unit: 'kg' }], payments: [], credit_notes: [], history: [] }
 const product = { uuid: 'p1', name: 'Rice', selling_price: '105.00', quantity: '10', barcode: '8901' }
-const preview = { reviewed_context: `br1:${'a'.repeat(64)}`, subtotal: '210.00', discount_amount: '21.00', taxable_amount: '180.00', cgst_amount: '4.50', sgst_amount: '4.50', igst_amount: '0.00', round_off_amount: '0.00', total: '189.00' }
+const preview = { reviewed_context: `br1:${'a'.repeat(64)}`, subtotal: '210.00', discount_amount: '21.00', taxable_amount: '180.00', cgst_amount: '4.50', sgst_amount: '4.50', igst_amount: '0.00', total: '189.00' }
 const products = ok('GET', /^\/v1\/shops\/s1\/products\?/, { items: [product], next_cursor: null, total: 1 })
 const lookup = ok('GET', /^\/v1\/shops\/s1\/products\/lookup\?code=8901$/, product)
 const CHECKOUT = [products, lookup, ok('GET', '/v1/shops/s1/categories', [])]
@@ -28,7 +28,7 @@ async function addRice() {
   await waitFor(() => expect(screen.getByRole('button', { name: /^Generate bill/ })).toBeEnabled())
 }
 const returnLine = { item_uuid: 'i1', product_name: 'Rice', unit: 'kg', sold: '2', already_returned: '0', remaining: '2', returning: '0.5', credit: '94.50', goes_back_to_stock: true }
-const returnReview = { lines: [returnLine], subtotal: '90.00', taxable_amount: '90.00', cgst_amount: '2.25', sgst_amount: '2.25', igst_amount: '0.00', round_off_amount: '0.00', tax_amount: '4.50', credit_total: '94.50', settlement: 'refund', invoice_paid: '0.00', invoice_due: '189.00', invoice_due_after: '189.00', refund_to_customer: '94.50', reduces_invoice_due: '0.00', can_return: true }
+const returnReview = { lines: [returnLine], subtotal: '90.00', taxable_amount: '90.00', cgst_amount: '2.25', sgst_amount: '2.25', igst_amount: '0.00', tax_amount: '4.50', credit_total: '94.50', settlement: 'refund', invoice_paid: '0.00', invoice_due: '189.00', invoice_due_after: '189.00', refund_to_customer: '94.50', reduces_invoice_due: '0.00', can_return: true }
 afterEach(() => { vi.unstubAllGlobals(); focusManager.setFocused(undefined) })
 
 test('staff can browse bills and filters are sent to the API', async () => {
@@ -864,7 +864,7 @@ test('changing partial settlement amount or method requires fresh unassigned con
 
 test('changed authoritative preview requires settlement review and retains entered fields', async () => {
   let changed = false
-  const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT, ok('POST', '/v1/shops/s1/bills/preview', () => changed ? { ...preview, reviewed_context: `br1:${'b'.repeat(64)}`, total: '190.00', round_off_amount: '1.00' } : preview)])
+  const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT, ok('POST', '/v1/shops/s1/bills/preview', () => changed ? { ...preview, reviewed_context: `br1:${'b'.repeat(64)}`, total: '190.00', discount_amount: '20.00' } : preview)])
   renderApp('/billing/new')
   await addRice()
   await waitFor(() => expect(screen.getByRole('button', { name: /^Generate bill/ })).toBeEnabled())
@@ -927,7 +927,7 @@ for (const reviewed_context of [undefined, 'br2:' + 'a'.repeat(64), 'br1:bad']) 
 
 test('a fresh checkout conflict releases only the rejected attempt and requires review with retained payment fields', async () => {
   let changed = false
-  const latest = { ...preview, reviewed_context: `br1:${'b'.repeat(64)}`, total: '190.00', round_off_amount: '1.00' }
+  const latest = { ...preview, reviewed_context: `br1:${'b'.repeat(64)}`, total: '190.00', discount_amount: '20.00' }
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT, ok('POST', '/v1/shops/s1/bills/preview', () => changed ? latest : preview), ok('POST', '/v1/shops/s1/bills', () => { changed = true; return { error: { code: 'checkout_changed', message: 'Invoice settings changed' } } }, 409)])
   renderApp('/billing/new')
   await addRice()

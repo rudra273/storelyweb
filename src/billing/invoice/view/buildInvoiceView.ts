@@ -165,7 +165,7 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
 
   const cgst = bm(b.cgst_amount), sgst = bm(b.sgst_amount), igst = bm(b.igst_amount), cess = bm(b.cess_amount)
   const subtotal = bm(b.subtotal_amount), discount = abs(paise(b.discount_amount)), taxable = bm(b.taxable_amount)
-  const roundOff = bm(b.round_off_amount), total = bm(b.total_amount), paid = bm(b.paid_amount)
+  const total = bm(b.total_amount), paid = bm(b.paid_amount)
   // GST visibility follows the bill's own figures, not the shop's current registration.
   const hasGst = cgst > 0n || sgst > 0n || igst > 0n || cess > 0n || items.some(l => l.gst > 0n)
   const showGst = hasGst && flag('show_gst_breakdown')
@@ -215,12 +215,10 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
     ({ kind, label, amount: decimal(amount), text: rupees(amount), style })
   const discountLabel = documentDiscountLabel(b)
   const grand = flag('show_grand_total') ? line('grand', 'Grand total', total, 'grand') : null
-  const round = roundOff !== 0n ? line('roundOff', 'Round off', roundOff) : null
   const totals: InvoiceTotalLine[] = !showGst
     ? [
         ...(flag('show_subtotal') ? [line('subtotal', 'Subtotal', subtotal)] : []),
         ...(flag('show_discount') && discount > 0n ? [line('discount', discountLabel, -discount)] : []),
-        ...(round ? [round] : []),
         ...(grand ? [grand] : []),
       ]
     : [
@@ -231,7 +229,6 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
         ...(flag('show_cgst_sgst_igst') && igst > 0n ? [line('igst', 'IGST', igst)] : []),
         ...(cess > 0n ? [line('cess', 'Cess', cess)] : []),
         ...(flag('show_gst_total') && cgst + sgst + igst > 0n ? [line('gstTotal', 'GST Total', cgst + sgst + igst)] : []),
-        ...(round ? [round] : []),
         ...(grand ? [grand] : []),
       ]
 
@@ -304,7 +301,7 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
   function receiptView(): ReceiptView {
     const totalsGst = cgst + sgst + igst + cess > 0n
     const hasDiscount = discount > 0n
-    const added = total - roundOff - (subtotal - discount)
+    const added = total - (subtotal - discount)
     const showQr = live && document.showsBalance && flag('show_upi_qr') && bm(b.balance_due) > 0n && upiOk
     const shopPhone = clean(settings.shop_phone)
     const shopGstin = cleanGstin(settings.shop_gstin)
@@ -343,7 +340,6 @@ export function buildInvoiceView(detail: BillDetail, settings: DesignSettings, o
             percent: num(b.discount_percent) > 0 ? num(b.discount_percent).toFixed(2) : null,
           }
         : null,
-      roundOff: roundOff !== 0n ? decimal(roundOff) : null,
       total: decimal(total),
       mrpSaved: mrpSaved > 0n ? decimal(mrpSaved) : null,
       paymentLines: !document.showsBalance

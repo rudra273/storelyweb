@@ -28,4 +28,6 @@ export interface AuditPage {
 export type MfaStatus = S['MfaStatusOut']
 export type MfaSetup = S['MfaSetupOut']
 export type LoginResult = S['LoginOut']
+export type GoogleConfig = S['GoogleConfigOut']
+export type GoogleNonce = S['GoogleNonceOut']
 export type Role = 'owner' | 'admin' | 'staff'

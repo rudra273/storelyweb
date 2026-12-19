@@ -63,6 +63,11 @@ e2e:             ## browser end-to-end test of sign-in, roles, two-step, session
 e2e-onboarding:
 	node e2e/onboarding.cjs
 
+# Security hardening in a real browser (make up in ../storelyapi first): code
+# lockout, session storage, refresh cookie, body limit, /health, Google nonce, CSP.
+e2e-security:
+	bash e2e/security.sh
+
 # Coordinator-created isolated premium fixture only; never uses a personal shop.
 e2e-invoice-recovery:
 	node e2e/invoice-recovery.cjs

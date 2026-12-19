@@ -36,7 +36,7 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
   const toast = useToast()
   const leave = useDirtyClose(useIsDirty([amount, method, reason, reference, settlement, quantities]) && !attempt, close)
   const shop = useShop().current?.shop_id ?? ''
-  // The server prices the return (earlier returns, tax, round-off) before anything is saved.
+  // The server prices the return (earlier returns, tax) before anything is saved.
   const normalized = Object.entries(quantities).map(([id, raw]) => [id, returnQuantity(raw)] as const)
   const quantitiesValid = normalized.every(([, q]) => q !== null)
   const picked = Object.fromEntries(normalized.filter((entry): entry is readonly [string, string] => entry[1] !== null && entry[1] !== '0'))
@@ -91,7 +91,7 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
       {review.error && <Alert>{describeError(review.error)}</Alert>}
       {quantitiesWithinRemaining && Object.keys(picked).length > 0 && !review.error && <section aria-label="Return summary" aria-live="polite">
         {!reviewCurrent ? <Loading label="Calculating the credit…" /> : <dl className="bill-totals">
-          {[['Items', review.data.subtotal], ['Tax', review.data.tax_amount], ['Round-off', review.data.round_off_amount]].map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{formatMoney(v!)}</dd></div>)}
+          {[['Items', review.data.subtotal], ['Tax', review.data.tax_amount]].map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{formatMoney(v!)}</dd></div>)}
           <div className="row grand-total"><dt>Credit note total</dt><dd>{formatMoney(review.data.credit_total)}</dd></div>
           {settlement === 'refund'
             ? <div className="row"><dt>Refund to customer</dt><dd>{formatMoney(review.data.refund_to_customer)}</dd></div>

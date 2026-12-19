@@ -811,39 +811,6 @@
       ],
       "title": "Reviewed Context"
      },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
-     },
      "settlement_choice": {
       "anyOf": [
        {
@@ -1458,26 +1425,6 @@
       ],
       "title": "Place Of Supply State Code"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
      "sgst_amount": {
       "title": "Sgst Amount",
       "type": "string"
@@ -1526,7 +1473,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "item_count",
      "paid_amount",
@@ -2263,39 +2209,6 @@
        }
       ],
       "title": "Place Of Supply State Code"
-     },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
      },
      "tax_mode": {
       "anyOf": [
@@ -5218,14 +5131,28 @@
     "title": "ForgotIn",
     "type": "object"
    },
+   "ForgotOut": {
+    "properties": {
+     "reset_id": {
+      "title": "Reset Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "reset_id"
+    ],
+    "title": "ForgotOut",
+    "type": "object"
+   },
    "FreeLimits": {
     "properties": {
      "bills": {
       "title": "Bills",
-      "type": "integer"
-     },
-     "devices": {
-      "title": "Devices",
       "type": "integer"
      },
      "products": {
@@ -5235,8 +5162,7 @@
     },
     "required": [
      "products",
-     "bills",
-     "devices"
+     "bills"
     ],
     "title": "FreeLimits",
     "type": "object"
@@ -5382,6 +5308,20 @@
       ],
       "title": "Device Label"
      },
+     "email_code": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "minLength": 6,
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Code"
+     },
      "id_token": {
       "maxLength": 4096,
       "minLength": 20,
@@ -5407,6 +5347,24 @@
      "client"
     ],
     "title": "GoogleLoginIn",
+    "type": "object"
+   },
+   "GoogleNonceOut": {
+    "properties": {
+     "expires_in": {
+      "title": "Expires In",
+      "type": "integer"
+     },
+     "nonce": {
+      "title": "Nonce",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nonce",
+     "expires_in"
+    ],
+    "title": "GoogleNonceOut",
     "type": "object"
    },
    "Gstr1": {
@@ -5709,6 +5667,28 @@
     "title": "ImportRow",
     "type": "object"
    },
+   "InstallationIn": {
+    "properties": {
+     "app_version": {
+      "maxLength": 48,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9.+_-]+$",
+      "title": "App Version",
+      "type": "string"
+     },
+     "installation_id": {
+      "format": "uuid",
+      "title": "Installation Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "installation_id",
+     "app_version"
+    ],
+    "title": "InstallationIn",
+    "type": "object"
+   },
    "InviteIn": {
     "properties": {
      "email": {
@@ -5962,26 +5942,6 @@
       "title": "Revision",
       "type": "string"
      },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
-     "round_off_total": {
-      "title": "Round Off Total",
-      "type": "boolean"
-     },
      "sequence_padding": {
       "default": 4,
       "title": "Sequence Padding",
@@ -6222,7 +6182,6 @@
      "upi_id",
      "terms_text",
      "bank_details",
-     "round_off_total",
      "show"
     ],
     "title": "InvoiceSettings",
@@ -6458,50 +6417,6 @@
        }
       ],
       "title": "Reset Period"
-     },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
-     },
-     "round_off_total": {
-      "anyOf": [
-       {
-        "type": "boolean"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Total"
      },
      "sequence_padding": {
       "anyOf": [
@@ -8144,6 +8059,24 @@
     "title": "MfaVerifyIn",
     "type": "object"
    },
+   "MobileAccessOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "premium": {
+      "$ref": "#/components/schemas/AccountPremiumOut"
+     }
+    },
+    "required": [
+     "id",
+     "premium"
+    ],
+    "title": "MobileAccessOut",
+    "type": "object"
+   },
    "MonthProfit": {
     "properties": {
      "month": {
@@ -9167,19 +9100,6 @@
       ],
       "title": "Payment Uuid"
      },
-     "round_off_amount": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": -10.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "title": "Round Off Amount"
-     },
      "settlement_choice": {
       "enum": [
        "full",
@@ -9249,7 +9169,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "paid_amount",
      "balance_due",
@@ -9616,19 +9535,6 @@
       ],
       "title": "Paid Amount"
      },
-     "round_off_amount": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": -10.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "title": "Round Off Amount"
-     },
      "sgst_amount": {
       "anyOf": [
        {
@@ -9689,7 +9595,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "paid_amount",
      "balance_due"
@@ -11864,26 +11769,6 @@
       "title": "Reviewed Context",
       "type": "string"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
      "sgst_amount": {
       "title": "Sgst Amount",
       "type": "string"
@@ -11919,7 +11804,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total",
      "inter_state",
      "gst_registered"
@@ -14729,6 +14613,21 @@
     "title": "Rejected",
     "type": "object"
    },
+   "ReplaceMobileIn": {
+    "properties": {
+     "replacement_token": {
+      "maxLength": 64,
+      "minLength": 64,
+      "title": "Replacement Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "replacement_token"
+    ],
+    "title": "ReplaceMobileIn",
+    "type": "object"
+   },
    "RequestOut": {
     "properties": {
      "created_at": {
@@ -14806,9 +14705,9 @@
    "ResetIn": {
     "properties": {
      "code": {
-      "maxLength": 6,
-      "minLength": 6,
-      "pattern": "^\\d{6}$",
+      "maxLength": 10,
+      "minLength": 8,
+      "pattern": "^\\d{8,10}$",
       "title": "Code",
       "type": "string"
      },
@@ -14821,11 +14720,19 @@
       "maxLength": 256,
       "title": "New Password",
       "type": "string"
+     },
+     "reset_id": {
+      "maxLength": 64,
+      "minLength": 16,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "title": "Reset Id",
+      "type": "string"
      }
     },
     "required": [
      "email",
      "code",
+     "reset_id",
      "new_password"
     ],
     "title": "ResetIn",
@@ -14881,10 +14788,6 @@
       "title": "Refund To Customer",
       "type": "string"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
      "settlement": {
       "title": "Settlement",
       "type": "string"
@@ -14913,7 +14816,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "credit_total",
      "settlement",
      "invoice_paid",
@@ -17157,8 +17059,8 @@
  "paths": {
   "/health": {
    "get": {
-    "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "description": "Liveness: the process is up. Touches nothing else (no database).",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -17167,7 +17069,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -17181,8 +17083,8 @@
     ]
    },
    "head": {
-    "description": "Liveness: the process is up. Touches nothing else.",
-    "operationId": "health_health_get",
+    "description": "Liveness: the process is up. Touches nothing else (no database).",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -17191,7 +17093,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -17207,7 +17109,7 @@
   },
   "/health/ready": {
    "get": {
-    "description": "Readiness: the database answers over an encrypted connection.",
+    "description": "Readiness: the database answers over an encrypted connection.\n\nWith STORELY_HEALTH_TOKEN set, only a caller with that X-Health-Token sees it\n(404 for anyone else). Either way the database is asked at most once every\nhealth_cache_seconds; repeated calls get the cached answer (F11).",
     "operationId": "ready_health_ready_get",
     "responses": {
      "200": {
@@ -17379,6 +17281,28 @@
     ]
    }
   },
+  "/v1/auth/google/nonce": {
+   "post": {
+    "description": "A one-time value for the next Google sign-in (10 minutes, single use).",
+    "operationId": "google_nonce_issue_v1_auth_google_nonce_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GoogleNonceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Google Nonce Issue",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/v1/auth/login": {
    "post": {
     "operationId": "login_v1_auth_login_post",
@@ -17528,7 +17452,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StatusOut"
+         "$ref": "#/components/schemas/ForgotOut"
         }
        }
       },
@@ -17628,6 +17552,48 @@
      }
     },
     "summary": "Refresh",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/v1/auth/replace-mobile": {
+   "post": {
+    "description": "Confirm the specific previous session after login returned mobile_session_active.",
+    "operationId": "replace_mobile_v1_auth_replace_mobile_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplaceMobileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replace Mobile",
     "tags": [
      "auth"
     ]
@@ -17758,7 +17724,7 @@
   },
   "/v1/devices/register": {
    "post": {
-    "description": "The bill-number letter for this install.\n\nThe free plan allows one phone: a second one is refused with\n``free_device_limit`` and can take the shop over with ``devices/move``.",
+    "description": "Register a billing origin. The shop keeps its code permanently.",
     "operationId": "register_device_v1_devices_register_post",
     "requestBody": {
      "content": {
@@ -18062,6 +18028,41 @@
     ]
    }
   },
+  "/v1/me/installation": {
+   "post": {
+    "description": "Optional usage reporting. Never use this client-supplied identifier for access.",
+    "operationId": "record_installation_v1_me_installation_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstallationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Installation",
+    "tags": [
+     "me"
+    ]
+   }
+  },
   "/v1/me/mfa": {
    "get": {
     "operationId": "mfa_status_v1_me_mfa_get",
@@ -18174,6 +18175,28 @@
      }
     },
     "summary": "Mfa Setup",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/v1/me/mobile-access": {
+   "get": {
+    "description": "Check mobile access without joining invitations or fetching profile data.",
+    "operationId": "mobile_access_v1_me_mobile_access_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MobileAccessOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Mobile Access",
     "tags": [
      "me"
     ]
@@ -21735,7 +21758,7 @@
   },
   "/v1/shops/{shop_id}/devices/move": {
    "post": {
-    "description": "Free plan: make this phone the shop's one phone; the old one stops syncing.\n\nEarlier phones keep their bill-number letters, so numbers are never reused.",
+    "description": "Legacy mobile clients only. Register without displacing another device.",
     "operationId": "move_free_device_v1_shops__shop_id__devices_move_post",
     "parameters": [
      {

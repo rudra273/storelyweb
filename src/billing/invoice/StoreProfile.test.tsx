@@ -18,7 +18,7 @@ const SETTINGS = {
   shop_business_types: ['retailer'], shop_industry_type: null, shop_tds_enabled: false, shop_tcs_enabled: false,
   shop_extra_details: [{ name: 'MSME', value: 'UDYAM-1' }],
   gst_registered: false, gst_scheme: 'unregistered', invoice_title: 'TAX INVOICE', footer_text: 'Thank you for your business.',
-  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, round_off_total: true, show: {},
+  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, show: {},
 }
 
 describe('store profile helpers', () => {

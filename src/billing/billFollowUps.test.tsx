@@ -9,7 +9,7 @@ beforeEach(() => installInvoiceLocks())
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 const SHOP = (role: string) => ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role }])
-const bill = { uuid: 'b1', bill_number: 'INV/1', bill_type: 'b2c', document_type: 'invoice', customer_name: 'Ravi', customer_phone: '919876543210', customer_gstin: null, customer_address_snapshot: null, place_of_supply_state_code: null, subtotal_amount: '210.00', discount_amount: '0.00', taxable_amount: '200.00', cgst_amount: '5.00', sgst_amount: '5.00', igst_amount: '0.00', round_off_amount: '0.00', total_amount: '210.00', paid_amount: '100.00', balance_due: '110.00', payment_status: 'partial', cancelled: false, created_at: '2026-10-02T12:00:00' }
+const bill = { uuid: 'b1', bill_number: 'INV/1', bill_type: 'b2c', document_type: 'invoice', customer_name: 'Ravi', customer_phone: '919876543210', customer_gstin: null, customer_address_snapshot: null, place_of_supply_state_code: null, subtotal_amount: '210.00', discount_amount: '0.00', taxable_amount: '200.00', cgst_amount: '5.00', sgst_amount: '5.00', igst_amount: '0.00', total_amount: '210.00', paid_amount: '100.00', balance_due: '110.00', payment_status: 'partial', cancelled: false, created_at: '2026-10-02T12:00:00' }
 const items = [{ uuid: 'i1', product_uuid: 'p1', product_name: 'Rice', quantity: '2', selling_price: '105.00', subtotal: '210.00', taxable_value: '100.00', gst: '5.00', line_taxable_value: '200.00', line_gst: '10.00', amount: '210.00', gst_percent: '5', unit: 'kg' }]
 const profit = { sales: '210.00', gst: '10.00', cost: '120.00', gross_profit: '80.00', commission_percent: '0.00' }
 const detail = { bill, items, payments: [], credit_notes: [], history: [] }

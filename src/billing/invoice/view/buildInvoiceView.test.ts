@@ -8,8 +8,8 @@ const SHOW = Object.fromEntries(['show_invoice_title', 'show_hsn_column', 'show_
 const settings = (over: Partial<DesignSettings> = {}): DesignSettings => ({
   revision: 's1:1', shop_name: 'Acme Traders', shop_phone: '9876543210', shop_email: null, shop_gstin: '27AAAAA0000A1Z5', shop_address: 'MG Road, Pune',
   gst_registered: true, gst_scheme: 'regular', invoice_title: 'TAX INVOICE', footer_text: 'Thank you.', paper_size: 'a4', upi_id: 'acme@okaxis',
-  terms_text: null, bank_details: null, round_off_total: true, default_gst_percent: '18', low_stock_threshold: '5', default_tax_mode: 'inclusive',
-  round_off_mode: 'nearest', round_off_increment: '1.00', series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4,
+  terms_text: null, bank_details: null, default_gst_percent: '18', low_stock_threshold: '5', default_tax_mode: 'inclusive',
+  series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4,
   reset_period: 'financial_year', next_sequence: 1, next_bill_number_preview: '', show: SHOW, ...over,
 }) as DesignSettings
 

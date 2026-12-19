@@ -24,6 +24,26 @@ describe('hosted frontend routing', () => {
     expect(config.headers[0]?.headers).toContainEqual({ key: 'Cache-Control', value: 'no-store' })
   })
 
+  it('forwards only /v1 to the API, never the health checks', () => {
+    const config = vercelConfig('https://api.example.com')
+    const proxied = config.rewrites.filter((r) => r.destination.startsWith('https://'))
+    expect(proxied.map((r) => r.source)).toEqual(['/v1/:path*'])
+    expect(JSON.stringify(config.rewrites)).not.toContain('health')
+  })
+
+  it('sends strict security headers on every page', () => {
+    const headers = Object.fromEntries(vercelConfig('https://api.example.com').headers[0]!.headers.map((h) => [h.key, h.value]))
+    expect(headers['Strict-Transport-Security']).toMatch(/max-age=\d{8}; includeSubDomains/)
+    expect(headers['X-Content-Type-Options']).toBe('nosniff')
+    expect(headers['Referrer-Policy']).toBe('no-referrer')
+    expect(headers['X-Frame-Options']).toBe('DENY')
+    expect(headers['Permissions-Policy']).toContain('camera=()')
+    const csp = headers['Content-Security-Policy']!
+    for (const rule of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "object-src 'none'"]) {
+      expect(csp).toContain(rule)
+    }
+  })
+
   it('accepts a Cloud Run backend without frontend source changes', () => {
     expect(vercelConfig('https://storely-abc.run.app').rewrites[0]?.destination)
       .toBe('https://storely-abc.run.app/v1/:path*')

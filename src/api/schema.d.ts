@@ -13,18 +13,18 @@ export interface paths {
         };
         /**
          * Health
-         * @description Liveness: the process is up. Touches nothing else.
+         * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_get"];
+        get: operations["health_health_head"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         /**
          * Health
-         * @description Liveness: the process is up. Touches nothing else.
+         * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_get"];
+        head: operations["health_health_head"];
         patch?: never;
         trace?: never;
     };
@@ -38,6 +38,10 @@ export interface paths {
         /**
          * Ready
          * @description Readiness: the database answers over an encrypted connection.
+         *
+         *     With STORELY_HEALTH_TOKEN set, only a caller with that X-Health-Token sees it
+         *     (404 for anyone else). Either way the database is asked at most once every
+         *     health_cache_seconds; repeated calls get the cached answer (F11).
          */
         get: operations["ready_health_ready_get"];
         put?: never;
@@ -122,6 +126,26 @@ export interface paths {
         get: operations["google_config_v1_auth_google_config_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google/nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Nonce Issue
+         * @description A one-time value for the next Google sign-in (10 minutes, single use).
+         */
+        post: operations["google_nonce_issue_v1_auth_google_nonce_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -250,6 +274,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/replace-mobile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Mobile
+         * @description Confirm the specific previous session after login returned mobile_session_active.
+         */
+        post: operations["replace_mobile_v1_auth_replace_mobile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/resend-verification": {
         parameters: {
             query?: never;
@@ -312,10 +356,7 @@ export interface paths {
         put?: never;
         /**
          * Register Device
-         * @description The bill-number letter for this install.
-         *
-         *     The free plan allows one phone: a second one is refused with
-         *     ``free_device_limit`` and can take the shop over with ``devices/move``.
+         * @description Register a billing origin. The shop keeps its code permanently.
          */
         post: operations["register_device_v1_devices_register_post"];
         delete?: never;
@@ -431,6 +472,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Installation
+         * @description Optional usage reporting. Never use this client-supplied identifier for access.
+         */
+        post: operations["record_installation_v1_me_installation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/mfa": {
         parameters: {
             query?: never;
@@ -493,6 +554,26 @@ export interface paths {
         put?: never;
         /** Mfa Setup */
         post: operations["mfa_setup_v1_me_mfa_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/mobile-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mobile Access
+         * @description Check mobile access without joining invitations or fetching profile data.
+         */
+        get: operations["mobile_access_v1_me_mobile_access_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1435,9 +1516,7 @@ export interface paths {
         put?: never;
         /**
          * Move Free Device
-         * @description Free plan: make this phone the shop's one phone; the old one stops syncing.
-         *
-         *     Earlier phones keep their bill-number letters, so numbers are never reused.
+         * @description Legacy mobile clients only. Register without displacing another device.
          */
         post: operations["move_free_device_v1_shops__shop_id__devices_move_post"];
         delete?: never;
@@ -3061,10 +3140,6 @@ export interface components {
             place_of_supply_state_code?: string | null;
             /** Reviewed Context */
             reviewed_context?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Settlement Choice */
             settlement_choice?: ("full" | "partial" | "unpaid") | null;
             /** Tax Mode */
@@ -3270,19 +3345,6 @@ export interface components {
             payment_status: string;
             /** Place Of Supply State Code */
             place_of_supply_state_code: string | null;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal Amount */
@@ -3521,10 +3583,6 @@ export interface components {
             items: components["schemas"]["CartItem"][];
             /** Place Of Supply State Code */
             place_of_supply_state_code?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
         };
@@ -4488,12 +4546,17 @@ export interface components {
              */
             email: string;
         };
+        /** ForgotOut */
+        ForgotOut: {
+            /** Reset Id */
+            reset_id: string;
+            /** Status */
+            status: string;
+        };
         /** FreeLimits */
         FreeLimits: {
             /** Bills */
             bills: number;
-            /** Devices */
-            devices: number;
             /** Products */
             products: number;
         };
@@ -4551,10 +4614,19 @@ export interface components {
             client: "mobile" | "web";
             /** Device Label */
             device_label?: string | null;
+            /** Email Code */
+            email_code?: string | null;
             /** Id Token */
             id_token: string;
             /** Nonce */
             nonce?: string | null;
+        };
+        /** GoogleNonceOut */
+        GoogleNonceOut: {
+            /** Expires In */
+            expires_in: number;
+            /** Nonce */
+            nonce: string;
         };
         /** Gstr1 */
         Gstr1: {
@@ -4663,6 +4735,16 @@ export interface components {
              * @default false
              */
             requires_choice: boolean;
+        };
+        /** InstallationIn */
+        InstallationIn: {
+            /** App Version */
+            app_version: string;
+            /**
+             * Installation Id
+             * Format: uuid
+             */
+            installation_id: string;
         };
         /** InviteIn */
         InviteIn: {
@@ -4798,19 +4880,6 @@ export interface components {
             /** Revision */
             revision: string;
             /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
-            /** Round Off Total */
-            round_off_total: boolean;
-            /**
              * Sequence Padding
              * @default 4
              */
@@ -4916,12 +4985,6 @@ export interface components {
             print_copies?: number | null;
             /** Reset Period */
             reset_period?: ("never" | "financial_year" | "monthly" | "daily") | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
-            /** Round Off Total */
-            round_off_total?: boolean | null;
             /** Sequence Padding */
             sequence_padding?: number | null;
             /** Series Name */
@@ -5464,6 +5527,15 @@ export interface components {
             /** Mfa Token */
             mfa_token: string;
         };
+        /** MobileAccessOut */
+        MobileAccessOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            premium: components["schemas"]["AccountPremiumOut"];
+        };
         /** MonthProfit */
         MonthProfit: {
             /** Month */
@@ -5792,8 +5864,6 @@ export interface components {
             payment: components["schemas"]["Payment"];
             /** Payment Uuid */
             payment_uuid?: string | null;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /**
              * Settlement Choice
              * @enum {string}
@@ -5899,8 +5969,6 @@ export interface components {
             lines: components["schemas"]["NativeSaleRecordedLine"][];
             /** Paid Amount */
             paid_amount: number | string;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /** Sgst Amount */
             sgst_amount: number | string;
             /** Subtotal */
@@ -6549,19 +6617,6 @@ export interface components {
             lines: components["schemas"]["PreviewLine"][];
             /** Reviewed Context */
             reviewed_context: string;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal */
@@ -7405,6 +7460,11 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ReplaceMobileIn */
+        ReplaceMobileIn: {
+            /** Replacement Token */
+            replacement_token: string;
+        };
         /** RequestOut */
         RequestOut: {
             /**
@@ -7447,6 +7507,8 @@ export interface components {
             email: string;
             /** New Password */
             new_password: string;
+            /** Reset Id */
+            reset_id: string;
         };
         /** ReturnPreview */
         ReturnPreview: {
@@ -7475,8 +7537,6 @@ export interface components {
             reduces_invoice_due: string;
             /** Refund To Customer */
             refund_to_customer: string;
-            /** Round Off Amount */
-            round_off_amount: string;
             /** Settlement */
             settlement: string;
             /** Sgst Amount */
@@ -8199,7 +8259,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -8221,7 +8281,7 @@ export interface operations {
             };
         };
     };
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -8384,6 +8444,26 @@ export interface operations {
             };
         };
     };
+    google_nonce_issue_v1_auth_google_nonce_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleNonceOut"];
+                };
+            };
+        };
+    };
     login_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -8518,7 +8598,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StatusOut"];
+                    "application/json": components["schemas"]["ForgotOut"];
                 };
             };
             /** @description Validation Error */
@@ -8585,6 +8665,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_mobile_v1_auth_replace_mobile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceMobileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
                 };
             };
             /** @description Validation Error */
@@ -8955,6 +9068,37 @@ export interface operations {
             };
         };
     };
+    record_installation_v1_me_installation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mfa_status_v1_me_mfa_get: {
         parameters: {
             query?: never;
@@ -9055,6 +9199,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MfaSetupOut"];
+                };
+            };
+        };
+    };
+    mobile_access_v1_me_mobile_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileAccessOut"];
                 };
             };
         };

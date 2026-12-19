@@ -9,7 +9,7 @@ export const SETTINGS_FIELDS = [
   ['shop_tds_enabled', 'TDS'], ['shop_tcs_enabled', 'TCS'],
   ['low_stock_threshold', 'Default low-stock threshold'], ['gst_scheme', 'GST registration'], ['default_gst_percent', 'Default GST'],
   ['invoice_title', 'Invoice title'], ['footer_text', 'Footer'], ['paper_size', 'Default paper'], ['upi_id', 'UPI ID'], ['terms_text', 'Terms'], ['bank_details', 'Bank details'],
-  ['round_off_total', 'Round off total'], ['shop_logo', 'Store logo'], ['digital_signature', 'Signature'],
+  ['shop_logo', 'Store logo'], ['digital_signature', 'Signature'],
 ] as const
 
 type ExtraDetail = components['schemas']['ExtraDetail']

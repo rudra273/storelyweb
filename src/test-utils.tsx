@@ -11,6 +11,7 @@ export interface Route {
   path: string | RegExp
   status?: number
   body?: unknown
+  headers?: Record<string, string>
 }
 
 /** A fake API: answers by method + path, records every call, fails on anything unexpected. */
@@ -20,10 +21,10 @@ export function fakeApi(routes: Route[]) {
     const method = init.method ?? 'GET'
     const inputBody = init.body ? JSON.parse(init.body as string) : undefined
     calls.push({ method, path, body: inputBody, headers: new Headers(init.headers) })
-    const route = [...routes, ...FALLBACKS].find((r) => r.method === method && (typeof r.path === 'string' ? r.path === path : r.path.test(path)))
+    const route = ([...routes, ...FALLBACKS] as Route[]).find((r) => r.method === method && (typeof r.path === 'string' ? r.path === path : r.path.test(path)))
     if (!route) return new Response(JSON.stringify({ error: { code: 'unexpected', message: `no fake for ${method} ${path}` } }), { status: 599 })
     const status = route.status ?? 200
-    return new Response(status === 204 ? null : JSON.stringify(typeof route.body === 'function' ? (route.body as (path: string, body: unknown) => unknown)(path, inputBody) : route.body ?? {}), { status })
+    return new Response(status === 204 ? null : JSON.stringify(typeof route.body === 'function' ? (route.body as (path: string, body: unknown) => unknown)(path, inputBody) : route.body ?? {}), { status, headers: route.headers })
   })
   return calls
 }

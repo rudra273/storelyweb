@@ -20,7 +20,6 @@ const preview = {
   cgst_amount: '7.63',
   sgst_amount: '7.62',
   igst_amount: '0.00',
-  round_off_amount: '0.00',
   total: '100.00',
   lines: [{ product_uuid: 'p1', name: 'Rice', quantity: '1', unit_price: '100.00', taxable_value: '84.75', gst: '15.25', amount: '100.00' }],
 }
@@ -38,8 +37,8 @@ const SETTINGS = {
   revision: 's1:9',
   shop_name: 'Asha Stores', shop_phone: null, shop_email: null, shop_gstin: '27ABCDE1234F1Z5', shop_address: 'Pune',
   gst_registered: true, gst_scheme: 'regular', invoice_title: 'TAX INVOICE', footer_text: 'Thank you.',
-  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, round_off_total: true,
-  default_tax_mode: 'inclusive' as const, round_off_mode: 'nearest' as const, round_off_increment: '1.00',
+  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null,
+  default_tax_mode: 'inclusive' as const,
   series_name: 'Default', format_template: 'INV/{FY}/{SEQ}', sequence_padding: 4,
   reset_period: 'financial_year' as const, next_sequence: 12, next_bill_number_preview: 'INV/2627/0012',
   show: Object.fromEntries(KEYS.map(k => [k, true])),
@@ -49,7 +48,7 @@ const baseBill = {
   customer_name: 'Ravi Kumar', customer_phone: '9876543210', customer_gstin: null, customer_address_snapshot: 'Pune',
   place_of_supply_state_code: null, subtotal_amount: '100.00', discount_percent: '0', discount_amount: '0.00',
   taxable_amount: '84.75', cgst_amount: '7.63', sgst_amount: '7.62', igst_amount: '0.00',
-  round_off_amount: '0.00', total_amount: '100.00', paid_amount: '100.00', balance_due: '0.00',
+  total_amount: '100.00', paid_amount: '100.00', balance_due: '0.00',
   payment_status: 'paid', cancelled: false, created_at: '2026-10-15T12:00:00', notes: 'Deliver before 5 PM',
 }
 const baseDetail = {
