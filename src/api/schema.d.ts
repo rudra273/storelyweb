@@ -5863,6 +5863,8 @@ export interface components {
             invoice_uuid: string;
             /** Lines */
             lines: components["schemas"]["NativeSalePostLine"][];
+            /** Notes */
+            notes?: string | null;
             /** Paid Amount */
             paid_amount: number | string;
             payment: components["schemas"]["Payment"];
