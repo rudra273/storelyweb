@@ -15,6 +15,84 @@
     "title": "AcceptIn",
     "type": "object"
    },
+   "Access": {
+    "additionalProperties": false,
+    "properties": {
+     "contract_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Contract Version",
+      "type": "integer"
+     },
+     "features": {
+      "items": {
+       "enum": [
+        "help",
+        "bill"
+       ],
+       "type": "string"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "modes": {
+      "items": {
+       "enum": [
+        "text",
+        "voice"
+       ],
+       "type": "string"
+      },
+      "title": "Modes",
+      "type": "array"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "remaining": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining"
+     },
+     "reserved": {
+      "default": 0,
+      "title": "Reserved",
+      "type": "integer"
+     },
+     "reset_at": {
+      "format": "date-time",
+      "title": "Reset At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "features",
+     "modes",
+     "limits",
+     "remaining",
+     "reset_at",
+     "reason"
+    ],
+    "title": "Access",
+    "type": "object"
+   },
    "AccountPremiumOut": {
     "description": "The account's Premium. It covers every business the account owns.",
     "properties": {
@@ -189,6 +267,41 @@
      "business_limit"
     ],
     "title": "AccountSubscriptionOut",
+    "type": "object"
+   },
+   "Ack": {
+    "additionalProperties": false,
+    "properties": {
+     "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Event Id",
+      "type": "string"
+     },
+     "payload": {
+      "$ref": "#/components/schemas/Receipt"
+     },
+     "turn_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Turn Id",
+      "type": "string"
+     },
+     "type": {
+      "const": "draft.ack",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "event_id",
+     "turn_id",
+     "type",
+     "payload"
+    ],
+    "title": "Ack",
     "type": "object"
    },
    "AdjustIn": {
@@ -418,6 +531,41 @@
      "profit_trend"
     ],
     "title": "Analytics",
+    "type": "object"
+   },
+   "Answer": {
+    "additionalProperties": false,
+    "properties": {
+     "allowance": {
+      "$ref": "#/components/schemas/Access"
+     },
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 0,
+      "title": "Evidence",
+      "type": "array"
+     },
+     "task_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Task Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "task_id",
+     "answer",
+     "evidence",
+     "allowance"
+    ],
+    "title": "Answer",
     "type": "object"
    },
    "Archive": {
@@ -4776,6 +4924,85 @@
     "title": "EntitlementOut",
     "type": "object"
    },
+   "Event": {
+    "additionalProperties": false,
+    "properties": {
+     "base_revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Base Revision",
+      "type": "string"
+     },
+     "cart_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Cart Id",
+      "type": "string"
+     },
+     "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Event Id",
+      "type": "string"
+     },
+     "payload": {
+      "$ref": "#/components/schemas/Proposal"
+     },
+     "seq": {
+      "minimum": 1.0,
+      "title": "Seq",
+      "type": "integer"
+     },
+     "session_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Session Id",
+      "type": "string"
+     },
+     "task_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Task Id",
+      "type": "string"
+     },
+     "turn_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Turn Id",
+      "type": "string"
+     },
+     "type": {
+      "const": "draft.proposed",
+      "default": "draft.proposed",
+      "title": "Type",
+      "type": "string"
+     },
+     "v": {
+      "const": 1,
+      "default": 1,
+      "title": "V",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "event_id",
+     "session_id",
+     "task_id",
+     "turn_id",
+     "seq",
+     "cart_id",
+     "base_revision",
+     "payload"
+    ],
+    "title": "Event",
+    "type": "object"
+   },
    "EventOut": {
     "properties": {
      "created_at": {
@@ -4828,6 +5055,27 @@
      "created_at"
     ],
     "title": "EventOut",
+    "type": "object"
+   },
+   "Events": {
+    "additionalProperties": false,
+    "properties": {
+     "allowance": {
+      "$ref": "#/components/schemas/Access"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/Event"
+      },
+      "title": "Events",
+      "type": "array"
+     }
+    },
+    "required": [
+     "events",
+     "allowance"
+    ],
+    "title": "Events",
     "type": "object"
    },
    "ExpenseCategory": {
@@ -7805,6 +8053,34 @@
     "title": "LedgerSource",
     "type": "object"
    },
+   "Limits": {
+    "additionalProperties": false,
+    "properties": {
+     "daily_trials": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Trials"
+     },
+     "max_turns": {
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Max Turns",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "daily_trials",
+     "max_turns"
+    ],
+    "title": "Limits",
+    "type": "object"
+   },
    "LoginIn": {
     "properties": {
      "client": {
@@ -8229,6 +8505,32 @@
     "title": "MobileAccessOut",
     "type": "object"
    },
+   "ModelRoute": {
+    "additionalProperties": false,
+    "properties": {
+     "fallback": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fallback"
+     },
+     "primary": {
+      "title": "Primary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "primary",
+     "fallback"
+    ],
+    "title": "ModelRoute",
+    "type": "object"
+   },
    "MonthProfit": {
     "properties": {
      "month": {
@@ -8359,6 +8661,36 @@
      "created_at"
     ],
     "title": "MovementOut",
+    "type": "object"
+   },
+   "Mutation": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_version": {
+      "minimum": 1.0,
+      "title": "Expected Version",
+      "type": "integer"
+     },
+     "reason": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "request_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Request Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_key",
+     "expected_version",
+     "reason"
+    ],
+    "title": "Mutation",
     "type": "object"
    },
    "MyInviteOut": {
@@ -10423,6 +10755,52 @@
     "title": "NoteRow",
     "type": "object"
    },
+   "Operation": {
+    "additionalProperties": false,
+    "properties": {
+     "mention": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Mention",
+      "type": "string"
+     },
+     "op": {
+      "const": "add",
+      "default": "add",
+      "title": "Op",
+      "type": "string"
+     },
+     "op_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Op Id",
+      "type": "string"
+     },
+     "quantity": {
+      "pattern": "^[0-9]{1,6}(\\.[0-9]{1,3})?$",
+      "title": "Quantity",
+      "type": "string"
+     },
+     "unit": {
+      "enum": [
+       "kg",
+       "pack",
+       "pc"
+      ],
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "op_id",
+     "mention",
+     "quantity",
+     "unit"
+    ],
+    "title": "Operation",
+    "type": "object"
+   },
    "OperationStatusOut": {
     "properties": {
      "contract_version": {
@@ -10506,6 +10884,34 @@
      "created_at"
     ],
     "title": "OperationStatusOut",
+    "type": "object"
+   },
+   "Overview": {
+    "additionalProperties": false,
+    "properties": {
+     "consumed": {
+      "title": "Consumed",
+      "type": "integer"
+     },
+     "policy": {
+      "$ref": "#/components/schemas/Policy"
+     },
+     "reserved": {
+      "title": "Reserved",
+      "type": "integer"
+     },
+     "tasks": {
+      "title": "Tasks",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tasks",
+     "consumed",
+     "reserved",
+     "policy"
+    ],
+    "title": "Overview",
     "type": "object"
    },
    "PaidStatusIn": {
@@ -11897,6 +12303,65 @@
     "title": "PlatformShopsOut",
     "type": "object"
    },
+   "Policy": {
+    "additionalProperties": false,
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "daily_trials": {
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Daily Trials",
+      "type": "integer"
+     },
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "max_turns": {
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Max Turns",
+      "type": "integer"
+     },
+     "model_options": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Model Options",
+      "type": "object"
+     },
+     "provider": {
+      "const": "gemini",
+      "default": "gemini",
+      "title": "Provider",
+      "type": "string"
+     },
+     "routes": {
+      "$ref": "#/components/schemas/Routes"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "routes",
+     "model_options",
+     "version",
+     "enabled",
+     "daily_trials",
+     "max_turns",
+     "available"
+    ],
+    "title": "Policy",
+    "type": "object"
+   },
    "Preview": {
     "properties": {
      "cess_amount": {
@@ -13249,6 +13714,84 @@
     "title": "ProfitLoss",
     "type": "object"
    },
+   "Proposal": {
+    "additionalProperties": false,
+    "properties": {
+     "operations": {
+      "items": {
+       "$ref": "#/components/schemas/Operation"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Operations",
+      "type": "array"
+     }
+    },
+    "required": [
+     "operations"
+    ],
+    "title": "Proposal",
+    "type": "object"
+   },
+   "Publish": {
+    "additionalProperties": false,
+    "properties": {
+     "daily_trials": {
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Daily Trials",
+      "type": "integer"
+     },
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "expected_version": {
+      "minimum": 1.0,
+      "title": "Expected Version",
+      "type": "integer"
+     },
+     "max_turns": {
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Max Turns",
+      "type": "integer"
+     },
+     "reason": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "request_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Request Key",
+      "type": "string"
+     },
+     "routes": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Routes"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "request_key",
+     "expected_version",
+     "reason",
+     "enabled",
+     "daily_trials",
+     "max_turns"
+    ],
+    "title": "Publish",
+    "type": "object"
+   },
    "PullIn": {
     "properties": {
      "after_key": {
@@ -13838,6 +14381,75 @@
      "quantity"
     ],
     "title": "QuantityOut",
+    "type": "object"
+   },
+   "Question": {
+    "additionalProperties": false,
+    "properties": {
+     "intent": {
+      "const": "help",
+      "title": "Intent",
+      "type": "string"
+     },
+     "locale": {
+      "enum": [
+       "en",
+       "hi",
+       "en-IN",
+       "hi-IN",
+       "hinglish"
+      ],
+      "title": "Locale",
+      "type": "string"
+     },
+     "prompt": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Prompt",
+      "type": "string"
+     },
+     "request_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Request Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_key",
+     "intent",
+     "locale",
+     "prompt"
+    ],
+    "title": "Question",
+    "type": "object"
+   },
+   "Receipt": {
+    "additionalProperties": false,
+    "properties": {
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/Result"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Results",
+      "type": "array"
+     },
+     "revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Revision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "revision",
+     "results"
+    ],
+    "title": "Receipt",
     "type": "object"
    },
    "ReceiptIn": {
@@ -14939,6 +15551,35 @@
     "title": "ResetIn",
     "type": "object"
    },
+   "Result": {
+    "additionalProperties": false,
+    "properties": {
+     "op_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Op Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "applied",
+       "needs_choice",
+       "unavailable",
+       "invalid",
+       "stale"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "op_id",
+     "status"
+    ],
+    "title": "Result",
+    "type": "object"
+   },
    "ReturnPreview": {
     "properties": {
      "can_return": {
@@ -15234,6 +15875,87 @@
      "role"
     ],
     "title": "RoleOut",
+    "type": "object"
+   },
+   "Routes": {
+    "additionalProperties": false,
+    "properties": {
+     "analysis": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "bill": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "complex_bill": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "help": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "scans": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "search": {
+      "$ref": "#/components/schemas/ModelRoute"
+     },
+     "voice": {
+      "$ref": "#/components/schemas/ModelRoute"
+     }
+    },
+    "required": [
+     "help",
+     "bill",
+     "complex_bill",
+     "analysis",
+     "scans",
+     "voice",
+     "search"
+    ],
+    "title": "Routes",
+    "type": "object"
+   },
+   "Session": {
+    "additionalProperties": false,
+    "properties": {
+     "allowance": {
+      "$ref": "#/components/schemas/Access"
+     },
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "policy_version": {
+      "title": "Policy Version",
+      "type": "integer"
+     },
+     "session_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Session Id",
+      "type": "string"
+     },
+     "task_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Task Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id",
+     "task_id",
+     "expires_at",
+     "policy_version",
+     "limits",
+     "allowance"
+    ],
+    "title": "Session",
     "type": "object"
    },
    "SessionOut": {
@@ -15891,6 +16613,66 @@
      "password"
     ],
     "title": "SignupIn",
+    "type": "object"
+   },
+   "Start": {
+    "additionalProperties": false,
+    "properties": {
+     "base_revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Base Revision",
+      "type": "string"
+     },
+     "cart_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Cart Id",
+      "type": "string"
+     },
+     "locale": {
+      "enum": [
+       "en",
+       "hi",
+       "en-IN",
+       "hi-IN",
+       "hinglish"
+      ],
+      "title": "Locale",
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "text",
+       "voice"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "request_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Request Key",
+      "type": "string"
+     },
+     "task": {
+      "const": "bill",
+      "title": "Task",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_key",
+     "task",
+     "locale",
+     "mode",
+     "cart_id",
+     "base_revision"
+    ],
+    "title": "Start",
     "type": "object"
    },
    "StatusOut": {
@@ -16897,6 +17679,26 @@
     "title": "ThemePreference",
     "type": "object"
    },
+   "Ticket": {
+    "additionalProperties": false,
+    "properties": {
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "ticket": {
+      "title": "Ticket",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ticket",
+     "expires_at"
+    ],
+    "title": "Ticket",
+    "type": "object"
+   },
    "TokenOut": {
     "properties": {
      "access_token": {
@@ -17068,6 +17870,52 @@
      "stock"
     ],
     "title": "TransferOut",
+    "type": "object"
+   },
+   "Turn": {
+    "additionalProperties": false,
+    "properties": {
+     "base_revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Base Revision",
+      "type": "string"
+     },
+     "previous_revision": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[a-zA-Z0-9_.:-]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Previous Revision"
+     },
+     "text": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "turn_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Turn Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "turn_id",
+     "text",
+     "base_revision"
+    ],
+    "title": "Turn",
     "type": "object"
    },
    "UnitIn": {
@@ -18795,6 +19643,171 @@
     ]
    }
   },
+  "/v1/platform/ai/overview": {
+   "get": {
+    "operationId": "ai_overview_v1_platform_ai_overview_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ai Overview",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/policy": {
+   "get": {
+    "operationId": "ai_policy_v1_platform_ai_policy_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ai Policy",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/policy/publish": {
+   "post": {
+    "operationId": "ai_publish_v1_platform_ai_policy_publish_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Publish"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Publish",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/policy/validate": {
+   "post": {
+    "operationId": "ai_validate_v1_platform_ai_policy_validate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Publish"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Validate",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/stop": {
+   "post": {
+    "operationId": "ai_stop_v1_platform_ai_stop_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Mutation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Stop",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
   "/v1/platform/history": {
    "get": {
     "operationId": "history_v1_platform_history_get",
@@ -19261,6 +20274,328 @@
     "summary": "Delete Shop",
     "tags": [
      "shops"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/access": {
+   "get": {
+    "operationId": "ai_access_v1_shops__shop_id__ai_access_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Access"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Access",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/questions": {
+   "post": {
+    "operationId": "ai_question_v1_shops__shop_id__ai_questions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Answer"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Question",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/sessions": {
+   "post": {
+    "operationId": "ai_start_v1_shops__shop_id__ai_sessions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Start"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Session"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Start",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/sessions/{session_id}/events": {
+   "post": {
+    "operationId": "ai_ack_v1_shops__shop_id__ai_sessions__session_id__events_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Ack"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Events"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Ack",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/sessions/{session_id}/ticket": {
+   "post": {
+    "operationId": "ai_ticket_v1_shops__shop_id__ai_sessions__session_id__ticket_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Ticket",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/sessions/{session_id}/turns": {
+   "post": {
+    "operationId": "ai_turn_v1_shops__shop_id__ai_sessions__session_id__turns_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Turn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Events"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Turn",
+    "tags": [
+     "ai"
     ]
    }
   },

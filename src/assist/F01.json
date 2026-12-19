@@ -1,0 +1,55 @@
+{
+  "ack": {
+    "event_id": "ack-1",
+    "payload": {
+      "results": [
+        {
+          "op_id": "op-1",
+          "status": "applied"
+        },
+        {
+          "op_id": "op-2",
+          "status": "needs_choice"
+        }
+      ],
+      "revision": "8"
+    },
+    "turn_id": "turn-1",
+    "type": "draft.ack"
+  },
+  "event": {
+    "base_revision": "7",
+    "cart_id": "cart-1",
+    "event_id": "event-1",
+    "payload": {
+      "operations": [
+        {
+          "mention": "milk",
+          "op": "add",
+          "op_id": "op-1",
+          "quantity": "2",
+          "unit": "pack"
+        },
+        {
+          "mention": "rice",
+          "op": "add",
+          "op_id": "op-2",
+          "quantity": "1",
+          "unit": "kg"
+        }
+      ]
+    },
+    "seq": 1,
+    "session_id": "session-1",
+    "task_id": "session-1",
+    "turn_id": "turn-1",
+    "type": "draft.proposed",
+    "v": 1
+  },
+  "trial_state": "consumed",
+  "turn": {
+    "base_revision": "7",
+    "text": "add 2 packs milk and 1 kg rice",
+    "turn_id": "turn-1"
+  }
+}

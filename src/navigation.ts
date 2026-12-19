@@ -30,6 +30,7 @@ export const NEW_INVOICE: Destination = { to: '/billing/new', label: billCopy.cr
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'overview', label: 'Overview', items: [
     { to: '/', label: billCopy.dashboard, icon: 'home', end: true },
+    { to: '/assist', label: 'Assist', needs: 'products.view', icon: 'assist' },
   ] },
   { id: 'sales', label: 'Sales', items: [
     { to: '/billing', label: 'Bills', needs: 'billing.create', icon: 'invoice', blurb: 'Create a bill, record a payment or find a past sale.' },

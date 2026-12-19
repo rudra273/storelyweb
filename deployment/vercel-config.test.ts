@@ -53,3 +53,16 @@ describe('hosted frontend routing', () => {
     expect(() => vercelConfig(origin)).toThrow()
   })
 })
+
+it('scopes microphone permission to the checkout document and allows only the approved WSS host', () => {
+  const origin = 'https://api.example.com'
+  const config = vercelConfig(origin, 'wss://api.example.com')
+  const base = config.headers[0]!.headers
+  expect(base.find(h => h.key === 'Permissions-Policy')?.value).toContain('microphone=()')
+  const checkout = config.headers.find(h => h.source === '/billing/new')!.headers[0]!.value
+  expect(checkout).toContain('microphone=(self)')
+  expect(checkout).toContain('camera=()')
+  expect(base.find(h => h.key === 'Content-Security-Policy')?.value).toContain("connect-src 'self' wss://api.example.com;")
+  expect(() => vercelConfig(origin, 'wss://other.example.com')).toThrow()
+  expect(() => vercelConfig(origin, 'ws://api.example.com')).toThrow()
+})

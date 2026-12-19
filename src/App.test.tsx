@@ -93,16 +93,16 @@ test('owner and admin menus include reports, team, shop activity and settings', 
     fakeApi([...SIGNED_IN, SHOP(role)])
     const view = renderApp('/')
     await screen.findByRole('heading', { name: 'Dashboard' })
-    expect(menu()).toEqual(['Dashboard', 'Bills', 'Parties', 'Items', 'Purchases', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Team & permissions', 'Subscription'])
+    expect(menu()).toEqual(['Dashboard', 'Assist', 'Bills', 'Parties', 'Items', 'Purchases', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Team & permissions', 'Subscription'])
     view.unmount()
   }
 })
 
-test('a staff menu has only products, billing and customers', async () => {
+test('a staff menu includes Assist and excludes privileged pages', async () => {
   fakeApi([...SIGNED_IN, SHOP('staff')])
   renderApp('/')
   await screen.findByRole('heading', { name: 'Dashboard' })
-  expect(menu()).toEqual(['Dashboard', 'Bills', 'Parties', 'Items', 'Subscription'])
+  expect(menu()).toEqual(['Dashboard', 'Assist', 'Bills', 'Parties', 'Items', 'Subscription'])
 })
 
 test('staff who type an admin address get "No access" and the page never loads its data', async () => {

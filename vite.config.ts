@@ -23,6 +23,7 @@ export default defineConfig({
     // the development CA, which Node does not know, hence `secure: false` (local only).
     proxy: publicHost ? undefined : Object.fromEntries(['/v1', '/health'].map(path => [path, {
       target: process.env.STORELY_API_PROXY ?? 'https://api.storely.localhost',
+      ws: path === '/v1',
       changeOrigin: true,
       secure: false,
     }])),
