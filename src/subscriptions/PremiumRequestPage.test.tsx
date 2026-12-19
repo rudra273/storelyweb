@@ -114,4 +114,5 @@ test('says Premium is per account and does not warn about duplicate shops',async
   expect(screen.getByRole('link',{name:'Add business'})).toHaveAttribute('href','/businesses/new')
   expect(screen.getAllByText(/covers all your businesses/).length).toBeGreaterThan(0)
   expect(screen.queryByText(/duplicate/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Send premium request'})).not.toBeInTheDocument()
 })

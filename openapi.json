@@ -2828,6 +2828,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -2836,9 +2838,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"
@@ -2905,6 +2905,8 @@
          "suppliers",
          "customers",
          "products",
+         "party_item_prices",
+         "godowns",
          "invoice_series",
          "bills",
          "bill_items",
@@ -2913,9 +2915,7 @@
          "expenses",
          "audit_log",
          "held_bills",
-         "user_preferences",
-         "party_item_prices",
-         "godowns"
+         "user_preferences"
         ],
         "type": "string"
        },
@@ -3768,6 +3768,17 @@
        }
       ],
       "title": "Notes"
+     },
+     "oldest_due_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldest Due At"
      },
      "opening_balance": {
       "title": "Opening Balance",
@@ -13091,6 +13102,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -13099,9 +13112,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"
@@ -13594,6 +13605,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -13602,9 +13615,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"

@@ -30,6 +30,8 @@ export function AccountMenu() {
       <p className="account-email">{user?.email}</p>
       <Link to="/account">Account settings</Link>
       <Link to="/account/security">Security and sessions</Link>
+      <Link to="/privacy">Privacy Policy</Link>
+      <Link to="/terms">Terms of Service</Link>
       <AppearanceControl />
       <button className="link" onClick={async () => { await logout(); void navigate('/login') }}>Sign out</button>
     </div>}

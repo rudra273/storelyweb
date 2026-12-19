@@ -78,7 +78,8 @@ export function CustomerParty({ id }: { id: string }) {
   }
   function remind(c: Row, bills: Detail['bills']) {
     const unpaid = bills.filter(b => !b.cancelled && b.document_type !== 'credit_note' && Number(b.balance_due) > 0)
-    const oldest = unpaid.map(b => b.created_at).sort()[0] ?? null
+    // The server looks at every bill; the page on screen may not hold the oldest one.
+    const oldest = c.oldest_due_at ?? unpaid.map(b => b.created_at).sort()[0] ?? null
     const link = whatsAppLink(c.phone, reminderMessage({ customerName: c.name, shopName: invoice.data?.shop_name || current?.name || 'our shop', due: c.due, billCount: c.due_bills, oldest, upiId: invoice.data?.upi_id }))
     if (!link) { toast('Add a mobile number to send a reminder'); return }
     window.open(link, '_blank', 'noopener,noreferrer')

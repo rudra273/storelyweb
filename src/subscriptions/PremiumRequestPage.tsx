@@ -56,9 +56,8 @@ export function PremiumRequestPage() {
   return <><PageHeader title="Request Premium" description="Request cloud sync and web access. Our team will contact you to review your request." />
     <p><Link to="/">Back to workspace</Link> · <Link to="/account/security">Account security</Link></p>
     {!allowance.premium && <PremiumUpgradeCard limit={allowance.limit} title="What Premium unlocks" action={false} />}
-    <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : <form onSubmit={submit}>
+    <Card title="Contact and shop details">{sent ? <Alert kind="success">Your request was received. Track its status below. No subscription or charge starts just by submitting a request.</Alert> : allowance.premium && !attempt ? <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}. To renew it, contact the Storely team.</Alert> : <form onSubmit={submit}>
       <p>Requesting as <strong>{user?.email}</strong>. Premium is for this verified account and covers all your businesses.</p>
-      {allowance.premium && <Alert kind="info">Your account already has Premium. It covers all your businesses{allowance.canAdd ? <>; to start another one, use <Link to="/businesses/new">Add business</Link></> : ''}.</Alert>}
       {error && <Alert>{error} You can retry the same request or refresh its status below. A request may already have been received.</Alert>}
       {attempt && !sent && !busy && <p className="muted">The submitted details are kept for a safe retry. Check your requests below before starting another.</p>}
       <fieldset disabled={busy || attempt !== null} className="ui-form-section"><legend>Which shop is this for?</legend>

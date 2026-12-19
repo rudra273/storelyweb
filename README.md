@@ -87,7 +87,7 @@ Rules: no tokens in `localStorage`, no `dangerouslySetInnerHTML` or `eval` (the
 linter enforces both), and the server is the source of truth for money totals.
 
 The `caddy` Docker target is shared by the web server and front proxy. It rebuilds
-upstream Caddy 2.11.7 with Go 1.26.10, x/net 0.62.0 and klauspost/compress 1.20.2 and upgrades Alpine security
+upstream Caddy 2.11.7 with Go 1.26.12, x/net 0.64.0 and klauspost/compress 1.20.2 and upgrades Alpine security
 packages; the unmodified official image still contained fixable high findings at
 review time. The module graph is locked in `docker/caddy-build/go.mod` and `go.sum`.
 `make scan-image` checks the actual production image and also runs in CI. Revisit
