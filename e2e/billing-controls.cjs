@@ -1,4 +1,4 @@
-// E03.3A localhost browser acceptance: line discount, fixed doc discount, exclusive tax, up ₹5 round-off.
+// E03.3A localhost browser acceptance: line discount, fixed doc discount, exclusive tax.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
@@ -42,16 +42,11 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
     await page.getByText('+ More', { exact: true }).click()
     await page.getByLabel('Tax mode', { exact: true }).selectOption('exclusive')
 
-    // Set round-off mode to Up and increment to ₹5
-    await page.locator('summary').filter({ hasText: /^\+ Round-off/ }).click()
-    await page.getByLabel('Round-off', { exact: true }).selectOption('up')
-    await page.locator('label', { hasText: 'Round-off increment' }).locator('select').selectOption('5.00')
-
-    // Wait for authoritative server preview to reflect ₹205.00
+    // Wait for authoritative server preview to reflect ₹200.60
     await page.waitForFunction(() => {
       const total = document.querySelector('.grand-total dd')?.textContent?.trim() ?? ''
       const busy = document.querySelector('.checkout-totals')?.getAttribute('aria-busy')
-      return busy === 'false' && total.includes('205')
+      return busy === 'false' && total.includes('200.60')
     })
 
     // Select Paid in full and save
@@ -76,10 +71,7 @@ const fixture = JSON.parse(fs.readFileSync(process.env.STORELY_FIXTURE, 'utf8'))
     assert.equal(bill.cgst_amount, '15.30')
     assert.equal(bill.sgst_amount, '15.30')
     assert.equal(bill.igst_amount, '0.00')
-    assert.equal(bill.round_off_mode, 'up')
-    assert.equal(bill.round_off_increment, '5.00')
-    assert.equal(bill.round_off_amount, '4.40')
-    assert.equal(bill.total_amount, '205.00')
+    assert.equal(bill.total_amount, '200.60')
     assert.equal(line.discount_mode, 'percent')
     assert.equal(line.discount_value, '10.00')
     assert.equal(line.discount_amount, '20.00')

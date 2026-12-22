@@ -1,6 +1,6 @@
 const LABELS: Record<string, string> = {
   active: 'Active', free: 'Free', expired: 'Expired', suspended: 'Suspended', scheduled: 'Starts soon',
-  pending: 'Pending', approved: 'Approved', rejected: 'Rejected', activated: 'Activated', unavailable: 'Unavailable',
+  pending: 'Pending', contacted: 'Contacted', approved: 'Approved', rejected: 'Declined', activated: 'Active', unavailable: 'Unavailable',
 }
 
 export function Status({ value }: { value: string }) {

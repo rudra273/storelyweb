@@ -970,39 +970,6 @@
       ],
       "title": "Reviewed Context"
      },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
-     },
      "settlement_choice": {
       "anyOf": [
        {
@@ -1350,6 +1317,18 @@
        }
       ],
       "title": "Notes"
+     },
+     "place_of_supply_state_code": {
+      "anyOf": [
+       {
+        "maxLength": 2,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Of Supply State Code"
      }
     },
     "title": "BillMetadataPatchIn",
@@ -1617,26 +1596,6 @@
       ],
       "title": "Place Of Supply State Code"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
      "sgst_amount": {
       "title": "Sgst Amount",
       "type": "string"
@@ -1685,7 +1644,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "item_count",
      "paid_amount",
@@ -2423,39 +2381,6 @@
       ],
       "title": "Place Of Supply State Code"
      },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
-     },
      "tax_mode": {
       "anyOf": [
        {
@@ -3062,6 +2987,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -3070,9 +2997,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"
@@ -3139,6 +3064,8 @@
          "suppliers",
          "customers",
          "products",
+         "party_item_prices",
+         "godowns",
          "invoice_series",
          "bills",
          "bill_items",
@@ -3147,9 +3074,7 @@
          "expenses",
          "audit_log",
          "held_bills",
-         "user_preferences",
-         "party_item_prices",
-         "godowns"
+         "user_preferences"
         ],
         "type": "string"
        },
@@ -4207,6 +4132,17 @@
        }
       ],
       "title": "Notes"
+     },
+     "oldest_due_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldest Due At"
      },
      "opening_balance": {
       "title": "Opening Balance",
@@ -6647,26 +6583,6 @@
       "title": "Revision",
       "type": "string"
      },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
-     "round_off_total": {
-      "title": "Round Off Total",
-      "type": "boolean"
-     },
      "sequence_padding": {
       "default": 4,
       "title": "Sequence Padding",
@@ -6907,7 +6823,6 @@
      "upi_id",
      "terms_text",
      "bank_details",
-     "round_off_total",
      "show"
     ],
     "title": "InvoiceSettings",
@@ -7143,50 +7058,6 @@
        }
       ],
       "title": "Reset Period"
-     },
-     "round_off_increment": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": 0.5,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Increment"
-     },
-     "round_off_mode": {
-      "anyOf": [
-       {
-        "enum": [
-         "none",
-         "nearest",
-         "up",
-         "down"
-        ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Mode"
-     },
-     "round_off_total": {
-      "anyOf": [
-       {
-        "type": "boolean"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Round Off Total"
      },
      "sequence_padding": {
       "anyOf": [
@@ -9986,6 +9857,18 @@
       "title": "Lines",
       "type": "array"
      },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
      "paid_amount": {
       "anyOf": [
        {
@@ -10012,19 +9895,6 @@
        }
       ],
       "title": "Payment Uuid"
-     },
-     "round_off_amount": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": -10.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "title": "Round Off Amount"
      },
      "settlement_choice": {
       "enum": [
@@ -10095,7 +9965,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "paid_amount",
      "balance_due",
@@ -10462,19 +10331,6 @@
       ],
       "title": "Paid Amount"
      },
-     "round_off_amount": {
-      "anyOf": [
-       {
-        "maximum": 10.0,
-        "minimum": -10.0,
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "title": "Round Off Amount"
-     },
      "sgst_amount": {
       "anyOf": [
        {
@@ -10535,7 +10391,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total_amount",
      "paid_amount",
      "balance_due"
@@ -12865,26 +12720,6 @@
       "title": "Reviewed Context",
       "type": "string"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
-     "round_off_increment": {
-      "default": "1.00",
-      "title": "Round Off Increment",
-      "type": "string"
-     },
-     "round_off_mode": {
-      "default": "nearest",
-      "enum": [
-       "none",
-       "nearest",
-       "up",
-       "down"
-      ],
-      "title": "Round Off Mode",
-      "type": "string"
-     },
      "sgst_amount": {
       "title": "Sgst Amount",
       "type": "string"
@@ -12920,7 +12755,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "total",
      "inter_state",
      "gst_registered"
@@ -14298,6 +14132,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -14306,9 +14142,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"
@@ -14801,6 +14635,8 @@
        "suppliers",
        "customers",
        "products",
+       "party_item_prices",
+       "godowns",
        "invoice_series",
        "bills",
        "bill_items",
@@ -14809,9 +14645,7 @@
        "expenses",
        "audit_log",
        "held_bills",
-       "user_preferences",
-       "party_item_prices",
-       "godowns"
+       "user_preferences"
       ],
       "title": "Table",
       "type": "string"
@@ -16162,10 +15996,6 @@
       "title": "Refund To Customer",
       "type": "string"
      },
-     "round_off_amount": {
-      "title": "Round Off Amount",
-      "type": "string"
-     },
      "settlement": {
       "title": "Settlement",
       "type": "string"
@@ -16194,7 +16024,6 @@
      "cgst_amount",
      "sgst_amount",
      "igst_amount",
-     "round_off_amount",
      "credit_total",
      "settlement",
      "invoice_paid",

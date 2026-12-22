@@ -89,7 +89,7 @@ function Section({ kind, title, items, loading, blocked, onBusyChange }: { kind:
         ))}
       </ul>
       <form onSubmit={add} className={withTax ? 'category-edit' : 'inline-form'} noValidate>
-        <Field label={`New ${kind === 'units' ? 'unit' : 'category'}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+        <Field label={`New ${kind === 'units' ? 'unit' : 'category'}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={kind === 'units' ? 30 : 100} />
         {withTax && <TaxSelector label="Default GST for the new category" defaultLabel="No default" value={tax} onChange={setTax} />}
         <span className="actions"><button className="primary" disabled={busy || !name.trim()}>Add</button></span>
       </form></fieldset>

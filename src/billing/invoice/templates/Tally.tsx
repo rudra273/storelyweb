@@ -14,7 +14,7 @@ export function TallyInvoice({ view }: PageProps) {
   const columns = table ? keep.map(i => table.columns[i]!) : view.columns
   const rows = table ? table.rows.map(row => keep.map(i => row[i]!)) : view.rows
   const split = view.totals.some(t => t.kind === 'cgst' || t.kind === 'sgst' || t.kind === 'igst')
-  const added = new Set<InvoiceTotalKind>(table ? ['cgst', 'sgst', 'igst', 'cess', 'roundOff', ...(split ? [] : ['gstTotal' as const])] : ['discount', 'roundOff'])
+  const added = new Set<InvoiceTotalKind>(table ? ['cgst', 'sgst', 'igst', 'cess', ...(split ? [] : ['gstTotal' as const])] : ['discount'])
   const grand = view.totals.find(t => t.style === 'grand')
   const trailers: Trailer[] = [
     ...view.totals.filter(t => added.has(t.kind)).map(t => ({ label: t.label, value: t.text })),

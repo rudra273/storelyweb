@@ -1,10 +1,10 @@
 name: CI
 
-# Pushes run CI only on the long-lived branches; every other branch is tested
-# once, through its pull request.
+# Pushes run CI only on main; every other branch, dev included, is tested
+# through its pull request.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
 
 # A new push to a pull request cancels its older run that is still going.

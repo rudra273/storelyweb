@@ -115,6 +115,14 @@ test('a customer shows type · category, custom fields, the balance with opening
   expect(url.searchParams.get('text')).toBe('Namaste Ravi,\n\nThis is a gentle reminder from Asha Stores. Your pending amount is ₹205.00 on 2 bills (since 02 Oct 2026).\n\nPay by UPI: asha@upi\n\nThank you!')
 })
 
+test('the reminder dates from the oldest unpaid bill even when it is not on the page shown', async () => {
+  fakeApi([...SIGNED_IN, SHOP(), SETTINGS, ok('GET', customerPath, { ...detail, customer: { ...ravi, oldest_due_at: '2026-01-15T10:00:00' } }), ok('GET', '/v1/shops/s1/invoice-settings', { shop_name: 'Asha Stores', upi_id: null })])
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  renderApp('/parties/customer/c1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Remind' }))
+  expect(new URL(open.mock.calls.at(-1)![0] as string).searchParams.get('text')).toContain('(since 15 Jan 2026)')
+})
+
 test('the reminder text and link match the phone', () => {
   expect(reminderMessage({ customerName: 'Ravi', shopName: 'Asha Stores', due: '50', billCount: 1, oldest: null })).toBe('Namaste Ravi,\n\nThis is a gentle reminder from Asha Stores. Your pending amount is ₹50.00 on 1 bill.\n\nThank you!')
   expect(whatsAppLink('98765 43210', 'Hi')).toBe('https://wa.me/919876543210?text=Hi')

@@ -9,7 +9,7 @@ export function sampleBill(gst: boolean): BillDetail {
     customer_phone: '98765 43210', customer_gstin: null, customer_gst_legal_name: null, customer_address_snapshot: 'Shivaji Nagar, Pune',
     place_of_supply_state_code: '27', subtotal_amount: '328.00', discount_mode: 'percent', discount_value: '0', discount_percent: '0', discount_amount: '0.00',
     taxable_amount: gst ? '300.00' : '328.00', cgst_amount: tax('14.00'), sgst_amount: tax('14.00'), igst_amount: '0.00', cess_amount: '0.00',
-    round_off_amount: '0.00', total_amount: '328.00', paid_amount: '200.00', balance_due: '128.00', payment_status: 'partial', tax_mode: 'inclusive',
+    total_amount: '328.00', paid_amount: '200.00', balance_due: '128.00', payment_status: 'partial', tax_mode: 'inclusive',
     payment_method: 'cash', cancelled: false, cancel_reason: null, created_at: new Date().toISOString(), item_count: 2,
     lifecycle_status: 'finalized', original_bill_number: null, original_bill_uuid: null,
   }

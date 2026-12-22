@@ -12,7 +12,7 @@ const SETTINGS = {
   revision: 's1:7',
   shop_name: 'Asha Stores', shop_phone: null, shop_email: null, shop_gstin: '27ABCDE1234F1Z5', shop_address: 'Pune',
   gst_registered: true, gst_scheme: 'regular', invoice_title: 'TAX INVOICE', footer_text: 'Thank you for your business.',
-  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null, round_off_total: true,
+  paper_size: 'a4', upi_id: null, terms_text: null, bank_details: null,
   show: Object.fromEntries(KEYS.map(k => [k, true])),
 }
 

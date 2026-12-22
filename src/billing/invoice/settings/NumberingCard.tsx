@@ -1,5 +1,5 @@
 import { Field } from '../../../components/ui/ui'
-import { MAX_NUMBER_LENGTH, RESET_PERIODS, formatTemplate, nextSequence, resetPeriod, sequencePadding, simplePrefix, simpleTemplate, type NumberingSettings, type ResetPeriod } from './numbering'
+import { MAX_NUMBER_LENGTH, MAX_TEMPLATE_LENGTH, RESET_PERIODS, formatTemplate, nextSequence, resetPeriod, sequencePadding, simplePrefix, simpleTemplate, type NumberingSettings, type ResetPeriod } from './numbering'
 import { SwitchRow } from './rows'
 
 /** "Next invoice INV/2627/0042" with Prefix, Next number and a yearly reset switch (Android
@@ -43,8 +43,8 @@ export function NumberingCard({ draft, next, set, err }: {
     <details className="numbering-advanced" open={!!(err('format_template') || err('sequence_padding'))}>
       <summary>Advanced <span className="muted">Pattern, digits and reset</span></summary>
       <div className="form-grid">
-        <Field label="Format template" maxLength={MAX_NUMBER_LENGTH} value={pattern} error={err('format_template')}
-          hint="Tokens: {FY}, {YYYY}, {YY}, {MM}, {DD}, {SEQ}, {DEVICE}. Max 16 characters." onChange={e => set('format_template', e.target.value)} />
+        <Field label="Format template" maxLength={MAX_TEMPLATE_LENGTH} value={pattern} error={err('format_template')}
+          hint="Tokens: {FY}, {YYYY}, {YY}, {MM}, {DD}, {SEQ}, {DEVICE}. Expanded number max 16 characters." onChange={e => set('format_template', e.target.value)} />
         <Field label="Sequence padding" type="number" min={1} max={8} step={1} error={err('sequence_padding')} hint="Digits in {SEQ}, from 1 to 8."
           value={Number.isFinite(sequencePadding(draft)) ? String(sequencePadding(draft)) : ''}
           onChange={e => set('sequence_padding', e.target.value === '' ? Number.NaN : Number(e.target.value))} />

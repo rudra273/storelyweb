@@ -44,6 +44,8 @@ test('the account menu holds profile, appearance and sign out, and closes on Esc
   await userEvent.click(account)
   const menu = screen.getByRole('group', { name: 'Account menu' })
   expect(within(menu).getByRole('link', { name: 'Account settings' })).toHaveAttribute('href', '/account')
+  expect(within(menu).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
+  expect(within(menu).getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms')
   expect(within(menu).getByLabelText('Appearance')).toBeInTheDocument()
   expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   await userEvent.keyboard('{Escape}')

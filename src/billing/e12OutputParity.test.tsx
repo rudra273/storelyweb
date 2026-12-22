@@ -28,7 +28,6 @@ function makeDetail(overrides: Record<string, unknown> = {}): BillDetail {
       cgst_amount: '18.00',
       sgst_amount: '18.00',
       igst_amount: '0.00',
-      round_off_amount: '0.00',
       total_amount: '236.00',
       paid_amount: '100.00',
       balance_due: '136.00',

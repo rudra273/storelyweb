@@ -3405,10 +3405,6 @@ export interface components {
             place_of_supply_state_code?: string | null;
             /** Reviewed Context */
             reviewed_context?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Settlement Choice */
             settlement_choice?: ("full" | "partial" | "unpaid") | null;
             /** Tax Mode */
@@ -3518,6 +3514,8 @@ export interface components {
             customer_phone?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Place Of Supply State Code */
+            place_of_supply_state_code?: string | null;
         };
         /** BillPage */
         BillPage: {
@@ -3614,19 +3612,6 @@ export interface components {
             payment_status: string;
             /** Place Of Supply State Code */
             place_of_supply_state_code: string | null;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal Amount */
@@ -3865,10 +3850,6 @@ export interface components {
             items: components["schemas"]["CartItem"][];
             /** Place Of Supply State Code */
             place_of_supply_state_code?: string | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
             /** Tax Mode */
             tax_mode?: ("inclusive" | "exclusive") | null;
         };
@@ -4012,7 +3993,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** ChangesIn */
         ChangesIn: {
@@ -4031,7 +4012,7 @@ export interface components {
             /** Position */
             position?: number | null;
             /** Table */
-            table?: ("shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns") | null;
+            table?: ("shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences") | null;
             /** Through */
             through?: number | null;
         };
@@ -4394,6 +4375,8 @@ export interface components {
             name: string;
             /** Notes */
             notes: string | null;
+            /** Oldest Due At */
+            oldest_due_at?: string | null;
             /** Opening Balance */
             opening_balance: string;
             /** Pan */
@@ -5304,19 +5287,6 @@ export interface components {
             /** Revision */
             revision: string;
             /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
-            /** Round Off Total */
-            round_off_total: boolean;
-            /**
              * Sequence Padding
              * @default 4
              */
@@ -5422,12 +5392,6 @@ export interface components {
             print_copies?: number | null;
             /** Reset Period */
             reset_period?: ("never" | "financial_year" | "monthly" | "daily") | null;
-            /** Round Off Increment */
-            round_off_increment?: number | string | null;
-            /** Round Off Mode */
-            round_off_mode?: ("none" | "nearest" | "up" | "down") | null;
-            /** Round Off Total */
-            round_off_total?: boolean | null;
             /** Sequence Padding */
             sequence_padding?: number | null;
             /** Series Name */
@@ -6348,13 +6312,13 @@ export interface components {
             invoice_uuid: string;
             /** Lines */
             lines: components["schemas"]["NativeSalePostLine"][];
+            /** Notes */
+            notes?: string | null;
             /** Paid Amount */
             paid_amount: number | string;
             payment: components["schemas"]["Payment"];
             /** Payment Uuid */
             payment_uuid?: string | null;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /**
              * Settlement Choice
              * @enum {string}
@@ -6460,8 +6424,6 @@ export interface components {
             lines: components["schemas"]["NativeSaleRecordedLine"][];
             /** Paid Amount */
             paid_amount: number | string;
-            /** Round Off Amount */
-            round_off_amount: number | string;
             /** Sgst Amount */
             sgst_amount: number | string;
             /** Subtotal */
@@ -7169,19 +7131,6 @@ export interface components {
             lines: components["schemas"]["PreviewLine"][];
             /** Reviewed Context */
             reviewed_context: string;
-            /** Round Off Amount */
-            round_off_amount: string;
-            /**
-             * Round Off Increment
-             * @default 1.00
-             */
-            round_off_increment: string;
-            /**
-             * Round Off Mode
-             * @default nearest
-             * @enum {string}
-             */
-            round_off_mode: "none" | "nearest" | "up" | "down";
             /** Sgst Amount */
             sgst_amount: string;
             /** Subtotal */
@@ -7570,7 +7519,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** PurchaseReturnIn */
         PurchaseReturnIn: {
@@ -7729,7 +7678,7 @@ export interface components {
              * Table
              * @enum {string}
              */
-            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences" | "party_item_prices" | "godowns";
+            table: "shops" | "app_settings" | "bill_settings" | "categories" | "units" | "suppliers" | "customers" | "products" | "party_item_prices" | "godowns" | "invoice_series" | "bills" | "bill_items" | "bill_payments" | "stock_movements" | "expenses" | "audit_log" | "held_bills" | "user_preferences";
         };
         /** PushOut */
         PushOut: {
@@ -8201,8 +8150,6 @@ export interface components {
             reduces_invoice_due: string;
             /** Refund To Customer */
             refund_to_customer: string;
-            /** Round Off Amount */
-            round_off_amount: string;
             /** Settlement */
             settlement: string;
             /** Sgst Amount */

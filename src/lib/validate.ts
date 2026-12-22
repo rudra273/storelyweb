@@ -61,5 +61,5 @@ export function shopPhoneProblem(text: string): string | null {
 export function upiProblem(text: string): string | null {
   const v = text.trim()
   if (!v) return null
-  return /^[A-Za-z0-9._-]{2,256}@[A-Za-z]{2,64}$/.test(v) ? null : 'A UPI id looks like shopname@okaxis.'
+  return /^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$/.test(v) ? null : 'A UPI id looks like shopname@okaxis.'
 }

@@ -19,7 +19,7 @@ import { findSettings, type SettingsSearchEntry, type SettingsTab } from './sett
 import { lowStockThresholdProblem } from './lowStockThreshold'
 import { pricingSettingsProblems, PRICING_SETTING_KEYS } from './pricingDefaults'
 import { assertSettingsRevisionSupport, rebaseSettings, requireSettingsRevision, settingsChanges, settingsReview } from './settingsRevision'
-import type { RoundOffMode, TaxMode } from '../checkout/cart'
+import type { TaxMode } from '../checkout/cart'
 import { MAX_COPIES, MIN_COPIES } from './designs'
 import { designChanges, designReview, designValues } from './settings/designFields'
 import { DesignPicker } from './settings/DesignPicker'
@@ -35,63 +35,35 @@ type Change = components['schemas']['InvoiceSettingsIn']
 type ShowKey = keyof NonNullable<Change['show']>
 type Settings = NumberingSettings & {
   default_tax_mode?: TaxMode
-  round_off_mode?: RoundOffMode
-  round_off_increment?: string
 }
-
-const ROUND_OFF_INCREMENTS = [
-  { value: '0.50', label: '₹0.50' },
-  { value: '1.00', label: '₹1' },
-  { value: '5.00', label: '₹5' },
-  { value: '10.00', label: '₹10' },
-] as const
 
 const effectiveTaxMode = (s: Settings): TaxMode => (s.default_tax_mode === 'exclusive' ? 'exclusive' : 'inclusive')
-const effectiveRoundOffMode = (s: Settings): RoundOffMode => {
-  if (s.round_off_mode === 'none' || s.round_off_mode === 'nearest' || s.round_off_mode === 'up' || s.round_off_mode === 'down') return s.round_off_mode
-  return s.round_off_total ? 'nearest' : 'none'
-}
-const normalizeIncrement = (raw: string | number | null | undefined): string => {
-  if (raw === null || raw === undefined || raw === '') return '1.00'
-  const n = Number(raw)
-  return n === 0.5 ? '0.50' : n === 5 ? '5.00' : n === 10 ? '10.00' : '1.00'
-}
 
 /** Fields compared by their effective value (an absent field and its default are the same). */
 const EFFECTIVE: { key: keyof Settings; label: string; of: (s: Settings) => string | number }[] = [
   { key: 'default_tax_mode', label: 'Default rate tax mode', of: effectiveTaxMode },
-  { key: 'round_off_increment', label: 'Round-off increment', of: s => normalizeIncrement(s.round_off_increment) },
   { key: 'format_template', label: 'Format template', of: s => formatTemplate(s).trim() },
   { key: 'sequence_padding', label: 'Sequence padding', of: sequencePadding },
   { key: 'reset_period', label: 'Reset period', of: resetPeriod },
   { key: 'next_sequence', label: 'Next number', of: nextSequence },
 ]
-const NUMBERING = EFFECTIVE.slice(2)
+const NUMBERING = EFFECTIVE.slice(1)
 
 function allSettingsChanges(base: Settings, mine: Settings): Record<string, unknown> {
   const out: Record<string, unknown> = { ...settingsChanges(base, mine), ...designChanges(base, mine) }
   for (const f of EFFECTIVE) if (f.of(mine) !== f.of(base)) out[f.key] = f.of(mine)
-  if (effectiveRoundOffMode(mine) !== effectiveRoundOffMode(base)) {
-    out.round_off_mode = effectiveRoundOffMode(mine)
-    out.round_off_total = effectiveRoundOffMode(mine) !== 'none'
-  }
   return out
 }
 
 function allRebaseSettings(base: Settings, mine: Settings, latest: Settings): Settings {
   const merged: Settings = { ...rebaseSettings(base, mine, latest), ...(designChanges(base, mine) as Partial<Settings>) }
   for (const f of EFFECTIVE) if (f.of(mine) !== f.of(base)) Object.assign(merged, { [f.key]: f.of(mine) })
-  if (effectiveRoundOffMode(mine) !== effectiveRoundOffMode(base)) {
-    merged.round_off_mode = effectiveRoundOffMode(mine)
-    merged.round_off_total = effectiveRoundOffMode(mine) !== 'none'
-  }
   return merged
 }
 
 function allSettingsReview(base: Settings, mine: Settings, latest: Settings) {
   const rows = [...settingsReview(base, mine, latest), ...designReview(base, mine, latest)]
   for (const f of EFFECTIVE) if (f.of(mine) !== f.of(base)) rows.push({ label: f.label, current: String(f.of(latest)), mine: String(f.of(mine)) })
-  if (effectiveRoundOffMode(mine) !== effectiveRoundOffMode(base)) rows.push({ label: 'Round-off mode', current: effectiveRoundOffMode(latest), mine: effectiveRoundOffMode(mine) })
   return rows
 }
 
@@ -232,10 +204,14 @@ function Editor({ saved }: { saved: Settings }) {
     const checks: [string, string | null][] = [['shop_phone', shopPhoneProblem(draft.shop_phone ?? '')], ['shop_email', emailProblem(draft.shop_email ?? '')], ['shop_gstin', gstinProblem(draft.shop_gstin ?? '')],
       ['shop_pan', panProblem(draft.shop_pan ?? '')], ['shop_pincode', pincodeProblem(draft.shop_pincode ?? '')], ['shop_extra_details', extraDetailsProblem(draft.shop_extra_details)], ['upi_id', upiProblem(draft.upi_id ?? '')]]
     for (const [key, problem] of checks) if (problem) found[key] = problem
-    if (formatTemplate(draft).trim() !== formatTemplate(baseline).trim()) {
+    if (
+      formatTemplate(draft).trim() !== formatTemplate(baseline).trim() ||
+      sequencePadding(draft) !== sequencePadding(baseline) ||
+      resetPeriod(draft) !== resetPeriod(baseline)
+    ) {
       const prefix = simplePrefix(formatTemplate(draft), resetPeriod(draft))
       const problem = prefix !== null ? prefixProblem(prefix) : null
-      const tplProblem = formatTemplateProblem(formatTemplate(draft))
+      const tplProblem = formatTemplateProblem(formatTemplate(draft), sequencePadding(draft), resetPeriod(draft))
       if (problem) found.prefix = problem
       else if (tplProblem) found.format_template = tplProblem
     }
@@ -340,7 +316,7 @@ function Editor({ saved }: { saved: Settings }) {
             <SettingsSection id="party" title="Party details">{switches('party')}</SettingsSection>
             <SettingsSection id="invoiceInfo" title="Invoice details">{switches('invoiceInfo')}</SettingsSection>
             <SettingsSection id="columns" title="Item columns" hint={thermal ? 'Receipts keep item, quantity, rate and amount.' : undefined}>{switches('columns')}</SettingsSection>
-            <SettingsSection id="totals" title="Totals & tax" hint="Default tax mode and round-off are under Pricing & tax.">{switches('totals')}</SettingsSection>
+            <SettingsSection id="totals" title="Totals & tax" hint="Default tax mode is under Pricing & tax.">{switches('totals')}</SettingsSection>
 
             <SettingsSection id="payment" title="Payment">
               <div className="switch-list">
@@ -460,22 +436,6 @@ function Editor({ saved }: { saved: Settings }) {
                   </select>
                   <small className="hint">Applied to new bills. Staff can override per bill or per line.</small>
                 </div>
-                <div className="field">
-                  <label htmlFor="round-off-mode">Round-off mode</label>
-                  <select id="round-off-mode" value={effectiveRoundOffMode(draft)} onChange={e => { const mode = e.target.value as RoundOffMode; setDraft(d => ({ ...d, round_off_mode: mode, round_off_total: mode !== 'none' })); setDone(false) }}>
-                    <option value="none">None</option>
-                    <option value="nearest">Nearest</option>
-                    <option value="up">Round up</option>
-                    <option value="down">Round down</option>
-                  </select>
-                  <small className="hint">How new bill totals are rounded.</small>
-                </div>
-                {effectiveRoundOffMode(draft) !== 'none' && <div className="field">
-                  <label htmlFor="round-off-increment">Round-off increment</label>
-                  <select id="round-off-increment" value={normalizeIncrement(draft.round_off_increment)} onChange={e => set('round_off_increment', e.target.value)}>
-                    {ROUND_OFF_INCREMENTS.map(inc => <option key={inc.value} value={inc.value}>{inc.label}</option>)}
-                  </select>
-                </div>}
               </div>
               <Alert kind="info">Changing these affects new invoices only. Issued invoices keep their saved prices, tax and totals.</Alert>
             </section>

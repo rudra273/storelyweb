@@ -83,8 +83,7 @@ export function InvoiceDocument({ detail, settings: s, paper, copyLabel = null }
       ? (inter ? [['show_cgst_sgst_igst', 'IGST', b.igst_amount]] : [['show_cgst_sgst_igst', 'CGST', b.cgst_amount], ['show_cgst_sgst_igst', 'SGST', b.sgst_amount]])
       : (show('show_gst_total') && hasGst ? [['show_gst_total', 'Total GST', paiseToDecimal(totalGstPaise)]] : [])),
     ...(hasCess ? [['show_cess', 'Cess', b.cess_amount]] : []),
-    ['show_grand_total', 'Round-off', b.round_off_amount],
-  ] as [string, string, string][]).filter(([key, label, value]) => show(key) && !(label.startsWith('Discount') && !Number(value)) && !(label === 'Round-off' && !Number(value)) && !(label === 'Taxable value' && !(hasGst || hasCess)))
+  ] as [string, string, string][]).filter(([key, label, value]) => show(key) && !(label.startsWith('Discount') && !Number(value)) && !(label === 'Taxable value' && !(hasGst || hasCess)))
 
   const address = shopFullAddress(s)
   return (
@@ -161,8 +160,6 @@ type BillingControlBill = BillDetail['bill'] & {
   discount_mode?: 'percent' | 'amount'
   discount_value?: string
   tax_mode?: 'inclusive' | 'exclusive'
-  round_off_mode?: 'none' | 'nearest' | 'up' | 'down'
-  round_off_increment?: string
   notes?: string | null
   customer_gst_trade_name?: string | null
 }

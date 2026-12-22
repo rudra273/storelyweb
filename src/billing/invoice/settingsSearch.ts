@@ -19,7 +19,7 @@ export const SETTINGS_SEARCH: readonly { id: string; tab: SettingsTab; label: st
   { id: 'store-tds', tab: 'shop', label: 'TDS / TCS', aliases: 'tds tcs tax deducted collected at source' },
   { id: 'store-details', tab: 'shop', label: 'More details', aliases: 'msme udyam website custom field extra' },
   { id: 'stock', tab: 'shop', label: 'Stock alerts', aliases: 'default low-stock threshold reorder inventory warning' },
-  { id: 'tax', tab: 'pricing', label: 'Tax and pricing defaults', aliases: 'GST scheme registration regular composition unregistered default rate round totals round off rupee tax mode inclusive exclusive' },
+  { id: 'tax', tab: 'pricing', label: 'Tax and pricing defaults', aliases: 'GST scheme registration regular composition unregistered default rate tax mode inclusive exclusive' },
 ]
 export type SettingsSearchEntry = (typeof SETTINGS_SEARCH)[number]
 export function findSettings(text: string): SettingsSearchEntry[] {
