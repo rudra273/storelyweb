@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_head"];
+        get: operations["health_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_head"];
+        head: operations["health_health_get"];
         patch?: never;
         trace?: never;
     };
@@ -983,6 +983,23 @@ export interface paths {
         get: operations["ai_access_v1_shops__shop_id__ai_access_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Chat */
+        post: operations["ai_chat_v1_shops__shop_id__ai_chat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3090,10 +3107,15 @@ export interface components {
              */
             contract_version: 1;
             /** Features */
-            features: ("help" | "bill")[];
+            features: ("help" | "bill" | "chat")[];
             limits: components["schemas"]["Limits"];
             /** Modes */
             modes: ("text" | "voice")[];
+            /**
+             * Questions Left
+             * @default 0
+             */
+            questions_left: number;
             /** Reason */
             reason: string | null;
             /** Remaining */
@@ -3108,6 +3130,11 @@ export interface components {
              * Format: date-time
              */
             reset_at: string;
+            /**
+             * Voice Left
+             * @default 0
+             */
+            voice_left: number;
         };
         /**
          * AccountPremiumOut
@@ -4021,6 +4048,50 @@ export interface components {
             /** Through */
             through: number;
         };
+        /** ChatReply */
+        ChatReply: {
+            allowance: components["schemas"]["Access"];
+            /** Answer */
+            answer?: string | null;
+            /** Cards */
+            cards?: string[];
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history: (components["schemas"]["UserInput"] | components["schemas"]["Thought"] | components["schemas"]["FunctionCall"] | components["schemas"]["FunctionResult"] | components["schemas"]["ModelOutput"])[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "tool_calls" | "answer";
+            /** Step */
+            step: number;
+            /** Tool Calls */
+            tool_calls?: components["schemas"]["ToolCall"][];
+            /** Turn Id */
+            turn_id: string;
+        };
+        /** ChatTurn */
+        ChatTurn: {
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history?: (components["schemas"]["UserInput"] | components["schemas"]["Thought"] | components["schemas"]["FunctionCall"] | components["schemas"]["FunctionResult"] | components["schemas"]["ModelOutput"])[];
+            /**
+             * Locale
+             * @default auto
+             * @enum {string}
+             */
+            locale: "auto" | "en" | "hi" | "hinglish";
+            /** Message */
+            message?: string | null;
+            /** Step */
+            step: number;
+            /** Tool Results */
+            tool_results?: components["schemas"]["ToolResult"][];
+            /** Turn Id */
+            turn_id: string;
+        };
         /** CommissionIn */
         CommissionIn: {
             /** Percent */
@@ -4403,6 +4474,19 @@ export interface components {
             payment_method: string;
             /** Uuid */
             uuid: string;
+        };
+        /** DayUsage */
+        DayUsage: {
+            /** Day */
+            day: string;
+            /** Free Questions */
+            free_questions: number;
+            /** Models */
+            models: components["schemas"]["ModelUsage"][];
+            /** Questions */
+            questions: number;
+            /** Voice */
+            voice: number;
         };
         /** DeleteAccountIn */
         DeleteAccountIn: {
@@ -4864,6 +4948,51 @@ export interface components {
             bills: number;
             /** Products */
             products: number;
+        };
+        /** FunctionCall */
+        FunctionCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Signature */
+            signature?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "function_call";
+        };
+        /** FunctionResult */
+        FunctionResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "function_result";
         };
         /** GeneratedCodeOut */
         GeneratedCodeOut: {
@@ -5857,12 +5986,35 @@ export interface components {
             id: string;
             premium: components["schemas"]["AccountPremiumOut"];
         };
+        /** ModelOutput */
+        ModelOutput: {
+            /** Content */
+            content: components["schemas"]["TextPart"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "model_output";
+        };
         /** ModelRoute */
         ModelRoute: {
             /** Fallback */
             fallback: string | null;
             /** Primary */
             primary: string;
+        };
+        /** ModelUsage */
+        ModelUsage: {
+            /** Calls */
+            calls: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model */
+            model: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Unmeasured */
+            unmeasured: number;
         };
         /** MonthProfit */
         MonthProfit: {
@@ -6500,6 +6652,8 @@ export interface components {
         Operation: {
             /** Mention */
             mention: string;
+            /** Names */
+            names?: string[];
             /**
              * Op
              * @default add
@@ -6514,7 +6668,7 @@ export interface components {
              * Unit
              * @enum {string}
              */
-            unit: "kg" | "pack" | "pc";
+            unit: "kg" | "pack" | "pc" | "catalog";
         };
         /** OperationStatusOut */
         OperationStatusOut: {
@@ -6544,6 +6698,8 @@ export interface components {
         Overview: {
             /** Consumed */
             consumed: number;
+            /** Days */
+            days?: components["schemas"]["DayUsage"][];
             policy: components["schemas"]["Policy"];
             /** Reserved */
             reserved: number;
@@ -6976,6 +7132,7 @@ export interface components {
              * @constant
              */
             provider: "gemini";
+            quotas: components["schemas"]["Quotas"];
             routes: components["schemas"]["Routes"];
             /** Version */
             version: number;
@@ -7369,6 +7526,8 @@ export interface components {
         };
         /** Proposal */
         Proposal: {
+            /** Customer Name */
+            customer_name?: string | null;
             /** Operations */
             operations: components["schemas"]["Operation"][];
         };
@@ -7382,6 +7541,7 @@ export interface components {
             expected_version: number;
             /** Max Turns */
             max_turns: number;
+            quotas?: components["schemas"]["Quotas"] | null;
             /** Reason */
             reason: string;
             /** Request Key */
@@ -7599,6 +7759,47 @@ export interface components {
             prompt: string;
             /** Request Key */
             request_key: string;
+        };
+        /**
+         * Quotas
+         * @description Daily limits. A backup model call is part of the question that needed it.
+         */
+        Quotas: {
+            /**
+             * All Questions
+             * @default 200
+             */
+            all_questions: number;
+            /**
+             * All Voice
+             * @default 30
+             */
+            all_voice: number;
+            /**
+             * Free Pool
+             * @default 140
+             */
+            free_pool: number;
+            /**
+             * Free Questions
+             * @default 5
+             */
+            free_questions: number;
+            /**
+             * Free Voice
+             * @default 3
+             */
+            free_voice: number;
+            /**
+             * Premium Questions
+             * @default 20
+             */
+            premium_questions: number;
+            /**
+             * Premium Voice
+             * @default 10
+             */
+            premium_voice: number;
         };
         /** Receipt */
         Receipt: {
@@ -8318,6 +8519,11 @@ export interface components {
             /** Request Key */
             request_key: string;
             /**
+             * Supports Named Bills
+             * @default false
+             */
+            supports_named_bills: boolean;
+            /**
              * Task
              * @constant
              */
@@ -8626,6 +8832,16 @@ export interface components {
              */
             tax_amount: number | string;
         };
+        /** TextPart */
+        TextPart: {
+            /** Text */
+            text: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "text";
+        };
         /** ThemePreference */
         ThemePreference: {
             /**
@@ -8633,6 +8849,16 @@ export interface components {
              * @enum {string}
              */
             theme: "system" | "light" | "dark";
+        };
+        /** Thought */
+        Thought: {
+            /** Signature */
+            signature: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "thought";
         };
         /** Ticket */
         Ticket: {
@@ -8657,6 +8883,39 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /** ToolCall */
+        ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
         };
         /** TopProduct */
         TopProduct: {
@@ -8725,6 +8984,16 @@ export interface components {
             product_count?: number | null;
             /** Uuid */
             uuid: string;
+        };
+        /** UserInput */
+        UserInput: {
+            /** Content */
+            content: components["schemas"]["TextPart"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "user_input";
         };
         /** ValidationError */
         ValidationError: {
@@ -8795,7 +9064,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -8817,7 +9086,7 @@ export interface operations {
             };
         };
     };
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -10483,6 +10752,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Access"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_chat_v1_shops__shop_id__ai_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatTurn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatReply"];
                 };
             };
             /** @description Validation Error */

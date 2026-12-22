@@ -30,7 +30,7 @@ function Questions({ state, access }: { state: ReturnType<typeof useAssist>; acc
   const [busy, setBusy] = useState(false)
   const [retry, setRetry] = useState<Question | null>(null)
   async function ask() {
-    if (busy || !prompt.trim() || (access.remaining === 0 && !retry)) return
+    if (busy || !prompt.trim() || ((access.remaining === 0 || access.questions_left === 0) && !retry)) return
     const body: Question = retry ?? { request_key: crypto.randomUUID(), prompt: prompt.trim(), locale, intent: 'help' }
     setRetry(body)
     setBusy(true)
@@ -56,7 +56,7 @@ function Questions({ state, access }: { state: ReturnType<typeof useAssist>; acc
       </select></label>
       <GeminiNotice locale={locale} />
       <label className="field">Your question<textarea aria-describedby="assist-disclosure" rows={3} disabled={busy} maxLength={500} value={prompt} placeholder="How do I create a bill?" onChange={e => { setRetry(null); setPrompt(e.target.value) }} /></label>
-      <button disabled={busy || !prompt.trim() || (access.remaining === 0 && !retry)}>{busy ? 'Asking…' : retry ? 'Retry question' : 'Ask'}</button>
+      <button disabled={busy || !prompt.trim() || ((access.remaining === 0 || access.questions_left === 0) && !retry)}>{busy ? 'Asking…' : retry ? 'Retry question' : 'Ask'}</button>
     </form>
     {error && <Alert>{error}</Alert>}
     <div aria-live="polite">{answer && <p dir="auto" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{answer}</p>}</div>

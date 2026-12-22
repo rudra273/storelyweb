@@ -16,7 +16,8 @@ export function accepts(event: ProposalEvent, session: Session, cart: string, tu
 }
 
 const normalized = (text: string) => text.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
-const units = { kg: ['kg', 'kilogram', 'kgs', 'किलो'], pack: ['pack', 'packs', 'packet', 'पैक', 'पैकेट'], pc: ['pc', 'pcs', 'piece', 'pieces'] }
+// The server never sends 'catalog' to this client (supports_named_bills is false).
+const units: Record<Operation['unit'], string[]> = { catalog: [], kg: ['kg', 'kilogram', 'kgs', 'किलो'], pack: ['pack', 'packs', 'packet', 'पैक', 'पैकेट'], pc: ['pc', 'pcs', 'piece', 'pieces'] }
 
 const alternate = new Map([['rice', 'चावल'], ['चावल', 'rice'], ['milk', 'दूध'], ['दूध', 'milk']])
 

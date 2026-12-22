@@ -27,7 +27,8 @@ export function useAssist() {
 }
 
 export function accessMessage(access: Access) {
-  if (access.remaining === null) return 'Premium · Subject to usage limits'
+  const left = access.questions_left + (access.questions_left === 1 ? ' question' : ' questions') + ' left today'
+  if (access.remaining === null) return 'Premium · ' + left
   const reset = new Date(access.reset_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-  return access.remaining + ' of ' + access.limits.daily_trials + ' free trials left across devices · Resets ' + reset + ' IST'
+  return access.remaining + ' of ' + access.limits.daily_trials + ' free trials left across devices · ' + left + ' · Resets ' + reset + ' IST'
 }

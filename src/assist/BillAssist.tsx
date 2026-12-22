@@ -51,7 +51,7 @@ function Command({ base, disabled, shop, version, apply, voice }: Editor & { bas
   async function open(mode: Start['mode']) {
     start.current ??= {
       request_key: crypto.randomUUID(), task: 'bill', mode, locale: billingLanguage === 'hi' ? 'hi' : 'hinglish',
-      cart_id: cart, base_revision: version(),
+      cart_id: cart, base_revision: version(), supports_named_bills: false,
     }
     session.current ??= await api.post<Session>(base + '/sessions', start.current)
     return session.current

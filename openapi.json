@@ -28,7 +28,8 @@
       "items": {
        "enum": [
         "help",
-        "bill"
+        "bill",
+        "chat"
        ],
        "type": "string"
       },
@@ -48,6 +49,11 @@
       },
       "title": "Modes",
       "type": "array"
+     },
+     "questions_left": {
+      "default": 0,
+      "title": "Questions Left",
+      "type": "integer"
      },
      "reason": {
       "anyOf": [
@@ -80,6 +86,11 @@
       "format": "date-time",
       "title": "Reset At",
       "type": "string"
+     },
+     "voice_left": {
+      "default": 0,
+      "title": "Voice Left",
+      "type": "integer"
      }
     },
     "required": [
@@ -3201,6 +3212,211 @@
     "title": "ChangesOut",
     "type": "object"
    },
+   "ChatReply": {
+    "additionalProperties": false,
+    "properties": {
+     "allowance": {
+      "$ref": "#/components/schemas/Access"
+     },
+     "answer": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer"
+     },
+     "cards": {
+      "items": {
+       "maxLength": 128,
+       "minLength": 1,
+       "pattern": "^[a-zA-Z0-9_.:-]+$",
+       "type": "string"
+      },
+      "title": "Cards",
+      "type": "array"
+     },
+     "conversation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Conversation Id",
+      "type": "string"
+     },
+     "history": {
+      "items": {
+       "discriminator": {
+        "mapping": {
+         "function_call": "#/components/schemas/FunctionCall",
+         "function_result": "#/components/schemas/FunctionResult",
+         "model_output": "#/components/schemas/ModelOutput",
+         "thought": "#/components/schemas/Thought",
+         "user_input": "#/components/schemas/UserInput"
+        },
+        "propertyName": "type"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/UserInput"
+        },
+        {
+         "$ref": "#/components/schemas/Thought"
+        },
+        {
+         "$ref": "#/components/schemas/FunctionCall"
+        },
+        {
+         "$ref": "#/components/schemas/FunctionResult"
+        },
+        {
+         "$ref": "#/components/schemas/ModelOutput"
+        }
+       ]
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "tool_calls",
+       "answer"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "step": {
+      "title": "Step",
+      "type": "integer"
+     },
+     "tool_calls": {
+      "items": {
+       "$ref": "#/components/schemas/ToolCall"
+      },
+      "maxItems": 8,
+      "title": "Tool Calls",
+      "type": "array"
+     },
+     "turn_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Turn Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "conversation_id",
+     "turn_id",
+     "step",
+     "status",
+     "history",
+     "allowance"
+    ],
+    "title": "ChatReply",
+    "type": "object"
+   },
+   "ChatTurn": {
+    "additionalProperties": false,
+    "properties": {
+     "conversation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Conversation Id",
+      "type": "string"
+     },
+     "history": {
+      "items": {
+       "discriminator": {
+        "mapping": {
+         "function_call": "#/components/schemas/FunctionCall",
+         "function_result": "#/components/schemas/FunctionResult",
+         "model_output": "#/components/schemas/ModelOutput",
+         "thought": "#/components/schemas/Thought",
+         "user_input": "#/components/schemas/UserInput"
+        },
+        "propertyName": "type"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/UserInput"
+        },
+        {
+         "$ref": "#/components/schemas/Thought"
+        },
+        {
+         "$ref": "#/components/schemas/FunctionCall"
+        },
+        {
+         "$ref": "#/components/schemas/FunctionResult"
+        },
+        {
+         "$ref": "#/components/schemas/ModelOutput"
+        }
+       ]
+      },
+      "maxItems": 60,
+      "title": "History",
+      "type": "array"
+     },
+     "locale": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "en",
+       "hi",
+       "hinglish"
+      ],
+      "title": "Locale",
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "step": {
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Step",
+      "type": "integer"
+     },
+     "tool_results": {
+      "items": {
+       "$ref": "#/components/schemas/ToolResult"
+      },
+      "maxItems": 8,
+      "title": "Tool Results",
+      "type": "array"
+     },
+     "turn_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Turn Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "conversation_id",
+     "turn_id",
+     "step"
+    ],
+    "title": "ChatTurn",
+    "type": "object"
+   },
    "CommissionIn": {
     "additionalProperties": false,
     "properties": {
@@ -4269,6 +4485,43 @@
      "notes"
     ],
     "title": "DayExpense",
+    "type": "object"
+   },
+   "DayUsage": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "string"
+     },
+     "free_questions": {
+      "title": "Free Questions",
+      "type": "integer"
+     },
+     "models": {
+      "items": {
+       "$ref": "#/components/schemas/ModelUsage"
+      },
+      "title": "Models",
+      "type": "array"
+     },
+     "questions": {
+      "title": "Questions",
+      "type": "integer"
+     },
+     "voice": {
+      "title": "Voice",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "questions",
+     "free_questions",
+     "voice",
+     "models"
+    ],
+    "title": "DayUsage",
     "type": "object"
    },
    "DeleteAccountIn": {
@@ -5519,6 +5772,123 @@
      "bills"
     ],
     "title": "FreeUsage",
+    "type": "object"
+   },
+   "FunctionCall": {
+    "additionalProperties": false,
+    "properties": {
+     "arguments": {
+      "additionalProperties": true,
+      "title": "Arguments",
+      "type": "object"
+     },
+     "id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "enum": [
+       "low_stock",
+       "search_products",
+       "sales_summary",
+       "sales_by_day",
+       "top_items",
+       "customer_dues",
+       "supplier_dues",
+       "customer_activity",
+       "list_bills",
+       "purchases_summary",
+       "profit_summary",
+       "inventory_overview",
+       "propose_bill"
+      ],
+      "title": "Name",
+      "type": "string"
+     },
+     "signature": {
+      "anyOf": [
+       {
+        "maxLength": 16384,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9+/=_-]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signature"
+     },
+     "type": {
+      "const": "function_call",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "id",
+     "name",
+     "arguments"
+    ],
+    "title": "FunctionCall",
+    "type": "object"
+   },
+   "FunctionResult": {
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Call Id",
+      "type": "string"
+     },
+     "is_error": {
+      "default": false,
+      "title": "Is Error",
+      "type": "boolean"
+     },
+     "name": {
+      "enum": [
+       "low_stock",
+       "search_products",
+       "sales_summary",
+       "sales_by_day",
+       "top_items",
+       "customer_dues",
+       "supplier_dues",
+       "customer_activity",
+       "list_bills",
+       "purchases_summary",
+       "profit_summary",
+       "inventory_overview",
+       "propose_bill"
+      ],
+      "title": "Name",
+      "type": "string"
+     },
+     "result": {
+      "additionalProperties": true,
+      "title": "Result",
+      "type": "object"
+     },
+     "type": {
+      "const": "function_result",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "call_id",
+     "name",
+     "result"
+    ],
+    "title": "FunctionResult",
     "type": "object"
    },
    "GeneratedCodeOut": {
@@ -8505,6 +8875,31 @@
     "title": "MobileAccessOut",
     "type": "object"
    },
+   "ModelOutput": {
+    "additionalProperties": false,
+    "properties": {
+     "content": {
+      "items": {
+       "$ref": "#/components/schemas/TextPart"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Content",
+      "type": "array"
+     },
+     "type": {
+      "const": "model_output",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "content"
+    ],
+    "title": "ModelOutput",
+    "type": "object"
+   },
    "ModelRoute": {
     "additionalProperties": false,
     "properties": {
@@ -8529,6 +8924,40 @@
      "fallback"
     ],
     "title": "ModelRoute",
+    "type": "object"
+   },
+   "ModelUsage": {
+    "additionalProperties": false,
+    "properties": {
+     "calls": {
+      "title": "Calls",
+      "type": "integer"
+     },
+     "input_tokens": {
+      "title": "Input Tokens",
+      "type": "integer"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "output_tokens": {
+      "title": "Output Tokens",
+      "type": "integer"
+     },
+     "unmeasured": {
+      "title": "Unmeasured",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "model",
+     "calls",
+     "unmeasured",
+     "input_tokens",
+     "output_tokens"
+    ],
+    "title": "ModelUsage",
     "type": "object"
    },
    "MonthProfit": {
@@ -10764,6 +11193,16 @@
       "title": "Mention",
       "type": "string"
      },
+     "names": {
+      "items": {
+       "maxLength": 60,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Names",
+      "type": "array"
+     },
      "op": {
       "const": "add",
       "default": "add",
@@ -10786,7 +11225,8 @@
       "enum": [
        "kg",
        "pack",
-       "pc"
+       "pc",
+       "catalog"
       ],
       "title": "Unit",
       "type": "string"
@@ -10892,6 +11332,13 @@
      "consumed": {
       "title": "Consumed",
       "type": "integer"
+     },
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayUsage"
+      },
+      "title": "Days",
+      "type": "array"
      },
      "policy": {
       "$ref": "#/components/schemas/Policy"
@@ -12342,6 +12789,9 @@
       "title": "Provider",
       "type": "string"
      },
+     "quotas": {
+      "$ref": "#/components/schemas/Quotas"
+     },
      "routes": {
       "$ref": "#/components/schemas/Routes"
      },
@@ -12352,6 +12802,7 @@
     },
     "required": [
      "routes",
+     "quotas",
      "model_options",
      "version",
      "enabled",
@@ -13717,6 +14168,20 @@
    "Proposal": {
     "additionalProperties": false,
     "properties": {
+     "customer_name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "pattern": "^[\\p{L}][\\p{L}\\p{M} .\u2019'-]*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Name"
+     },
      "operations": {
       "items": {
        "$ref": "#/components/schemas/Operation"
@@ -13756,6 +14221,16 @@
       "minimum": 1.0,
       "title": "Max Turns",
       "type": "integer"
+     },
+     "quotas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Quotas"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "reason": {
       "maxLength": 200,
@@ -14423,6 +14898,63 @@
      "prompt"
     ],
     "title": "Question",
+    "type": "object"
+   },
+   "Quotas": {
+    "additionalProperties": false,
+    "description": "Daily limits. A backup model call is part of the question that needed it.",
+    "properties": {
+     "all_questions": {
+      "default": 200,
+      "maximum": 5000.0,
+      "minimum": 1.0,
+      "title": "All Questions",
+      "type": "integer"
+     },
+     "all_voice": {
+      "default": 30,
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "All Voice",
+      "type": "integer"
+     },
+     "free_pool": {
+      "default": 140,
+      "maximum": 5000.0,
+      "minimum": 0.0,
+      "title": "Free Pool",
+      "type": "integer"
+     },
+     "free_questions": {
+      "default": 5,
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Free Questions",
+      "type": "integer"
+     },
+     "free_voice": {
+      "default": 3,
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Free Voice",
+      "type": "integer"
+     },
+     "premium_questions": {
+      "default": 20,
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "title": "Premium Questions",
+      "type": "integer"
+     },
+     "premium_voice": {
+      "default": 10,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Premium Voice",
+      "type": "integer"
+     }
+    },
+    "title": "Quotas",
     "type": "object"
    },
    "Receipt": {
@@ -16658,6 +17190,11 @@
       "title": "Request Key",
       "type": "string"
      },
+     "supports_named_bills": {
+      "default": false,
+      "title": "Supports Named Bills",
+      "type": "boolean"
+     },
      "task": {
       "const": "bill",
       "title": "Task",
@@ -17660,6 +18197,28 @@
     "title": "TermsIn",
     "type": "object"
    },
+   "TextPart": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "type": {
+      "const": "text",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "text"
+    ],
+    "title": "TextPart",
+    "type": "object"
+   },
    "ThemePreference": {
     "additionalProperties": false,
     "properties": {
@@ -17677,6 +18236,29 @@
      "theme"
     ],
     "title": "ThemePreference",
+    "type": "object"
+   },
+   "Thought": {
+    "additionalProperties": false,
+    "properties": {
+     "signature": {
+      "maxLength": 16384,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/=_-]+$",
+      "title": "Signature",
+      "type": "string"
+     },
+     "type": {
+      "const": "thought",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "signature"
+    ],
+    "title": "Thought",
     "type": "object"
    },
    "Ticket": {
@@ -17731,6 +18313,97 @@
      "expires_in"
     ],
     "title": "TokenOut",
+    "type": "object"
+   },
+   "ToolCall": {
+    "additionalProperties": false,
+    "properties": {
+     "arguments": {
+      "additionalProperties": true,
+      "title": "Arguments",
+      "type": "object"
+     },
+     "call_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Call Id",
+      "type": "string"
+     },
+     "name": {
+      "enum": [
+       "low_stock",
+       "search_products",
+       "sales_summary",
+       "sales_by_day",
+       "top_items",
+       "customer_dues",
+       "supplier_dues",
+       "customer_activity",
+       "list_bills",
+       "purchases_summary",
+       "profit_summary",
+       "inventory_overview",
+       "propose_bill"
+      ],
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "call_id",
+     "name",
+     "arguments"
+    ],
+    "title": "ToolCall",
+    "type": "object"
+   },
+   "ToolResult": {
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Call Id",
+      "type": "string"
+     },
+     "is_error": {
+      "default": false,
+      "title": "Is Error",
+      "type": "boolean"
+     },
+     "name": {
+      "enum": [
+       "low_stock",
+       "search_products",
+       "sales_summary",
+       "sales_by_day",
+       "top_items",
+       "customer_dues",
+       "supplier_dues",
+       "customer_activity",
+       "list_bills",
+       "purchases_summary",
+       "profit_summary",
+       "inventory_overview",
+       "propose_bill"
+      ],
+      "title": "Name",
+      "type": "string"
+     },
+     "result": {
+      "additionalProperties": true,
+      "title": "Result",
+      "type": "object"
+     }
+    },
+    "required": [
+     "call_id",
+     "name",
+     "result"
+    ],
+    "title": "ToolResult",
     "type": "object"
    },
    "TopProduct": {
@@ -17963,6 +18636,31 @@
     "title": "UnitOut",
     "type": "object"
    },
+   "UserInput": {
+    "additionalProperties": false,
+    "properties": {
+     "content": {
+      "items": {
+       "$ref": "#/components/schemas/TextPart"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "title": "Content",
+      "type": "array"
+     },
+     "type": {
+      "const": "user_input",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "content"
+    ],
+    "title": "UserInput",
+    "type": "object"
+   },
    "ValidationError": {
     "properties": {
      "ctx": {
@@ -18114,7 +18812,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -18123,7 +18821,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -18138,7 +18836,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -18147,7 +18845,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -20314,6 +21012,58 @@
      }
     },
     "summary": "Ai Access",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/chat": {
+   "post": {
+    "operationId": "ai_chat_v1_shops__shop_id__ai_chat_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatTurn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatReply"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Chat",
     "tags": [
      "ai"
     ]

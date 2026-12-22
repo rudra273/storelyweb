@@ -9,12 +9,13 @@ const root = '/v1/shops/s1/ai'
 const shop = ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role: 'owner' }])
 const access: Access = {
   contract_version: 1, features: ['bill', 'help'], modes: ['text'], limits: { daily_trials: 1, max_turns: 10 },
-  remaining: 1, reserved: 0, reset_at: '2099-01-01T18:30:00Z', reason: null,
+  remaining: 1, reserved: 0, questions_left: 5, voice_left: 3, reset_at: '2099-01-01T18:30:00Z', reason: null,
 }
 const textRoute = { primary: 'gemini-3.5-flash-lite', fallback: 'gemini-helium' }
 const models = [textRoute.primary, textRoute.fallback, 'gemini-4-hydrogen']
 const policy: Policy = {
   enabled: false, version: 1, provider: 'gemini', daily_trials: 1, max_turns: 10, available: true,
+  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30 },
   routes: {
     help: textRoute, bill: textRoute, complex_bill: textRoute, analysis: textRoute, scans: textRoute,
     voice: { primary: 'gemini-live-1', fallback: null }, search: { primary: 'gemini-embedding-2', fallback: null },
@@ -77,6 +78,32 @@ test('developer validates and explicitly publishes a versioned policy', async ()
   fireEvent.click(await screen.findByText('Confirm and publish'))
   await screen.findByText(/Version 2 accepted/)
   expect(calls.find(c => c.path.endsWith('/publish'))?.body).toMatchObject({ expected_version: 1, daily_trials: 2, reason: 'Second trial' })
+})
+
+test('developer changes daily limits within bounds and sees usage by model', async () => {
+  const quotas = { ...policy.quotas, premium_questions: 30 }
+  const calls = fakeApi([...SIGNED_IN, developer,
+    ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 0, policy, days: [
+      { day: '2026-12-22', questions: 12, free_questions: 4, voice: 2, models: [
+        { model: 'gemini-3.5-flash-lite', calls: 30, unmeasured: 6, input_tokens: 64000, output_tokens: 1500 }] },
+      { day: '2026-12-21', questions: 0, free_questions: 0, voice: 0, models: [] }] }),
+    ok('POST', '/v1/platform/ai/policy/validate', { ...policy, quotas }),
+    ok('POST', '/v1/platform/ai/policy/publish', { ...policy, quotas, version: 2 })])
+  renderApp('/platform/ai')
+  expect(await screen.findByText(/12 of 200 questions/)).toHaveTextContent(/4 from Free shops.*2 of 30 voice turns/)
+  expect(screen.getByText('30 (6 without tokens)')).toBeVisible()
+  expect(screen.getByText('64,000')).toBeVisible()
+  const share = screen.getByLabelText(/Free shops may use/)
+  fireEvent.change(share, { target: { value: '201' } })
+  expect(screen.getByText(/more questions than all shops/)).toBeVisible()
+  expect(screen.getByText('Validate changes')).toBeDisabled()
+  fireEvent.change(share, { target: { value: '140' } })
+  fireEvent.change(screen.getByLabelText(/Questions per Premium/), { target: { value: '30' } })
+  fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'More for Premium' } })
+  fireEvent.click(screen.getByText('Validate changes'))
+  fireEvent.click(await screen.findByText('Confirm and publish'))
+  await screen.findByText(/Version 2 accepted.*Premium 30/)
+  expect(calls.find(c => c.path.endsWith('/publish'))?.body).toMatchObject({ quotas })
 })
 
 test('typed checkout commits exact matches once, flags ambiguous items, retries lost ack and never posts a sale', async () => {

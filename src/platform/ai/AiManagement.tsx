@@ -1,5 +1,7 @@
 import { validRoutes, tasks } from './routing'
 import { ModelRoutes, RoutePreview } from './ModelRoutes'
+import { Usage } from './Usage'
+import { describeLimits, fromDraft, limitFields, limitProblem, toDraft } from './limits'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, ApiError } from '../../api/client'
@@ -31,13 +33,14 @@ export function AiManagement() {
         <Card title="Trials consumed"><strong className="platform-number">{data.consumed}</strong></Card>
         <Card title="Reserved"><strong className="platform-number">{data.reserved}</strong></Card>
       </div>
+      <Usage days={data.days ?? []} quotas={data.policy.quotas} />
       <PolicyEditor key={user?.id} policy={data.policy} refresh={refresh} notify={setNotice} />
     </>}
   </>
 }
 
 function describe(policy: Policy) {
-  return [policy.enabled ? 'Enabled' : 'Paused', policy.daily_trials + ' free per day', policy.max_turns + ' turns per session'].join(' · ')
+  return [policy.enabled ? 'Enabled' : 'Paused', policy.daily_trials + ' free per day', policy.max_turns + ' turns per session', describeLimits(policy.quotas)].join(' · ')
 }
 
 function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: () => void; notify: (text: string) => void }) {
@@ -46,6 +49,7 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
   const [daily, setDaily] = useState(policy.daily_trials)
   const [turns, setTurns] = useState(String(policy.max_turns))
   const [routes, setRoutes] = useState(policy.routes)
+  const [limits, setLimits] = useState(() => toDraft(policy.quotas))
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<Policy>()
@@ -53,6 +57,7 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
   const [uncertain, setUncertain] = useState(false)
   const stale = base.version !== policy.version || uncertain
   const routingReady = validRoutes(policy.routes, policy.model_options) && validRoutes(routes, policy.model_options)
+  const limitError = limitProblem(limits)
   const ready = !stale && reason.trim() && !busy
   function reset(next: Policy) {
     setBase(next)
@@ -60,16 +65,17 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
     setDaily(next.daily_trials)
     setTurns(String(next.max_turns))
     setRoutes(next.routes)
+    setLimits(toDraft(next.quotas))
     setReason('')
     setPreview(undefined)
     setError('')
     setUncertain(false)
   }
   async function run(action: 'validate' | 'publish' | 'stop') {
-    if (action !== 'stop' && !routingReady) return
+    if (action !== 'stop' && (!routingReady || limitError)) return
     if (!ready || (action === 'publish' && !preview)) return
     const common: Stop = { expected_version: base.version, request_key: crypto.randomUUID(), reason: reason.trim() }
-    const draft: Publish = { ...common, enabled, daily_trials: daily, max_turns: Number(turns), routes }
+    const draft: Publish = { ...common, enabled, daily_trials: daily, max_turns: Number(turns), routes, quotas: fromDraft(limits) }
     if (action === 'stop' && !window.confirm('Pause Assist for all shops now?')) return
     notify('')
     setBusy(true)
@@ -113,12 +119,18 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
           <label className="field">Daily trials per Free owner<select value={daily} onChange={e => setDaily(e.target.value === '2' ? 2 : 1)}><option>1</option><option>2</option></select></label>
           <Field label="Maximum turns per session" type="number" min={1} max={20} required value={turns} onChange={e => setTurns(e.target.value)} />
         </div>
-        <p className="muted">Trials reset at midnight IST across devices. Unused trials expire.</p>
+        <h3>Daily limits</h3>
+        <div className="form-grid">
+          {limitFields.map(f => <Field key={f.key} label={f.label} type="number" min={f.min} max={f.max} step={1} required
+            value={limits[f.key]} onChange={e => setLimits({ ...limits, [f.key]: e.target.value })} />)}
+        </div>
+        {limitError && <Alert>{limitError}</Alert>}
+        <p className="muted">A question counts once, even when a backup model also answers. Limits and trials reset at midnight IST across devices. Unused trials expire.</p>
         {routingReady ? <ModelRoutes policy={policy} draft={routes} change={setRoutes} />
           : <Alert>Model routing is unavailable. Refresh the policy before publishing.</Alert>}
         <Field label="Reason for change" required maxLength={200} value={reason} onChange={e => setReason(e.target.value)} />
         <div className="actions">
-          <Button type="submit" disabled={!ready || !routingReady}>Validate changes</Button>
+          <Button type="submit" disabled={!ready || !routingReady || !!limitError}>Validate changes</Button>
           {policy.enabled && <Button type="button" variant="danger" disabled={!ready} onClick={() => void run('stop')}>Pause all Assist</Button>}
         </div>
         {preview && !stale && routingReady && <Alert kind="info"><p>Proposed · {describe(preview)}</p><RoutePreview routes={preview.routes} /><Button type="button" variant="primary" onClick={() => void run('publish')}>Confirm and publish</Button></Alert>}
