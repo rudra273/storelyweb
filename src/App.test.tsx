@@ -98,7 +98,7 @@ test('owner and admin menus include reports, team, shop activity and settings', 
   }
 })
 
-test('a staff menu has only products, billing and customers', async () => {
+test('a staff menu excludes privileged pages', async () => {
   fakeApi([...SIGNED_IN, SHOP('staff')])
   renderApp('/')
   await screen.findByRole('heading', { name: 'Dashboard' })

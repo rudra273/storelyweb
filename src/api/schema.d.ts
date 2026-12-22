@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_head"];
+        get: operations["health_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_head"];
+        head: operations["health_health_get"];
         patch?: never;
         trace?: never;
     };
@@ -744,6 +744,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/ai/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Overview */
+        get: operations["ai_overview_v1_platform_ai_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Policy */
+        get: operations["ai_policy_v1_platform_ai_policy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/policy/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Publish */
+        post: operations["ai_publish_v1_platform_ai_policy_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/policy/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Validate */
+        post: operations["ai_validate_v1_platform_ai_policy_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Stop */
+        post: operations["ai_stop_v1_platform_ai_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/history": {
         parameters: {
             query?: never;
@@ -882,6 +967,125 @@ export interface paths {
         post?: never;
         /** Delete Shop */
         delete: operations["delete_shop_v1_shops__shop_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Access */
+        get: operations["ai_access_v1_shops__shop_id__ai_access_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Chat */
+        post: operations["ai_chat_v1_shops__shop_id__ai_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Question */
+        post: operations["ai_question_v1_shops__shop_id__ai_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Start */
+        post: operations["ai_start_v1_shops__shop_id__ai_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/sessions/{session_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Ack */
+        post: operations["ai_ack_v1_shops__shop_id__ai_sessions__session_id__events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/sessions/{session_id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Ticket */
+        post: operations["ai_ticket_v1_shops__shop_id__ai_sessions__session_id__ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/sessions/{session_id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Turn */
+        post: operations["ai_turn_v1_shops__shop_id__ai_sessions__session_id__turns_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2894,6 +3098,44 @@ export interface components {
             /** Shop Id */
             shop_id: string;
         };
+        /** Access */
+        Access: {
+            /**
+             * Contract Version
+             * @default 1
+             * @constant
+             */
+            contract_version: 1;
+            /** Features */
+            features: ("help" | "bill" | "chat")[];
+            limits: components["schemas"]["Limits"];
+            /** Modes */
+            modes: ("text" | "voice")[];
+            /**
+             * Questions Left
+             * @default 0
+             */
+            questions_left: number;
+            /** Reason */
+            reason: string | null;
+            /** Remaining */
+            remaining: number | null;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Reset At
+             * Format: date-time
+             */
+            reset_at: string;
+            /**
+             * Voice Left
+             * @default 0
+             */
+            voice_left: number;
+        };
         /**
          * AccountPremiumOut
          * @description The account's Premium. It covers every business the account owns.
@@ -2968,6 +3210,19 @@ export interface components {
             /** Web Access */
             web_access: boolean;
         };
+        /** Ack */
+        Ack: {
+            /** Event Id */
+            event_id: string;
+            payload: components["schemas"]["Receipt"];
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "draft.ack";
+        };
         /** AdjustIn */
         AdjustIn: {
             /** Delta */
@@ -3034,6 +3289,16 @@ export interface components {
             top_by_revenue: components["schemas"]["TopProduct"][];
             /** Top By Units */
             top_by_units: components["schemas"]["TopUnits"][];
+        };
+        /** Answer */
+        Answer: {
+            allowance: components["schemas"]["Access"];
+            /** Answer */
+            answer: string;
+            /** Evidence */
+            evidence: string[];
+            /** Task Id */
+            task_id: string;
         };
         /** Archive */
         Archive: {
@@ -3764,6 +4029,50 @@ export interface components {
             /** Through */
             through: number;
         };
+        /** ChatReply */
+        ChatReply: {
+            allowance: components["schemas"]["Access"];
+            /** Answer */
+            answer?: string | null;
+            /** Cards */
+            cards?: string[];
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history: (components["schemas"]["UserInput"] | components["schemas"]["Thought"] | components["schemas"]["FunctionCall"] | components["schemas"]["FunctionResult"] | components["schemas"]["ModelOutput"])[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "tool_calls" | "answer";
+            /** Step */
+            step: number;
+            /** Tool Calls */
+            tool_calls?: components["schemas"]["ToolCall"][];
+            /** Turn Id */
+            turn_id: string;
+        };
+        /** ChatTurn */
+        ChatTurn: {
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history?: (components["schemas"]["UserInput"] | components["schemas"]["Thought"] | components["schemas"]["FunctionCall"] | components["schemas"]["FunctionResult"] | components["schemas"]["ModelOutput"])[];
+            /**
+             * Locale
+             * @default auto
+             * @enum {string}
+             */
+            locale: "auto" | "en" | "hi" | "hinglish";
+            /** Message */
+            message?: string | null;
+            /** Step */
+            step: number;
+            /** Tool Results */
+            tool_results?: components["schemas"]["ToolResult"][];
+            /** Turn Id */
+            turn_id: string;
+        };
         /** CommissionIn */
         CommissionIn: {
             /** Percent */
@@ -4149,6 +4458,19 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** DayUsage */
+        DayUsage: {
+            /** Day */
+            day: string;
+            /** Free Questions */
+            free_questions: number;
+            /** Models */
+            models: components["schemas"]["ModelUsage"][];
+            /** Questions */
+            questions: number;
+            /** Voice */
+            voice: number;
+        };
         /** DeleteAccountIn */
         DeleteAccountIn: {
             /** Code */
@@ -4404,6 +4726,36 @@ export interface components {
              */
             web_write: boolean;
         };
+        /** Event */
+        Event: {
+            /** Base Revision */
+            base_revision: string;
+            /** Cart Id */
+            cart_id: string;
+            /** Event Id */
+            event_id: string;
+            payload: components["schemas"]["Proposal"];
+            /** Seq */
+            seq: number;
+            /** Session Id */
+            session_id: string;
+            /** Task Id */
+            task_id: string;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * Type
+             * @default draft.proposed
+             * @constant
+             */
+            type: "draft.proposed";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
         /** EventOut */
         EventOut: {
             /**
@@ -4423,6 +4775,12 @@ export interface components {
             ip: string | null;
             /** User Agent */
             user_agent: string | null;
+        };
+        /** Events */
+        Events: {
+            allowance: components["schemas"]["Access"];
+            /** Events */
+            events: components["schemas"]["Event"][];
         };
         /** ExpenseCategory */
         ExpenseCategory: {
@@ -4573,6 +4931,51 @@ export interface components {
             bills: number;
             /** Products */
             products: number;
+        };
+        /** FunctionCall */
+        FunctionCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Signature */
+            signature?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "function_call";
+        };
+        /** FunctionResult */
+        FunctionResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "function_result";
         };
         /** GeneratedCodeOut */
         GeneratedCodeOut: {
@@ -5371,6 +5774,13 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** Limits */
+        Limits: {
+            /** Daily Trials */
+            daily_trials: number | null;
+            /** Max Turns */
+            max_turns: number;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -5540,6 +5950,36 @@ export interface components {
             id: string;
             premium: components["schemas"]["AccountPremiumOut"];
         };
+        /** ModelOutput */
+        ModelOutput: {
+            /** Content */
+            content: components["schemas"]["TextPart"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "model_output";
+        };
+        /** ModelRoute */
+        ModelRoute: {
+            /** Fallback */
+            fallback: string | null;
+            /** Primary */
+            primary: string;
+        };
+        /** ModelUsage */
+        ModelUsage: {
+            /** Calls */
+            calls: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model */
+            model: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Unmeasured */
+            unmeasured: number;
+        };
         /** MonthProfit */
         MonthProfit: {
             /** Month */
@@ -5574,6 +6014,15 @@ export interface components {
             unit_cost?: string | null;
             /** Uuid */
             uuid: string;
+        };
+        /** Mutation */
+        Mutation: {
+            /** Expected Version */
+            expected_version: number;
+            /** Reason */
+            reason: string;
+            /** Request Key */
+            request_key: string;
         };
         /** MyInviteOut */
         MyInviteOut: {
@@ -6161,6 +6610,28 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** Operation */
+        Operation: {
+            /** Mention */
+            mention: string;
+            /** Names */
+            names?: string[];
+            /**
+             * Op
+             * @default add
+             * @constant
+             */
+            op: "add";
+            /** Op Id */
+            op_id: string;
+            /** Quantity */
+            quantity: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kg" | "pack" | "pc" | "catalog";
+        };
         /** OperationStatusOut */
         OperationStatusOut: {
             /**
@@ -6184,6 +6655,18 @@ export interface components {
              * @enum {string}
              */
             status: "committed" | "not_found";
+        };
+        /** Overview */
+        Overview: {
+            /** Consumed */
+            consumed: number;
+            /** Days */
+            days?: components["schemas"]["DayUsage"][];
+            policy: components["schemas"]["Policy"];
+            /** Reserved */
+            reserved: number;
+            /** Tasks */
+            tasks: number;
         };
         /**
          * PaidStatusIn
@@ -6591,6 +7074,31 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Policy */
+        Policy: {
+            /** Available */
+            available: boolean;
+            /** Daily Trials */
+            daily_trials: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Max Turns */
+            max_turns: number;
+            /** Model Options */
+            model_options: {
+                [key: string]: string[];
+            };
+            /**
+             * Provider
+             * @default gemini
+             * @constant
+             */
+            provider: "gemini";
+            quotas: components["schemas"]["Quotas"];
+            routes: components["schemas"]["Routes"];
+            /** Version */
+            version: number;
+        };
         /** Preview */
         Preview: {
             /**
@@ -6965,6 +7473,30 @@ export interface components {
              */
             sales_without_cost: string;
         };
+        /** Proposal */
+        Proposal: {
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Operations */
+            operations: components["schemas"]["Operation"][];
+        };
+        /** Publish */
+        Publish: {
+            /** Daily Trials */
+            daily_trials: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Expected Version */
+            expected_version: number;
+            /** Max Turns */
+            max_turns: number;
+            quotas?: components["schemas"]["Quotas"] | null;
+            /** Reason */
+            reason: string;
+            /** Request Key */
+            request_key: string;
+            routes?: components["schemas"]["Routes"] | null;
+        };
         /** PullIn */
         PullIn: {
             /**
@@ -7159,6 +7691,71 @@ export interface components {
         QuantityOut: {
             /** Quantity */
             quantity: string;
+        };
+        /** Question */
+        Question: {
+            /**
+             * Intent
+             * @constant
+             */
+            intent: "help";
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
+            /** Prompt */
+            prompt: string;
+            /** Request Key */
+            request_key: string;
+        };
+        /**
+         * Quotas
+         * @description Daily limits. A backup model call is part of the question that needed it.
+         */
+        Quotas: {
+            /**
+             * All Questions
+             * @default 200
+             */
+            all_questions: number;
+            /**
+             * All Voice
+             * @default 30
+             */
+            all_voice: number;
+            /**
+             * Free Pool
+             * @default 140
+             */
+            free_pool: number;
+            /**
+             * Free Questions
+             * @default 5
+             */
+            free_questions: number;
+            /**
+             * Free Voice
+             * @default 3
+             */
+            free_voice: number;
+            /**
+             * Premium Questions
+             * @default 20
+             */
+            premium_questions: number;
+            /**
+             * Premium Voice
+             * @default 10
+             */
+            premium_voice: number;
+        };
+        /** Receipt */
+        Receipt: {
+            /** Results */
+            results: components["schemas"]["Result"][];
+            /** Revision */
+            revision: string;
         };
         /** ReceiptIn */
         ReceiptIn: {
@@ -7516,6 +8113,16 @@ export interface components {
             /** Reset Id */
             reset_id: string;
         };
+        /** Result */
+        Result: {
+            /** Op Id */
+            op_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "needs_choice" | "unavailable" | "invalid" | "stale";
+        };
         /** ReturnPreview */
         ReturnPreview: {
             /** Can Return */
@@ -7621,6 +8228,32 @@ export interface components {
         RoleOut: {
             /** Role */
             role: string;
+        };
+        /** Routes */
+        Routes: {
+            analysis: components["schemas"]["ModelRoute"];
+            bill: components["schemas"]["ModelRoute"];
+            complex_bill: components["schemas"]["ModelRoute"];
+            help: components["schemas"]["ModelRoute"];
+            scans: components["schemas"]["ModelRoute"];
+            search: components["schemas"]["ModelRoute"];
+            voice: components["schemas"]["ModelRoute"];
+        };
+        /** Session */
+        Session: {
+            allowance: components["schemas"]["Access"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            limits: components["schemas"]["Limits"];
+            /** Policy Version */
+            policy_version: number;
+            /** Session Id */
+            session_id: string;
+            /** Task Id */
+            task_id: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -7813,6 +8446,35 @@ export interface components {
             full_name?: string | null;
             /** Password */
             password: string;
+        };
+        /** Start */
+        Start: {
+            /** Base Revision */
+            base_revision: string;
+            /** Cart Id */
+            cart_id: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "text" | "voice";
+            /** Request Key */
+            request_key: string;
+            /**
+             * Supports Named Bills
+             * @default false
+             */
+            supports_named_bills: boolean;
+            /**
+             * Task
+             * @constant
+             */
+            task: "bill";
         };
         /** StatusOut */
         StatusOut: {
@@ -8117,6 +8779,16 @@ export interface components {
              */
             tax_amount: number | string;
         };
+        /** TextPart */
+        TextPart: {
+            /** Text */
+            text: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "text";
+        };
         /** ThemePreference */
         ThemePreference: {
             /**
@@ -8124,6 +8796,26 @@ export interface components {
              * @enum {string}
              */
             theme: "system" | "light" | "dark";
+        };
+        /** Thought */
+        Thought: {
+            /** Signature */
+            signature: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "thought";
+        };
+        /** Ticket */
+        Ticket: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Ticket */
+            ticket: string;
         };
         /** TokenOut */
         TokenOut: {
@@ -8138,6 +8830,39 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+        };
+        /** ToolCall */
+        ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
         };
         /** TopProduct */
         TopProduct: {
@@ -8182,6 +8907,17 @@ export interface components {
             /** Transfer Uuid */
             transfer_uuid: string;
         };
+        /** Turn */
+        Turn: {
+            /** Base Revision */
+            base_revision: string;
+            /** Previous Revision */
+            previous_revision?: string | null;
+            /** Text */
+            text: string;
+            /** Turn Id */
+            turn_id: string;
+        };
         /** UnitIn */
         UnitIn: {
             /** Name */
@@ -8195,6 +8931,16 @@ export interface components {
             product_count?: number | null;
             /** Uuid */
             uuid: string;
+        };
+        /** UserInput */
+        UserInput: {
+            /** Content */
+            content: components["schemas"]["TextPart"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "user_input";
         };
         /** ValidationError */
         ValidationError: {
@@ -8265,7 +9011,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -8287,7 +9033,7 @@ export interface operations {
             };
         };
     };
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -9527,6 +10273,145 @@ export interface operations {
             };
         };
     };
+    ai_overview_v1_platform_ai_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
+    ai_policy_v1_platform_ai_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Policy"];
+                };
+            };
+        };
+    };
+    ai_publish_v1_platform_ai_policy_publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Publish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_validate_v1_platform_ai_policy_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Publish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_stop_v1_platform_ai_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Mutation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     history_v1_platform_history_get: {
         parameters: {
             query?: {
@@ -9784,6 +10669,246 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_access_v1_shops__shop_id__ai_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Access"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_chat_v1_shops__shop_id__ai_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatTurn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_question_v1_shops__shop_id__ai_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_start_v1_shops__shop_id__ai_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Start"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_ack_v1_shops__shop_id__ai_sessions__session_id__events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ack"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Events"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_ticket_v1_shops__shop_id__ai_sessions__session_id__ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_turn_v1_shops__shop_id__ai_sessions__session_id__turns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Turn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Events"];
+                };
             };
             /** @description Validation Error */
             422: {

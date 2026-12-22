@@ -32,6 +32,8 @@ import { ShopGate } from './shops/ShopGate'
 import { ShopProvider } from './shops/ShopProvider'
 import { NewBusinessPage } from './shops/Businesses'
 import { PlatformLayout, PlatformGate } from './platform/PlatformLayout'
+import { AssistPage } from './assist/AssistPage'
+import { AiManagement } from './platform/ai/AiManagement'
 import { PlatformOverview } from './platform/Overview'
 import { PlatformShops } from './platform/Shops'
 import { PlatformRequests } from './platform/Requests'
@@ -83,6 +85,7 @@ export default function App() {
             <Route path="account" element={<Profile />} />
             <Route element={<PlatformGate />}>
               <Route index element={<PlatformOverview />} />
+              <Route path="ai" element={<AiManagement />} />
               <Route path="shops" element={<PlatformShops />} />
               <Route path="requests" element={<PlatformRequests />} />
               <Route path="history" element={<PlatformHistory />} />
@@ -100,6 +103,7 @@ export default function App() {
               <Route path="businesses/new" element={<NewBusinessPage />} />
               <Route element={<RequirePaid />}>
               <Route index element={<Home />} />
+              <Route element={<RequireCapability needs="products.view" />}><Route path="assist" element={<AssistPage />} /></Route>
               <Route element={<RequireCapability needs="products.view" />}>
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="products/:id" element={<ProductsPage />} />

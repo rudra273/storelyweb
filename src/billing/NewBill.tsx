@@ -1,3 +1,7 @@
+import { BillAssist } from '../assist/BillAssist'
+import { resolveAdds } from '../assist/editor'
+import type { Operation, Result } from '../assist/contract'
+import type { ProductPage } from '../products/queries'
 import { saleQuantity, SALE_QUANTITY_ERROR } from './checkout/quantity'
 import { PageHeader } from '../components/ui/workspace'
 import { useEffect, useLayoutEffect, useRef, useState, type SubmitEvent } from 'react'
@@ -336,6 +340,41 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     return () => { mounted.current = false }
   }, [])
   const draftText = JSON.stringify({ items, custom, customer, billType, billDate, notes, printOptions, discount, discountMode, taxMode, paid: payment.paid, amount: payment.amount, method: payment.method, reference: payment.reference, cash: payment.cash, reviewedContext, allowUnassigned, consentContext, pendingCatalogProduct, attempt } satisfies BillDraft)
+  // Every manual change invalidates an in-flight Assist proposal, including edits
+  // outside the item list. Only the opaque revision leaves this browser.
+  const revision = useRef(0)
+  const previousDraft = useRef(draftText)
+  useLayoutEffect(() => {
+    if (previousDraft.current !== draftText) revision.current++
+    previousDraft.current = draftText
+  }, [draftText])
+  const version = () => String(revision.current)
+  async function applyAssist(base: string, operations: Operation[], pages: ProductPage[]): Promise<Result[]> {
+    const current = () => mounted.current && base === version() && itemsNow.current === items
+    if (!current() || sending.current || checkoutOwner.current.blocked || storageError) {
+      return operations.map(op => ({ op_id: op.op_id, status: 'stale' }))
+    }
+    const { next, results } = resolveAdds(items, custom.length, operations, pages)
+    if (next === items) return results
+    sending.current = true
+    setPreparing(true)
+    try {
+      const draft = { ...JSON.parse(draftText) as BillDraft, items: next }
+      await draftStore.save(draft, { isActive: current })
+      if (!current()) throw new Error('The bill changed during this edit.')
+      previousDraft.current = JSON.stringify(draft)
+      revision.current++
+      commit(next)
+      setCartExpanded(true)
+      return results
+    } catch (err) {
+      persistenceFailure(err)
+      throw err
+    } finally {
+      sending.current = false
+      if (mounted.current) setPreparing(false)
+    }
+  }
   useEffect(() => {
     if (done || !userId || creating || preparing) return
     const draft = JSON.parse(draftText) as BillDraft
@@ -837,6 +876,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       {attempt ? 'A bill you were saving was not confirmed before this page closed. Retry saving to safely finish this same bill; it will not be created twice.' : `Your unfinished bill from ${new Date(restored.savedAt).toLocaleString()} was restored.`}
       {!attempt && !draftConflict && <> <button type="button" className="link" onClick={discard}>Discard draft</button></>}
     </Alert>}
+    {!attempt && !draftConflict && !creating && !storageError && <BillAssist shop={shop} version={version} disabled={locked} apply={applyAssist} />}
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
         {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}

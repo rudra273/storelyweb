@@ -30,6 +30,7 @@ export const NEW_INVOICE: Destination = { to: '/billing/new', label: billCopy.cr
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'overview', label: 'Overview', items: [
     { to: '/', label: billCopy.dashboard, icon: 'home', end: true },
+    { to: '/assist', label: 'Assist', needs: 'products.view', icon: 'assist' },
   ] },
   { id: 'sales', label: 'Sales', items: [
     { to: '/billing', label: 'Bills', needs: 'billing.create', icon: 'invoice', blurb: 'Create a bill, record a payment or find a past sale.' },
@@ -55,10 +56,11 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export const ALL_DESTINATIONS: Destination[] = NAV_GROUPS.flatMap(g => g.items)
 
-/** What this role may open. Without active access only the dashboard and Subscription remain. */
-export function visibleGroups(role: string | null | undefined, hasAccess: boolean): NavGroup[] {
+/** What this role may open. Without active access only the dashboard and Subscription remain.
+ *  Assist is listed only while the server offers it. */
+export function visibleGroups(role: string | null | undefined, hasAccess: boolean, assist = false): NavGroup[] {
   return NAV_GROUPS
-    .map(g => ({ ...g, items: g.items.filter(i => (hasAccess || i.to === '/' || i.to === '/subscription') && (!i.needs || can(role, i.needs))) }))
+    .map(g => ({ ...g, items: g.items.filter(i => (assist || i.to !== '/assist') && (hasAccess || i.to === '/' || i.to === '/subscription') && (!i.needs || can(role, i.needs))) }))
     .filter(g => g.items.length > 0)
 }
 

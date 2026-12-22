@@ -66,3 +66,11 @@ Allow authorized writable users to select or drop 1–5 images. Show order, uplo
 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `make api-types-check`. Add role-matrix and component tests for all four merchant surfaces and developer controls. Coordinate isolated browser runs for `make e2e-invoice-locks`, `make e2e-invoice-recovery` and the API's `make test-platform-console` with appropriate fixtures. Add F01–F09 browser coverage including blocked mic, read-only POST denial, stale policy, developer MFA expiry, reconnect and daily reset. Verify keyboard use, focus restoration, accessible live updates and long Hindi strings.
 
 Ship platform visibility and emergency controls first. Independently gate merchant chat, voice, reports and scan intake. Report schema revision, routes, role coverage, effective headers, provider stop evidence and outstanding limitations to the integration lead. Normal billing must still work with every AI feature disabled.
+
+### Voice pilot deployment checks
+
+The checkout document at `/billing/new` requests first-party microphone access. Other entry documents keep the microphone disabled. On browsers that report a blocked permissions policy after client-side navigation, use the checkout reload link once the draft is saved. Validate both direct and in-app navigation under HTTPS before enabling voice. Camera access stays disabled.
+
+By default the browser opens WSS on the current host. The reverse proxy must carry upgrades for `/v1/shops/{shop_id}/ai/live`. On Vercel, set the public build variable `VITE_STORELY_VOICE_ORIGIN` to the WSS origin matching `STORELY_API_ORIGIN` when using direct sockets. Include the exact HTTPS merchant origin in the API origin allowlist. Do not put credentials, paths or query parameters in either origin. Check deployed CSP, Permissions-Policy and ticket redemption in staging.
+
+Use test data only. Check permission denial, microphone disconnection, hidden tab, interrupting playback with Skip reply, and a manually changed cart while a voice proposal is pending. Confirm that ending a session releases the microphone and that an interrupted instruction is never automatically replayed.
