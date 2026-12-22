@@ -10,6 +10,7 @@ import { shopLabel } from '../../shops/label'
 import { AddBusinessAction } from '../../shops/Businesses'
 import { useShopAccess } from '../../subscriptions/context'
 import { ReadOnlyBanner, UpgradeNudge } from '../../subscriptions/FreePlan'
+import { useAssistMenu } from '../../assist/access'
 import { OfflineBanner } from '../ui/states'
 import { WorkspaceThemeBinding } from '../../theme/WorkspaceThemeBinding'
 import { AccountMenu } from './AccountMenu'
@@ -23,7 +24,7 @@ export function AppLayout() {
   const confirmLeave = useConfirmLeave()
   const { pathname } = useLocation()
   const meta = routeMeta(pathname)
-  const groups = visibleGroups(role, active || pending)
+  const groups = visibleGroups(role, active || pending, useAssistMenu())
   const [compact, setCompact] = usePersisted('storely.sidebar.compact', false, isFlag)
   const [open, setOpen] = useState(false)
   // Choosing a destination closes the drawer.

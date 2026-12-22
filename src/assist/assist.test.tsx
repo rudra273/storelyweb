@@ -58,6 +58,27 @@ test('read-only web offers typed help alone and retries the same lost question e
   expect(questions[0]?.body).toEqual(questions[1]?.body)
 })
 
+const mainMenu = () => within(screen.getByRole('navigation', { name: 'Main' }))
+
+test('the menu lists Assist once the server offers it', async () => {
+  const calls = fakeApi([...SIGNED_IN, shop, ok('GET', root + '/access', access)])
+  renderApp('/')
+  expect(await screen.findByRole('link', { name: 'Assist' })).toHaveAttribute('href', '/assist')
+  expect(calls.filter(c => c.path === root + '/access')).toHaveLength(1)
+})
+
+test.each([
+  ['AI is off', 200, { ...access, features: [], modes: [], reason: 'ai_unavailable' }],
+  ['the server fails', 500, { error: { code: 'internal_error', message: 'Something went wrong.' } }],
+])('the menu hides Assist when %s, and the page still opens by address', async (_, status, body) => {
+  const calls = fakeApi([...SIGNED_IN, shop, ok('GET', root + '/access', body, status)])
+  renderApp('/assist')
+  expect(await screen.findByText(/Typed help is unavailable/)).toBeVisible()
+  await waitFor(() => expect(calls.filter(c => c.path === root + '/access').length).toBeGreaterThan(1))
+  expect(mainMenu().queryByRole('link', { name: 'Assist' })).toBeNull()
+  expect(mainMenu().getByRole('link', { name: 'Items' })).toBeVisible()
+})
+
 test('platform gate denies a shop user before loading AI policy', async () => {
   const calls = fakeApi([...SIGNED_IN, ok('GET', '/v1/platform/access', {}, 403)])
   renderApp('/platform/ai')
