@@ -1,0 +1,142 @@
+{
+  "about": "Against the products in tools.json cases. Options are in order, best first.",
+  "cases": [
+    {
+      "id": "hindi-name",
+      "item": {
+        "mention": "aloo",
+        "quantity": "1",
+        "unit": "kg",
+        "names": [
+          "potato"
+        ]
+      },
+      "status": "matched",
+      "product": "Potato"
+    },
+    {
+      "id": "translated-by-model",
+      "item": {
+        "mention": "namak",
+        "quantity": "1",
+        "unit": "kg",
+        "names": [
+          "salt"
+        ]
+      },
+      "status": "matched",
+      "product": "Salt",
+      "note": "Out of stock is still a match."
+    },
+    {
+      "id": "no-unit-said",
+      "item": {
+        "mention": "sabun",
+        "quantity": "1",
+        "unit": "catalog",
+        "names": [
+          "soap",
+          "bath soap"
+        ]
+      },
+      "status": "matched",
+      "product": "Soap"
+    },
+    {
+      "id": "two-brands",
+      "item": {
+        "mention": "milk",
+        "quantity": "1",
+        "unit": "pack",
+        "names": [
+          "milk"
+        ]
+      },
+      "status": "needs_choice",
+      "options": [
+        "Amul Milk 500ml",
+        "Mother Dairy Milk 500ml"
+      ]
+    },
+    {
+      "id": "full-name",
+      "item": {
+        "mention": "Amul Milk 500ml",
+        "quantity": "1",
+        "unit": "pack",
+        "names": []
+      },
+      "status": "matched",
+      "product": "Amul Milk 500ml"
+    },
+    {
+      "id": "other-unit",
+      "item": {
+        "mention": "soap",
+        "quantity": "1",
+        "unit": "pack",
+        "names": [
+          "soap"
+        ]
+      },
+      "status": "needs_choice",
+      "options": [
+        "Soap"
+      ],
+      "note": "A unit is never converted."
+    },
+    {
+      "id": "longer-name",
+      "item": {
+        "mention": "rice",
+        "quantity": "1",
+        "unit": "kg",
+        "names": [
+          "rice"
+        ]
+      },
+      "status": "needs_choice",
+      "options": [
+        "Basmati Rice"
+      ]
+    },
+    {
+      "id": "misspelt",
+      "item": {
+        "mention": "potatto",
+        "quantity": "1",
+        "unit": "kg",
+        "names": []
+      },
+      "status": "needs_choice",
+      "options": [
+        "Potato"
+      ],
+      "note": "A spelling guess is never added without asking."
+    },
+    {
+      "id": "barcode",
+      "item": {
+        "mention": "8901234567890",
+        "quantity": "1",
+        "unit": "catalog",
+        "names": []
+      },
+      "status": "matched",
+      "product": "Umbrella"
+    },
+    {
+      "id": "nothing-similar",
+      "item": {
+        "mention": "maggi",
+        "quantity": "1",
+        "unit": "pack",
+        "names": [
+          "noodles"
+        ]
+      },
+      "status": "not_found",
+      "options": []
+    }
+  ]
+}

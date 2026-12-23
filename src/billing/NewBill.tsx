@@ -1,10 +1,17 @@
 import { BillAssist } from '../assist/BillAssist'
+import { Biller, ChooseItem, UnclearItems, type BillNote } from '../assist/Biller'
+import { billerCopy } from '../assist/billerCopy'
+import { clearOfferedBill, offeredBill, type BillHandoff } from '../assist/billHandoff'
+import { asOption, BillerItems, isUnclear, itemName, itemUnit, quantityText, thousandths, type BillerHost, type BillerItem, type BillerSaved } from '../assist/billerItems'
+import type { BillerLive } from '../assist/billerLive'
+import { loadProduct } from '../assist/loadProduct'
+import type { Match } from '../assist/v3'
 import { resolveAdds } from '../assist/editor'
 import type { Operation, Result } from '../assist/contract'
 import type { ProductPage } from '../products/queries'
 import { saleQuantity, SALE_QUANTITY_ERROR } from './checkout/quantity'
 import { PageHeader } from '../components/ui/workspace'
-import { useEffect, useLayoutEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ApiError, api, request } from '../api/client'
@@ -27,14 +34,14 @@ import { CustomItemEditor, type CustomLine, type QuickProduct } from './CustomIt
 import { addOrIncrement, MAX_LINES, outOfStock, stockProblem, stockText, type CartItem, type DiscountMode, type TaxMode } from './checkout/cart'
 import { Completion } from './checkout/Completion'
 import { CustomerPanel } from './checkout/CustomerPanel'
-import { BLANK_CUSTOMER, type BillType, type CustomerFields } from './checkout/customerFields'
+import { BLANK_CUSTOMER, fromCustomer, type BillType, type CustomerFields } from './checkout/customerFields'
 import { PAY_FULL_ID, PaymentPanel, type PaymentFields } from './checkout/PaymentPanel'
 import { ScanBox } from './checkout/ScanBox'
 import { READY, type Status } from './checkout/scanStatus'
 import { MAX_COPIES, MIN_COPIES, PAGE_DESIGNS, THERMAL_DESIGNS } from './invoice/designs'
 import { isThermal, PAPERS, readInvoiceOptions, savedInvoiceOptions, type InvoiceOptions } from './invoice/paper'
 import { useItemPrices, useItemSettings } from '../parties/queries'
-import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type BillInput, type CartInput, type InvoiceSettings, type Preview } from './queries'
+import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type BillInput, type CartInput, type Customer, type InvoiceSettings, type Preview } from './queries'
 
 type BillingControlSettings = InvoiceSettings & {
   default_tax_mode?: TaxMode
@@ -230,6 +237,8 @@ interface BillDraft {
   allowUnassigned?: boolean
   consentContext?: string | null
   pendingCatalogProduct?: Product | null
+  /** What was added by voice, and what still needs a choice. Read by BillerItems. */
+  voice?: BillerSaved
   attempt: BillAttempt | null
 }
 
@@ -262,7 +271,7 @@ function isBillDraft(value: unknown): value is BillDraft {
 }
 
 function hasInvoiceDraft(draft: BillDraft): boolean {
-  return !!(draft.items.length || draft.custom.length || Object.values(draft.customer).some(value => value !== '') || draft.billType !== 'b2c' || draft.billDate || draft.notes || Object.keys(readInvoiceOptions(draft.printOptions)).length || draft.discount !== '0' || draft.discountMode === 'amount' || draft.taxMode != null || draft.paid || draft.amount || draft.method !== 'cash' || draft.reference || draft.cash || draft.pendingCatalogProduct || draft.attempt)
+  return !!(draft.items.length || draft.custom.length || Object.values(draft.customer).some(value => value !== '') || draft.billType !== 'b2c' || draft.billDate || draft.notes || Object.keys(readInvoiceOptions(draft.printOptions)).length || draft.discount !== '0' || draft.discountMode === 'amount' || draft.taxMode != null || draft.paid || draft.amount || draft.method !== 'cash' || draft.reference || draft.cash || draft.pendingCatalogProduct || draft.voice?.items.length || draft.attempt)
 }
 
 function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void; lastSaved?: SavedBill }) {
@@ -294,6 +303,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   const itemsNow = useRef(items)
   const commit = (next: CartItem[]) => { itemsNow.current = next; setItems(next) }
   const [customer, setCustomer] = useState<CustomerFields>({ ...BLANK_CUSTOMER, ...saved?.customer })
+  const customerNow = useRef(customer)
   const [customerOpen, setCustomerOpen] = useState(false)
   const [billType, setBillType] = useState<BillType>(saved?.billType ?? 'b2c')
   const [billDate, setBillDate] = useState(saved?.billDate ?? '')
@@ -339,7 +349,24 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     mounted.current = true
     return () => { mounted.current = false }
   }, [])
-  const draftText = JSON.stringify({ items, custom, customer, billType, billDate, notes, printOptions, discount, discountMode, taxMode, paid: payment.paid, amount: payment.amount, method: payment.method, reference: payment.reference, cash: payment.cash, reviewedContext, allowUnassigned, consentContext, pendingCatalogProduct, attempt } satisfies BillDraft)
+  // Storely Biller: what voice added, and the open microphone.
+  const [biller] = useState(() => new BillerItems(saved?.voice))
+  const voice = useSyncExternalStore(biller.subscribe, biller.snapshot)
+  const unclear = voice.items.filter(isUnclear)
+  const billerLive = useRef<BillerLive | null>(null)
+  const [billerNotes, setBillerNotes] = useState<BillNote[]>([])
+  const [choosing, setChoosing] = useState<BillerItem | null>(null)
+  const [reminder, setReminder] = useState<'' | 'mic' | 'unclear'>('')
+  const [analystBill, setAnalystBill] = useState(() => offeredBill(queryClient, userId, shop))
+  const [addingBill, setAddingBill] = useState<'' | 'now' | 'asked'>('')
+  const adding = useRef(false)
+  // Lines voice took off the bill, so Undo brings back the same price and discount.
+  const removedLines = useRef(new Map<string, CartItem>())
+  const voiceDraft = (value: BillerSaved) => value.next > 1 || value.items.length ? { voice: value } : {}
+  const draft: BillDraft = { items, custom, customer, billType, billDate, notes, printOptions, discount, discountMode, taxMode, paid: payment.paid, amount: payment.amount, method: payment.method, reference: payment.reference, cash: payment.cash, reviewedContext, allowUnassigned, consentContext, pendingCatalogProduct, ...voiceDraft(voice), attempt }
+  const draftText = JSON.stringify(draft)
+  const draftNow = useRef(draft)
+  useLayoutEffect(() => { draftNow.current = draft; customerNow.current = customer })
   // Every manual change invalidates an in-flight Assist proposal, including edits
   // outside the item list. Only the opaque revision leaves this browser.
   const revision = useRef(0)
@@ -383,7 +410,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     void (empty ? draftStore.clear({ isActive: () => mounted.current }) : draftStore.save(draft, { isActive: () => mounted.current })).catch(persistenceFailure)
   }, [draftText, userId, shop, done, draftStore, creating, preparing])
   function resetCartState() {
-    commit([]); setCustom([]); setCustomer(BLANK_CUSTOMER); setBillType('b2c'); setBillDate(''); setNotes(''); setDiscount('0')
+    commit([]); biller.clear(); setBillerNotes([]); setReminder(''); setCustom([]); setCustomer(BLANK_CUSTOMER); setBillType('b2c'); setBillDate(''); setNotes(''); setDiscount('0')
     setDiscountMode('percent'); setTaxMode(null); setOpenLineKeys({})
     setCartExpanded(false)
     setPrintOptions({})
@@ -526,7 +553,119 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     if (warning) return note(`${product.name} × ${formatQty(next.quantity)}. ${warning}`, 'warn')
     return note(next.added ? copy.addedItem(product.name) : `${product.name} × ${formatQty(next.quantity)}`)
   }
-  const setQuantity = (index: number, quantity: string) => commit(items.map((row, n) => n === index ? { ...row, quantity } : row))
+  // A quantity set by hand locks the line's voice items against voice.
+  const setQuantity = (index: number, quantity: string) => {
+    commit(items.map((row, n) => n === index ? { ...row, quantity } : row))
+    biller.lineEdited(items[index]!.product.uuid)
+  }
+  const removeItem = (index: number) => {
+    commit(items.filter((_, n) => n !== index))
+    biller.lineEdited(items[index]!.product.uuid)
+  }
+  const billerNote = (text: string, undo?: string) => setBillerNotes(list => [...list, { id: crypto.randomUUID(), text, ...(undo ? { undo } : {}) }].slice(-3))
+  /** Fills the customer in only when the bill has none and the name is an exact match or new.
+   *  Anything else is chosen by touch. The items are added either way. */
+  async function spokenCustomer(name: string) {
+    const same = (other: string) => other.trim().toLowerCase() === name.trim().toLowerCase()
+    const named = () => customerNow.current.customer_name.trim() || customerNow.current.customer_phone.trim()
+    const ask = () => billerNote(billerCopy.chooseCustomer(name))
+    if (same(customerNow.current.customer_name)) return
+    if (named()) return ask()
+    try {
+      const found = await api.get<{ items: Customer[] }>(`/v1/shops/${shop}/customers/accounts?${new URLSearchParams({ q: name.slice(0, 60), workspace_search: 'true', limit: '5' })}`)
+      const exact = found.items.filter(c => same(c.name))
+      if (!mounted.current || checkoutOwner.current.blocked || same(customerNow.current.customer_name)) return
+      // A customer's own prices could silently change what is already on the bill.
+      if (named() || exact.length > 1 || (!exact.length && found.items.length) || (exact.length && partyPrices && itemsNow.current.length)) return ask()
+      const next = exact[0] ? fromCustomer(exact[0]) : { ...BLANK_CUSTOMER, customer_name: name.trim() }
+      customerNow.current = next
+      setCustomer(next)
+      setAllowUnassigned(false)
+      if (next.customer_gstin) setBillType('b2b')
+    } catch { if (mounted.current) ask() }
+  }
+  const billerHost: BillerHost = {
+    product: uuid => loadProduct(shop, uuid),
+    blocked: () => !mounted.current || sending.current || checkoutOwner.current.blocked,
+    change(uuid, delta, product) {
+      const now = itemsNow.current
+      const at = now.findIndex(i => i.product.uuid === uuid)
+      if (at < 0 && delta <= 0) return true
+      const line = at >= 0 ? now[at] : product ? { product, quantity: '0' } : removedLines.current.get(uuid)
+      if (!line || (at < 0 && (line.product.selling_price == null || now.length + custom.length >= MAX_LINES))) return false
+      const before = at < 0 ? '0' : saleQuantity(line.quantity)
+      if (before === null) return false
+      const amount = thousandths(before) + delta
+      if (amount <= 0) {
+        removedLines.current.set(uuid, line)
+        commit(now.filter(i => i !== line))
+        return true
+      }
+      const quantity = saleQuantity(quantityText(amount))
+      if (!quantity) return false
+      commit(at < 0 ? [...now, { ...line, quantity }] : now.map(i => i === line ? { ...i, quantity } : i))
+      return true
+    },
+    lineQuantity(uuid) {
+      const line = itemsNow.current.find(i => i.product.uuid === uuid)
+      if (!line) return null
+      const quantity = saleQuantity(line.quantity)
+      return quantity === null ? undefined : thousandths(quantity)
+    },
+    async save() {
+      const { voice: _, ...rest } = draftNow.current
+      const next: BillDraft = { ...rest, items: itemsNow.current, ...voiceDraft(biller.snapshot()) }
+      const options = { isActive: () => mounted.current }
+      try { await (hasInvoiceDraft(next) ? draftStore.save(next, options) : draftStore.clear(options)) }
+      catch (error) { if (mounted.current) persistenceFailure(error); throw error }
+    },
+    customer: name => void spokenCustomer(name),
+    added() { billerLive.current?.chime(); setCartExpanded(true) },
+    corrected(callId, before, after) {
+      billerNote(after ? billerCopy.changed(itemName(after), [quantityText(after.thousandths), itemUnit(after)].filter(Boolean).join(' ')) : billerCopy.removed(itemName(before)), callId)
+    },
+    refused: why => billerNote(why === 'locked' ? billerCopy.locked : why === 'unknown' ? billerCopy.unknown : billerCopy.notChanged),
+  }
+  const hostNow = useRef(billerHost)
+  useLayoutEffect(() => { hostNow.current = billerHost; biller.attach(billerHost) })
+  // Spoken items wait while the bill is busy, then go on in the same order.
+  useEffect(() => { if (!locked) biller.resume() }, [biller, locked])
+
+  async function undoSpoken(note: BillNote) {
+    setBillerNotes(list => list.filter(n => n !== note))
+    // A failed save has already been shown.
+    try { if (!await biller.undo(note.undo!) && mounted.current) billerNote(billerCopy.undoFailed) } catch { /* shown */ }
+  }
+  /** Puts the items of an Analyst draft on this bill. They are ordinary lines: the live
+   *  model never hears of them. Unclear ones join the list on the bill. */
+  async function addAnalystBill(bill: BillHandoff) {
+    if (adding.current || hostNow.current.blocked()) return
+    adding.current = true
+    setAddingBill('now')
+    try {
+      const products = await Promise.all(bill.items.map(m => m.status === 'matched' && m.product_uuid ? loadProduct(shop, m.product_uuid).catch(() => null) : null))
+      if (hostNow.current.blocked()) return
+      clearOfferedBill(queryClient, userId, shop)
+      setAnalystBill(undefined)
+      const left: Match[] = bill.items.flatMap((m, i) => {
+        const product = products[i]
+        if (product && hostNow.current.change(product.uuid, thousandths(m.quantity), product)) return []
+        return [{ ...m, options: product ? [asOption(product)] : m.options }]
+      })
+      biller.addUnclear(left)
+      setCartExpanded(true)
+      if (bill.customerName) hostNow.current.customer(bill.customerName)
+      await hostNow.current.save()
+    } catch { /* A failed save has already been shown. */ }
+    finally { adding.current = false; if (mounted.current) setAddingBill('asked') }
+  }
+  // An empty bill takes the draft at once. Anything already on the bill is asked about first.
+  const takeAnalystBill = !!analystBill && !addingBill && !locked && !lineCount && !voice.items.length && !customer.customer_name && !storageError
+  useEffect(() => {
+    if (!takeAnalystBill) return
+    const timer = setTimeout(() => void addAnalystBill(analystBill))
+    return () => clearTimeout(timer)
+  })
   const updateItem = (index: number, patch: Partial<Pick<CartItem, 'discount_mode' | 'discount_value' | 'tax_mode'>>) =>
     commit(items.map((row, n) => n === index ? { ...row, ...patch } : row))
   const updateCustom = (index: number, patch: Partial<Pick<CustomLine, 'discount_mode' | 'discount_value' | 'tax_mode' | 'unit_price'>>) =>
@@ -538,9 +677,18 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   const canCreate = priceable && !pendingCatalogProduct && !!totals && priceCurrent && !preview.isFetching && !previewError &&
     lineCount > 0 && (!payment.paid || reviewCurrent) && (!unlinked || consentCurrent)
 
+  function remindUnclear() {
+    setReminder('unclear')
+    setTimeout(() => document.getElementById('unclear-items')?.focus())
+  }
+
   async function submit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (sending.current || draftConflict || (!attempt && !canCreate)) return
+    // Nothing spoken may be left out: the mic goes off first, and the merchant sees the final total.
+    if (!attempt && billerLive.current) { billerLive.current.stop(); setReminder('mic'); return }
+    if (!attempt && unclear.length) { remindUnclear(); return }
+    setReminder('')
     const submitter = e.nativeEvent.submitter
     const startNew = submitter instanceof HTMLButtonElement && submitter.value === 'start-new'
     let paidNow = '0'
@@ -637,6 +785,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   }
   async function sendToAnotherDevice() {
     if (sending.current || locked || lineCount === 0) return
+    // The other device does not get unclear items, so none may be left.
+    if (unclear.length) return remindUnclear()
     sending.current = true; setPreparing(true); setHandoffError(''); setHandoffNotice('')
     try {
       const payloadItems = [
@@ -722,6 +872,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const nextNotes = asString(meta.notes ?? rawMeta.notes)
 
       commit(catalog)
+      biller.clear()
+      setBillerNotes([])
       setCustom(customLines)
       setCustomer(parseHandoffCustomer(meta))
       setBillType(nextBillType)
@@ -877,6 +1029,12 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       {!attempt && !draftConflict && <> <button type="button" className="link" onClick={discard}>Discard draft</button></>}
     </Alert>}
     {!attempt && !draftConflict && !creating && !storageError && <BillAssist shop={shop} version={version} disabled={locked} apply={applyAssist} />}
+    {!attempt && !draftConflict && !storageError && <Biller items={biller} onLive={session => { billerLive.current = session }} disabled={locked} notes={billerNotes} onUndo={note => void undoSpoken(note)} />}
+    {analystBill && !attempt && (addingBill === 'now' || takeAnalystBill ? <p className="muted" role="status">Adding the draft bill…</p> : <Alert kind="info">
+      <p>Storely Analyst prepared a draft bill with {analystBill.items.length} {analystBill.items.length === 1 ? 'item' : 'items'}. Add it to this bill?</p>
+      <button type="button" disabled={locked} onClick={() => void addAnalystBill(analystBill)}>Add to this bill</button>{' '}
+      <button type="button" className="link" onClick={() => { clearOfferedBill(queryClient, userId, shop); setAnalystBill(undefined) }}>Discard the draft</button>
+    </Alert>)}
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
         {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}
@@ -893,6 +1051,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
             </div>
             {!canCreateProduct && !canCustom && <p className="muted">Ask the owner to add this item to the list.</p>}
           </div>}
+          <UnclearItems items={unclear} onChoose={setChoosing} onRemove={item => void biller.remove(item.ref).catch(() => { /* shown */ })} />
           <div className="cart-head">
             <h2>{cartFoldable
               ? <button type="button" className="link cart-disclosure" aria-expanded={cartExpanded} aria-controls="bill-cart" onClick={() => setCartExpanded(!cartExpanded)}><span aria-hidden="true">{cartExpanded ? '▾' : '▸'}</span> {copy.items} ({lineCount})</button>
@@ -934,7 +1093,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
                 <td><input className="qty" aria-label={`Quantity for ${i.product.name}`} type="text" inputMode="decimal" aria-invalid={saleQuantity(i.quantity) === null} aria-describedby={saleQuantity(i.quantity) === null ? `quantity-error-${index}` : undefined} required value={i.quantity} onChange={e => setQuantity(index, e.target.value)} />{saleQuantity(i.quantity) === null && <small id={`quantity-error-${index}`} className="field-error" role="alert">{SALE_QUANTITY_ERROR}</small>}{i.product.unit_name && <small className="muted unit"> {i.product.unit_name}</small>}</td>
                 <td className="num hide-sm">{line ? formatMoney(line.unit_price) : '—'}</td>
                 <td className="num">{line ? formatMoney(line.amount) : '—'}</td>
-                <td><button type="button" className="link remove" aria-label={`Remove ${i.product.name}`} onClick={() => commit(items.filter((_, n) => n !== index))}>✕</button></td></tr>
+                <td><button type="button" className="link remove" aria-label={`Remove ${i.product.name}`} onClick={() => removeItem(index)}>✕</button></td></tr>
             })}
             {custom.map((c, index) => {
               const line = customPreview[index]
@@ -1071,6 +1230,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
           </fieldset>
         </section>
         {mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Your cart is locked. Retry to safely retrieve or create this same bill.' : 'Check your cart and try again.'}</Alert>}
+        {!attempt && reminder === 'mic' && <Alert kind="info">{billerCopy.micReminder}</Alert>}
+        {!attempt && unclear.length > 0 && (reminder ? <Alert>{billerCopy.reminder(unclear.length)}</Alert> : <p className="muted">{billerCopy.unclearCount(unclear.length)}</p>)}
         <div className="actions checkout-submit">
           <button type="submit" className="primary" disabled={!canSave}>{mutation.isPending || preparing ? copy.saving : attempt ? copy.retrySave : copy.generate}{!mutation.isPending && !preparing && !attempt && totals && !pricing ? ` · ${formatMoney(totals.total)}` : ''}</button>
           {!attempt && <button type="submit" value="start-new" className="secondary" disabled={!canSave}>{copy.saveNew}</button>}
@@ -1087,6 +1248,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       onClose={() => setCustomEditor(null)}
       onAdd={line => { setCustom(previous => [...previous, line]); setCustomEditor(null); setUnknown(null) }}
     />}
+    {choosing && unclear.some(i => i.ref === choosing.ref) && <ChooseItem item={choosing} shop={shop} onClose={() => setChoosing(null)}
+      onPick={async product => await biller.choose(choosing.ref, product) ? null : billerCopy.notChanged} />}
     {creating && <ProductForm startingBarcode={creating} onClose={() => setCreating(null)} onSaved={(_id, savedProduct) => receiveCatalogProduct(savedProduct)} />}
   </div>
 }

@@ -7,11 +7,18 @@ import { Alert, Card, Loading } from '../components/ui/ui'
 import { PageHeader } from '../components/ui/workspace'
 import { describeError } from '../components/useAction'
 import { accessMessage, useAssist } from './access'
+import { AnalystChat } from './AnalystChat'
 import type { Answer, Question } from './contract'
 
 export function AssistPage() {
   const state = useAssist()
-  const { access, query, enabled, bill, help, readOnly } = state
+  const { access, agents, query, enabled, bill, help, readOnly, canBill } = state
+  if (agents) return <>
+    <PageHeader title="Storely Analyst" description="Answers cover records synced to the cloud only, and may contain mistakes. Check important figures in Reports." actions={canBill ? <Link className="button" to="/billing/new">Open bill</Link> : null} />
+    {readOnly && <p className="muted">Your web access is read-only. You can ask questions here and make bills in the Storely app.</p>}
+    <AnalystChat key={JSON.stringify([state.userId, state.shop, state.role])} state={state} agents={agents} />
+  </>
+  // The old typed help, until every server has the new agents (step 4 removes it).
   return <>
     <PageHeader title="Storely Assist" description="Ask Gemini about using Storely. Answers may be inaccurate and cannot confirm your shop’s sales or stock." actions={bill ? <Link className="button" to="/billing/new">Open bill</Link> : null} />
     {readOnly && <p className="muted">Your web access is read-only.</p>}
