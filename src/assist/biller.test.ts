@@ -7,6 +7,7 @@ import shop from './fixtures/v3/cases/tools.json'
 import { asOption, BillerItems, isUnclear, itemName, quantityText, type BillerHost } from './billerItems'
 import { billerDevices, BillerLive, type BillerStop, type BillerView, type LiveHandlers } from './billerLive'
 import { valid } from './contractSupport'
+import { amountIn } from './units'
 import { fakeApi, ok } from '../test-utils'
 import type { Match } from './v3'
 
@@ -164,6 +165,10 @@ test.each(cases.cases.map(c => [c.id, c] as const))('%s', async (_, c) => {
   if (c.bill.length && script.some(s => s.from === 'client' && s.message.type === 'tool.result' && s.message.name === 'propose_bill')) expect(bill.saves).toHaveBeenCalled()
   if (c.id === 'biller-start-and-stop') { await flush(); expect(run.stop()).toEqual({ end: 'user' }); expect(mic.stop).toHaveBeenCalled() }
   if (c.id === 'biller-limit') { expect(run.stop()).toEqual({ end: 'limit' }); expect(run.views.some(v => v.warning === 60)).toBe(true) }
+})
+
+test.each(matching.units)('$quantity $unit sold in $sold_in', ({ quantity, unit, sold_in, becomes, same }) => {
+  expect(amountIn(Math.round(Number(quantity) * 1000), unit, sold_in)).toEqual({ amount: Math.round(Number(becomes) * 1000), same })
 })
 
 const call = (seq: number, id: string, items: Item[], more: object = {}) => ({ type: 'tool.call', seq, call_id: id, name: 'propose_bill', arguments: { items, ...more }, match: items.map(matchOf) })
@@ -372,4 +377,24 @@ test('saved voice items come back, refs go on, and Analyst items stay away from 
   await flush()
   expect(socket.sent.at(-1)).toMatchObject({ result: { items: [{ ref: 'v4' }] } })
   expect(new BillerItems({ next: 'x' }).snapshot()).toEqual({ next: 1, items: [] })
+})
+
+test('grams go on the bill in the unit the item is sold in', async () => {
+  const { bill, items } = await listening()
+  const sold = (uuid: string, name: string, unit: string) => ({ ...products[0]!, uuid, name, unit, unit_name: unit }) as unknown as Product
+  const haldi = sold('g1', 'Haldi', 'g'), jeera = sold('g2', 'Jeera', 'pkt')
+  products.push(haldi, jeera)
+  try {
+    const said = (mention: string) => ({ mention, quantity: '0.2', unit: 'kg' })
+    Script.last.receive({
+      type: 'tool.call', seq: 1, call_id: 'k1', name: 'propose_bill', arguments: { items: [said('haldi'), said('jeera')] },
+      match: [{ mention: 'haldi', quantity: '200', unit: 'g', status: 'matched', product_uuid: 'g1', options: [] }, { ...said('jeera'), status: 'needs_choice', options: [asOption(jeera)] }],
+    })
+    await flush()
+    expect(bill.shown()).toEqual([['Haldi', '200']])
+    // 200 grams is one packet once chosen, never 0.2 of a packet.
+    expect(await items.choose('v2', jeera)).toBe(true)
+    expect(bill.shown()).toEqual([['Haldi', '200'], ['Jeera', '1']])
+    expect(Script.last.sent.at(-1)).toMatchObject({ type: 'bill.changed', changed: [{ ref: 'v2', quantity: '1', unit: 'pkt' }] })
+  } finally { products.splice(-2) }
 })

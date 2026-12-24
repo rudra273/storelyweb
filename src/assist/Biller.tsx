@@ -12,6 +12,7 @@ import { useAssist } from './access'
 import { AiNotice } from './AiNotice'
 import { itemUnit, quantityText, type BillerItem, type BillerItems } from './billerItems'
 import { BillerLive, type BillerStop, type BillerView } from './billerLive'
+import { amountIn } from './units'
 import { billerCopy as copy } from './billerCopy'
 import { loadProduct } from './loadProduct'
 import { agreeNotice, noticeAgreed } from './notice'
@@ -149,7 +150,7 @@ export function ChooseItem({ item, shop, onPick, onClose }: { item: BillerItem; 
     } catch (err) { setError(describeError(err)) }
     finally { setBusy(false) }
   }
-  const other = (unit: string | null | undefined) => unit && itemUnit(item) && unit !== itemUnit(item) ? copy.soldIn(unit, itemUnit(item)) : unit ?? ''
+  const other = (unit: string | null | undefined) => unit && !amountIn(item.thousandths, item.unit, unit).same ? copy.soldIn(unit, itemUnit(item)) : unit ?? ''
   return <Modal title={`${copy.choose}: ${item.mention} · ${said(item)}`} onClose={onClose}>
     {error && <Alert>{error}</Alert>}
     {item.options.length > 0 && <div className="picker"><ul className="plain">{item.options.map(option => <li key={option.product_uuid}>

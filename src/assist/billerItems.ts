@@ -1,5 +1,6 @@
 import { outOfStock } from '../billing/checkout/cart'
 import type { Product } from '../products/queries'
+import { amountIn } from './units'
 import { ContractError, isAiQuantity, readCorrection, readProposal, type LiveFromClient, type LiveToolCall, type Match, type ToolOutcome, type VoiceItem, type VoiceStatus } from './v3'
 
 type Option = Match['options'][number]
@@ -210,7 +211,9 @@ export class BillerItems {
       const product = products[i]
       const amount = thousandths(quantity)
       const common = { ref: 'v' + this.next++, mention, unit, thousandths: amount }
-      if (product && this.host.change(product.uuid, amount, product)) return { ...common, status: 'added', options: [], product: asOption(product) }
+      // A matched item comes with the quantity in its own unit.
+      const own = found ? thousandths(found.quantity) : amount
+      if (product && this.host.change(product.uuid, own, product)) return { ...common, thousandths: own, status: 'added', options: [], product: asOption(product) }
       const options = product ? [asOption(product)] : found?.options ?? []
       return { ...common, status: options.length ? 'needs_choice' : 'not_found', options, ...(product && outOfStock(product) ? { outOfStock: true } : {}) }
     })
@@ -290,9 +293,11 @@ export class BillerItems {
   /** The merchant picked `product` for an unclear item. False when the bill cannot take it. */
   async choose(ref: string, product: Product) {
     const item = this.items.get(ref)
-    if (!item || !isUnclear(item) || this.host.blocked() || !this.host.change(product.uuid, item.thousandths, product)) return false
+    if (!item || !isUnclear(item) || this.host.blocked()) return false
+    const { amount } = amountIn(item.thousandths, item.unit, product.unit_name ?? '')
+    if (!this.host.change(product.uuid, amount, product)) return false
     // An Analyst item becomes an ordinary line.
-    if (isVoice(item)) this.items.set(ref, { ...item, status: 'added', options: [], product: asOption(product), outOfStock: undefined })
+    if (isVoice(item)) this.items.set(ref, { ...item, thousandths: amount, status: 'added', options: [], product: asOption(product), outOfStock: undefined })
     else this.items.delete(ref)
     this.touch([ref])
     await this.host.save()

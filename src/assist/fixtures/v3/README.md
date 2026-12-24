@@ -218,9 +218,23 @@ Everything runs at the same time. No message waits for another.
 
 | Match | Result status | On screen |
 |---|---|---|
-| Exactly one item with this name and unit | `added` | On the bill, short sound |
+| Exactly one item with this name, in the same unit or one with the same amount | `added` | On the bill, short sound |
 | Something similar, or another unit | `needs_choice` | In the list on the bill |
 | Nothing similar | `not_found` | In the list, with search |
+
+**Units.** The tools know kg, packet and piece. The model writes grams in kg ("200 gram" is `0.2` kg)
+and a dozen as 12 pieces, and converts nothing else. A shop may also sell an item in g or dozen, so
+the matching code turns the quantity into the item's own unit:
+
+- kg and g, piece and dozen: the exact same amount, so the item can be `added`. 0.2 kg of an item
+  sold in g is 200.
+- 10 pieces of an item sold by the dozen is not an exact part, so the user chooses, and then gets
+  0.833.
+- Any other unit: the user chooses, and the number stays. But a part of a kilo becomes 1: "200 gram
+  haldi" and then a packet is 1 packet, never 0.2.
+
+From then on the item has its own unit everywhere, also in `tool.result` and `bill.state`. A
+correction uses the unit shown there. `units` in `cases/matching.json` has the exact results.
 
 If the user named a customer, the client keeps today's rule: fill it in only when the bill has no
 customer and the name is an exact match or a new name. If several customers fit, or the bill has
@@ -325,8 +339,8 @@ and sends `tool.result`, like the phone.
 not add them either. They go to the list on the bill as `needs_choice`, and the screen says why.
 The phone allows them by hand, so there voice adds them.
 
-Every `propose_bill` call to the website carries `match`. `match.unit` is the item's own unit when
-matched, else the unit said, else empty. The phone never receives `match`.
+Every `propose_bill` call to the website carries `match`. `match.quantity` and
+`match.unit` are in the item's own unit when matched, else as said (no unit: empty). The phone never receives `match`.
 
 Copy this folder into each repository's test fixtures. Do not edit the copies.
 
@@ -358,8 +372,8 @@ The plan did not settle these. Change them here before building if they are wron
 
 **Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
 start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
-cases, the locked quantity rule, out-of-stock items and who sends `tool_results`. No message shape
-changed.
+cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, and grams and dozens. No message
+shape changed.
 
 ## 11. Not fixed yet
 

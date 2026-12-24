@@ -1551,7 +1551,8 @@
         "Analyst: each call replaces its whole draft, so a correction sends the full list. Result: draft.",
         "Biller: each call adds to the open bill. Never repeat an item already added. Result: bill_add in messages.schema.json.",
         "Give names for every item: other spellings the shop may use, in English letters, likeliest first.",
-        "quantity is \"1\" when none was said. unit is catalog only when no unit was said. Never convert units.",
+        "quantity is \"1\" when none was said. unit is catalog only when no unit was said.",
+        "Write grams in kg and dozens in pieces: '200 gram' is 0.2 kg, 'ek darjan' is 12 pc. Convert nothing else. A weight that only describes a packet stays in mention: 'do 200 gram wale packet' is 2 pack.",
         "customer_name only when exactly one customer was named."
       ],
       "results": {
@@ -1790,6 +1791,7 @@
       },
       "rules": [
         "ref must be on the bill as given by bill.state or an earlier result. Never guess one.",
+        "quantity is in the unit shown for that item: '300 gram' is 0.3 for an item in kg and 300 for one in g.",
         "When it is not clear which item is meant, call nothing."
       ]
     }

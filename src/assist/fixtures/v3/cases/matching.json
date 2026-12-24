@@ -83,7 +83,7 @@
       "options": [
         "Soap"
       ],
-      "note": "A unit is never converted."
+      "note": "A piece is not a packet, so the merchant decides."
     },
     {
       "id": "longer-name",
@@ -138,5 +138,24 @@
       "status": "not_found",
       "options": []
     }
+  ],
+  "units_about": "What a quantity becomes when the item is sold in another unit. 'same' means it is the same amount, so the item may be added without asking. Otherwise the merchant chooses first, and the bill then gets 'becomes'.",
+  "units": [
+    {"quantity": "0.2", "unit": "kg", "sold_in": "kg", "becomes": "0.2", "same": true},
+    {"quantity": "0.2", "unit": "kg", "sold_in": "g", "becomes": "200", "same": true},
+    {"quantity": "1.5", "unit": "kg", "sold_in": "GM", "becomes": "1500", "same": true},
+    {"quantity": "12", "unit": "pc", "sold_in": "dozen", "becomes": "1", "same": true},
+    {"quantity": "6", "unit": "pc", "sold_in": "dozen", "becomes": "0.5", "same": true},
+    {"quantity": "10", "unit": "pc", "sold_in": "dozen", "becomes": "0.833", "same": false, "note": "Not an exact part of a dozen, so ask."},
+    {"quantity": "24", "unit": "pc", "sold_in": "pcs", "becomes": "24", "same": true},
+    {"quantity": "3", "unit": "catalog", "sold_in": "dozen", "becomes": "3", "same": true, "note": "No unit was said, so it is the item's own."},
+    {"quantity": "3", "unit": "catalog", "sold_in": "g", "becomes": "3", "same": true},
+    {"quantity": "0.2", "unit": "kg", "sold_in": "pkt", "becomes": "1", "same": false, "note": "A part of a kilo is never a part of a packet."},
+    {"quantity": "2", "unit": "kg", "sold_in": "pack", "becomes": "2", "same": false},
+    {"quantity": "2", "unit": "pack", "sold_in": "pcs", "becomes": "2", "same": false},
+    {"quantity": "1", "unit": "pack", "sold_in": "kg", "becomes": "1", "same": false},
+    {"quantity": "200", "unit": "g", "sold_in": "kg", "becomes": "0.2", "same": true, "note": "A match for an item sold in g may still be chosen again."},
+    {"quantity": "200", "unit": "g", "sold_in": "pack", "becomes": "1", "same": false},
+    {"quantity": "2", "unit": "dozen", "sold_in": "pc", "becomes": "24", "same": true}
   ]
 }
