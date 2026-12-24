@@ -12598,6 +12598,48 @@
     "title": "PaymentRow",
     "type": "object"
    },
+   "Photos": {
+    "additionalProperties": false,
+    "properties": {
+     "job": {
+      "enum": [
+       "bill",
+       "items"
+      ],
+      "title": "Job",
+      "type": "string"
+     },
+     "photos": {
+      "items": {
+       "maxLength": 7500000,
+       "minLength": 4,
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Photos",
+      "type": "array"
+     },
+     "request_key": {
+      "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+      "title": "Request Key",
+      "type": "string"
+     },
+     "v": {
+      "const": 3,
+      "title": "V",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "v",
+     "request_key",
+     "job",
+     "photos"
+    ],
+    "title": "Photos",
+    "type": "object"
+   },
    "PlatformAuditOut": {
     "properties": {
      "account_id": {
@@ -15258,6 +15300,13 @@
       "title": "All Questions",
       "type": "integer"
      },
+     "all_reads": {
+      "default": 200,
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "All Reads",
+      "type": "integer"
+     },
      "all_seconds": {
       "default": 3600,
       "maximum": 1000000.0,
@@ -15286,6 +15335,13 @@
       "title": "Free Questions",
       "type": "integer"
      },
+     "free_reads": {
+      "default": 1,
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Free Reads",
+      "type": "integer"
+     },
      "free_seconds": {
       "default": 120,
       "maximum": 3600.0,
@@ -15305,6 +15361,13 @@
       "maximum": 200.0,
       "minimum": 1.0,
       "title": "Premium Questions",
+      "type": "integer"
+     },
+     "premium_reads": {
+      "default": 20,
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "Premium Reads",
       "type": "integer"
      },
      "premium_seconds": {
@@ -17422,6 +17485,58 @@
     "title": "Routes",
     "type": "object"
    },
+   "Rows": {
+    "additionalProperties": false,
+    "properties": {
+     "job": {
+      "const": "columns",
+      "title": "Job",
+      "type": "string"
+     },
+     "request_key": {
+      "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+      "title": "Request Key",
+      "type": "string"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "maxLength": 80,
+        "type": "string"
+       },
+       "maxItems": 40,
+       "minItems": 1,
+       "type": "array"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+     },
+     "target": {
+      "enum": [
+       "purchase",
+       "items"
+      ],
+      "title": "Target",
+      "type": "string"
+     },
+     "v": {
+      "const": 3,
+      "title": "V",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "v",
+     "request_key",
+     "job",
+     "target",
+     "rows"
+    ],
+    "title": "Rows",
+    "type": "object"
+   },
    "Session": {
     "additionalProperties": false,
     "properties": {
@@ -18427,6 +18542,26 @@
      "sale_value"
     ],
     "title": "StockValueRow",
+    "type": "object"
+   },
+   "StockerAccess": {
+    "additionalProperties": false,
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "reads_left": {
+      "minimum": 0.0,
+      "title": "Reads Left",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "available",
+     "reads_left"
+    ],
+    "title": "StockerAccess",
     "type": "object"
    },
    "SubscriptionChange": {
@@ -20324,6 +20459,16 @@
       "format": "date-time",
       "title": "Resets At",
       "type": "string"
+     },
+     "stocker": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StockerAccess"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "v": {
       "const": 2,
@@ -23077,6 +23222,65 @@
      }
     },
     "summary": "Ai Turn",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/stocker": {
+   "post": {
+    "description": "Read a bill, an item list or a file's headings (contract v3, section 7). Saves nothing.",
+    "operationId": "ai_stocker_v1_shops__shop_id__ai_stocker_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/Photos"
+         },
+         {
+          "$ref": "#/components/schemas/Rows"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Stocker",
     "tags": [
      "ai"
     ]

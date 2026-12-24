@@ -15,6 +15,9 @@ export const limitFields: { key: keyof Quotas; label: string; min: number; max: 
   { key: 'free_seconds', label: 'Biller mic seconds per Free owner', min: 0, max: 3600 },
   { key: 'premium_seconds', label: 'Biller mic seconds per Premium owner and staff', min: 0, max: 36000 },
   { key: 'all_seconds', label: 'Biller mic seconds, all shops together', min: 0, max: 1000000 },
+  { key: 'free_reads', label: 'Stocker reads per Free owner', min: 0, max: 20 },
+  { key: 'premium_reads', label: 'Stocker reads per Premium owner and staff', min: 0, max: 500 },
+  { key: 'all_reads', label: 'Stocker reads, all shops together', min: 0, max: 20000 },
 ]
 
 export const toDraft = (q: Quotas) =>
@@ -34,4 +37,5 @@ export function limitProblem(d: LimitDraft) {
 export const describeLimits = (q: Quotas) =>
   `Daily questions: Free ${q.free_questions}, Premium ${q.premium_questions}, all shops ${q.all_questions} (Free up to ${q.free_pool}) · `
   + `Daily voice turns: Free ${q.free_voice}, Premium ${q.premium_voice}, all shops ${q.all_voice} · `
-  + `Daily Biller mic seconds: Free ${q.free_seconds}, Premium ${q.premium_seconds}, all shops ${q.all_seconds}`
+  + `Daily Biller mic seconds: Free ${q.free_seconds}, Premium ${q.premium_seconds}, all shops ${q.all_seconds} · `
+  + `Daily Stocker reads: Free ${q.free_reads}, Premium ${q.premium_reads}, all shops ${q.all_reads}`

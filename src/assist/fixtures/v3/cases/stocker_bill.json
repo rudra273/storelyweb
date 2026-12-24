@@ -186,7 +186,7 @@
         "bill": {
           "supplier_name": "राम किराना",
           "supplier_gstin": null,
-          "bill_number": null,
+          "bill_number": "२१९",
           "bill_date": "१९/१२/२०२६",
           "tax": null,
           "charges": null,
@@ -238,7 +238,7 @@
         "bill": {
           "supplier_name": "राम किराना",
           "supplier_gstin": null,
-          "bill_number": null,
+          "bill_number": "219",
           "bill_date": "2026-12-19",
           "tax": null,
           "charges": null,
@@ -283,6 +283,79 @@
             "unclear": [
               "quantity"
             ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-date",
+      "about": "A date long ago is kept but marked: a blurred year is easily read wrongly.",
+      "model": {
+        "is_supplier_bill": true,
+        "bill": {
+          "supplier_name": "Gupta Agency",
+          "supplier_gstin": null,
+          "bill_number": "77",
+          "bill_date": "16/12/24",
+          "tax": null,
+          "charges": null,
+          "discount": null,
+          "round_off": null,
+          "printed_total": "1180.00",
+          "unclear": []
+        },
+        "lines": [
+          {
+            "name": "Surf Excel 1kg",
+            "quantity": "10",
+            "free_quantity": null,
+            "unit": "Pkt",
+            "pack_size": null,
+            "rate": "118",
+            "discount": null,
+            "discount_percent": null,
+            "gst_percent": "18",
+            "hsn_code": null,
+            "mrp": null,
+            "batch_no": null,
+            "expiry_date": null,
+            "amount": "1180",
+            "unclear": []
+          }
+        ]
+      },
+      "reply": {
+        "bill": {
+          "supplier_name": "Gupta Agency",
+          "supplier_gstin": null,
+          "bill_number": "77",
+          "bill_date": "2024-12-16",
+          "tax": null,
+          "charges": null,
+          "discount": null,
+          "round_off": null,
+          "printed_total": "1180.00",
+          "unclear": [
+            "bill_date"
+          ]
+        },
+        "lines": [
+          {
+            "name": "Surf Excel 1kg",
+            "quantity": "10",
+            "free_quantity": null,
+            "unit": "Pkt",
+            "pack_size": null,
+            "rate": "118",
+            "discount": null,
+            "discount_percent": null,
+            "gst_percent": "18",
+            "hsn_code": null,
+            "mrp": null,
+            "batch_no": null,
+            "expiry_date": null,
+            "amount": "1180.00",
+            "unclear": []
           }
         ]
       }

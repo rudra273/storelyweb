@@ -353,7 +353,8 @@ list. A supplier bill belongs in New purchase, never in opening stock.
 
 1. The model copies what is printed. It never works out or guesses a value. Empty (`null`) and not
    in `unclear` means it is not there.
-2. The server turns that text into decimals and dates. A value that is not valid becomes `null` and
+2. The server turns that text into decimals and dates, and writes the digits of bill numbers and codes
+   as 0-9. A value that is not valid becomes `null` and
    its field joins `unclear`. A bad GSTIN or HSN code is only left out, because it changes no money.
 3. Each `read` counts once against the day's reads, shared by all three jobs. Any other status, and a
    failure, are not counted. The same `request_key` with the same content can be sent again 3 times
@@ -362,7 +363,7 @@ list. A supplier bill belongs in New purchase, never in opening stock.
 5. The shop's saved items, prices and parties are never sent to the model.
 
 **`bill`:** dates are day first. An expiry with only a month means its last day. A date after today, or
-a GST rate that does not exist, is not valid. `rate` and `amount` are as printed, with or without GST.
+a GST rate that does not exist, is not valid. A bill date more than 180 days ago is kept but unclear. `rate` and `amount` are as printed, with or without GST.
 The client works out which from the printed total, and checks every sum itself.
 
 **`items`:** `quantity` is stock written on the list, never assumed. `price_labelled` is false when the
@@ -371,7 +372,8 @@ the owner once what it is.
 
 **`columns`:** the client uses its own heading rules first, and asks only when they fail. The owner
 always sees the choices beside sample rows and can change them. The client reads every row itself;
-the model never rewrites a value. `header_row` is null when the file has no headings. When one column
+the model never rewrites a value. `header_row` is null when the file has no headings. A column that only counts the rows
+(1, 2, 3 without a heading) is never `product_code`. When one column
 is given two meanings, the server drops both. `target` is `purchase` for a supplier's file, where a
 plain "Rate" is what the shop pays, and `items` for an item list, where it is the selling price.
 

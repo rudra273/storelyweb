@@ -43,11 +43,27 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: '4. Permissions Used (Android)',
+    title: '4. Storely AI',
     body: [
-      '• Camera: Used exclusively for scanning barcodes and QR codes. Camera images are processed on-device and are not saved or uploaded by Storely for this feature.',
+      '• Storely AI is optional. Nothing is sent to it until you agree to the AI notice and use it. It has three helpers: Storely Analyst answers questions about your shop, Storely Biller adds items to a bill by voice, and Storely Stocker reads purchase bills, item lists and files. Some helpers may not be available on every device or in every version.',
+      '• Storely AI uses models from Google (Gemini) and OpenAI. Either company may process what you send, whichever plan you have. They handle it under their own terms and may keep it for a limited time, for example to detect abuse.',
+      '• Storely Analyst: we send your question, recent messages of the same chat, and only the shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.',
+      '• Storely Biller: we send sound from the microphone while it is on, and the names and quantities of the items you added by voice. Names of customers you say aloud are part of that sound. We do not send prices or totals.',
+      "• Storely Stocker: we send the photos you choose or take, or the first 15 rows of the file. They can show a supplier's name, GSTIN, items, rates and amounts. Location details are removed from photos first. We do not send the items, customers and prices saved in your shop.",
+      "• The mic in Storely Analyst, in the Android app only, uses your phone's speech service, which may process the sound online under its own policy. You see the text before you send it.",
+      '• Our server passes this content on and does not store your questions, answers, sound, photos or file rows. We keep usage records, such as your account, the shop, the time and the number of uses, to apply daily limits and prevent misuse. Chats are kept only on your device. On the website, a chat is gone when you reload or close the page or sign out.',
+      '• Older versions of the app or website may use an earlier bill helper. It also saves the items it suggests, and any customer name with them, on our server until you delete your account.',
+      '• AI can make mistakes. It never saves a bill, purchase or item by itself. Check every item, quantity, price and total before you save.',
+      '• Do not send passwords, card numbers or other information you do not have permission to share.',
+    ],
+  },
+  {
+    title: '5. Permissions Used (Android)',
+    body: [
+      '• Camera: Used to scan barcodes and QR codes, and to take photos of bills or item lists for Storely Stocker. Barcode images are processed on your device and are not saved or uploaded. Photos for Storely Stocker are sent only when you choose to read them, as described under Storely AI.',
+      '• Microphone: Used only while you use Storely Biller or the mic in Storely Analyst. Storely does not listen at any other time.',
       '• Internet & Network State: Used to check connectivity and synchronize data with the Storely API over HTTPS.',
-      '• Storage/Files/Photos: Used only when you choose files, such as importing CSV/XLSX product files, selecting bill logo or digital signature images, backing up or restoring data, or saving/sharing exports and PDF bills.',
+      '• Storage/Files/Photos: Used only when you choose files, such as importing CSV/XLSX product files, choosing photos or files for Storely Stocker, selecting bill logo or digital signature images, backing up or restoring data, or saving/sharing exports and PDF bills.',
       '• Bluetooth / Nearby Devices: Used to connect to already-paired Bluetooth thermal receipt printers (BLUETOOTH and BLUETOOTH_ADMIN on Android 11 and older, BLUETOOTH_CONNECT, and BLUETOOTH_SCAN marked neverForLocation). Storely does not use Bluetooth for location tracking.',
       '• USB (OTG) Access: Used only when you attach and approve a wired USB thermal receipt printer.',
       '• Biometrics / Device Lock: Used only if you enable optional App Lock (USE_BIOMETRIC / USE_FINGERPRINT). Verification is performed locally by Android; Storely never receives or stores fingerprints, face data, PINs, or passcodes.',
@@ -55,10 +71,11 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: '5. Data Sharing, Service Providers & Exports',
+    title: '6. Data Sharing, Service Providers & Exports',
     body: [
       'Storely does not sell your personal data and does not contain advertising SDKs.',
-      "• Google: Google Sign-In, Credential Manager, Google Play Services, and on-device ML Kit Barcode Scanning on Android. Note that ML Kit bundles Google's diagnostics transport (com.google.android.datatransport / Clearcut), which may send technical diagnostic and usage metrics to Google, though Storely does not upload camera images.",
+      "• Google: Google Sign-In, Credential Manager, Google Play Services, and on-device ML Kit Barcode Scanning on Android. Note that ML Kit bundles Google's diagnostics transport (com.google.android.datatransport / Clearcut), which may send technical diagnostic and usage metrics to Google, though Storely does not upload barcode images.",
+      '• Google (Gemini) and OpenAI: AI models that process what you send to Storely AI, only if you use it. See Storely AI.',
       '• Render: API hosting at storelyapi.rosmox.com.',
       '• Neon: PostgreSQL cloud database hosting.',
       '• Vercel: Storely web app hosting.',
@@ -70,14 +87,14 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: '6. Data Security',
+    title: '7. Data Security',
     body: [
       'Secure your device and account credentials. API connections enforce HTTPS (TLS); Android disallows cleartext traffic and trusts only system certificate authorities in release builds. On Android, refresh tokens are stored in encrypted Keystore-backed storage and access tokens remain in memory only. Cloud access is controlled by authentication, shop membership, permissions, and PostgreSQL row-level security.',
       'Keep a separate backup of important records, especially any changes that have not synchronized successfully. Manual ZIP backups are unencrypted and contain data from your own businesses (excluding shared shops where you are staff or admin). Share them only with trusted destinations.',
     ],
   },
   {
-    title: '7. Data Deletion, Retention & Your Rights',
+    title: '8. Data Deletion, Retention & Your Rights',
     body: [
       "• Local Data: You can remove an account's local database from More > Account > Remove this account's data (after syncing or backing up), or delete all local data by uninstalling Storely or clearing app data in Android settings. Removing local account data clears that account's database, installation analytics choice, and restore snapshot; app-level logs or preferences (such as storely_log.txt, reminder preferences, or an in-progress draft ID) are cleared only when app data is cleared or the app is uninstalled.",
       '• Cloud Account Deletion: You can permanently delete your account inside the app (More > Cloud Sync / Account > Delete account) or on the /delete-account page of this web app. Deleting your account removes your user profile, sessions, refresh tokens, sign-in identities, Premium requests, installation analytics links, and cloud shops where you are the sole member.',
@@ -88,19 +105,19 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: "8. Children's Privacy",
+    title: "9. Children's Privacy",
     body: [
       'Storely is a business tool and is not designed for anyone under 18. We do not knowingly collect personal information from children under 18.',
     ],
   },
   {
-    title: '9. Policy Updates',
+    title: '10. Policy Updates',
     body: [
       'This Privacy Policy may be updated in future releases. Any changes will be reflected in the latest app version, at https://rosmox.com/products/storely/privacy-policy, on the Storely web app, and in the Play Store listing.',
     ],
   },
   {
-    title: '10. Contact',
+    title: '11. Contact',
     body: [
       'Storely is operated by ROSMOX. For any privacy-related questions, data access or deletion requests, or concerns, contact us at: business@rosmox.com.',
     ],
@@ -117,7 +134,7 @@ export function PrivacyPolicyPage() {
         </p>
         <h1>Storely Privacy Policy</h1>
         <p className="muted">
-          Updated December 19, 2026 · Hosted canonical copy:{' '}
+          Updated December 24, 2026 · Hosted canonical copy:{' '}
           <a href={CANONICAL_URL} rel="noreferrer">
             rosmox.com/products/storely/privacy-policy
           </a>

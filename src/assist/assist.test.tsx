@@ -15,7 +15,7 @@ const textRoute = { primary: 'gemini-3.5-flash-lite', fallback: 'gemini-helium' 
 const models = [textRoute.primary, textRoute.fallback, 'gemini-4-hydrogen']
 const policy: Policy = {
   enabled: false, version: 1, provider: 'gemini', daily_trials: 1, max_turns: 10, available: true,
-  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30, free_seconds: 120, premium_seconds: 600, all_seconds: 3600 },
+  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30, free_seconds: 120, premium_seconds: 600, all_seconds: 3600, free_reads: 1, premium_reads: 20, all_reads: 200 },
   routes: {
     help: textRoute, bill: textRoute, complex_bill: textRoute, analysis: textRoute, scans: textRoute,
     voice: { primary: 'gemini-live-1', fallback: null }, search: { primary: 'gemini-embedding-2', fallback: null },
@@ -102,7 +102,7 @@ test('developer validates and explicitly publishes a versioned policy', async ()
 })
 
 test('developer changes daily limits within bounds and sees usage by model', async () => {
-  const quotas = { ...policy.quotas, premium_questions: 30, premium_seconds: 900 }
+  const quotas = { ...policy.quotas, premium_questions: 30, premium_seconds: 900, free_reads: 0, premium_reads: 0, all_reads: 0 }
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 0, policy, days: [
       { day: '2026-12-22', questions: 12, free_questions: 4, voice: 2, models: [
@@ -126,10 +126,18 @@ test('developer changes daily limits within bounds and sees usage by model', asy
   expect(screen.getByText(/enter a whole number from 0 to 36000/)).toBeVisible()
   expect(screen.getByText('Validate changes')).toBeDisabled()
   fireEvent.change(seconds, { target: { value: '900' } })
+  for (const [label, most] of [['per Free owner', 20], ['per Premium owner and staff', 500], [', all shops together', 20000]] as const) {
+    const reads = screen.getByLabelText('Stocker reads' + (label.startsWith(',') ? '' : ' ') + label)
+    fireEvent.change(reads, { target: { value: String(most + 1) } })
+    expect(screen.getByText(new RegExp('Stocker reads.*enter a whole number from 0 to ' + most + '\\.'))).toBeVisible()
+    expect(screen.getByText('Validate changes')).toBeDisabled()
+    // Zero turns Stocker off by itself.
+    fireEvent.change(reads, { target: { value: '0' } })
+  }
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'More for Premium' } })
   fireEvent.click(screen.getByText('Validate changes'))
   fireEvent.click(await screen.findByText('Confirm and publish'))
-  await screen.findByText(/Version 2 accepted.*Premium 30.*Biller mic seconds: Free 120, Premium 900, all shops 3600/)
+  await screen.findByText(/Version 2 accepted.*Premium 30.*Biller mic seconds: Free 120, Premium 900, all shops 3600.*Stocker reads: Free 0, Premium 0, all shops 0/)
   expect(calls.find(c => c.path.endsWith('/publish'))?.body).toMatchObject({ quotas })
 })
 

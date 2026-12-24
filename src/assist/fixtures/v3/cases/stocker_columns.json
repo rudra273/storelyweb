@@ -193,6 +193,67 @@
       "status": "read"
     },
     {
+      "id": "row-numbers",
+      "about": "Row numbers without a heading never become item codes.",
+      "target": "items",
+      "rows": [
+        [
+          "1",
+          "Sugar",
+          "25",
+          "kg",
+          "44"
+        ],
+        [
+          "2",
+          "Rice",
+          "50",
+          "kg",
+          "52"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": null,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": null,
+          "selling_price": 4,
+          "mrp_price": null,
+          "unit": 3,
+          "product_code": 0,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": null,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": null,
+          "selling_price": 4,
+          "mrp_price": null,
+          "unit": 3,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
       "id": "one-column-used-twice",
       "about": "A column can mean only one thing. Both uses are dropped, so the owner chooses.",
       "target": "items",

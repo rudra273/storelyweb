@@ -19,6 +19,6 @@ export function Usage({ days, quotas }: { days: Days; quotas: Overview['policy']
         <td>{m ? count(m.input_tokens) : '–'}</td><td>{m ? count(m.output_tokens) : '–'}</td>
       </tr>))}</tbody>
     </table></div>
-    <p className="muted">Calls without tokens were cancelled or failed before Gemini reported them, so the real total is a little higher.</p>
+    <p className="muted">Calls without tokens were cancelled or failed before the provider reported them, so the real total is a little higher.</p>
   </Card>
 }

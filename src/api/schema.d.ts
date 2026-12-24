@@ -1091,6 +1091,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/ai/stocker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Stocker
+         * @description Read a bill, an item list or a file's headings (contract v3, section 7). Saves nothing.
+         */
+        post: operations["ai_stocker_v1_shops__shop_id__ai_stocker_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/audit-events": {
         parameters: {
             query?: never;
@@ -7007,6 +7027,23 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** Photos */
+        Photos: {
+            /**
+             * Job
+             * @enum {string}
+             */
+            job: "bill" | "items";
+            /** Photos */
+            photos: string[];
+            /** Request Key */
+            request_key: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
+        };
         /** PlatformAuditOut */
         PlatformAuditOut: {
             /** Account Id */
@@ -7832,6 +7869,11 @@ export interface components {
              */
             all_questions: number;
             /**
+             * All Reads
+             * @default 200
+             */
+            all_reads: number;
+            /**
              * All Seconds
              * @default 3600
              */
@@ -7852,6 +7894,11 @@ export interface components {
              */
             free_questions: number;
             /**
+             * Free Reads
+             * @default 1
+             */
+            free_reads: number;
+            /**
              * Free Seconds
              * @default 120
              */
@@ -7866,6 +7913,11 @@ export interface components {
              * @default 20
              */
             premium_questions: number;
+            /**
+             * Premium Reads
+             * @default 20
+             */
+            premium_reads: number;
             /**
              * Premium Seconds
              * @default 600
@@ -8475,6 +8527,28 @@ export interface components {
             search: components["schemas"]["ModelRoute"];
             voice: components["schemas"]["ModelRoute"];
         };
+        /** Rows */
+        Rows: {
+            /**
+             * Job
+             * @constant
+             */
+            job: "columns";
+            /** Request Key */
+            request_key: string;
+            /** Rows */
+            rows: string[][];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "purchase" | "items";
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
+        };
         /** Session */
         Session: {
             allowance: components["schemas"]["app__domains__ai__contracts__Access"];
@@ -8801,6 +8875,13 @@ export interface components {
             unit: string | null;
             /** Unit Cost */
             unit_cost: string;
+        };
+        /** StockerAccess */
+        StockerAccess: {
+            /** Available */
+            available: boolean;
+            /** Reads Left */
+            reads_left: number;
         };
         /** SubscriptionChange */
         SubscriptionChange: {
@@ -9441,6 +9522,7 @@ export interface components {
              * Format: date-time
              */
             resets_at: string;
+            stocker?: components["schemas"]["StockerAccess"] | null;
             /**
              * V
              * @default 2
@@ -11406,6 +11488,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Events"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_stocker_v1_shops__shop_id__ai_stocker_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Photos"] | components["schemas"]["Rows"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

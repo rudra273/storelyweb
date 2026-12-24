@@ -24,7 +24,7 @@ export function AiManagement() {
   const refresh = () => void overview.refetch()
   const data = overview.data
   return <>
-    <PageHeader title="AI management" description="Manage Storely Assist across shops and devices." actions={<Button onClick={refresh}>Refresh</Button>} />
+    <PageHeader title="AI management" description="Manage Storely AI across shops and devices." actions={<Button onClick={refresh}>Refresh</Button>} />
     {notice && <Alert kind="info">{notice}</Alert>}
     {overview.isPending ? <Loading /> : overview.isError ? <Alert>{describeError(overview.error)}</Alert> : data && <>
       <div className="platform-kpis">
@@ -111,7 +111,7 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
   return <Card title="Global access and limits">
     <p><strong>Active</strong> · {describe(policy)}</p>
     <p className="muted">Provider · {policy.provider === 'gemini' ? 'Google Gemini' : 'Unknown provider'} · {policy.available ? 'Configured' : 'Unavailable'}</p>
-    <p>Development only. Assist sends typed requests and voice audio to Google Gemini. Voice billing also requires STORELY_AI_VOICE_ENABLED on the API. Use test examples without private data.</p>
+    <p>These settings apply to live shops. Storely AI sends questions, voice audio, photos and file rows to Google Gemini or OpenAI. Analyst, Biller and Stocker use the models set in the API; the model routing below is only for older versions of the app and website. Biller also requires STORELY_AI_VOICE_ENABLED on the API.</p>
     <form onChange={() => setPreview(undefined)} onSubmit={e => { e.preventDefault(); void run('validate') }}>
       <fieldset className="bare" disabled={busy}>
         <label><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Enable Assist</label>
@@ -125,7 +125,7 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
             value={limits[f.key]} onChange={e => setLimits({ ...limits, [f.key]: e.target.value })} />)}
         </div>
         {limitError && <Alert>{limitError}</Alert>}
-        <p className="muted">A question counts once, even when a backup model also answers. Biller time counts while the mic is on: 60 is one minute, 0 turns it off. Limits and trials reset at midnight IST across devices. Unused trials expire.</p>
+        <p className="muted">A question counts once, even when a backup model also answers. Biller time counts while the mic is on: 60 is one minute, 0 turns it off. A Stocker read is one bill, item list or file; set all three Stocker limits to 0 to turn off only Stocker. Limits and trials reset at midnight IST across devices. Unused trials expire.</p>
         {routingReady ? <ModelRoutes policy={policy} draft={routes} change={setRoutes} />
           : <Alert>Model routing is unavailable. Refresh the policy before publishing.</Alert>}
         <Field label="Reason for change" required maxLength={200} value={reason} onChange={e => setReason(e.target.value)} />
