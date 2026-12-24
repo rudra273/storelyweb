@@ -4,7 +4,7 @@ import biller from './fixtures/v3/cases/biller.json'
 import messages from './fixtures/v3/cases/messages.json'
 import matching from './fixtures/v3/cases/matching.json'
 import { valid, validArguments, type MessageName } from './contractSupport'
-import { readAccess, readChatReply, readCorrection, readLiveMessage, readProposal, readSessionReply } from './v3'
+import { readAccess, readChatReply, readCorrection, readSpokenCustomer, readLiveMessage, readProposal, readSessionReply } from './v3'
 
 // What the page receives. It never receives the other messages, so it has no check for them.
 const readers: Partial<Record<MessageName, (value: unknown) => unknown>> = {
@@ -39,7 +39,7 @@ test('reads every server message of the shared cases as the schema does', () => 
   }
 })
 
-test('checks the two Biller tools as tools.json does', () => {
+test('checks the Biller tools as tools.json does', () => {
   const good = { items: [{ mention: 'aloo', quantity: '2', unit: 'kg', names: ['potato'] }], customer_name: 'Ramesh' }
   const calls: [string, unknown][] = [
     ...matching.cases.map((c): [string, unknown] => ['propose_bill', { items: [c.item] }]),
@@ -48,9 +48,10 @@ test('checks the two Biller tools as tools.json does', () => {
     ['correct_bill_item', { ref: 'v1', action: 'set_quantity', quantity: '3' }], ['correct_bill_item', { ref: 'v1', action: 'remove' }],
     ['correct_bill_item', { ref: 'h1', action: 'remove' }], ['correct_bill_item', { ref: 'v1', action: 'set_quantity' }],
     ['correct_bill_item', { ref: 'v1', action: 'remove', quantity: '3' }], ['correct_bill_item', { ref: 'v1', action: 'set_price', quantity: '3' }],
+    ['set_bill_customer', { customer_name: 'Ramesh' }], ['set_bill_customer', { customer_name: '' }], ['set_bill_customer', {}], ['set_bill_customer', { customer_name: 'Ramesh', phone: '1' }],
   ]
   for (const [tool, input] of calls) {
-    const read = () => (tool === 'propose_bill' ? readProposal : readCorrection)(input)
+    const read = () => (tool === 'propose_bill' ? readProposal : tool === 'set_bill_customer' ? readSpokenCustomer : readCorrection)(input)
     if (validArguments(tool, input)) expect(read()).toEqual(input)
     else expect(read).toThrow()
   }

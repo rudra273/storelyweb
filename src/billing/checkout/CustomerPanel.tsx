@@ -1,6 +1,7 @@
 import { Alert, Field, Loading } from '../../components/ui/ui'
 import { describeError } from '../../components/useAction'
 import { useState } from 'react'
+import { billerCopy } from '../../assist/billerCopy'
 import { billCopy as copy } from '../../lib/billCopy'
 import { formatMoney } from '../../lib/money'
 import { useDebounced } from '../../lib/useDebounced'
@@ -13,7 +14,7 @@ import { BLANK_CUSTOMER, fromCustomer, type BillType, type CustomerFields } from
 /** The party bar at the top of a new bill. The customer is optional: it says "Walk-in / Cash"
  * until someone is picked, and never stops billing. A name-or-phone search picks a saved customer
  * in one step; "Add customer" opens the full details (business / B2B details only when chosen). */
-export function CustomerPanel({ customer, onChange, billType, onBillType, errors, open, onOpen, disabled }: {
+export function CustomerPanel({ customer, onChange, billType, onBillType, errors, open, onOpen, disabled, canSave, onCreate }: {
   customer: CustomerFields
   onChange: (next: CustomerFields) => void
   billType: BillType
@@ -22,6 +23,10 @@ export function CustomerPanel({ customer, onChange, billType, onBillType, errors
   open: boolean
   onOpen: (open: boolean) => void
   disabled: boolean
+  /** Whether a new party is saved (staff cannot); else its name goes on this bill only. */
+  canSave: boolean
+  /** Makes a party with this name and puts it on the bill. */
+  onCreate: (name: string) => void
 }) {
   const phoneDigits = customer.customer_phone.replace(/\D/g, '')
   // Typing either a name or a phone number finds the saved customer.
@@ -31,7 +36,7 @@ export function CustomerPanel({ customer, onChange, billType, onBillType, errors
   // Changing the name or phone by hand means this is no longer the saved customer that was picked.
   const set = (key: keyof CustomerFields) => (e: { target: { value: string } }) => onChange({ ...customer, [key]: e.target.value, ...(key === 'customer_name' || key === 'customer_phone' ? { customer_uuid: '' } : {}) })
 
-  if (!open) return <PartyBar customer={customer} billType={billType} disabled={disabled} onOpen={() => onOpen(true)}
+  if (!open) return <PartyBar customer={customer} billType={billType} disabled={disabled} onOpen={() => onOpen(true)} canSave={canSave} onCreate={onCreate}
     onPick={c => { onChange(fromCustomer(c)); if (c.gstin) onBillType('b2b') }}
     onClear={() => { onChange(BLANK_CUSTOMER); onBillType('b2c') }} />
 
@@ -62,26 +67,29 @@ export function CustomerPanel({ customer, onChange, billType, onBillType, errors
 export const WALK_IN = copy.walkIn
 
 type CustomerPage = components['schemas']['CustomerPage']
+export type CustomerRow = CustomerPage['items'][number]
 
 function useCustomerAccounts(term: string, enabled: boolean, limit: number) {
   const query = new URLSearchParams({ q: term.slice(0, 60), workspace_search: 'true', limit: String(limit) })
   return useBillingQuery<CustomerPage>('customers', `customers/accounts?${query}`, enabled && term !== '')
 }
 
-function CustomerResult({ customer }: { customer: CustomerPage['items'][number] }) {
+export function CustomerResult({ customer }: { customer: CustomerRow }) {
   return <>
     <span>{customer.name} · {customer.phone || copy.noPhone}{customer.gstin ? ' · GSTIN' : ''}</span>
     <small className="muted party-result-balance">{copy.balance} {formatMoney(customer.balance)}</small>
   </>
 }
 
-function PartyBar({ customer, billType, disabled, onOpen, onPick, onClear }: {
+function PartyBar({ customer, billType, disabled, onOpen, onPick, onClear, canSave, onCreate }: {
   customer: CustomerFields
   billType: BillType
   disabled: boolean
   onOpen: () => void
   onPick: (customer: Customer) => void
   onClear: () => void
+  canSave: boolean
+  onCreate: (name: string) => void
 }) {
   const named = customer.customer_name.trim() !== ''
   const hasAny = named || customer.customer_phone.trim() !== ''
@@ -104,7 +112,9 @@ function PartyBar({ customer, billType, disabled, onOpen, onPick, onClear }: {
       {results.length > 0 && <ul className="plain party-results" aria-label={copy.savedCustomers}>{results.map(c => <li key={c.uuid}>
         <button type="button" disabled={disabled} onClick={() => { onPick(c); setText('') }}><CustomerResult customer={c} /></button>
       </li>)}</ul>}
-      {term && found.data && !found.isFetching && results.length === 0 && <small className="muted">{copy.noCustomers}</small>}
+      {term && found.data && !found.isFetching && results.length === 0 && (/\p{L}/u.test(typed)
+        ? <button type="button" className="link" disabled={disabled} onClick={() => { onCreate(typed); setText('') }}>+ {canSave ? billerCopy.partyCreate(typed) : billerCopy.partyUseName(typed)}</button>
+        : <small className="muted">{copy.noCustomers}</small>)}
     </div>}
     <span className="party-actions customer-actions">
       <button type="button" className="link" disabled={disabled} onClick={onOpen}>{hasAny ? copy.editCustomer : copy.addCustomer}</button>

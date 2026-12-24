@@ -1,7 +1,7 @@
 import { outOfStock } from '../billing/checkout/cart'
 import type { Product } from '../products/queries'
 import { amountIn } from './units'
-import { ContractError, isAiQuantity, readCorrection, readProposal, type LiveFromClient, type LiveToolCall, type Match, type ToolOutcome, type VoiceItem, type VoiceStatus } from './v3'
+import { ContractError, isAiQuantity, readCorrection, readProposal, readSpokenCustomer, type LiveFromClient, type LiveToolCall, type Match, type ToolOutcome, type VoiceItem, type VoiceStatus } from './v3'
 
 type Option = Match['options'][number]
 
@@ -171,7 +171,7 @@ export class BillerItems {
       this.writing = true
       let outcome = this.applied.get(id)
       try {
-        outcome ??= await (name === 'propose_bill' ? this.propose(next.call, products) : this.correct(next.call))
+        outcome ??= await (name === 'propose_bill' ? this.propose(next.call, products) : name === 'set_bill_customer' ? this.customer(next.call) : this.correct(next.call))
       } catch (error) {
         this.host.refused('failed')
         outcome = { name, result: { error: error instanceof ContractError ? error.message : 'The page could not change the bill' }, is_error: true }
@@ -230,6 +230,15 @@ export class BillerItems {
     })
     if (now.some(i => i.status === 'added')) this.host.added()
     if (said.customer_name) this.host.customer(said.customer_name)
+    return outcome
+  }
+
+  /** A name said without an item. The server is never told whether it is saved. */
+  private customer(call: LiveToolCall): ToolOutcome {
+    const { customer_name } = readSpokenCustomer(call.arguments)
+    const outcome: ToolOutcome = { name: 'set_bill_customer', result: { status: 'noted' } }
+    this.applied.set(call.call_id, outcome)
+    this.host.customer(customer_name)
     return outcome
   }
 

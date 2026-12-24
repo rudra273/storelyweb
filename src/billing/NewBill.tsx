@@ -1,5 +1,7 @@
 import { BillAssist } from '../assist/BillAssist'
 import { Biller, ChooseItem, UnclearItems, type BillNote } from '../assist/Biller'
+import { matchParty, partyFits, partySearchWord } from '../assist/partyMatch'
+import { SaidPartyCard, type SaidParty } from '../assist/SaidParty'
 import { billerCopy } from '../assist/billerCopy'
 import { clearOfferedBill, offeredBill, type BillHandoff } from '../assist/billHandoff'
 import { asOption, BillerItems, isUnclear, itemName, itemUnit, quantityText, thousandths, type BillerHost, type BillerItem, type BillerSaved } from '../assist/billerItems'
@@ -35,13 +37,14 @@ import { addOrIncrement, MAX_LINES, outOfStock, stockProblem, stockText, type Ca
 import { Completion } from './checkout/Completion'
 import { CustomerPanel } from './checkout/CustomerPanel'
 import { BLANK_CUSTOMER, fromCustomer, type BillType, type CustomerFields } from './checkout/customerFields'
+import type { CustomerRow } from './checkout/CustomerPanel'
 import { PAY_FULL_ID, PaymentPanel, type PaymentFields } from './checkout/PaymentPanel'
 import { ScanBox } from './checkout/ScanBox'
 import { READY, type Status } from './checkout/scanStatus'
 import { MAX_COPIES, MIN_COPIES, PAGE_DESIGNS, THERMAL_DESIGNS } from './invoice/designs'
 import { isThermal, PAPERS, readInvoiceOptions, savedInvoiceOptions, type InvoiceOptions } from './invoice/paper'
-import { useItemPrices, useItemSettings } from '../parties/queries'
-import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type BillInput, type CartInput, type Customer, type InvoiceSettings, type Preview } from './queries'
+import { useItemPrices, useItemSettings, type CustomerDetail } from '../parties/queries'
+import { createBill, useBillingMutation, useBillingQuery, type BillDetail, type BillInput, type CartInput, type InvoiceSettings, type Preview } from './queries'
 
 type BillingControlSettings = InvoiceSettings & {
   default_tax_mode?: TaxMode
@@ -360,6 +363,15 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   const [analystBill, setAnalystBill] = useState(() => offeredBill(queryClient, userId, shop))
   const [addingBill, setAddingBill] = useState<'' | 'now' | 'asked'>('')
   const adding = useRef(false)
+  const [saidParty, setSaidParty] = useState<SaidParty | null>(null)
+  // The spoken name already decided on: its party is on the bill, or was taken back.
+  const settledParty = useRef('')
+  // Counts changes of the bill's customer, and spoken names, so a late answer is dropped.
+  const partyTurn = useRef(0)
+  const spokenTurn = useRef(0)
+  const [creatingParty, setCreatingParty] = useState(false)
+  const newPartyKey = useRef<{ name: string; key: string } | null>(null)
+  const forgetParty = () => { partyTurn.current++; settledParty.current = ''; setSaidParty(null) }
   // Lines voice took off the bill, so Undo brings back the same price and discount.
   const removedLines = useRef(new Map<string, CartItem>())
   const voiceDraft = (value: BillerSaved) => value.next > 1 || value.items.length ? { voice: value } : {}
@@ -410,7 +422,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     void (empty ? draftStore.clear({ isActive: () => mounted.current }) : draftStore.save(draft, { isActive: () => mounted.current })).catch(persistenceFailure)
   }, [draftText, userId, shop, done, draftStore, creating, preparing])
   function resetCartState() {
-    commit([]); biller.clear(); setBillerNotes([]); setReminder(''); setCustom([]); setCustomer(BLANK_CUSTOMER); setBillType('b2c'); setBillDate(''); setNotes(''); setDiscount('0')
+    commit([]); biller.clear(); forgetParty(); setBillerNotes([]); setReminder(''); setCustom([]); setCustomer(BLANK_CUSTOMER); setBillType('b2c'); setBillDate(''); setNotes(''); setDiscount('0')
     setDiscountMode('percent'); setTaxMode(null); setOpenLineKeys({})
     setCartExpanded(false)
     setPrintOptions({})
@@ -563,26 +575,59 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     biller.lineEdited(items[index]!.product.uuid)
   }
   const billerNote = (text: string, undo?: string) => setBillerNotes(list => [...list, { id: crypto.randomUUID(), text, ...(undo ? { undo } : {}) }].slice(-3))
-  /** Fills the customer in only when the bill has none and the name is an exact match or new.
-   *  Anything else is chosen by touch. The items are added either way. */
-  async function spokenCustomer(name: string) {
-    const same = (other: string) => other.trim().toLowerCase() === name.trim().toLowerCase()
+  function putCustomer(next: CustomerFields, said: SaidParty | null = null) {
+    customerNow.current = next
+    setCustomer(next)
+    if (next.customer_gstin) setBillType('b2b')
+    else if (!next.customer_name) setBillType('b2c')
+    setAllowUnassigned(false)
+    partyTurn.current++
+    setSaidParty(said)
+  }
+  /** Fills the customer in when exactly one saved party fits the name. Otherwise lists the
+   *  parties to choose from, or offers to make a new one. A customer already on the bill is
+   *  never replaced. The items are added either way. */
+  async function spokenCustomer(spoken: string) {
+    const name = spoken.trim().replace(/\s+/g, ' ')
     const named = () => customerNow.current.customer_name.trim() || customerNow.current.customer_phone.trim()
-    const ask = () => billerNote(billerCopy.chooseCustomer(name))
-    if (same(customerNow.current.customer_name)) return
-    if (named()) return ask()
+    if (!name || (named() && (partyFits(name, customerNow.current.customer_name) || name === settledParty.current))) return
+    const turn = ++spokenTurn.current
+    const party = partyTurn.current
     try {
-      const found = await api.get<{ items: Customer[] }>(`/v1/shops/${shop}/customers/accounts?${new URLSearchParams({ q: name.slice(0, 60), workspace_search: 'true', limit: '5' })}`)
-      const exact = found.items.filter(c => same(c.name))
-      if (!mounted.current || checkoutOwner.current.blocked || same(customerNow.current.customer_name)) return
-      // A customer's own prices could silently change what is already on the bill.
-      if (named() || exact.length > 1 || (!exact.length && found.items.length) || (exact.length && partyPrices && itemsNow.current.length)) return ask()
-      const next = exact[0] ? fromCustomer(exact[0]) : { ...BLANK_CUSTOMER, customer_name: name.trim() }
-      customerNow.current = next
-      setCustomer(next)
-      setAllowUnassigned(false)
-      if (next.customer_gstin) setBillType('b2b')
-    } catch { if (mounted.current) ask() }
+      const word = partySearchWord(name)
+      const found = word ? await api.get<{ items: CustomerRow[] }>(`/v1/shops/${shop}/customers/accounts?${new URLSearchParams({ q: word.slice(0, 60), workspace_search: 'true', limit: '200' })}`) : { items: [] }
+      if (!mounted.current || turn !== spokenTurn.current || party !== partyTurn.current || checkoutOwner.current.blocked) return
+      const match = matchParty(name, found.items)
+      const { only } = match
+      // Never without asking: a second customer, a name taken back with Undo, or prices of their
+      // own that would change what is already on the bill.
+      if (!only || named() || name === settledParty.current || (partyPrices && itemsNow.current.length)) {
+        if (only && customerNow.current.customer_uuid === only.uuid) return
+        setSaidParty({ name, options: only ? [only] : match.options, canCreate: !match.exact })
+        return
+      }
+      settledParty.current = name
+      putCustomer(fromCustomer(only), { name, options: [only], canCreate: false, added: only })
+    } catch { if (mounted.current && turn === spokenTurn.current) billerNote(billerCopy.partyFailed) }
+  }
+  /** Saves a new party and puts it on the bill. Staff may not save one, so for them the name
+   *  goes on this bill only. */
+  async function createParty(name: string) {
+    if (creatingParty) return
+    const turn = partyTurn.current
+    if (!canCreateProduct) { settledParty.current = name; putCustomer({ ...BLANK_CUSTOMER, customer_name: name }); return }
+    setCreatingParty(true)
+    try {
+      if (newPartyKey.current?.name !== name) newPartyKey.current = { name, key: crypto.randomUUID() }
+      const made = await request<CustomerDetail>('POST', `/v1/shops/${shop}/customers`, { body: { name }, idempotencyKey: newPartyKey.current.key })
+      newPartyKey.current = null
+      void queryClient.invalidateQueries({ queryKey: ['customers', shop] })
+      // The bill was finished, or someone else was picked, meanwhile.
+      if (!mounted.current || turn !== partyTurn.current || checkoutOwner.current.blocked) return
+      settledParty.current = name
+      putCustomer(fromCustomer(made.customer))
+    } catch { if (mounted.current) billerNote(billerCopy.partyCreateFailed) }
+    finally { if (mounted.current) setCreatingParty(false) }
   }
   const billerHost: BillerHost = {
     product: uuid => loadProduct(shop, uuid),
@@ -875,6 +920,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
 
       commit(catalog)
       biller.clear()
+      forgetParty()
       setBillerNotes([])
       setCustom(customLines)
       setCustomer(parseHandoffCustomer(meta))
@@ -1040,7 +1086,12 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
         {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}
-        <CustomerPanel customer={customer} onChange={next => { setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} />
+        <CustomerPanel customer={customer} onChange={next => { forgetParty(); setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} canSave={canCreateProduct} onCreate={name => void createParty(name)} />
+        {saidParty && !customerOpen && (!saidParty.added || saidParty.added.uuid === customer.customer_uuid) && <SaidPartyCard said={saidParty} canSave={canCreateProduct} busy={creatingParty}
+          onChoose={party => { settledParty.current = saidParty.name; putCustomer(fromCustomer(party)) }}
+          onCreate={() => void createParty(saidParty.name)}
+          onUndo={() => { settledParty.current = saidParty.name; putCustomer(BLANK_CUSTOMER, { name: saidParty.name, options: saidParty.options, canCreate: true }) }}
+          onClose={() => setSaidParty(null)} />}
         {partyPrices && ownPriced > 0 && <p className="muted customer-hint" role="status">Customer's prices applied to {ownPriced} item{ownPriced === 1 ? '' : 's'}.</p>}
         <section className="card checkout-items" aria-label={copy.items}>
           <ScanBox status={scanStatus} onStatus={setScanStatus} disabled={locked} onProduct={product => addProduct(product)} onUnknown={setUnknown} onCreate={canQuickCreate ? name => setCustomEditor({ name }) : undefined} onDone={goToPayment} />

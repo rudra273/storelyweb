@@ -21,7 +21,7 @@ run: the phone for Android, the API for the website.
 |---|---|---|
 | Input | Text (the mic only fills the text box) | Live audio |
 | Transport | HTTP, one request per model step | WebSocket, one per live session |
-| Tools | 13, all except `correct_bill_item` | `propose_bill`, `correct_bill_item` |
+| Tools | 13, all except `correct_bill_item` and `set_bill_customer` | `propose_bill`, `correct_bill_item`, `set_bill_customer` |
 | Model, Free | Gemini 3.5 Flash-Lite, backup GPT-6 Luna | Gemini Live 1 |
 | Model, Premium | GPT-6 Luna, backup Gemini 3.5 Flash-Lite | Gemini Live 1; GPT-Live 1.2 for some users |
 | Daily limit | Questions | Seconds of open mic |
@@ -241,9 +241,21 @@ the matching code turns the quantity into the item's own unit:
 From then on the item has its own unit everywhere, also in `tool.result` and `bill.state`. A
 correction uses the unit shown there. `units` in `cases/matching.json` has the exact results.
 
-If the user named a customer, the client keeps today's rule: fill it in only when the bill has no
-customer and the name is an exact match or a new name. If several customers fit, or the bill has
-a different customer, the user chooses by touch. The items are added either way.
+**Customer.** The name comes with items in `propose_bill`, or alone in `set_bill_customer`, at any
+point of the bill. Both keep their place in the `seq` order and follow the same rules. The result
+of `set_bill_customer` is always `noted`: the model never learns whether a party is saved.
+
+The client matches whole words ("Ramesh" fits "Ramesh Kumar", "Ram"
+does not):
+
+- One saved party fits: it goes on the bill at once, with Undo. Not when the bill already has
+  items its own prices would change; then it is offered.
+- Several fit: they are listed, the exact name first.
+- None fits: a "Create new party" row. Nothing is saved until it is tapped. Staff cannot save
+  parties, so for them the name goes on this bill only.
+- The bill has a different customer: it is never replaced, only offered.
+
+The items are added either way, and an ignored suggestion never blocks the bill.
 
 Unclear items are not in the total. Before checkout the user is reminded and must choose or
 remove each one.
@@ -383,8 +395,9 @@ The plan did not settle these. Change them here before building if they are wron
 
 **Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
 start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
-cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, grams and dozens, and pkt as packet. No message
-shape changed.
+cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, grams and dozens, and pkt as packet.
+Later the same day: `set_bill_customer`, for a name said without an item, and names in English
+letters.
 
 ## 11. Not fixed yet
 

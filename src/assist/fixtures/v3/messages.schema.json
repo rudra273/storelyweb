@@ -775,6 +775,18 @@
         "status"
       ]
     },
+    "bill_customer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "noted"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
     "live_from_client": {
       "oneOf": [
         {
@@ -914,9 +926,35 @@
               "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
             },
             "name": {
+              "const": "set_bill_customer"
+            },
+            "result": {
+              "$ref": "#/$defs/bill_customer"
+            }
+          },
+          "required": [
+            "type",
+            "call_id",
+            "name",
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "tool.result"
+            },
+            "call_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
+            },
+            "name": {
               "enum": [
                 "propose_bill",
-                "correct_bill_item"
+                "correct_bill_item",
+                "set_bill_customer"
               ]
             },
             "result": {
@@ -1014,7 +1052,8 @@
             "name": {
               "enum": [
                 "propose_bill",
-                "correct_bill_item"
+                "correct_bill_item",
+                "set_bill_customer"
               ]
             },
             "arguments": {

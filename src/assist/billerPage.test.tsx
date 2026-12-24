@@ -171,16 +171,77 @@ test('voice items and unclear items come back after a reload, and refs go on', a
   await waitFor(() => expect(sent.at(-1)).toMatchObject({ result: { items: [{ ref: 'v3', name: 'Soap' }] } }))
 })
 
-test('a new customer name fills an empty bill; a different one is only asked about', async () => {
-  open()
+const row = (uuid: string, name: string) => ({ uuid, name, phone: null, balance: '0.00', gstin: null })
+const parties = (...rows: object[]) => ok('GET', /customers\/accounts/, { items: rows, next_cursor: null })
+const owner = ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role: 'owner' }])
+const bar = () => within(screen.getByRole('region', { name: 'Customer' }))
+
+test('the only party that fits goes on the bill at once, with Undo', async () => {
+  open(parties(row('c1', 'Ramesh Kumar'), row('c2', 'Rameshwar Traders')))
   await listen()
   await say(1, [found('aloo', '1', 'p3')], { customer_name: 'Ramesh' })
-  expect(await screen.findByText('Ramesh', { selector: 'strong' })).toBeVisible()
-  await say(2, [found('aloo', '1', 'p3')], { customer_name: 'Suresh' })
-  expect(await screen.findByText('You said “Suresh”. Choose the customer on the bill.')).toBeVisible()
-  expect(screen.getByText('Ramesh', { selector: 'strong' })).toBeVisible()
-  expect(await screen.findByLabelText('Quantity for Potato')).toHaveValue('2')
+  expect(await screen.findByText('Ramesh Kumar added to the bill')).toBeVisible()
+  expect(bar().getByText('Ramesh Kumar', { selector: 'strong' })).toBeVisible()
+  // Hearing the short name again asks nothing; another name never replaces the customer.
+  await say(2, [found('aloo', '1', 'p3')], { customer_name: 'Ramesh' })
+  expect(screen.queryByText('You said “Ramesh”. Who is it?')).toBeNull()
+  fireEvent.click(screen.getByText('Ramesh Kumar added to the bill').parentElement!.querySelector('button')!)
+  expect(bar().getByText('Walk-in / Cash')).toBeVisible()
+  // Taken back once, so it is only offered.
+  await say(3, [found('aloo', '1', 'p3')], { customer_name: 'Ramesh' })
+  expect(bar().getByText('Walk-in / Cash')).toBeVisible()
+  fireEvent.click(await screen.findByRole('button', { name: /Ramesh Kumar · No phone/ }))
+  expect(bar().getByText('Ramesh Kumar', { selector: 'strong' })).toBeVisible()
+  await say(4, [found('aloo', '1', 'p3')], { customer_name: 'Suresh' })
+  expect(await screen.findByText('You said “Suresh”. Who is it?')).toBeVisible()
+  expect(bar().getByText('Ramesh Kumar', { selector: 'strong' })).toBeVisible()
+  expect(await screen.findByLabelText('Quantity for Potato')).toHaveValue('4')
   expect(JSON.stringify(sent)).not.toMatch(/Ramesh|Suresh/)
+})
+
+test('a name said alone in the middle of the bill is used', async () => {
+  open(parties(row('c1', 'Ramesh Kumar')))
+  await listen()
+  await say(1, [found('aloo', '1', 'p3')])
+  await receive({ type: 'tool.call', seq: 2, call_id: 'k2', name: 'set_bill_customer', arguments: { customer_name: 'Ramesh' } })
+  expect(await screen.findByText('Ramesh Kumar added to the bill')).toBeVisible()
+  expect(bar().getByText('Ramesh Kumar', { selector: 'strong' })).toBeVisible()
+  // The server is never told whether the party is saved.
+  expect(sent).toContainEqual({ type: 'tool.result', call_id: 'k2', name: 'set_bill_customer', result: { status: 'noted' } })
+  expect(JSON.stringify(sent)).not.toMatch(/Ramesh/)
+})
+
+test('several parties are listed, and a new one is made only when tapped', async () => {
+  const { calls } = open(owner, parties(row('c1', 'Ravi Kumar'), row('c2', 'Ravi Shah')), ok('POST', '/v1/shops/s1/customers', { customer: row('c9', 'Ravi') }))
+  await listen()
+  await say(1, [found('aloo', '1', 'p3')], { customer_name: 'Ravi' })
+  const list = within(await screen.findByRole('region', { name: 'You said “Ravi”. Who is it?' }))
+  expect(list.getByRole('button', { name: /Ravi Kumar/ })).toBeVisible()
+  expect(list.getByRole('button', { name: /Ravi Shah/ })).toBeVisible()
+  expect(bar().getByText('Walk-in / Cash')).toBeVisible()
+  const made = () => calls.filter(c => c.method === 'POST' && c.path === '/v1/shops/s1/customers')
+  expect(made()).toHaveLength(0)
+  fireEvent.click(list.getByRole('button', { name: '+ Create new party “Ravi”' }))
+  expect(await bar().findByText('Ravi', { selector: 'strong' })).toBeVisible()
+  expect(made()).toHaveLength(1)
+  expect(made()[0]!.body).toEqual({ name: 'Ravi' })
+  expect(made()[0]!.headers.get('Idempotency-Key')).toBeTruthy()
+})
+
+test('staff can use a new name on the bill but not save a party', async () => {
+  const { calls } = open()
+  await listen()
+  await say(1, [found('aloo', '1', 'p3')], { customer_name: 'Suresh' })
+  fireEvent.click(await screen.findByRole('button', { name: '+ Use “Suresh” on this bill' }))
+  expect(bar().getByText('Suresh', { selector: 'strong' })).toBeVisible()
+  expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/customers'))).toBe(false)
+})
+
+test('a typed name without a match offers a new party', async () => {
+  open(owner, ok('POST', '/v1/shops/s1/customers', { customer: row('c9', 'Mohan Stores') }))
+  fireEvent.change(await screen.findByLabelText('Find a customer'), { target: { value: 'Mohan Stores' } })
+  fireEvent.click(await screen.findByRole('button', { name: '+ Create new party “Mohan Stores”' }))
+  expect(await bar().findByText('Mohan Stores', { selector: 'strong' })).toBeVisible()
 })
 
 test('shows the time warning and why the mic turned off', async () => {

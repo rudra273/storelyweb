@@ -1,5 +1,5 @@
 {
-  "about": "Items use the products in the tools cases. 'bill' is what the screen shows at the end; 'unclear' is the list on the bill. Every product is in stock unless the case lists it in 'out_of_stock'. On the website, put 'web_match' into the message as 'match'; the phone never gets it.",
+  "about": "Items use the products in the tools cases. 'bill' is what the screen shows at the end; 'unclear' is the list on the bill. Every product is in stock unless the case lists it in 'out_of_stock'. On the website, put 'web_match' into the message as 'match'; the phone never gets it. 'customers' lists the names given to the bill page, in order; the page then applies the customer rules of section 6.3.",
   "cases": [
     {
       "id": "biller-start-and-stop",
@@ -1573,6 +1573,206 @@
         ]
       ],
       "unclear": []
+    },
+    {
+      "id": "biller-customer-alone",
+      "why": "Only the name is said, before any item.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "set_bill_customer",
+            "arguments": {
+              "customer_name": "Ramesh"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "set_bill_customer",
+            "result": {
+              "status": "noted"
+            }
+          }
+        }
+      ],
+      "bill": [],
+      "unclear": [],
+      "customers": [
+        "Ramesh"
+      ]
+    },
+    {
+      "id": "biller-customer-between-items",
+      "why": "The name is said in the middle of the bill and keeps its place in the order. Sent twice, it is used once.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "set_bill_customer",
+            "arguments": {
+              "customer_name": "Ramesh"
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 3,
+            "call_id": "k3",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "set_bill_customer",
+            "result": {
+              "status": "noted"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k3",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Salt",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "set_bill_customer",
+            "arguments": {
+              "customer_name": "Ramesh"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "set_bill_customer",
+            "result": {
+              "status": "noted"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ],
+        [
+          "Salt",
+          "2"
+        ]
+      ],
+      "unclear": [],
+      "customers": [
+        "Ramesh"
+      ]
     },
     {
       "id": "biller-reconnect",

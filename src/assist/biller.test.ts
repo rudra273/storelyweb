@@ -160,6 +160,7 @@ test.each(cases.cases.map(c => [c.id, c] as const))('%s', async (_, c) => {
   }
   expect(socket.sent).toHaveLength(seen)
   expect(bill.shown()).toEqual(c.bill)
+  expect(bill.customer.mock.calls.flat()).toEqual('customers' in c ? c.customers : [])
   expect(run.items.snapshot().items.filter(isUnclear).map(itemName)).toEqual(c.unclear)
   // The bill is saved before each result, and voice never saves a real bill.
   if (c.bill.length && script.some(s => s.from === 'client' && s.message.type === 'tool.result' && s.message.name === 'propose_bill')) expect(bill.saves).toHaveBeenCalled()

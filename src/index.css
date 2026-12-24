@@ -521,3 +521,8 @@ dialog.modal { margin-top: 6vh; margin-bottom: auto; max-height: 88vh; }
 .unclear-items li > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .unclear-items .actions { margin: 0; }
 .modal .picker ul { margin: 0; }
+.said-party { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); }
+.said-party > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.said-party ul { flex-basis: 100%; margin: 0; }
+.said-party li button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: var(--space-2); border-radius: var(--radius-md); }
+.said-party li button:hover, .said-party li button:focus-visible { background: var(--surface-hover); }

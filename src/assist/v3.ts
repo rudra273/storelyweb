@@ -107,7 +107,8 @@ export interface VoiceItem { ref: string; name: string; quantity: string; unit: 
 export type ToolOutcome =
   | { name: 'propose_bill'; result: { items: VoiceItem[] } }
   | { name: 'correct_bill_item'; result: { ref: string; status: 'changed' | 'removed' | 'unknown_item' | 'locked' | 'too_much'; quantity?: string } }
-  | { name: 'propose_bill' | 'correct_bill_item'; result: { error: string }; is_error: true }
+  | { name: 'set_bill_customer'; result: { status: 'noted' } }
+  | { name: LiveToolCall['name']; result: { error: string }; is_error: true }
 
 export type LiveFromClient =
   | { type: 'auth'; v: 3; session_id: string; ticket: string }
@@ -118,7 +119,7 @@ export type LiveFromClient =
 
 const errorCode = lit('ai_daily_limit', 'ai_capacity', 'ai_throttled', 'ai_unavailable', 'ai_invalid_task', 'ai_key_conflict')
 const toolCall = obj({
-  type: lit('tool.call'), seq: int(1), call_id: id, name: lit('propose_bill', 'correct_bill_item'), arguments: isRecord,
+  type: lit('tool.call'), seq: int(1), call_id: id, name: lit('propose_bill', 'correct_bill_item', 'set_bill_customer'), arguments: isRecord,
 }, { match: matches })
 export type LiveToolCall = Of<typeof toolCall>
 const isLiveMessage = either(
@@ -131,7 +132,7 @@ const isLiveMessage = either(
 )
 export type LiveFromServer = Of<typeof isLiveMessage>
 
-// The two Biller tools' inputs, from tools.json.
+// The Biller tools' inputs, from tools.json.
 const isProposal = obj({
   items: list(obj({ mention: text(1, 100), quantity, unit: lit('kg', 'pack', 'pc', 'catalog') }, { names: list(text(1, 60), 0, 4) }), 1, 10),
 }, { customer_name: text(1, 80) })
@@ -141,6 +142,7 @@ const isCorrection = either(
   obj({ ref, action: lit('remove') }),
 )
 export type Correction = Of<typeof isCorrection>
+const isSpokenCustomer = obj({ customer_name: text(1, 80) })
 
 // ── Reading ──
 
@@ -155,3 +157,4 @@ export const readSessionReply = reader('voice session', isSessionReply)
 export const readLiveMessage = reader('voice message', isLiveMessage)
 export const readProposal = reader('bill items', isProposal)
 export const readCorrection = reader('bill correction', isCorrection)
+export const readSpokenCustomer = reader('bill customer', isSpokenCustomer)
