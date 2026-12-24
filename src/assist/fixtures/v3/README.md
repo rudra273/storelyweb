@@ -1,7 +1,8 @@
 # Storely AI agents: shared contract v3
 
 Written 23 Dec 2026 from the approved [AI upgrade plan](../upgrade_ai.md), step 1.
-**Nothing here is built yet.** Every part of the build (server, Android, web) follows this
+Built on work branches, not released
+yet (24 Dec 2026). Every part of the build (server, Android, web) follows this
 folder. If a part needs a change, change it here first and tell the other parts.
 
 | File | What it holds |
