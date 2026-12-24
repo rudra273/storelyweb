@@ -591,6 +591,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const now = itemsNow.current
       const at = now.findIndex(i => i.product.uuid === uuid)
       if (at < 0 && delta <= 0) return true
+      // The same rule as adding by hand.
+      if (delta > 0 && product && outOfStock(product)) return false
       const line = at >= 0 ? now[at] : product ? { product, quantity: '0' } : removedLines.current.get(uuid)
       if (!line || (at < 0 && (line.product.selling_price == null || now.length + custom.length >= MAX_LINES))) return false
       const before = at < 0 ? '0' : saleQuantity(line.quantity)
@@ -650,7 +652,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const left: Match[] = bill.items.flatMap((m, i) => {
         const product = products[i]
         if (product && hostNow.current.change(product.uuid, thousandths(m.quantity), product)) return []
-        return [{ ...m, options: product ? [asOption(product)] : m.options }]
+        return [{ ...m, options: product ? [asOption(product)] : m.options, ...(product && outOfStock(product) ? { outOfStock: true as const } : {}) }]
       })
       biller.addUnclear(left)
       setCartExpanded(true)
@@ -1249,7 +1251,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       onAdd={line => { setCustom(previous => [...previous, line]); setCustomEditor(null); setUnknown(null) }}
     />}
     {choosing && unclear.some(i => i.ref === choosing.ref) && <ChooseItem item={choosing} shop={shop} onClose={() => setChoosing(null)}
-      onPick={async product => await biller.choose(choosing.ref, product) ? null : billerCopy.notChanged} />}
+      onPick={async product => await biller.choose(choosing.ref, product) ? null : outOfStock(product) ? billerCopy.outOfStock(product.name) : billerCopy.notChanged} />}
     {creating && <ProductForm startingBarcode={creating} onClose={() => setCreating(null)} onSaved={(_id, savedProduct) => receiveCatalogProduct(savedProduct)} />}
   </div>
 }

@@ -20,7 +20,8 @@
             "call_id": "k1",
             "name": "customer_dues",
             "arguments": {
-              "name": "Ramesh"
+              "name": "Ramesh",
+              "limit": 10
             }
           }
         ],
@@ -72,7 +73,8 @@
             "call_id": "k1",
             "name": "customer_dues",
             "arguments": {
-              "name": "Ramesh"
+              "name": "Ramesh",
+              "limit": 10
             }
           }
         ],
@@ -98,7 +100,8 @@
             "call_id": "k1",
             "name": "customer_dues",
             "arguments": {
-              "name": "Ramesh"
+              "name": "Ramesh",
+              "limit": 10
             }
           }
         ],
@@ -229,7 +232,8 @@
             "call_id": "k1",
             "name": "customer_dues",
             "arguments": {
-              "name": "Ramesh"
+              "name": "Ramesh",
+              "limit": 10
             }
           }
         ]
@@ -253,7 +257,8 @@
             "call_id": "k1",
             "name": "customer_dues",
             "arguments": {
-              "name": "Ramesh"
+              "name": "Ramesh",
+              "limit": 10
             }
           }
         ],

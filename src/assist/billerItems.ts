@@ -1,3 +1,4 @@
+import { outOfStock } from '../billing/checkout/cart'
 import type { Product } from '../products/queries'
 import { ContractError, isAiQuantity, readCorrection, readProposal, type LiveFromClient, type LiveToolCall, type Match, type ToolOutcome, type VoiceItem, type VoiceStatus } from './v3'
 
@@ -17,6 +18,8 @@ export interface BillerItem {
   options: Option[]
   /** The item it became on the bill. */
   product?: Option
+  /** Why an exact match was not added. For the screen only: the model hears `needs_choice`. */
+  outOfStock?: true
 }
 /** Saved with the bill draft. `next` only grows, so a ref is never used twice on a bill. */
 export interface BillerSaved { next: number; items: BillerItem[] }
@@ -27,7 +30,7 @@ export interface BillerHost {
   /** The bill cannot change now, for example while it is being saved. */
   blocked(): boolean
   /** Adds `delta` to the product's line, making or removing the line when needed.
-   *  False, with nothing changed, when the line cannot take it. */
+   *  False, with nothing changed, when the line cannot take it or `product` is out of stock. */
   change(uuid: string, delta: number, product?: Product): boolean
   /** Null without a line, undefined while its typed quantity is not valid. */
   lineQuantity(uuid: string): number | null | undefined
@@ -209,7 +212,7 @@ export class BillerItems {
       const common = { ref: 'v' + this.next++, mention, unit, thousandths: amount }
       if (product && this.host.change(product.uuid, amount, product)) return { ...common, status: 'added', options: [], product: asOption(product) }
       const options = product ? [asOption(product)] : found?.options ?? []
-      return { ...common, status: options.length ? 'needs_choice' : 'not_found', options }
+      return { ...common, status: options.length ? 'needs_choice' : 'not_found', options, ...(product && outOfStock(product) ? { outOfStock: true } : {}) }
     })
     for (const item of now) this.items.set(item.ref, item)
     const outcome: ToolOutcome = { name: 'propose_bill', result: { items: now.map(wire) } }
@@ -289,7 +292,7 @@ export class BillerItems {
     const item = this.items.get(ref)
     if (!item || !isUnclear(item) || this.host.blocked() || !this.host.change(product.uuid, item.thousandths, product)) return false
     // An Analyst item becomes an ordinary line.
-    if (isVoice(item)) this.items.set(ref, { ...item, status: 'added', options: [], product: asOption(product) })
+    if (isVoice(item)) this.items.set(ref, { ...item, status: 'added', options: [], product: asOption(product), outOfStock: undefined })
     else this.items.delete(ref)
     this.touch([ref])
     await this.host.save()
@@ -346,11 +349,11 @@ export class BillerItems {
   }
 
   /** The unclear items of an Analyst draft join the same list on the bill. */
-  addUnclear(found: Match[]) {
+  addUnclear(found: (Match & { outOfStock?: true })[]) {
     let last = Math.max(0, ...this.saved.items.filter(i => !isVoice(i)).map(i => Number(i.ref.slice(1))))
-    for (const { mention, unit, quantity, options } of found) {
+    for (const { mention, unit, quantity, options, outOfStock } of found) {
       const ref = 'd' + ++last
-      this.items.set(ref, { ref, mention, unit, thousandths: thousandths(quantity), options, status: options.length ? 'needs_choice' : 'not_found' })
+      this.items.set(ref, { ref, mention, unit, thousandths: thousandths(quantity), options, status: options.length ? 'needs_choice' : 'not_found', ...(outOfStock ? { outOfStock } : {}) })
     }
     if (found.length) this.changed()
   }

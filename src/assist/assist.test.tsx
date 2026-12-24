@@ -15,7 +15,7 @@ const textRoute = { primary: 'gemini-3.5-flash-lite', fallback: 'gemini-helium' 
 const models = [textRoute.primary, textRoute.fallback, 'gemini-4-hydrogen']
 const policy: Policy = {
   enabled: false, version: 1, provider: 'gemini', daily_trials: 1, max_turns: 10, available: true,
-  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30 },
+  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30, free_seconds: 120, premium_seconds: 600, all_seconds: 3600 },
   routes: {
     help: textRoute, bill: textRoute, complex_bill: textRoute, analysis: textRoute, scans: textRoute,
     voice: { primary: 'gemini-live-1', fallback: null }, search: { primary: 'gemini-embedding-2', fallback: null },
@@ -102,7 +102,7 @@ test('developer validates and explicitly publishes a versioned policy', async ()
 })
 
 test('developer changes daily limits within bounds and sees usage by model', async () => {
-  const quotas = { ...policy.quotas, premium_questions: 30 }
+  const quotas = { ...policy.quotas, premium_questions: 30, premium_seconds: 900 }
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 0, policy, days: [
       { day: '2026-12-22', questions: 12, free_questions: 4, voice: 2, models: [
@@ -120,10 +120,16 @@ test('developer changes daily limits within bounds and sees usage by model', asy
   expect(screen.getByText('Validate changes')).toBeDisabled()
   fireEvent.change(share, { target: { value: '140' } })
   fireEvent.change(screen.getByLabelText(/Questions per Premium/), { target: { value: '30' } })
+  const seconds = screen.getByLabelText(/Biller mic seconds per Premium/)
+  expect(seconds).toHaveValue(600)
+  fireEvent.change(seconds, { target: { value: '36001' } })
+  expect(screen.getByText(/enter a whole number from 0 to 36000/)).toBeVisible()
+  expect(screen.getByText('Validate changes')).toBeDisabled()
+  fireEvent.change(seconds, { target: { value: '900' } })
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'More for Premium' } })
   fireEvent.click(screen.getByText('Validate changes'))
   fireEvent.click(await screen.findByText('Confirm and publish'))
-  await screen.findByText(/Version 2 accepted.*Premium 30/)
+  await screen.findByText(/Version 2 accepted.*Premium 30.*Biller mic seconds: Free 120, Premium 900, all shops 3600/)
   expect(calls.find(c => c.path.endsWith('/publish'))?.body).toMatchObject({ quotas })
 })
 

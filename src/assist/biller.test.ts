@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { outOfStock } from '../billing/checkout/cart'
 import type { Product } from '../products/queries'
 import cases from './fixtures/v3/cases/biller.json'
 import matching from './fixtures/v3/cases/matching.json'
@@ -9,13 +10,14 @@ import { valid } from './contractSupport'
 import { fakeApi, ok } from '../test-utils'
 import type { Match } from './v3'
 
-const products = shop.data.products.map(p => ({ ...p, unit_name: p.unit }) as unknown as Product)
+// Everything is in stock unless a case lists it in `out_of_stock`.
+const products = shop.data.products.map(p => ({ ...p, unit_name: p.unit, quantity: '50' }) as unknown as Product)
 const byName = (name: string) => products.find(p => p.name === name)!
 const TICKET = 'A'.repeat(43)
 
 type Item = { mention: string; quantity: string; unit: string }
-/** What the server puts in `tool.call.match`. Only the website gets it, so most shared scripts
- *  leave it out. The outcome for each word comes from the shared matching cases. */
+/** What the server puts in `tool.call.match`, for the tests below. The shared scripts carry
+ *  their own as `web_match`. The outcome for each word comes from the shared matching cases. */
 function matchOf({ mention, quantity, unit }: Item): Match {
   const known = matching.cases.find(c => c.item.mention === mention)!
   const base = { mention, quantity, unit }
@@ -30,17 +32,20 @@ class Bill implements BillerHost {
   readonly loading = new Map<string, () => void>()
   /** Products wait here until the test lets them go. */
   slow = false
+  sold: string[] = []
   saves = vi.fn()
   customer = vi.fn()
   added = vi.fn()
   corrected = vi.fn()
   refused = vi.fn()
   product(uuid: string) {
-    const product = products.find(p => p.uuid === uuid)!
+    const found = products.find(p => p.uuid === uuid)!
+    const product = this.sold.includes(found.name) ? { ...found, quantity: '0' } : found
     return this.slow ? new Promise<Product>(resolve => { this.loading.set(uuid, () => resolve(product)) }) : Promise.resolve(product)
   }
   blocked() { return this.busy }
   change(uuid: string, delta: number, product?: Product) {
+    if (delta > 0 && product && outOfStock(product)) return false
     const line = this.lines.find(l => l.product.uuid === uuid)
     if (!line) { this.lines.push({ product: product ?? products.find(p => p.uuid === uuid)!, quantity: delta }); return true }
     line.quantity += delta
@@ -96,13 +101,14 @@ function start(bill = new Bill(), reply: Parameters<typeof ok>[2] = granted, sta
   return { bill, items, live, calls, views, stop: () => stop }
 }
 
-type Step = { from: 'client' | 'server'; message: Record<string, unknown> } | { from: 'user'; action: Record<string, string> }
+type Step = { from: 'client' | 'server'; message: Record<string, unknown>; web_match?: Match[] } | { from: 'user'; action: Record<string, string> }
 
 test.each(cases.cases.map(c => [c.id, c] as const))('%s', async (_, c) => {
   const script = c.script as unknown as Step[]
   const bill = new Bill()
   for (const [name, quantity] of ('bill_before' in c ? c.bill_before : []) as [string, string][]) bill.change(byName(name).uuid, Number(quantity) * 1000, byName(name))
   bill.slow = 'match_finishes' in c
+  bill.sold = 'out_of_stock' in c ? c.out_of_stock as string[] : []
   const run = start(bill)
   await flush()
   let socket = Script.last
@@ -116,8 +122,7 @@ test.each(cases.cases.map(c => [c.id, c] as const))('%s', async (_, c) => {
   }
   for (const step of script) {
     if (step.from === 'server') {
-      const args = step.message.arguments as { items?: Item[] } | undefined
-      socket.receive(args?.items && !step.message.match ? { ...step.message, match: args.items.map(matchOf) } : step.message)
+      socket.receive(step.web_match ? { ...step.message, match: step.web_match } : step.message)
       await flush()
     } else if (step.from === 'user') {
       const { choose, product, undo, set_line, quantity } = step.action

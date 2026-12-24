@@ -68,6 +68,10 @@ it resets, why it is unavailable, which providers may process the data, and the 
 - `questions_left` and `seconds_left` belong to the owner's account and are shared with staff.
 - Free keeps its daily chat trial (`chats_left`). A Biller session does not use it: Biller is
   limited only by seconds. Premium returns `null` for `chats_left`.
+- `available` is worked out **for each agent on its own**: it means that agent can start now. Used-up
+  mic time never blocks Analyst, and used-up questions never block Biller.
+- `reason` explains why **Analyst** is unavailable. Biller needs none: `available: false` with
+  `seconds_left: 0` means today's time is used, and with time left it means voice is unavailable.
 - `providers` lists Google and OpenAI for everyone, because the backup can send a Free question
   to OpenAI. When `notice_version` changes, the client shows the AI notice again.
 
@@ -91,6 +95,8 @@ At most **6 steps**. The last one (step 5) must answer. At most 8 tool calls in 
 **Reply `chat_reply`:** the same IDs, `status` (`tool_calls` or `answer`), `append`, `access`,
 plus `tool_calls` and `provider_state`, or `answer` and `cards`.
 
+- The phone must send `tool_results` from step 1. The website never does (5.5). The schema leaves
+  the field optional because both use the same message; the server enforces it.
 - `append` holds the new history items, in order. The client adds them to the end of its
   history. It never edits an item.
 - `cards` lists the `call_id`s of this question's successful results, in order. The client draws
@@ -107,7 +113,9 @@ Four item types, the same for every provider:
 | `tool_result` | `call_id`, `name`, `result`, `is_error` when true |
 | `answer` | `text` |
 
-- Limits: 60 items and 96 KB. The client drops the oldest whole questions first, so history
+- Limits: 60 items and 96 KB, including the steps of the current question. To leave room for them,
+  the client starts a question with **at most 40 old items and 64 KB**.
+- To stay inside the limits the client drops the oldest whole questions first, so history
   always starts at a `question`. One result is at most 16 KB.
 - Saved chats from contract v2 convert once: `user_input` to `question`, `function_call` to
   `tool_call`, `function_result` to `tool_result`, `model_output` to `answer`. `thought` items
@@ -188,7 +196,7 @@ Everything runs at the same time. No message waits for another.
 | From server | Meaning |
 |---|---|
 | `session.ready` | Start sending sound |
-| `transcript` | Words heard, for display only. Never act on them |
+| `transcript` | Words heard. Showing them is optional. Never act on them |
 | `tool.call` | Run this tool. `seq` gives the spoken order, starting at 1 |
 | `limit.warning` | Seconds left, sent at 60 |
 | `session.ended` | Always the last message, with a `reason` |
@@ -230,6 +238,8 @@ remove each one.
   3 kg, so the line shows 4 kg.
 - If the user edits that line's quantity by hand, its refs become `locked` and voice can no
   longer change them.
+- A locked item reports the quantity of the **whole line**. If several refs share that line, each
+  reports the same quantity. The model must not add them up.
 - Items added by hand have no ref. The model never receives them.
 
 ### 6.5 Corrections
@@ -311,6 +321,13 @@ A question that fails before any answer is not charged.
 hold the catalog. The page receives the outcome in `tool.call.match`, writes it to the open bill
 and sends `tool.result`, like the phone.
 
+**Out-of-stock items on the website:** the website refuses them when added by hand, so voice does
+not add them either. They go to the list on the bill as `needs_choice`, and the screen says why.
+The phone allows them by hand, so there voice adds them.
+
+Every `propose_bill` call to the website carries `match`. `match.unit` is the item's own unit when
+matched, else the unit said, else empty. The phone never receives `match`.
+
 Copy this folder into each repository's test fixtures. Do not edit the copies.
 
 ## 9. Checked against today's app
@@ -337,6 +354,12 @@ The plan did not settle these. Change them here before building if they are wron
 - Editing a line by hand locks it against voice.
 - Items added by hand, prices and customer details are never sent to the live model.
 - One live session per user and shop. A new one ends the old one.
+- Out-of-stock items on the website are not added by voice (section 8).
+
+**Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
+start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
+cases, the locked quantity rule, out-of-stock items and who sends `tool_results`. No message shape
+changed.
 
 ## 11. Not fixed yet
 

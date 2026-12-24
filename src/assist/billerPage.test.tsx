@@ -10,6 +10,7 @@ import type { AccessV2 } from './v3'
 // Storely Biller on the real bill page. The scripts of the contract run in biller.test.ts.
 const access = messages.valid[0]!.message as AccessV2
 const root = '/v1/shops/s1/ai'
+// Salt is the one item that is out of stock.
 const products = shopData.data.products.map(p => ({ ...p, unit_name: p.unit, gst_percent: '0' }))
 const context = 'br1:' + 'a'.repeat(64)
 const sent: Record<string, unknown>[] = []
@@ -88,6 +89,23 @@ test('adds spoken items in order, corrects one with Undo, and a hand edit locks 
   // No price ever leaves in a live message, and no agent saves a bill.
   expect(JSON.stringify(sent)).not.toMatch(/price|total|40\.00/)
   expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/bills'))).toBe(false)
+})
+
+test('an out-of-stock item is not added by voice or by choosing it, and the list says why', async () => {
+  open()
+  await listen()
+  await say(1, [found('namak', '2', 'p4'), found('aloo', '2', 'p3')])
+  expect(await screen.findByLabelText('Quantity for Potato')).toHaveValue('2')
+  const list = await screen.findByRole('region', { name: '1 item needs a choice' })
+  const why = 'Salt is out of stock. Receive stock first, or choose another item.'
+  expect(within(list).getByText(new RegExp(why))).toBeVisible()
+  await waitFor(() => expect(sent.at(-1)).toMatchObject({ result: { items: [{ ref: 'v1', status: 'needs_choice', name: 'namak' }, { ref: 'v2', status: 'added' }] } }))
+  expect(JSON.stringify(sent)).not.toMatch(/stock/i)
+  fireEvent.click(within(list).getByRole('button', { name: 'Choose item: namak' }))
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(dialog).getByText('Salt'))
+  expect(await within(dialog).findByText(why)).toBeVisible()
+  expect(screen.queryByLabelText('Quantity for Salt')).toBeNull()
 })
 
 test('checkout first turns the mic off, then asks about unclear items, then saves', async () => {

@@ -1,5 +1,5 @@
 {
-  "about": "Items use the products in the tools cases. 'bill' is what the screen shows at the end; 'unclear' is the list on the bill.",
+  "about": "Items use the products in the tools cases. 'bill' is what the screen shows at the end; 'unclear' is the list on the bill. Every product is in stock unless the case lists it in 'out_of_stock'. On the website, put 'web_match' into the message as 'match'; the phone never gets it.",
   "cases": [
     {
       "id": "biller-start-and-stop",
@@ -68,7 +68,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "server",
@@ -89,7 +99,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -169,7 +189,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "server",
@@ -190,7 +220,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -265,7 +305,27 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "milk",
+              "quantity": "1",
+              "unit": "pack",
+              "status": "needs_choice",
+              "options": [
+                {
+                  "product_uuid": "p1",
+                  "name": "Amul Milk 500ml",
+                  "unit": "pack"
+                },
+                {
+                  "product_uuid": "p2",
+                  "name": "Mother Dairy Milk 500ml",
+                  "unit": "pack"
+                }
+              ]
+            }
+          ]
         },
         {
           "from": "client",
@@ -305,7 +365,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -384,7 +454,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -471,7 +551,25 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            },
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -555,7 +653,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -662,7 +770,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -741,7 +859,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -884,7 +1012,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -924,7 +1062,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -977,7 +1125,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -1017,7 +1175,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -1069,7 +1237,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -1148,7 +1326,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -1212,7 +1400,17 @@
                 }
               ]
             }
-          }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
         },
         {
           "from": "client",
@@ -1309,6 +1507,241 @@
         [
           "Potato",
           "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-website-out-of-stock",
+      "client": "web",
+      "out_of_stock": [
+        "Salt"
+      ],
+      "why": "The website refuses an out-of-stock item added by hand, so voice does not add it either.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                },
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            },
+            "match": [
+              {
+                "mention": "namak",
+                "quantity": "2",
+                "unit": "kg",
+                "status": "matched",
+                "product_uuid": "p4",
+                "options": []
+              },
+              {
+                "mention": "aloo",
+                "quantity": "2",
+                "unit": "kg",
+                "status": "matched",
+                "product_uuid": "p3",
+                "options": []
+              }
+            ]
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "needs_choice",
+                  "name": "namak",
+                  "quantity": "2",
+                  "unit": "kg"
+                },
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": [
+        "namak"
+      ]
+    },
+    {
+      "id": "biller-hand-edit-two-refs",
+      "why": "Two spoken additions share one line. After a hand edit each ref reports the quantity of the whole line.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "user",
+          "action": {
+            "set_line": "Potato",
+            "quantity": "5"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.changed",
+            "changed": [
+              {
+                "ref": "v1",
+                "status": "locked",
+                "name": "Potato",
+                "quantity": "5",
+                "unit": "kg"
+              },
+              {
+                "ref": "v2",
+                "status": "locked",
+                "name": "Potato",
+                "quantity": "5",
+                "unit": "kg"
+              }
+            ],
+            "removed": []
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "5"
         ]
       ],
       "unclear": []
