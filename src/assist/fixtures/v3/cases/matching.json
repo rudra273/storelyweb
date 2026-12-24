@@ -152,6 +152,8 @@
     {"quantity": "3", "unit": "catalog", "sold_in": "g", "becomes": "3", "same": true},
     {"quantity": "0.2", "unit": "kg", "sold_in": "pkt", "becomes": "1", "same": false, "note": "A part of a kilo is never a part of a packet."},
     {"quantity": "2", "unit": "kg", "sold_in": "pack", "becomes": "2", "same": false},
+    {"quantity": "2", "unit": "pack", "sold_in": "pkt", "becomes": "2", "same": true, "note": "pkt is the app's own short form of packet."},
+    {"quantity": "2", "unit": "pack", "sold_in": "Packets", "becomes": "2", "same": true},
     {"quantity": "2", "unit": "pack", "sold_in": "pcs", "becomes": "2", "same": false},
     {"quantity": "1", "unit": "pack", "sold_in": "kg", "becomes": "1", "same": false},
     {"quantity": "200", "unit": "g", "sold_in": "kg", "becomes": "0.2", "same": true, "note": "A match for an item sold in g may still be chosen again."},

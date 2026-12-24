@@ -226,6 +226,7 @@ Everything runs at the same time. No message waits for another.
 and a dozen as 12 pieces, and converts nothing else. A shop may also sell an item in g or dozen, so
 the matching code turns the quantity into the item's own unit:
 
+- pack, packet and pkt are one unit, so "2 packet" of an item sold in pkt is 2.
 - kg and g, piece and dozen: the exact same amount, so the item can be `added`. 0.2 kg of an item
   sold in g is 200.
 - 10 pieces of an item sold by the dozen is not an exact part, so the user chooses, and then gets
@@ -372,7 +373,7 @@ The plan did not settle these. Change them here before building if they are wron
 
 **Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
 start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
-cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, and grams and dozens. No message
+cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, grams and dozens, and pkt as packet. No message
 shape changed.
 
 ## 11. Not fixed yet

@@ -3,7 +3,7 @@ const NAMES: Record<string, string[]> = {
   g: ['g', 'gm', 'gram', 'ग्राम'],
   l: ['l', 'ltr', 'litre', 'liter', 'लीटर'],
   pcs: ['', 'pc', 'pcs', 'piece', 'pieces', 'unit', 'nos'],
-  pack: ['packs', 'pack', 'packet'],
+  pack: ['packs', 'pack', 'packet', 'packets', 'pkt', 'pkts', 'पैकेट'],
   dozen: ['dozen', 'doz', 'darjan', 'दर्जन'],
 }
 const unitName = (raw: string) => {
