@@ -40,7 +40,7 @@ export interface BillerHost {
   customer(name: string): void
   added(): void
   corrected(callId: string, before: BillerItem, after: BillerItem | null): void
-  refused(why: 'locked' | 'unknown' | 'failed'): void
+  refused(why: 'locked' | 'unknown' | 'tooMuch' | 'failed'): void
 }
 
 const MAX_REF = 9999
@@ -236,7 +236,7 @@ export class BillerItems {
   private async correct(call: LiveToolCall): Promise<ToolOutcome> {
     const ask = readCorrection(call.arguments)
     const before = this.items.get(ask.ref)
-    const answer = (status: 'changed' | 'removed' | 'unknown_item' | 'locked', quantity?: string) => {
+    const answer = (status: 'changed' | 'removed' | 'unknown_item' | 'locked' | 'too_much', quantity?: string) => {
       const outcome: ToolOutcome = { name: 'correct_bill_item', result: { ref: ask.ref, status, ...(quantity ? { quantity } : {}) } }
       this.applied.set(call.call_id, outcome)
       return outcome
@@ -245,7 +245,13 @@ export class BillerItems {
       this.host.refused(before ? 'locked' : 'unknown')
       return answer(before ? 'locked' : 'unknown_item')
     }
-    const after = ask.action === 'remove' ? null : { ...before, thousandths: thousandths(ask.quantity) }
+    const asked = ask.action === 'remove' ? 0 : thousandths(ask.quantity)
+    const amount = ask.action === 'reduce' ? before.thousandths - asked : asked
+    if (amount < 0) {
+      this.host.refused('tooMuch')
+      return answer('too_much')
+    }
+    const after = amount === 0 ? null : { ...before, thousandths: amount }
     if (!this.swap(before, after)) throw new ContractError('The bill cannot take this quantity')
     const outcome = after ? answer('changed', quantityText(after.thousandths)) : answer('removed')
     await this.save(call.call_id, () => { if ((this.items.get(before.ref) ?? null) === after) this.swap(after, before) })

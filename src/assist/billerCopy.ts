@@ -4,6 +4,11 @@ import { billingLanguage } from '../lib/billCopy'
 const en = {
   start: 'Start voice billing',
   stop: 'Turn off the mic',
+  languages: (names: string) => `Languages: ${names}`,
+  languagesTitle: 'Which languages do you bill in?',
+  languagesHint: 'English is always on. Choose up to 2 more. You can change this later.',
+  languagesSave: 'Done',
+  languagesCancel: 'Cancel',
   hint: 'Say the items, one after another. To fix one, say “nahi, 3 kilo” or “namak hata do”.',
   phases: { connecting: 'Connecting…', listening: 'Listening', reconnecting: 'Reconnecting…', stopping: 'Turning the mic off…', off: '' },
   ends: {
@@ -25,6 +30,7 @@ const en = {
   timeLeft: (minutes: number) => minutes < 1 ? 'Less than a minute of voice left today' : `About ${minutes} min of voice left today`,
   locked: 'You changed this item by hand. Fix it by touch.',
   unknown: 'Couldn’t find the item to change. Fix it by touch.',
+  tooMuch: 'That is more than you added by voice. Fix it by touch.',
   notChanged: 'Could not change the bill. Fix it by hand.',
   undo: 'Undo',
   undoFailed: 'This item changed since. Fix it by touch.',
@@ -47,6 +53,11 @@ const en = {
 const hi: typeof en = {
   start: 'बोलकर बिल शुरू करें',
   stop: 'माइक बंद करें',
+  languages: names => `भाषाएँ: ${names}`,
+  languagesTitle: 'आप किन भाषाओं में बिल बनाते हैं?',
+  languagesHint: 'English हमेशा चालू रहती है। 2 और भाषाएँ चुन सकते हैं। इसे बाद में बदल सकते हैं।',
+  languagesSave: 'हो गया',
+  languagesCancel: 'रद्द करें',
   hint: 'एक के बाद एक आइटम बोलें। ठीक करने के लिए बोलें “नहीं, 3 किलो” या “नमक हटा दो”।',
   phases: { connecting: 'जुड़ रहा है…', listening: 'सुन रहा है', reconnecting: 'फिर से जुड़ रहा है…', stopping: 'माइक बंद हो रहा है…', off: '' },
   ends: {
@@ -68,6 +79,7 @@ const hi: typeof en = {
   timeLeft: minutes => minutes < 1 ? 'आज एक मिनट से कम वॉइस समय बाकी है' : `आज लगभग ${minutes} मिनट वॉइस समय बाकी है`,
   locked: 'यह आइटम आपने हाथ से बदला है। इसे छूकर ठीक करें।',
   unknown: 'बदलने वाला आइटम नहीं मिला। इसे छूकर ठीक करें।',
+  tooMuch: 'यह आवाज़ से जोड़ी गई मात्रा से ज़्यादा है। इसे छूकर ठीक करें।',
   notChanged: 'बिल नहीं बदला जा सका। इसे हाथ से ठीक करें।',
   undo: 'वापस लें',
   undoFailed: 'यह आइटम बाद में बदल गया। इसे छूकर ठीक करें।',

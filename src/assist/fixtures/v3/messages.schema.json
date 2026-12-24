@@ -601,19 +601,33 @@
           "type": "string",
           "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
         },
-        "locale": {
-          "enum": [
-            "en",
-            "hi",
-            "hinglish"
-          ]
+        "languages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "hi",
+              "or",
+              "bn",
+              "mr",
+              "gu",
+              "pa",
+              "ta",
+              "te",
+              "kn",
+              "ml",
+              "as",
+              "ur"
+            ]
+          },
+          "maxItems": 2,
+          "uniqueItems": true
         }
       },
       "required": [
         "v",
         "agent",
         "request_key",
-        "locale"
+        "languages"
       ]
     },
     "session_reply": {
@@ -747,7 +761,8 @@
             "changed",
             "removed",
             "unknown_item",
-            "locked"
+            "locked",
+            "too_much"
           ]
         },
         "quantity": {

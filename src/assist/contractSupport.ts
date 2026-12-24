@@ -28,6 +28,7 @@ function check(node: Schema, value: unknown, root: Schema): boolean {
       case 'items': return !Array.isArray(value) || value.every(v => check(rule as Schema, v, root))
       case 'minItems': return !Array.isArray(value) || value.length >= (rule as number)
       case 'maxItems': return !Array.isArray(value) || value.length <= (rule as number)
+      case 'uniqueItems': return !Array.isArray(value) || new Set(value.map(v => JSON.stringify(v))).size === value.length
       case 'minLength': return text === null || text >= (rule as number)
       case 'maxLength': return text === null || text <= (rule as number)
       case 'pattern': return typeof value !== 'string' || new RegExp(rule as string).test(value)

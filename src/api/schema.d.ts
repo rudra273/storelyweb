@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_get"];
+        get: operations["health_health_head"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_get"];
+        head: operations["health_health_head"];
         patch?: never;
         trace?: never;
     };
@@ -8386,11 +8386,8 @@ export interface components {
              * @constant
              */
             agent: "biller";
-            /**
-             * Locale
-             * @enum {string}
-             */
-            locale: "en" | "hi" | "hinglish";
+            /** Languages */
+            languages: ("hi" | "or" | "bn" | "mr" | "gu" | "pa" | "ta" | "te" | "kn" | "ml" | "as" | "ur")[];
             /** Request Key */
             request_key: string;
             /**
@@ -9347,7 +9344,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -9369,7 +9366,7 @@ export interface operations {
             };
         };
     };
-    health_health_get: {
+    health_health_head: {
         parameters: {
             query?: never;
             header?: never;

@@ -397,7 +397,10 @@
         "v": 3,
         "agent": "biller",
         "request_key": "r1",
-        "locale": "hinglish"
+        "languages": [
+          "or",
+          "hi"
+        ]
       }
     },
     {

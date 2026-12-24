@@ -522,6 +522,365 @@
       "unclear": []
     },
     {
+      "id": "biller-reduce",
+      "note": "'2 kilo aloo hata do' takes 2 kg away, not the item.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "3",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "3",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "3",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "reduce",
+              "quantity": "2"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "changed",
+              "quantity": "1"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "1"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-reduce-part-of-a-kilo",
+      "note": "Exact, in thousandths.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "1.2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "1.2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "1.2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "reduce",
+              "quantity": "0.5"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "changed",
+              "quantity": "0.7"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "0.7"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-reduce-all",
+      "note": "Taking everything away removes the item.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "3",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "3",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "3",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "reduce",
+              "quantity": "3"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "removed"
+            }
+          }
+        }
+      ],
+      "bill": [],
+      "unclear": []
+    },
+    {
+      "id": "biller-reduce-too-much",
+      "note": "More than voice added: nothing changes, also not the 1 kg added by hand.",
+      "bill_before": [
+        [
+          "Potato",
+          "1"
+        ]
+      ],
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "3",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "3",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "3",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "reduce",
+              "quantity": "5"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "too_much"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "4"
+        ]
+      ],
+      "unclear": []
+    },
+    {
       "id": "biller-remove",
       "script": [
         {

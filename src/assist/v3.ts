@@ -1,3 +1,4 @@
+import type { Language } from './billingLanguages'
 /**
  * Storely AI contract v3: message types and the checks that guard them.
  *
@@ -93,7 +94,7 @@ export type ChatRequest = { v: 3; conversation_id: string; turn_id: string; loca
 
 // ── Biller ──
 
-export type SessionRequest = { v: 3; agent: 'biller'; request_key: string; locale: 'en' | 'hi' | 'hinglish' }
+export type SessionRequest = { v: 3; agent: 'biller'; request_key: string; languages: Language[] }
 const isSessionReply = obj({
   v: lit(3), session_id: id, ticket: pattern(/^[A-Za-z0-9_-]{43}$/), ticket_expires_at: time, seconds_left: int(),
 })
@@ -105,7 +106,7 @@ export interface VoiceItem { ref: string; name: string; quantity: string; unit: 
 
 export type ToolOutcome =
   | { name: 'propose_bill'; result: { items: VoiceItem[] } }
-  | { name: 'correct_bill_item'; result: { ref: string; status: 'changed' | 'removed' | 'unknown_item' | 'locked'; quantity?: string } }
+  | { name: 'correct_bill_item'; result: { ref: string; status: 'changed' | 'removed' | 'unknown_item' | 'locked' | 'too_much'; quantity?: string } }
   | { name: 'propose_bill' | 'correct_bill_item'; result: { error: string }; is_error: true }
 
 export type LiveFromClient =
@@ -136,7 +137,7 @@ const isProposal = obj({
 }, { customer_name: text(1, 80) })
 export type Proposal = Of<typeof isProposal>
 const isCorrection = either(
-  obj({ ref, action: lit('set_quantity'), quantity }),
+  obj({ ref, action: lit('set_quantity', 'reduce'), quantity }),
   obj({ ref, action: lit('remove') }),
 )
 export type Correction = Of<typeof isCorrection>

@@ -16691,14 +16691,28 @@
       "title": "Agent",
       "type": "string"
      },
-     "locale": {
-      "enum": [
-       "en",
-       "hi",
-       "hinglish"
-      ],
-      "title": "Locale",
-      "type": "string"
+     "languages": {
+      "items": {
+       "enum": [
+        "hi",
+        "or",
+        "bn",
+        "mr",
+        "gu",
+        "pa",
+        "ta",
+        "te",
+        "kn",
+        "ml",
+        "as",
+        "ur"
+       ],
+       "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Languages",
+      "type": "array",
+      "uniqueItems": true
      },
      "request_key": {
       "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
@@ -16715,7 +16729,7 @@
      "v",
      "agent",
      "request_key",
-     "locale"
+     "languages"
     ],
     "title": "SessionRequest",
     "type": "object"
@@ -19577,7 +19591,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -19586,7 +19600,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -19601,7 +19615,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_get",
+    "operationId": "health_health_head",
     "responses": {
      "200": {
       "content": {
@@ -19610,7 +19624,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }

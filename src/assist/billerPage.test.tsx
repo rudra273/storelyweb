@@ -21,6 +21,7 @@ let on: LiveHandlers
 beforeEach(() => {
   installInvoiceLocks()
   localStorage.setItem('storely.ai-notice.u1', '2')
+  localStorage.setItem('storely.ai-languages.u1', 'hi')
   sent.length = 0
   billerDevices.mic = () => mic
   billerDevices.socket = (_, handlers) => {
@@ -89,6 +90,24 @@ test('adds spoken items in order, corrects one with Undo, and a hand edit locks 
   // No price ever leaves in a live message, and no agent saves a bill.
   expect(JSON.stringify(sent)).not.toMatch(/price|total|40\.00/)
   expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/bills'))).toBe(false)
+})
+
+test('asks for the billing languages once, before the first voice bill', async () => {
+  localStorage.removeItem('storely.ai-languages.u1')
+  const { calls } = open()
+  fireEvent.click(await screen.findByRole('button', { name: 'Start voice billing' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Which languages do you bill in?' })
+  const box = (name: RegExp) => within(dialog).getByRole('checkbox', { name })
+  expect(box(/Hindi/)).toBeChecked()
+  expect(mic.start).not.toHaveBeenCalled()
+  fireEvent.click(box(/Hindi/))
+  fireEvent.click(box(/Odia/))
+  fireEvent.click(box(/Hindi/))
+  expect(box(/Bengali/)).toBeDisabled()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+  await waitFor(() => expect(mic.start).toHaveBeenCalled())
+  await waitFor(() => expect(calls.find(c => c.path === root + '/sessions')?.body).toMatchObject({ languages: ['or', 'hi'] }))
+  expect(localStorage.getItem('storely.ai-languages.u1')).toBe('or,hi')
 })
 
 test('an out-of-stock item is not added by voice or by choosing it, and the list says why', async () => {

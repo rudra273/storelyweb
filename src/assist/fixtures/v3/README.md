@@ -175,7 +175,10 @@ history from before that question. Cards already shown may stay on screen.
 
 1. `POST /ai/sessions` with `session_request`. The reply `session_reply` has a `session_id`, a
    one-use `ticket` valid for 30 seconds, and `seconds_left`. No time left: `ai_daily_limit`,
-   before the mic opens.
+   before the mic opens. `languages` holds the languages the user bills in besides English,
+   main one first, at most 2. English is always understood. They guide the model; they do not
+   lock it. The client asks once, before the first session, and keeps the choice on the device
+   for each user.
 2. Open the WebSocket. No ticket or ID in the address. Within 5 seconds send `auth`, then
    `bill.state`.
 3. Wait for `session.ready`, then send audio. The mic may open earlier: keep up to 8 seconds of
@@ -260,13 +263,19 @@ remove each one.
 
 ### 6.5 Corrections
 
-`correct_bill_item` names a `ref` and either sets the quantity or removes it.
+`correct_bill_item` names a `ref` and one `action`:
+
+- `set_quantity`: the new amount.
+- `reduce`: the amount to take away. The device subtracts it, never the model. Taking away
+  everything removes the item.
+- `remove`: the whole item.
 
 | Status | When |
 |---|---|
 | `changed` / `removed` | Done. The screen shows it with **Undo** |
 | `unknown_item` | No such ref on this bill. Nothing changes |
 | `locked` | The user changed it by hand. Nothing changes, and the screen says so |
+| `too_much` | `reduce` asked for more than voice added. Nothing changes, and the screen says so |
 
 - If the model cannot tell which item is meant, it calls nothing. If a correction is refused, the
   screen asks the user to fix it by touch.

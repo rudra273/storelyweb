@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { describeError } from '../components/useAction'
 import { Modal } from '../components/ui/Modal'
 import { Alert } from '../components/ui/ui'
-import { billingLanguage } from '../lib/billCopy'
 import { formatMoney } from '../lib/money'
 import { useDebounced } from '../lib/useDebounced'
 import { useProducts, type Product } from '../products/queries'
@@ -14,6 +13,8 @@ import { itemUnit, quantityText, type BillerItem, type BillerItems } from './bil
 import { BillerLive, type BillerStop, type BillerView } from './billerLive'
 import { amountIn } from './units'
 import { billerCopy as copy } from './billerCopy'
+import { LanguagesDialog } from './LanguagesDialog'
+import { languagesLabel, savedLanguages, saveLanguages } from './billingLanguages'
 import { loadProduct } from './loadProduct'
 import { agreeNotice, noticeAgreed } from './notice'
 import type { AccessV2 } from './v3'
@@ -49,6 +50,9 @@ function Mic({ items, onLive, disabled, notes, onUndo, agents, base, userId, ref
   const [view, setView] = useState<BillerView | null>(null)
   const [stopped, setStopped] = useState('')
   const [asking, setAsking] = useState(false)
+  const [languages, setLanguages] = useState(() => savedLanguages(userId))
+  // Choosing before the first voice bill starts it; a later change only saves.
+  const [choosing, setChoosing] = useState<'start' | 'change' | null>(null)
   const active = useRef(true)
   const live = useRef<BillerLive | null>(null)
   const now = useRef({ onLive, refresh })
@@ -60,13 +64,14 @@ function Mic({ items, onLive, disabled, notes, onUndo, agents, base, userId, ref
     return () => { active.current = false; window.removeEventListener('pagehide', leave); leave() }
   }, [])
 
-  function start() {
+  function start(spoken = languages) {
     if (live.current || disabled) return
     if (!noticeAgreed(userId, agents.notice_version)) { setAsking(true); return }
+    if (!spoken) { setChoosing('start'); return }
     setStopped('')
     let session: BillerLive
     try {
-      session = new BillerLive({ base, items, locale: billingLanguage === 'hi' ? 'hi' : 'hinglish', show: next => { if (active.current) setView(next) } })
+      session = new BillerLive({ base, items, languages: spoken, show: next => { if (active.current) setView(next) } })
     } catch {
       setStopped(copy.ends.unsupported)
       return
@@ -95,9 +100,10 @@ function Mic({ items, onLive, disabled, notes, onUndo, agents, base, userId, ref
       {phase
         ? <button type="button" className="secondary" disabled={phase === 'stopping'} onClick={() => live.current?.stop()}>{copy.stop}</button>
         : needsReload ? <a className="button" href="/billing/new">{copy.reload}</a>
-          : <button type="button" className="primary" disabled={disabled || !!blocked} onClick={start}>{copy.start}</button>}
+          : <button type="button" className="primary" disabled={disabled || !!blocked} onClick={() => start()}>{copy.start}</button>}
       <span className={`biller-phase ${phase ?? 'off'}`} role="status">{phase && <><span className="biller-dot" aria-hidden="true" />{copy.phases[phase]}</>}</span>
       {!phase && !blocked && <small className="muted">{copy.timeLeft(Math.floor(seconds / 60))}</small>}
+      {!phase && !blocked && languages && <button type="button" className="link" onClick={() => setChoosing('change')}>{copy.languages(languagesLabel(languages))}</button>}
     </div>
     {view?.warning != null && <Alert kind="info">{copy.warning(view.warning)}</Alert>}
     {phase ? <p className="biller-heard muted" dir="auto">{view?.transcript || copy.hint}</p>
@@ -106,6 +112,12 @@ function Mic({ items, onLive, disabled, notes, onUndo, agents, base, userId, ref
       <span>{note.text}</span>{note.undo && <button type="button" className="link" disabled={disabled} onClick={() => onUndo(note)}>{copy.undo}</button>}
     </li>)}</ul>}
     {asking && <AiNotice onClose={() => setAsking(false)} onAgree={() => { agreeNotice(userId, agents.notice_version); setAsking(false); start() }} />}
+    {choosing && <LanguagesDialog initial={languages ?? ['hi']} onClose={() => setChoosing(null)} onSave={chosen => {
+      saveLanguages(userId, chosen)
+      setLanguages(chosen)
+      setChoosing(null)
+      if (choosing === 'start') start(chosen)
+    }} />}
   </section>
 }
 

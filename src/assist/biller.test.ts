@@ -96,7 +96,7 @@ function start(bill = new Bill(), reply: Parameters<typeof ok>[2] = granted, sta
   const calls = fakeApi([ok('POST', '/ai/sessions', reply, status)])
   items.attach(bill)
   const views: BillerView[] = []
-  const live = new BillerLive({ base: '/ai', items, locale: 'hinglish', show: view => views.push(view) })
+  const live = new BillerLive({ base: '/ai', items, languages: ['hi'], show: view => views.push(view) })
   let stop: BillerStop | undefined
   void live.run().then(s => { stop = s })
   return { bill, items, live, calls, views, stop: () => stop }

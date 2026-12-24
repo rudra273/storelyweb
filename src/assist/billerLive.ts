@@ -93,7 +93,7 @@ export class BillerLive {
   private lastWords: ReturnType<typeof setTimeout> | undefined
   private readonly options: {
     base: string
-    locale: SessionRequest['locale']
+    languages: SessionRequest['languages']
     items: BillerItems
     show: (view: BillerView) => void
   }
@@ -186,7 +186,7 @@ export class BillerLive {
   }
 
   private async ticket(timeoutMs: number) {
-    const body: SessionRequest = { v: 3, agent: 'biller', request_key: crypto.randomUUID(), locale: this.options.locale }
+    const body: SessionRequest = { v: 3, agent: 'biller', request_key: crypto.randomUUID(), languages: this.options.languages }
     return readSessionReply(await request<unknown>('POST', this.options.base + '/sessions', { body, timeoutMs }))
   }
 

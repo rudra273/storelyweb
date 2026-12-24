@@ -626,7 +626,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     corrected(callId, before, after) {
       billerNote(after ? billerCopy.changed(itemName(after), [quantityText(after.thousandths), itemUnit(after)].filter(Boolean).join(' ')) : billerCopy.removed(itemName(before)), callId)
     },
-    refused: why => billerNote(why === 'locked' ? billerCopy.locked : why === 'unknown' ? billerCopy.unknown : billerCopy.notChanged),
+    refused: why => billerNote(why === 'locked' ? billerCopy.locked : why === 'unknown' ? billerCopy.unknown : why === 'tooMuch' ? billerCopy.tooMuch : billerCopy.notChanged),
   }
   const hostNow = useRef(billerHost)
   useLayoutEffect(() => { hostNow.current = billerHost; biller.attach(billerHost) })

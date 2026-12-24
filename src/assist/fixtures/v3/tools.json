@@ -1550,7 +1550,7 @@
       "rules": [
         "Analyst: each call replaces its whole draft, so a correction sends the full list. Result: draft.",
         "Biller: each call adds to the open bill. Never repeat an item already added. Result: bill_add in messages.schema.json.",
-        "Give names for every item: other spellings the shop may use, in English letters, likeliest first.",
+        "Give names for every item, in English letters, likeliest first: its common English name, then other spellings the shop may use. Shops mostly store English names. Odia 'chaula' is rice, chawal.",
         "quantity is \"1\" when none was said. unit is catalog only when no unit was said.",
         "Write grams in kg and dozens in pieces: '200 gram' is 0.2 kg, 'ek darjan' is 12 pc. Convert nothing else. A weight that only describes a packet stays in mention: 'do 200 gram wale packet' is 2 pack.",
         "customer_name only when exactly one customer was named."
@@ -1731,7 +1731,7 @@
     },
     {
       "name": "correct_bill_item",
-      "description": "Change the quantity of one item added by voice on this bill, or remove it. Use for 'nahi, 3 kilo' or 'namak hata do'.",
+      "description": "Change the quantity of one item added by voice on this bill, take part of it away, or remove it all. Use for 'nahi, 3 kilo', '2 kilo chawal hata do' or 'namak hata do'.",
       "agents": [
         "biller"
       ],
@@ -1776,6 +1776,27 @@
                 "pattern": "^v[1-9][0-9]{0,3}$"
               },
               "action": {
+                "const": "reduce"
+              },
+              "quantity": {
+                "$ref": "#/$defs/quantity"
+              }
+            },
+            "required": [
+              "ref",
+              "action",
+              "quantity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^v[1-9][0-9]{0,3}$"
+              },
+              "action": {
                 "const": "remove"
               }
             },
@@ -1791,6 +1812,8 @@
       },
       "rules": [
         "ref must be on the bill as given by bill.state or an earlier result. Never guess one.",
+        "set_quantity: quantity is the new amount. reduce: quantity is the amount to take away; the device subtracts it. remove: the whole item, only when no amount was said.",
+        "With 3 kg rice on the bill, '2 kilo chawal hata do' or 'do kilo kam karo' is reduce 2, never remove or set_quantity.",
         "quantity is in the unit shown for that item: '300 gram' is 0.3 for an item in kg and 300 for one in g.",
         "When it is not clear which item is meant, call nothing."
       ]
