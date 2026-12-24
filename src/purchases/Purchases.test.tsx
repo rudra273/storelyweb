@@ -384,6 +384,7 @@ test('a supplier invoice that is already recorded is flagged before saving and b
   await userEvent.type(screen.getByLabelText('Supplier invoice number'), 'INV-7')
   expect(await screen.findByText(/This supplier invoice is already recorded: 20 Sept 2026, ₹500.00/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'View it' })).toHaveAttribute('href', '/purchases/receipt9')
+  expect(screen.getByText('Supplier invoice INV-7 is already recorded. Change the number to save.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Save purchase' })).toBeDisabled()
   expect(calls.some(c => /invoice-check\?.*supplier=sup1.*invoice_number=INV-7/.test(c.path))).toBe(true)
 })
@@ -542,6 +543,23 @@ test('payment terms are recorded after the fact, with the server total shown bef
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Record payment terms' })).not.toBeInTheDocument())
 })
 
+test('goods sent back before the terms come off the balance shown', async () => {
+  const preview = { subtotal: '36.00', tax_amount: '0.00', charges_amount: '0.00', discount_amount: '0.00', total: '36.00', paid_now: '0.00', balance_due: '36.00', payment_recorded: true }
+  fakeApi([
+    ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
+    { method: 'POST', path: `${BASE}/purchase-receipts/preview`, body: (_path: string, body: unknown) => ({ ...preview, paid_now: (body as { paid_now?: string }).paid_now ?? '0.00' }) },
+    ok('GET', `${BASE}/purchase-receipts/receipt1`, { ...UNRECORDED, returned_total: '18.00' }),
+  ])
+  renderApp('/purchases/receipt1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Record payment terms' }))
+  const dialog = screen.getByRole('dialog', { name: 'Record payment terms' })
+  expect(await within(dialog).findByText('₹18.00', { selector: 'strong' })).toBeInTheDocument()
+  await userEvent.click(within(dialog).getByRole('radio', { name: /Paid part now/ }))
+  await userEvent.type(within(dialog).getByLabelText('Paid now (₹)'), '20')
+  expect(await within(dialog).findByText(/You owe ₹18.00 after the return/)).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Record payment terms' })).toBeDisabled()
+})
+
 test('bad terms amounts block saving, and a purchase with no supplier cannot be given terms', async () => {
   fakeApi([
     ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
@@ -623,7 +641,7 @@ test('PurchaseReturnDialog computes live credit and refund, requires refund_meth
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Return items (Debit note)' })).not.toBeInTheDocument())
 })
 
-test('PurchaseReturnDialog explains stock-cost return with 0 payable credit for not_recorded purchases', async () => {
+test('PurchaseReturnDialog says a return before payment is recorded comes off what is owed later', async () => {
   fakeApi([
     ...SIGNED_IN,
     ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
@@ -633,7 +651,7 @@ test('PurchaseReturnDialog explains stock-cost return with 0 payable credit for 
   await userEvent.click(await screen.findByRole('button', { name: 'Return items' }))
   const dialog = screen.getByRole('dialog', { name: 'Return items (Debit note)' })
   await userEvent.type(within(dialog).getByLabelText('Return quantity for Rice'), '1')
-  expect(within(dialog).getByText(/adjusts stock cost only with ₹0\.00 payable credit/)).toBeInTheDocument()
+  expect(within(dialog).getByText(/taken off what you owe when you record it/)).toBeInTheDocument()
   expect(within(dialog).queryByLabelText('Refund method')).not.toBeInTheDocument()
 })
 
@@ -685,7 +703,7 @@ test('line details send what was billed', async () => {
   const dialog = within(screen.getByRole('dialog', { name: 'Bill details of Rice' }))
   await userEvent.type(dialog.getByLabelText('GST % (optional)'), '5')
   await userEvent.click(dialog.getByRole('radio', { name: /Before GST/ }))
-  await userEvent.type(dialog.getByLabelText('kg in one box or pack'), '10')
+  await userEvent.type(dialog.getByLabelText('One box or pack holds (kg)'), '10')
   fireEvent.change(dialog.getByLabelText('Cost per pack (₹)'), { target: { value: '200' } })
   await userEvent.type(dialog.getByLabelText('New selling price (₹)'), '32')
   expect(dialog.getByText(/Cost up 11.1% from/)).toBeInTheDocument()

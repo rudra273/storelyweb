@@ -7,6 +7,7 @@ import { useToast } from '../components/ui/toastContext'
 import { Alert, Field } from '../components/ui/ui'
 import { Button } from '../components/ui/workspace'
 import { describeError, useAction } from '../components/useAction'
+import { paiseToDecimal, toPaise } from '../lib/money'
 import { useDebounced } from '../lib/useDebounced'
 import { PURCHASE } from '../lib/vocabulary'
 import { useShop } from '../shops/context'
@@ -54,10 +55,16 @@ export function PaymentTermsDialog({ receipt, onClose }: { receipt: Receipt; onC
   const review = useQuery({ queryKey: ['purchase-terms-preview', shop, settled], enabled: !!settled && !!shop, retry: false,
     queryFn: () => api.post<components['schemas']['ReceiptPreview']>(`/v1/shops/${shop}/purchase-receipts/preview`, JSON.parse(settled!)) })
   const current = !!review.data && !review.isFetching && settled === (bad ? null : preview) && !review.error
+  // The preview knows only the items. Goods already sent back come off what is owed, as the server does when it records the terms.
+  const total = toPaise(review.data?.total ?? '0') ?? 0n
+  const sentBack = toPaise(receipt.returned_total ?? '0') ?? 0n
+  const returned = sentBack < total ? sentBack : total
+  const paidNow = choice === 'paid' ? total - returned : toPaise(review.data?.paid_now ?? '0') ?? 0n
+  const balance = total - returned - paidNow
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (bad || busy || !current) return
+    if (bad || busy || !current || balance < 0n) return
     const done = await run(async () => {
       await api.post(`/v1/shops/${shop}/purchase-receipts/${receipt.uuid}/payment-terms`, body)
       for (const key of PURCHASE_VIEWS) await client.invalidateQueries({ queryKey: [key, shop] })
@@ -102,12 +109,14 @@ export function PaymentTermsDialog({ receipt, onClose }: { receipt: Receipt; onC
             {Number(review.data!.discount_amount) > 0 && <><dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(review.data!.discount_amount)}</dd></>}
             {Number(review.data!.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(review.data!.round_off)}</dd></>}
             <dt className="pw-grand">{PURCHASE.total}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.total)}</strong></dd>
-            <dt>Paid now</dt><dd>{receiptMoney(review.data!.paid_now)}</dd>
-            <dt className="pw-grand">{PURCHASE.balance}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.balance_due)}</strong></dd>
+            {returned > 0n && <><dt>Returned</dt><dd>−{receiptMoney(paiseToDecimal(returned))}</dd></>}
+            <dt>Paid now</dt><dd>{receiptMoney(paiseToDecimal(paidNow))}</dd>
+            {balance >= 0n && <><dt className="pw-grand">{PURCHASE.balance}</dt><dd className="pw-grand"><strong>{receiptMoney(paiseToDecimal(balance))}</strong></dd></>}
           </dl>}
+        {current && balance < 0n && <Alert>You owe {receiptMoney(paiseToDecimal(total - returned))} after the return. Enter that amount or less.</Alert>}
       </section>
       {error && <Alert>{error}</Alert>}
-      <div className="actions"><Button disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" variant="primary" disabled={busy || bad || !current}>{busy ? 'Recording…' : 'Record payment terms'}</Button></div>
+      <div className="actions"><Button disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" variant="primary" disabled={busy || bad || !current || balance < 0n}>{busy ? 'Recording…' : 'Record payment terms'}</Button></div>
     </form>
   </Modal>
 }

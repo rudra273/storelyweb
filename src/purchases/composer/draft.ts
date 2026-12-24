@@ -132,7 +132,7 @@ const billed = (line: DraftLine) => [line.free_quantity, line.pack_size, line.li
 /** The suggested last cost, turned to the way this shop types costs: before GST when registered, with it when not. */
 export function suggestedCost(cost: string, gst: string | undefined, costIncludesTax: boolean, registered: boolean | undefined): { unit_cost: string; rate_includes_tax: boolean } {
   const value = scaled(cost), withTax = registered === undefined ? costIncludesTax : !registered
-  if (!gst || value === null || withTax === costIncludesTax) return { unit_cost: cost, rate_includes_tax: costIncludesTax }
+  if (!gst || value === null || withTax === costIncludesTax) return { unit_cost: cost, rate_includes_tax: withTax }
   const factor = 10000n + scaled4(gst) / 100n
   return { unit_cost: fourText(withTax ? divide(value * factor, 10000n) : divide(value * 10000n, factor)), rate_includes_tax: withTax }
 }

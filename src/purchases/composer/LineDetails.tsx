@@ -38,7 +38,7 @@ export function LineDetails({ line, onClose, onSave }: { line: DraftLine; onClos
         </label>)}
       </div>}
       <div className="pw-fields">
-        {text('pack_size', `${unit} in one box or pack`, `Fill this when the bill counts boxes. Stock still counts ${unit}.`)}
+        {text('pack_size', `One box or pack holds (${unit})`, `Fill this when the bill counts boxes. Stock still counts ${unit}.`)}
         {text('pack_name', 'Pack name, such as Box')}
         {text('free_quantity', 'Free quantity', 'For 10 + 1 free, enter 10 as billed and 1 here.')}
         {text('line_discount', 'Discount on this line (₹)')}
@@ -47,7 +47,7 @@ export function LineDetails({ line, onClose, onSave }: { line: DraftLine; onClos
         {text('new_selling_price', 'New selling price (₹)', 'Blank keeps the current price.')}
         {text('new_mrp_price', 'New MRP (₹)', 'Blank keeps the current MRP.')}
       </div>}
-      {amounts && <p aria-live="polite">Adds <strong>{formatQty(amounts.quantity)} {unit}</strong> at <strong>{receiptMoney(amounts.unit_cost)}</strong> each ({f.cost_includes_tax ? 'with' : 'before'} GST). Line total {receiptMoney(centsText(amounts.taxable + amounts.tax))}.
+      {amounts && <p aria-live="polite">Adds <strong>{formatQty(amounts.quantity)} {unit}</strong> at <strong>{receiptMoney(amounts.unit_cost)}</strong> each{amounts.tax > 0n && ` (${f.cost_includes_tax ? 'with' : 'before'} GST)`}. Line total {receiptMoney(centsText(amounts.taxable + amounts.tax))}.
         {change && <> Cost {change.up ? 'up' : 'down'} {change.percent}% from {receiptMoney(f.last_cost!)}.</>}</p>}
       <div className="actions"><Button onClick={onClose}>Cancel</Button><Button type="submit" variant="primary">Save details</Button></div>
     </form>

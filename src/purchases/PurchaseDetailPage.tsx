@@ -85,7 +85,7 @@ export function PurchaseDetailPage() {
           {r.total != null && <>
             <dt>{PURCHASE.gst}</dt><dd>{receiptMoney(r.tax_amount ?? '0')}</dd>
             <dt>{PURCHASE.charges}</dt><dd>{receiptMoney(r.charges_amount ?? '0')}</dd>
-            <dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(r.discount_amount ?? '0')}</dd>
+            <dt>{PURCHASE.discount}</dt><dd>{Number(r.discount_amount ?? '0') > 0 && '−'}{receiptMoney(r.discount_amount ?? '0')}</dd>
             {Number(r.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(r.round_off!)}</dd></>}
             <dt><strong>{PURCHASE.total}</strong></dt><dd><strong>{receiptMoney(r.total)}</strong></dd>
           </>}

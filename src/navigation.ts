@@ -81,7 +81,7 @@ export function routeMeta(pathname: string): RouteMeta {
   if (pathname === '/businesses/new') return { group: null, item: null, crumbs: ['Businesses', 'Add business'], title: 'Add business · Storely' }
   const group = NAV_GROUPS.find(g => g.items.some(i => matches(i, pathname))) ?? null
   const item = group?.items.find(i => matches(i, pathname)) ?? null
-  const crumbs = [group?.label, item?.label].filter((x): x is string => !!x)
+  const crumbs = [group?.label, item?.label].filter((x, i, all): x is string => !!x && all.indexOf(x) === i)
   if (pathname === NEW_INVOICE.to) crumbs.push(NEW_INVOICE.label)
   const last = crumbs[crumbs.length - 1] ?? 'Dashboard'
   return { group, item, crumbs: crumbs.length ? crumbs : ['Dashboard'], title: `${last} · Storely` }

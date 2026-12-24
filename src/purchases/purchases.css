@@ -55,6 +55,7 @@
 .pw-product-head > span { min-width: 0; }
 .pw-product-head .icon-button { flex-shrink: 0; }
 .pw-row-actions { display: flex; gap: .75rem; margin-top: .25rem; font-size: .85rem; }
+.pw-row-actions .link { text-align: left; }
 .pw-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; margin-bottom: .75rem; }
 .pw-choice { display: flex; gap: .6rem; align-items: flex-start; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; }
 .pw-choice.on { border-color: var(--primary); background: var(--surface-subtle); }

@@ -233,7 +233,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
           {refundPaise > 0n && <><dt>Supplier refund</dt><dd><strong>{receiptMoney(paiseToDecimal(refundPaise))}</strong></dd></>}
         </dl>
         {notRecorded && (
-          <p className="muted pw-note">Payment terms were not recorded for this purchase, so this return adjusts stock cost only with ₹0.00 payable credit.</p>
+          <p className="muted pw-note">Payment is not recorded for this purchase yet. The return will be taken off what you owe when you record it.</p>
         )}
       </section>
 

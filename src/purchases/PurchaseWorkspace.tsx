@@ -36,12 +36,12 @@ const PAYMENT_CHOICES = [
 ] as const
 
 function productLine(product: Product, registered?: boolean): DraftLine {
-  const inclusive = product.purchase_tax_mode === 'inclusive', cost = product.purchase_price ?? ''
+  const inclusive = product.purchase_tax_mode === 'inclusive', cost = Number(product.purchase_price ?? 0) > 0 ? product.purchase_price! : ''  // never bought before: empty, not zero
   const gst = Number(product.gst_percent ?? 0) > 0 && (product.tax_type ?? 'taxable') === 'taxable' ? product.gst_percent! : undefined
   const suggested = suggestedCost(cost, gst, inclusive, registered)
   return {
     id: crypto.randomUUID(), product_uuid: product.uuid, name: product.name, unit: product.unit_name, quantity: '1', unit_cost: suggested.unit_cost, batch_no: '', expiry_date: '',
-    ...(gst ? { gst_percent: gst, rate_includes_tax: suggested.rate_includes_tax } : {}), ...(inclusive ? { cost_includes_tax: true } : {}), ...(cost ? { last_cost: cost } : {}),
+    ...(gst ? { gst_percent: gst } : {}), ...(gst || suggested.rate_includes_tax ? { rate_includes_tax: suggested.rate_includes_tax } : {}), ...(inclusive ? { cost_includes_tax: true } : {}), ...(cost ? { last_cost: cost } : {}),
   }
 }
 
@@ -270,7 +270,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void addOnlyMatch(search) } }} />
               {products.isPending && <Loading label="Loading products…" />}
               {products.error && <Alert>Products could not be loaded. <button type="button" className="link" onClick={() => void products.refetch()}>Retry products</button></Alert>}
-              <ul className="plain purchase-results">{products.data?.items.filter(p => p.track_stock).map(p => <li className="row" key={p.uuid}><span>{p.name}<small className="muted"> · {formatQty(p.quantity)} {p.unit_name} in stock · last cost {p.purchase_price == null ? '—' : receiptMoney(p.purchase_price)}</small></span><Button aria-label={`Add ${p.name}`} disabled={draft.items.length >= MAX_LINES} onClick={() => addProduct(p)}>Add</Button></li>)}</ul>
+              <ul className="plain purchase-results">{products.data?.items.filter(p => p.track_stock).map(p => <li className="row" key={p.uuid}><span>{p.name}<small className="muted"> · {formatQty(p.quantity)} {p.unit_name} in stock · last cost {Number(p.purchase_price ?? 0) > 0 ? receiptMoney(p.purchase_price!) : '—'}</small></span><Button aria-label={`Add ${p.name}`} disabled={draft.items.length >= MAX_LINES} onClick={() => addProduct(p)}>Add</Button></li>)}</ul>
               {products.data && !products.data.items.some(p => p.track_stock) && <p className="muted">No stock-tracked products on this page. Try another search or page.</p>}
               <div className="actions"><Button disabled={page === 0 || products.isFetching} onClick={() => setPage(page - 1)}>Previous products</Button><Button disabled={!products.data?.next_cursor || products.isFetching} onClick={() => setPage(page + 1)}>More products</Button>
                 <Button disabled={draft.items.length >= MAX_LINES} onClick={() => setProductEditor('new')}>New product</Button><Button disabled={draft.items.length >= MAX_LINES} onClick={() => setImporting(true)}>Import purchase file</Button></div>
@@ -356,6 +356,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
           {reviewCurrent && !draft.submitted && (Number(review.data!.tax_amount) > 0 || Number(review.data!.charges_amount) > 0 || Number(review.data!.discount_amount) > 0) && <p className="muted pw-note">{PURCHASE.costRule}</p>}
           {reviewCurrent && !draft.submitted && !review.data!.payment_recorded && <p className="muted pw-note">Left out of supplier dues until payment is recorded. Choose an option under Payment to the supplier.</p>}
           {mismatch !== 0 && <Alert>The bill says {receiptMoney(draft.printed_total!.trim())}, which is {receiptMoney(review.data!.printed_difference!.replace('-', ''))} {mismatch > 0 ? 'more' : 'less'} than this purchase. Check the items, GST, charges, discount and round-off.</Alert>}
+          {alreadyRecorded && !draft.submitted && <Alert>Supplier invoice {draft.invoice_number.trim()} is already recorded. Change the number to save.</Alert>}
           {error && <Alert>{error}</Alert>}
           <div className="pw-actions">
             <Button type="submit" variant="primary" disabled={busy || conflict || !!storageError || !draft.items.length || !!alreadyRecorded || mismatch !== 0 || (!draft.submitted && previewBody !== null && !reviewCurrent && navigator.onLine !== false)}>{busy ? 'Saving purchase…' : draft.submitted ? 'Retry purchase' : 'Save purchase'}</Button>

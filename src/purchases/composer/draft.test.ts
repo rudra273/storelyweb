@@ -59,6 +59,8 @@ test('billed lines turn into stock and unit cost by the same rules as the phone'
   expect(of({ line_discount: '1001' })).toBeNull()
   expect(suggestedCost('100', '18', false, false)).toEqual({ unit_cost: '118', rate_includes_tax: true })
   expect(suggestedCost('100', '18', false, true)).toEqual({ unit_cost: '100', rate_includes_tax: false })
+  // Nothing saved for the item: a shop without GST still types costs with it.
+  expect(suggestedCost('', undefined, false, false)).toEqual({ unit_cost: '', rate_includes_tax: true })
 })
 
 test('a bill with free goods and GST adds up to the printed total', () => {
