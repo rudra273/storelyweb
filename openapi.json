@@ -2196,6 +2196,17 @@
       "title": "Name",
       "type": "string"
      },
+     "purchase_tax_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Tax Mode"
+     },
      "unit_compatible": {
       "default": true,
       "title": "Unit Compatible",
@@ -6338,6 +6349,10 @@
    },
    "ImportPreview": {
     "properties": {
+     "file_key": {
+      "title": "File Key",
+      "type": "string"
+     },
      "fingerprint": {
       "title": "Fingerprint",
       "type": "string"
@@ -6363,6 +6378,7 @@
     },
     "required": [
      "fingerprint",
+     "file_key",
      "possible_duplicate",
      "rows",
      "warnings"
@@ -9629,10 +9645,57 @@
    "NativeReceiptIn": {
     "additionalProperties": false,
     "properties": {
+     "charges_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Charges Amount"
+     },
      "created_at": {
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "discount_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Discount Amount"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "file_keys": {
+      "items": {
+       "pattern": "^[a-f0-9]{64}$",
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "File Keys",
+      "type": "array"
      },
      "invoice_number": {
       "anyOf": [
@@ -9673,16 +9736,84 @@
       "title": "Origin",
       "type": "string"
      },
+     "paid_now": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid Now"
+     },
+     "payment_method": {
+      "anyOf": [
+       {
+        "enum": [
+         "cash",
+         "upi",
+         "card",
+         "bank",
+         "bank_transfer",
+         "online"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Method"
+     },
      "payment_status": {
-      "const": "not_recorded",
       "default": "not_recorded",
+      "enum": [
+       "not_recorded",
+       "unpaid",
+       "partial",
+       "paid"
+      ],
       "title": "Payment Status",
       "type": "string"
+     },
+     "printed_total": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Printed Total"
      },
      "purchase_date": {
       "format": "date",
       "title": "Purchase Date",
       "type": "string"
+     },
+     "round_off": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": -100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Round Off"
      },
      "subtotal": {
       "anyOf": [
@@ -9719,6 +9850,19 @@
        }
       ],
       "title": "Supplier Uuid"
+     },
+     "tax_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Tax Amount"
      },
      "uuid": {
       "format": "uuid",
@@ -9775,16 +9919,104 @@
       ],
       "title": "Expiry Date"
      },
+     "free_quantity": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Quantity"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "line_discount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Discount"
+     },
      "line_number": {
       "maximum": 200.0,
       "minimum": 1.0,
       "title": "Line Number",
       "type": "integer"
      },
+     "line_tax": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Tax"
+     },
      "movement_uuid": {
       "format": "uuid",
       "title": "Movement Uuid",
       "type": "string"
+     },
+     "pack_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Name"
+     },
+     "pack_size": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Size"
      },
      "product_name": {
       "maxLength": 200,
@@ -9809,6 +10041,44 @@
        }
       ],
       "title": "Quantity"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "rate_includes_tax": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Includes Tax"
+     },
+     "supplier_item_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Item Name"
      },
      "unit_cost": {
       "anyOf": [
@@ -15132,6 +15402,15 @@
       ],
       "title": "Due Date"
      },
+     "file_keys": {
+      "items": {
+       "pattern": "^[a-f0-9]{64}$",
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "File Keys",
+      "type": "array"
+     },
      "import_keys": {
       "items": {
        "pattern": "^[a-f0-9]{64}$",
@@ -15207,6 +15486,21 @@
       "title": "Payment Method",
       "type": "string"
      },
+     "printed_total": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Printed Total"
+     },
      "purchase_date": {
       "format": "date",
       "title": "Purchase Date",
@@ -15221,6 +15515,20 @@
       "pattern": "^[A-Za-z0-9_-]{8,128}$",
       "title": "Request Key",
       "type": "string"
+     },
+     "round_off": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": -100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Round Off"
      },
      "supplier_uuid": {
       "anyOf": [
@@ -15283,6 +15591,37 @@
       ],
       "title": "Expiry Date"
      },
+     "free_quantity": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Quantity"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
      "import_key": {
       "anyOf": [
        {
@@ -15308,6 +15647,51 @@
       ],
       "title": "Import Row Number"
      },
+     "line_discount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Discount"
+     },
+     "line_tax": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Tax"
+     },
+     "new_mrp_price": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Mrp Price"
+     },
      "new_product": {
       "anyOf": [
        {
@@ -15317,6 +15701,48 @@
         "type": "null"
        }
       ]
+     },
+     "new_selling_price": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Selling Price"
+     },
+     "pack_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Name"
+     },
+     "pack_size": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Size"
      },
      "product_uuid": {
       "anyOf": [
@@ -15342,6 +15768,44 @@
        }
       ],
       "title": "Quantity"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "rate_includes_tax": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Includes Tax"
+     },
+     "supplier_item_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Item Name"
      },
      "unit_cost": {
       "anyOf": [
@@ -15390,6 +15854,28 @@
       ],
       "title": "Expiry Date"
      },
+     "free_quantity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Quantity"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
      "import_key": {
       "anyOf": [
        {
@@ -15415,6 +15901,39 @@
       ],
       "title": "Import Row Number"
      },
+     "line_discount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Discount"
+     },
+     "line_tax": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Tax"
+     },
+     "new_mrp_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Mrp Price"
+     },
      "new_product": {
       "anyOf": [
        {
@@ -15424,6 +15943,40 @@
         "type": "null"
        }
       ]
+     },
+     "new_selling_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Selling Price"
+     },
+     "pack_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Name"
+     },
+     "pack_size": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Size"
      },
      "product_uuid": {
       "anyOf": [
@@ -15441,6 +15994,40 @@
      "quantity": {
       "title": "Quantity",
       "type": "string"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "rate_includes_tax": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Includes Tax"
+     },
+     "supplier_item_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Item Name"
      },
      "unit_cost": {
       "title": "Unit Cost",
@@ -15485,13 +16072,80 @@
       ],
       "title": "Expiry Date"
      },
+     "free_quantity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Quantity"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "line_discount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Discount"
+     },
      "line_number": {
       "title": "Line Number",
       "type": "integer"
      },
+     "line_tax": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Tax"
+     },
      "movement_uuid": {
       "title": "Movement Uuid",
       "type": "string"
+     },
+     "pack_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Name"
+     },
+     "pack_size": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Size"
      },
      "product_name": {
       "title": "Product Name",
@@ -15505,6 +16159,28 @@
       "title": "Quantity",
       "type": "string"
      },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "rate_includes_tax": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Includes Tax"
+     },
      "returnable_quantity": {
       "default": "0",
       "title": "Returnable Quantity",
@@ -15514,6 +16190,18 @@
       "default": "0",
       "title": "Returned Quantity",
       "type": "string"
+     },
+     "supplier_item_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Item Name"
      },
      "unit_cost": {
       "title": "Unit Cost",
@@ -15604,6 +16292,13 @@
       ],
       "title": "Due Date"
      },
+     "file_keys": {
+      "items": {
+       "type": "string"
+      },
+      "title": "File Keys",
+      "type": "array"
+     },
      "invoice_number": {
       "anyOf": [
        {
@@ -15664,6 +16359,17 @@
       "title": "Payments",
       "type": "array"
      },
+     "printed_total": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Printed Total"
+     },
      "purchase_date": {
       "format": "date",
       "title": "Purchase Date",
@@ -15702,6 +16408,11 @@
        }
       ],
       "title": "Reversed At"
+     },
+     "round_off": {
+      "default": "0",
+      "title": "Round Off",
+      "type": "string"
      },
      "subtotal": {
       "title": "Subtotal",
@@ -15840,6 +16551,21 @@
       "title": "Payment Recorded",
       "type": "boolean"
      },
+     "printed_difference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Printed Difference"
+     },
+     "round_off": {
+      "title": "Round Off",
+      "type": "string"
+     },
      "subtotal": {
       "title": "Subtotal",
       "type": "string"
@@ -15858,7 +16584,9 @@
      "tax_amount",
      "charges_amount",
      "discount_amount",
+     "round_off",
      "total",
+     "printed_difference",
      "paid_now",
      "balance_due",
      "payment_recorded"
@@ -15925,10 +16653,39 @@
       ],
       "title": "Paid Now"
      },
+     "printed_total": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Printed Total"
+     },
      "record_payment_terms": {
       "default": false,
       "title": "Record Payment Terms",
       "type": "boolean"
+     },
+     "round_off": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": -100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Round Off"
      },
      "tax_amount": {
       "anyOf": [
@@ -15977,6 +16734,94 @@
       ],
       "title": "Expiry Date"
      },
+     "free_quantity": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Quantity"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "line_discount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Discount"
+     },
+     "line_tax": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Tax"
+     },
+     "pack_name": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Name"
+     },
+     "pack_size": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pack Size"
+     },
      "quantity": {
       "anyOf": [
        {
@@ -15988,6 +16833,44 @@
        }
       ],
       "title": "Quantity"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "rate_includes_tax": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Includes Tax"
+     },
+     "supplier_item_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Item Name"
      },
      "unit_cost": {
       "anyOf": [
@@ -18364,6 +19247,22 @@
       "title": "Payment Method",
       "type": "string"
      },
+     "round_off": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": -100.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Round Off"
+     },
      "tax_amount": {
       "anyOf": [
        {
@@ -19591,7 +20490,7 @@
   "/health": {
    "get": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -19600,7 +20499,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -19615,7 +20514,7 @@
    },
    "head": {
     "description": "Liveness: the process is up. Touches nothing else (no database).",
-    "operationId": "health_health_head",
+    "operationId": "health_health_get",
     "responses": {
      "200": {
       "content": {
@@ -19624,7 +20523,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -27146,7 +28045,7 @@
   },
   "/v1/shops/{shop_id}/products/import": {
    "post": {
-    "description": "The file is the raw request body (CSV or .xlsx). A dry run reports what would happen\nand changes nothing; the real run adds each row's stock as a purchase.",
+    "description": "The file is the raw request body (CSV or .xlsx). A dry run reports what would happen\nand changes nothing; the real run adds each row's stock, which is not a purchase.",
     "operationId": "import_products_v1_shops__shop_id__products_import_post",
     "parameters": [
      {
@@ -28178,6 +29077,23 @@
        "minLength": 1,
        "title": "Filename",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "supplier",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 128,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier"
       }
      }
     ],

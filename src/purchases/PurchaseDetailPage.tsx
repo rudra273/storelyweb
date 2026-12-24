@@ -13,7 +13,7 @@ import { can } from '../permissions'
 import { SupplierPayment } from '../products/suppliers/SupplierPayment'
 import { useShop } from '../shops/context'
 import { todayInShop } from './composer/draft'
-import { receiptMoney } from './composer/money'
+import { receiptMoney, signedMoney } from './composer/money'
 import { PaymentTermsDialog } from './PaymentTermsDialog'
 import { PurchaseReturnDialog } from './PurchaseReturnDialog'
 import { ReasonDialog } from './ReasonDialog'
@@ -62,10 +62,15 @@ export function PurchaseDetailPage() {
         <div className="table-wrap"><table className="table">
           <thead><tr><th>Product</th><th className="num">Quantity</th><th className="num">Unit cost</th><th className="num">Amount</th><th className="hide-sm">Batch / expiry</th></tr></thead>
           <tbody>{r.items.map(line => <tr key={line.uuid}>
-            <td><Link to={`/products/${line.product_uuid}`}>{line.product_name}</Link></td>
+            <td><Link to={`/products/${line.product_uuid}`}>{line.product_name}</Link>{line.rate != null && <small className="stacked-note muted">{[
+              `Billed at ${receiptMoney(line.rate)}${line.pack_size != null ? ` per ${line.pack_name ?? 'pack'} of ${formatQty(line.pack_size)}` : ''}`,
+              line.gst_percent != null && `${line.rate_includes_tax ? 'with' : 'before'} ${formatQty(line.gst_percent)}% GST (${receiptMoney(line.line_tax ?? '0')})`,
+              Number(line.line_discount ?? '0') > 0 && `${receiptMoney(line.line_discount!)} off`,
+            ].filter(Boolean).join(', ')}</small>}</td>
             <td className="num">
               {formatQty(line.quantity)} {line.unit_name}
               {Number(line.returned_quantity ?? '0') > 0 && <small className="stacked-note muted">Returned {formatQty(line.returned_quantity)} {line.unit_name}</small>}
+              {Number(line.free_quantity ?? '0') > 0 && <small className="stacked-note muted">{formatQty(line.free_quantity)} {line.unit_name} free</small>}
             </td>
             <td className="num">{receiptMoney(line.unit_cost)}</td>
             <td className="num">{receiptMoney(line.amount)}</td>
@@ -81,6 +86,7 @@ export function PurchaseDetailPage() {
             <dt>{PURCHASE.gst}</dt><dd>{receiptMoney(r.tax_amount ?? '0')}</dd>
             <dt>{PURCHASE.charges}</dt><dd>{receiptMoney(r.charges_amount ?? '0')}</dd>
             <dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(r.discount_amount ?? '0')}</dd>
+            {Number(r.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(r.round_off!)}</dd></>}
             <dt><strong>{PURCHASE.total}</strong></dt><dd><strong>{receiptMoney(r.total)}</strong></dd>
           </>}
           {Number(r.returned_total ?? '0') > 0 && <><dt>Returned</dt><dd>−{receiptMoney(r.returned_total!)}</dd></>}

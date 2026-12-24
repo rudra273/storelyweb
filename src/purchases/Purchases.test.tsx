@@ -678,3 +678,28 @@ test('PurchaseDetailPage displays Returns / Debit notes, returned quantities, an
   expect(await within(dialog).findByText(/Returns have been recorded against this purchase/)).toBeInTheDocument()
   expect(within(dialog).getByText(/Purchases with recorded returns \(debit notes\) cannot be reversed/)).toBeInTheDocument()
 })
+
+test('line details send what was billed', async () => {
+  const calls = setup(); renderApp('/purchases/new'); await openPurchase(); await addRice()
+  await userEvent.click(screen.getByRole('button', { name: 'GST, box and discount · item 1' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Bill details of Rice' }))
+  await userEvent.type(dialog.getByLabelText('GST % (optional)'), '5')
+  await userEvent.click(dialog.getByRole('radio', { name: /Before GST/ }))
+  await userEvent.type(dialog.getByLabelText('kg in one box or pack'), '10')
+  fireEvent.change(dialog.getByLabelText('Cost per pack (₹)'), { target: { value: '200' } })
+  await userEvent.type(dialog.getByLabelText('New selling price (₹)'), '32')
+  expect(dialog.getByText(/Cost up 11.1% from/)).toBeInTheDocument()
+  await userEvent.click(dialog.getByRole('button', { name: 'Save details' }))
+  await clickSave()
+  const body = calls.find(c => c.method === 'POST' && c.path.endsWith('/purchase-receipts'))?.body
+  expect(body).toMatchObject({ tax_amount: '10.00', items: [{ quantity: '10', unit_cost: '20', pack_size: '10', rate: '200', gst_percent: '5', line_tax: '10.00', new_selling_price: '32' }] })
+})
+
+test('a printed total that differs from the server total blocks saving', async () => {
+  fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]), ok('GET', /\/products\?/, { items: [PRODUCT], total: 1, next_cursor: null }), ok('GET', `${BASE}/categories`, []), ok('GET', `${BASE}/units`, []), ok('GET', `${BASE}/suppliers`, []),
+    ok('POST', `${BASE}/purchase-receipts/preview`, { subtotal: '36.00', tax_amount: '0.00', charges_amount: '0.00', discount_amount: '0.00', round_off: '0.00', total: '36.00', printed_difference: '4.00', paid_now: '0.00', balance_due: '36.00', payment_recorded: false })])
+  renderApp('/purchases/new'); await openPurchase(); await addRice()
+  await userEvent.type(screen.getByLabelText('Total printed on the bill (₹)'), '40')
+  expect(await screen.findByText(/which is ₹4.00 more than this purchase/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Save purchase' })).toBeDisabled()
+})

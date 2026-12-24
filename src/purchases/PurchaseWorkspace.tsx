@@ -14,13 +14,15 @@ import { useDebounced } from '../lib/useDebounced'
 import { formatQty } from '../lib/money'
 import { useProduct, useProducts, useSuppliers, type Product, type ProductPage } from '../products/queries'
 import { SupplierEditor } from '../products/suppliers/Suppliers'
+import { LineDetails } from './composer/LineDetails'
 import { NewProductDraft } from './composer/NewProductDraft'
 import { PurchaseImport } from './composer/PurchaseImport'
 import { SupplierPicker } from './composer/SupplierPicker'
-import { amountInCents, centsText, draftError, draftKey, newDraft, readDraft, subtotal, todayInShop, toInput, toPreview, validDate, type DraftLine, type PurchaseDraft } from './composer/draft'
-import { receiptMoney } from './composer/money'
+import { centsText, costChange, draftError, draftKey, lineAmounts, lineTax, newDraft, readDraft, subtotal, suggestedCost, todayInShop, toInput, toPreview, validDate, type DraftLine, type PurchaseDraft } from './composer/draft'
+import { receiptMoney, signedMoney } from './composer/money'
 import { PURCHASE } from '../lib/vocabulary'
 import type { Receipt } from './composer/contracts'
+import { useBillingQuery } from '../billing/queries'
 import { useConfirmReceipt } from './queries'
 import './purchases.css'
 
@@ -33,8 +35,14 @@ const PAYMENT_CHOICES = [
   ['paid', 'Paid in full', 'Nothing is owed.'],
 ] as const
 
-function productLine(product: Product): DraftLine {
-  return { id: crypto.randomUUID(), product_uuid: product.uuid, name: product.name, unit: product.unit_name, quantity: '1', unit_cost: product.purchase_price ?? '', batch_no: '', expiry_date: '' }
+function productLine(product: Product, registered?: boolean): DraftLine {
+  const inclusive = product.purchase_tax_mode === 'inclusive', cost = product.purchase_price ?? ''
+  const gst = Number(product.gst_percent ?? 0) > 0 && (product.tax_type ?? 'taxable') === 'taxable' ? product.gst_percent! : undefined
+  const suggested = suggestedCost(cost, gst, inclusive, registered)
+  return {
+    id: crypto.randomUUID(), product_uuid: product.uuid, name: product.name, unit: product.unit_name, quantity: '1', unit_cost: suggested.unit_cost, batch_no: '', expiry_date: '',
+    ...(gst ? { gst_percent: gst, rate_includes_tax: suggested.rate_includes_tax } : {}), ...(inclusive ? { cost_includes_tax: true } : {}), ...(cost ? { last_cost: cost } : {}),
+  }
 }
 
 /** Opens a purchase, filling in a product when sent here from Restock (`?product=`). A fresh visit starts from the saved draft. */
@@ -73,9 +81,11 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
   const query = useDebounced(search, 250)
   const [page, setPage] = useState(0)
   const [productEditor, setProductEditor] = useState<DraftLine | 'new' | null>(null)
+  const [detailing, setDetailing] = useState<DraftLine | null>(null)
   const [importing, setImporting] = useState(false)
   const [addingSupplier, setAddingSupplier] = useState<string | null>(null)
   const suppliers = useSuppliers()
+  const registered = useBillingQuery<components['schemas']['InvoiceSettings']>('invoice-settings', 'invoice-settings').data?.gst_registered
   const products = useProducts({ q: query, category: '', low: false, expiring: false, noCode: false, out: false, sort: 'name', dir: 'asc', page })
   const save = useConfirmReceipt()
   const sending = useRef(false)
@@ -103,7 +113,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
     setError(null)
   }
   function addProduct(product: Product) {
-    const line = productLine(product)
+    const line = productLine(product, registered)
     focusLine.current = line.id
     change({ ...draftRef.current, items: [...draftRef.current.items, line] })
     setSearch('')
@@ -191,6 +201,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
     enabled: !!settledPreview && !!shopId, retry: false,
   })
   const reviewCurrent = !!review.data && !review.isFetching && settledPreview === previewBody && !review.error
+  const mismatch = reviewCurrent && draft.printed_total?.trim() ? Number(review.data!.printed_difference ?? 0) : 0
   // The same supplier invoice number in the same financial year is refused by the server; say so before saving.
   const invoice = useDebounced(draft.invoice_number.trim(), 400)
   const checkable = !draft.submitted && !receipt && !!draft.supplier_uuid && !!invoice && validDate(draft.purchase_date)
@@ -268,17 +279,28 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
             {draft.items.length > 0 && <div className="table-wrap"><table className="table pw-lines">
               <thead><tr><th>Product</th><th className="num">Quantity</th><th className="num">Unit cost (₹)</th><th className="num">Amount</th><th>Batch</th><th>Expiry</th></tr></thead>
               <tbody>{draft.items.map((line, index) => {
-                const amount = amountInCents(line.quantity, line.unit_cost)
+                const amounts = lineAmounts(line)
+                const moved = costChange(line)
+                const boxed = !!line.pack_size?.trim()
+                const notes = [
+                  line.gst_percent?.trim() && `Cost ${line.rate_includes_tax ? 'with' : 'before'} ${line.gst_percent}% GST`,
+                  boxed && `${line.pack_name?.trim() || 'Pack'} of ${line.pack_size} ${line.unit ?? ''}`.trim(),
+                  line.free_quantity?.trim() && `${line.free_quantity} free`,
+                  line.line_discount?.trim() && `₹${line.line_discount} off`,
+                  moved && `Cost ${moved.up ? 'up' : 'down'} ${moved.percent}%`,
+                ].filter(Boolean)
                 const n = index + 1
                 return <tr key={line.id} ref={node => {
                   if (node && focusLine.current === line.id) { focusLine.current = null; node.querySelector('input')?.focus({ preventScroll: true }); node.scrollIntoView?.({ block: 'center' }) }
                 }}>
                   <td className="pw-product" data-label="Product"><div className="pw-product-head"><span><strong>{n}. {line.name}</strong>{line.new_product && <span className="badge">New</span>}{line.unit && <small className="muted"> ({line.unit})</small>}</span><button type="button" className="ui-button icon-button" aria-label={`Remove item ${n}`} onClick={() => change({ ...draft, items: draft.items.filter(item => item.id !== line.id) })}><NavIcon name="close" className="icon" /></button></div>
+                    {notes.length > 0 && <small className="stacked-note muted">{notes.join(' · ')}</small>}
+                    <div className="pw-row-actions"><button type="button" className="link" onClick={() => setDetailing(line)} aria-label={`GST, box and discount · item ${n}`}>GST, box, free items, discount</button></div>
                     {line.new_product && <div className="pw-row-actions"><button type="button" className="link" onClick={() => setProductEditor(line)} aria-label={`Edit new product ${n}`}>Edit</button><button type="button" className="link" disabled={draft.items.length >= MAX_LINES} onClick={() => change({ ...draftRef.current, items: [...draftRef.current.items, { ...line, id: crypto.randomUUID(), batch_no: '', expiry_date: '' }] })} aria-label={`Add another lot of ${line.name}`}>Add another lot</button></div>}
                   </td>
                   <td className="num" data-label="Quantity"><input aria-label={`Quantity · item ${n}`} inputMode="decimal" value={line.quantity} onChange={e => updateLine(line.id, { quantity: e.target.value })} /></td>
                   <td className="num" data-label="Unit cost (₹)"><input aria-label={`Unit cost (₹) · item ${n}`} inputMode="decimal" value={line.unit_cost} onChange={e => updateLine(line.id, { unit_cost: e.target.value })} /></td>
-                  <td className="num pw-amount" data-label="Amount">{amount === null ? '—' : receiptMoney(centsText(amount))}</td>
+                  <td className="num pw-amount" data-label="Amount">{amounts === null ? '—' : receiptMoney(centsText(amounts.cost))}</td>
                   <td data-label="Batch"><input aria-label={`Batch · item ${n}`} maxLength={100} value={line.batch_no} onChange={e => updateLine(line.id, { batch_no: e.target.value })} /></td>
                   <td data-label="Expiry"><input aria-label={`Expiry · item ${n}`} type="date" value={line.expiry_date} onChange={e => updateLine(line.id, { expiry_date: e.target.value })} /></td>
                 </tr>
@@ -290,7 +312,9 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
             <h2 id="pw-charges">Tax, charges and discount</h2>
             <p className="muted">From the supplier's bill. {PURCHASE.costRule}</p>
             <div className="pw-fields">
-              {(['tax_amount', 'charges_amount', 'discount_amount'] as const).map(field => <Field key={field} label={{ tax_amount: 'GST amount (₹)', charges_amount: 'Other charges (₹)', discount_amount: 'Discount (₹)' }[field]} inputMode="decimal" value={draft[field] ?? ''} onChange={e => change({ ...draftRef.current, [field]: e.target.value })} />)}
+              {(['tax_amount', 'charges_amount', 'discount_amount'] as const).map(field => <Field key={field} label={{ tax_amount: 'GST amount (₹)', charges_amount: 'Other charges (₹)', discount_amount: 'Discount (₹)' }[field]} inputMode="decimal" value={draft[field] ?? ''} onChange={e => change({ ...draftRef.current, [field]: e.target.value })} hint={field === 'tax_amount' && lineTax(draft) > 0n ? `Blank uses the GST of the items: ${receiptMoney(centsText(lineTax(draft)))}` : undefined} />)}
+              <Field label="Round-off (₹)" inputMode="text" maxLength={8} hint="Use a minus sign when the bill was rounded down." value={draft.round_off ?? ''} onChange={e => change({ ...draftRef.current, round_off: e.target.value })} />
+              <Field label="Total printed on the bill (₹)" inputMode="decimal" hint="Storely checks that the purchase comes to this." value={draft.printed_total ?? ''} onChange={e => change({ ...draftRef.current, printed_total: e.target.value })} />
             </div>
           </section>
 
@@ -324,15 +348,17 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
               {Number(review.data!.tax_amount) > 0 && <><dt>{PURCHASE.gst}</dt><dd>{receiptMoney(review.data!.tax_amount)}</dd></>}
               {Number(review.data!.charges_amount) > 0 && <><dt>{PURCHASE.charges}</dt><dd>{receiptMoney(review.data!.charges_amount)}</dd></>}
               {Number(review.data!.discount_amount) > 0 && <><dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(review.data!.discount_amount)}</dd></>}
+              {Number(review.data!.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(review.data!.round_off)}</dd></>}
               <dt className="pw-grand">{PURCHASE.total}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.total)}</strong></dd>
               {review.data!.payment_recorded ? <><dt>Paid now</dt><dd>{receiptMoney(review.data!.paid_now)}</dd><dt className="pw-grand">{PURCHASE.balance}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.balance_due)}</strong></dd></>
                 : <><dt className="pw-unresolved">Payment</dt><dd className="pw-unresolved">Not recorded</dd></>}
             </dl>}
           {reviewCurrent && !draft.submitted && (Number(review.data!.tax_amount) > 0 || Number(review.data!.charges_amount) > 0 || Number(review.data!.discount_amount) > 0) && <p className="muted pw-note">{PURCHASE.costRule}</p>}
           {reviewCurrent && !draft.submitted && !review.data!.payment_recorded && <p className="muted pw-note">Left out of supplier dues until payment is recorded. Choose an option under Payment to the supplier.</p>}
+          {mismatch !== 0 && <Alert>The bill says {receiptMoney(draft.printed_total!.trim())}, which is {receiptMoney(review.data!.printed_difference!.replace('-', ''))} {mismatch > 0 ? 'more' : 'less'} than this purchase. Check the items, GST, charges, discount and round-off.</Alert>}
           {error && <Alert>{error}</Alert>}
           <div className="pw-actions">
-            <Button type="submit" variant="primary" disabled={busy || conflict || !!storageError || !draft.items.length || !!alreadyRecorded || (!draft.submitted && previewBody !== null && !reviewCurrent && navigator.onLine !== false)}>{busy ? 'Saving purchase…' : draft.submitted ? 'Retry purchase' : 'Save purchase'}</Button>
+            <Button type="submit" variant="primary" disabled={busy || conflict || !!storageError || !draft.items.length || !!alreadyRecorded || mismatch !== 0 || (!draft.submitted && previewBody !== null && !reviewCurrent && navigator.onLine !== false)}>{busy ? 'Saving purchase…' : draft.submitted ? 'Retry purchase' : 'Save purchase'}</Button>
             <Button disabled={busy || !!draft.submitted || conflict} onClick={discard}>Discard draft</Button>
           </div>
         </section>
@@ -343,9 +369,10 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
       const items = productEditor === 'new' ? [...active.items, line] : active.items.map(item => item.id === line.id ? line : item.new_product?.client_key === line.new_product?.client_key ? { ...item, new_product: line.new_product, name: line.name, unit: line.unit } : item)
       if (items.length <= MAX_LINES) { change({ ...active, items }); focusLine.current = line.id; setProductEditor(null) }
     }} />}
-    {importing && <PurchaseImport existingKeys={draft.items.flatMap(line => line.import_key ? [line.import_key] : [])} available={MAX_LINES - draft.items.length} onClose={() => setImporting(false)} onStage={(lines, allowDuplicate) => {
+    {detailing && <LineDetails line={detailing} onClose={() => setDetailing(null)} onSave={line => { updateLine(line.id, line); setDetailing(null) }} />}
+    {importing && <PurchaseImport supplier={draft.supplier_uuid} existingKeys={draft.items.flatMap(line => line.import_key ? [line.import_key] : [])} available={MAX_LINES - draft.items.length} onClose={() => setImporting(false)} onStage={(lines, allowDuplicate, fileKey) => {
       const active = draftRef.current
-      if (active.items.length + lines.length <= MAX_LINES) { change({ ...active, items: [...active.items, ...lines], allow_duplicate_import_keys: [...new Set([...(active.allow_duplicate_import_keys ?? []), ...lines.flatMap(line => allowDuplicate && line.import_key ? [line.import_key] : [])])] }); setImporting(false) }
+      if (active.items.length + lines.length <= MAX_LINES) { change({ ...active, items: [...active.items, ...lines], ...(fileKey ? { file_keys: [...new Set([...(active.file_keys ?? []), fileKey])] } : {}), allow_duplicate_import_keys: [...new Set([...(active.allow_duplicate_import_keys ?? []), ...lines.flatMap(line => allowDuplicate && line.import_key ? [line.import_key] : [])])] }); setImporting(false) }
     }} />}
     {addingSupplier !== null && <SupplierEditor initialName={addingSupplier} onClose={() => setAddingSupplier(null)} onSaved={supplier => { change({ ...draftRef.current, supplier_uuid: supplier.uuid }); setAddingSupplier(null) }} />}
   </div>

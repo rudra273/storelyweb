@@ -12,12 +12,14 @@ import { PURCHASE } from '../lib/vocabulary'
 import { useShop } from '../shops/context'
 import type { Receipt } from './composer/contracts'
 import { todayInShop } from './composer/draft'
-import { receiptMoney } from './composer/money'
+import { receiptMoney, signedMoney } from './composer/money'
 import { PURCHASE_VIEWS } from './queries'
 import './purchases.css'
 
 type Choice = 'unpaid' | 'partial' | 'paid'
 type Terms = components['schemas']['TermsIn']
+// Amounts already saved with the purchase are filled in, so recording terms keeps them.
+const saved = (value: string | undefined) => Number(value ?? '0') === 0 ? '' : value!
 const AMOUNT = /^\d{1,12}(\.\d{1,2})?$/
 const METHODS = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['bank_transfer', 'Bank transfer'], ['online', 'Online']] as const
 
@@ -31,20 +33,21 @@ export function PaymentTermsDialog({ receipt, onClose }: { receipt: Receipt; onC
   const client = useQueryClient()
   const toast = useToast()
   const { busy, error, run } = useAction()
-  const [f, setF] = useState({ tax: '', charges: '', discount: '', due: '', paid: '', date: todayInShop(), method: 'cash' as NonNullable<Terms['payment_method']> })
+  const [f, setF] = useState({ tax: saved(receipt.tax_amount), charges: saved(receipt.charges_amount), discount: saved(receipt.discount_amount), roundOff: saved(receipt.round_off), due: '', paid: '', date: todayInShop(), method: 'cash' as NonNullable<Terms['payment_method']> })
   const [choice, setChoice] = useState<Choice>('unpaid')
   const bad = (['tax', 'charges', 'discount'] as const).some(k => f[k] && !AMOUNT.test(f[k]))
+    || (!!f.roundOff && !/^-?\d{1,2}(\.\d{1,2})?$/.test(f.roundOff))
     || (choice === 'partial' && (!AMOUNT.test(f.paid) || !/[1-9]/.test(f.paid)))
     || (!!f.due && f.due < receipt.purchase_date)
   const body: Partial<Terms> = {
-    ...(f.tax ? { tax_amount: f.tax } : {}), ...(f.charges ? { charges_amount: f.charges } : {}), ...(f.discount ? { discount_amount: f.discount } : {}),
+    ...(f.tax ? { tax_amount: f.tax } : {}), ...(f.charges ? { charges_amount: f.charges } : {}), ...(f.discount ? { discount_amount: f.discount } : {}), ...(f.roundOff || saved(receipt.round_off) ? { round_off: f.roundOff || '0' } : {}),
     ...(f.due && choice !== 'paid' ? { due_date: f.due } : {}),
     ...(choice === 'paid' ? { paid_in_full: true } : {}), ...(choice === 'partial' ? { paid_now: f.paid } : {}),
     ...(choice !== 'unpaid' ? { payment_method: f.method, payment_date: f.date } : {}),
   }
   const preview = JSON.stringify({
     items: receipt.items.map(i => ({ quantity: i.quantity, unit_cost: i.unit_cost })),
-    ...(f.tax ? { tax_amount: f.tax } : {}), ...(f.charges ? { charges_amount: f.charges } : {}), ...(f.discount ? { discount_amount: f.discount } : {}),
+    ...(f.tax ? { tax_amount: f.tax } : {}), ...(f.charges ? { charges_amount: f.charges } : {}), ...(f.discount ? { discount_amount: f.discount } : {}), ...(f.roundOff ? { round_off: f.roundOff } : {}),
     ...(choice === 'paid' ? { paid_in_full: true } : {}), ...(choice === 'partial' ? { paid_now: f.paid } : {}), record_payment_terms: true,
   })
   const settled = useDebounced(bad ? null : preview, 250)
@@ -72,6 +75,7 @@ export function PaymentTermsDialog({ receipt, onClose }: { receipt: Receipt; onC
           <Field label="GST amount (₹)" inputMode="decimal" value={f.tax} onChange={set('tax')} />
           <Field label="Other charges (₹)" inputMode="decimal" value={f.charges} onChange={set('charges')} />
           <Field label="Discount (₹)" inputMode="decimal" value={f.discount} onChange={set('discount')} />
+          <Field label="Round-off (₹)" hint="Use a minus sign when the bill was rounded down." value={f.roundOff} onChange={set('roundOff')} />
         </div>
         <p className="muted">{PURCHASE.costRule}</p>
         <div className="pw-choices" role="radiogroup" aria-label="Payment">
@@ -96,6 +100,7 @@ export function PaymentTermsDialog({ receipt, onClose }: { receipt: Receipt; onC
             {Number(review.data!.tax_amount) > 0 && <><dt>{PURCHASE.gst}</dt><dd>{receiptMoney(review.data!.tax_amount)}</dd></>}
             {Number(review.data!.charges_amount) > 0 && <><dt>{PURCHASE.charges}</dt><dd>{receiptMoney(review.data!.charges_amount)}</dd></>}
             {Number(review.data!.discount_amount) > 0 && <><dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(review.data!.discount_amount)}</dd></>}
+            {Number(review.data!.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(review.data!.round_off)}</dd></>}
             <dt className="pw-grand">{PURCHASE.total}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.total)}</strong></dd>
             <dt>Paid now</dt><dd>{receiptMoney(review.data!.paid_now)}</dd>
             <dt className="pw-grand">{PURCHASE.balance}</dt><dd className="pw-grand"><strong>{receiptMoney(review.data!.balance_due)}</strong></dd>

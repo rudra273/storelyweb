@@ -15,7 +15,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        get: operations["health_health_head"];
+        get: operations["health_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,7 +24,7 @@ export interface paths {
          * Health
          * @description Liveness: the process is up. Touches nothing else (no database).
          */
-        head: operations["health_health_head"];
+        head: operations["health_health_get"];
         patch?: never;
         trace?: never;
     };
@@ -2250,7 +2250,7 @@ export interface paths {
         /**
          * Import Products
          * @description The file is the raw request body (CSV or .xlsx). A dry run reports what would happen
-         *     and changes nothing; the real run adds each row's stock as a purchase.
+         *     and changes nothing; the real run adds each row's stock, which is not a purchase.
          */
         post: operations["import_products_v1_shops__shop_id__products_import_post"];
         delete?: never;
@@ -3794,6 +3794,8 @@ export interface components {
         Candidate: {
             /** Name */
             name: string;
+            /** Purchase Tax Mode */
+            purchase_tax_mode?: string | null;
             /**
              * Unit Compatible
              * @default true
@@ -5122,6 +5124,8 @@ export interface components {
         };
         /** ImportPreview */
         ImportPreview: {
+            /** File Key */
+            file_key: string;
             /** Fingerprint */
             fingerprint: string;
             /** Possible Duplicate */
@@ -6237,10 +6241,24 @@ export interface components {
         /** NativeReceiptIn */
         NativeReceiptIn: {
             /**
+             * Charges Amount
+             * @default 0
+             */
+            charges_amount: number | string;
+            /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Discount Amount
+             * @default 0
+             */
+            discount_amount: number | string;
+            /** Due Date */
+            due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Invoice Number */
             invoice_number?: string | null;
             /** Items */
@@ -6253,23 +6271,39 @@ export interface components {
              * @constant
              */
             origin: "android";
+            /** Paid Now */
+            paid_now?: number | string | null;
+            /** Payment Method */
+            payment_method?: ("cash" | "upi" | "card" | "bank" | "bank_transfer" | "online") | null;
             /**
              * Payment Status
              * @default not_recorded
-             * @constant
+             * @enum {string}
              */
-            payment_status: "not_recorded";
+            payment_status: "not_recorded" | "unpaid" | "partial" | "paid";
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Purchase Date
              * Format: date
              */
             purchase_date: string;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /** Subtotal */
             subtotal: number | string;
             /** Supplier Name */
             supplier_name?: string | null;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
+            /**
+             * Tax Amount
+             * @default 0
+             */
+            tax_amount: number | string;
             /**
              * Uuid
              * Format: uuid
@@ -6284,19 +6318,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
             /** Line Number */
             line_number: number;
+            /** Line Tax */
+            line_tax?: number | string | null;
             /**
              * Movement Uuid
              * Format: uuid
              */
             movement_uuid: string;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Product Name */
             product_name: string;
             /** Product Uuid */
             product_uuid: string;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
             /** Unit Name */
@@ -7848,6 +7900,8 @@ export interface components {
             discount_amount: number | string;
             /** Due Date */
             due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Import Keys */
             import_keys?: string[];
             /** Invoice Number */
@@ -7869,6 +7923,8 @@ export interface components {
              * @enum {string}
              */
             payment_method: "cash" | "upi" | "card" | "bank" | "bank_transfer" | "online";
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Purchase Date
              * Format: date
@@ -7881,6 +7937,11 @@ export interface components {
             record_payment_terms: boolean;
             /** Request Key */
             request_key: string;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
             /**
@@ -7895,15 +7956,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
             /** Import Key */
             import_key?: string | null;
             /** Import Row Number */
             import_row_number?: number | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
+            /** Line Tax */
+            line_tax?: number | string | null;
+            /** New Mrp Price */
+            new_mrp_price?: number | string | null;
             new_product?: components["schemas"]["NewReceiptProduct-Input"] | null;
+            /** New Selling Price */
+            new_selling_price?: number | string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Product Uuid */
             product_uuid?: string | null;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
         };
@@ -7913,15 +7996,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: string | null;
+            /** Gst Percent */
+            gst_percent?: string | null;
             /** Import Key */
             import_key?: string | null;
             /** Import Row Number */
             import_row_number?: number | null;
+            /** Line Discount */
+            line_discount?: string | null;
+            /** Line Tax */
+            line_tax?: string | null;
+            /** New Mrp Price */
+            new_mrp_price?: string | null;
             new_product?: components["schemas"]["NewReceiptProduct-Output"] | null;
+            /** New Selling Price */
+            new_selling_price?: string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: string | null;
             /** Product Uuid */
             product_uuid?: string | null;
             /** Quantity */
             quantity: string;
+            /** Rate */
+            rate?: string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: string;
         };
@@ -7933,16 +8038,32 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: string | null;
+            /** Gst Percent */
+            gst_percent?: string | null;
+            /** Line Discount */
+            line_discount?: string | null;
             /** Line Number */
             line_number: number;
+            /** Line Tax */
+            line_tax?: string | null;
             /** Movement Uuid */
             movement_uuid: string;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: string | null;
             /** Product Name */
             product_name: string;
             /** Product Uuid */
             product_uuid: string;
             /** Quantity */
             quantity: string;
+            /** Rate */
+            rate?: string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
             /**
              * Returnable Quantity
              * @default 0
@@ -7953,6 +8074,8 @@ export interface components {
              * @default 0
              */
             returned_quantity: string;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: string;
             /** Unit Name */
@@ -7985,6 +8108,8 @@ export interface components {
             discount_amount: string;
             /** Due Date */
             due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Invoice Number */
             invoice_number: string | null;
             /** Items */
@@ -8009,6 +8134,8 @@ export interface components {
             payment_status: "not_recorded" | "unpaid" | "partial" | "paid";
             /** Payments */
             payments?: components["schemas"]["ReceiptPaymentOut"][];
+            /** Printed Total */
+            printed_total?: string | null;
             /**
              * Purchase Date
              * Format: date
@@ -8025,6 +8152,11 @@ export interface components {
             reversal_reason?: string | null;
             /** Reversed At */
             reversed_at?: string | null;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: string;
             /** Subtotal */
             subtotal: string;
             /** Supplier Name */
@@ -8071,6 +8203,10 @@ export interface components {
             paid_now: string;
             /** Payment Recorded */
             payment_recorded: boolean;
+            /** Printed Difference */
+            printed_difference: string | null;
+            /** Round Off */
+            round_off: string;
             /** Subtotal */
             subtotal: string;
             /** Tax Amount */
@@ -8102,11 +8238,18 @@ export interface components {
             paid_in_full: boolean;
             /** Paid Now */
             paid_now?: number | string | null;
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Record Payment Terms
              * @default false
              */
             record_payment_terms: boolean;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /**
              * Tax Amount
              * @default 0
@@ -8119,8 +8262,26 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
+            /** Line Tax */
+            line_tax?: number | string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
         };
@@ -8888,6 +9049,8 @@ export interface components {
              * @enum {string}
              */
             payment_method: "cash" | "upi" | "card" | "bank" | "bank_transfer" | "online";
+            /** Round Off */
+            round_off?: number | string | null;
             /**
              * Tax Amount
              * @default 0
@@ -9344,7 +9507,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -9366,7 +9529,7 @@ export interface operations {
             };
         };
     };
-    health_health_head: {
+    health_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -14463,6 +14626,7 @@ export interface operations {
         parameters: {
             query: {
                 filename: string;
+                supplier?: string | null;
             };
             header?: never;
             path: {

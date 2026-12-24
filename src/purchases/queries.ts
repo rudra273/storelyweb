@@ -63,8 +63,8 @@ export function useConfirmReceipt() {
   })
 }
 
-export function previewPurchaseImport(shop: string, file: File): Promise<ImportPreview> {
-  const query = new URLSearchParams({ filename: file.name })
+export function previewPurchaseImport(shop: string, file: File, supplier = ''): Promise<ImportPreview> {
+  const query = new URLSearchParams({ filename: file.name, ...(supplier ? { supplier } : {}) })
   return request<ImportPreview>('POST', `/v1/shops/${shop}/purchase-receipts/import-preview?${query}`, { body: file })
 }
 

@@ -26,7 +26,7 @@ export function NewProductDraft({ line, onClose, onStage }: { line?: DraftLine; 
     }
     if (form.gst_percent && (!/^\d{1,3}(\.\d{1,2})?$/.test(form.gst_percent) || Number(form.gst_percent) > 100)) { setError('GST must be between 0 and 100.'); return }
     const spec: NewReceiptProduct = { client_key: original?.client_key ?? crypto.randomUUID(), name: form.name.trim(), ...Object.fromEntries(Object.entries(form).filter(([key]) => key !== 'name').map(([key, value]) => [key, value.trim() || null])) }
-    onStage({ id: line?.id ?? crypto.randomUUID(), product_uuid: '', new_product: spec, name: spec.name, unit: spec.unit_name ?? null, quantity: quantity.trim(), unit_cost: cost.trim(), batch_no: line?.batch_no ?? '', expiry_date: line?.expiry_date ?? '', ...(line?.import_key ? { import_key: line.import_key, import_row_number: line.import_row_number } : {}) })
+    onStage({ ...line, id: line?.id ?? crypto.randomUUID(), product_uuid: '', new_product: spec, name: spec.name, unit: spec.unit_name ?? null, quantity: quantity.trim(), unit_cost: cost.trim(), batch_no: line?.batch_no ?? '', expiry_date: line?.expiry_date ?? '', ...(line?.import_key ? { import_key: line.import_key, import_row_number: line.import_row_number } : {}) })
   }
   const field = (key: keyof typeof form, label: string, maxLength: number, decimal = false) => <Field label={label} maxLength={maxLength} inputMode={decimal ? 'decimal' : undefined} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />
   return <Modal title={line ? 'Edit staged product' : 'New product for purchase'} onClose={onClose}>

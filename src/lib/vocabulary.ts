@@ -36,6 +36,7 @@ export const PURCHASE = {
   gst: 'GST',
   charges: 'Other charges',
   discount: 'Discount',
+  roundOff: 'Round-off',
   total: 'Total payable',
   paid: 'Paid',
   balance: 'Balance due',
