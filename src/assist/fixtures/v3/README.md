@@ -29,7 +29,11 @@ run: the phone for Android, the API for the website.
 An agent is a definition on the server: name, instructions, models per plan, thinking level,
 tool names, input type and limit. Clients never send or see the model name.
 
-## 2. Rules for both agents
+**`stocker`** (Storely Stocker) is the third agent. It reads supplier bills, item lists and file headings:
+photos or rows in, one fixed answer out, no tools and no chat. Gemini 3.5 Flash-Lite with GPT-6 Luna as
+backup on both plans, and its own daily limit of reads. Section 7 is all of it.
+
+## 2. Rules for every agent
 
 1. **No agent saves anything.** Only the user saves a bill, at checkout.
 2. A tool runs only if the agent has it, the user's role allows it, and the client supports it.
@@ -328,31 +332,79 @@ what changed.
 | `provider_lost` | Reconnects |
 | `access_changed`, `replaced`, `error` | Mic off, shows the reason |
 
-## 7. Errors
+## 7. Stocker
+
+Storely Stocker turns a photo or a file into a draft the owner checks. It has no tools and never saves.
+Only the phone has it for now. Owner and admins only.
+
+**`POST /v1/shops/{id}/ai/stocker`**, message `stocker_request`. `job` says what is sent:
+
+| `job` | Sent | Read |
+|---|---|---|
+| `bill` | 1 to 5 JPEG pages of one supplier bill | `bill` and `lines` for a purchase draft |
+| `items` | 1 to 5 JPEG pages of one item list or price list, printed or handwritten | `items` |
+| `columns` | The first rows of a CSV or Excel file, at most 15 | `header_row`, and which column holds what |
+
+The client waits up to 100 seconds. **Reply `stocker_reply`:** `status` is `read`, or says that this is
+something else: `not_a_bill`, `not_a_list`, or `is_a_bill` when a supplier bill was sent as an item
+list. A supplier bill belongs in New purchase, never in opening stock.
+
+**Every job**
+
+1. The model copies what is printed. It never works out or guesses a value. Empty (`null`) and not
+   in `unclear` means it is not there.
+2. The server turns that text into decimals and dates. A value that is not valid becomes `null` and
+   its field joins `unclear`. A bad GSTIN or HSN code is only left out, because it changes no money.
+3. Each `read` counts once against the day's reads, shared by all three jobs. Any other status, and a
+   failure, are not counted. The same `request_key` with the same content can be sent again 3 times
+   without being counted again, because the server keeps no reply.
+4. The server keeps no photo, row or answer: only a keyed hash, the job, the time and the count.
+5. The shop's saved items, prices and parties are never sent to the model.
+
+**`bill`:** dates are day first. An expiry with only a month means its last day. A date after today, or
+a GST rate that does not exist, is not valid. `rate` and `amount` are as printed, with or without GST.
+The client works out which from the printed total, and checks every sum itself.
+
+**`items`:** `quantity` is stock written on the list, never assumed. `price_labelled` is false when the
+list has one price and does not say which. That price is then in `selling_price`, and the client asks
+the owner once what it is.
+
+**`columns`:** the client uses its own heading rules first, and asks only when they fail. The owner
+always sees the choices beside sample rows and can change them. The client reads every row itself;
+the model never rewrites a value. `header_row` is null when the file has no headings. When one column
+is given two meanings, the server drops both. `target` is `purchase` for a supplier's file, where a
+plain "Rate" is what the shop pays, and `items` for an item list, where it is the selling price.
+
+`access.stocker` says whether it can read now and how many reads are left today. The website does not
+get this field until it has the feature. The phone asks for consent to Stocker separately from
+`notice_version`.
+
+## 8. Errors
 
 HTTP errors use the API's usual envelope. In a live session an error is `session.ended` with
 `reason: "error"` and a `code`.
 
 | Code | HTTP | Meaning |
 |---|---|---|
-| `ai_daily_limit` | 429 | This account's questions, chat trial or seconds are used |
+| `ai_daily_limit` | 429 | This account's questions, chat trial, seconds or Stocker reads are used |
 | `ai_capacity` | 429 | All shops' shared limit is used |
 | `ai_throttled` | 429 | Too fast, or a step is still running. Retry after `Retry-After` |
 | `ai_unavailable` | 503 | AI is off, or both models failed |
-| `ai_invalid_task` | 422 | Bad history, results or message order |
+| `ai_invalid_task` | 422 | Bad history, results, message order, photos or rows |
 | `ai_key_conflict` | 409 | Same IDs, different body |
 
 A question that fails before any answer is not charged.
 
-## 8. Who builds what
+## 9. Who builds what
 
 | Part | Follows | Must pass |
 |---|---|---|
-| A. Core and Analyst (storelyapi) | 2 to 5, 7 | `analyst`, `messages` |
+| A. Core and Analyst (storelyapi) | 2 to 5, 8 | `analyst`, `messages` |
 | B. Server tools (storelyapi) | `tools.json`, 5.5 | `tools`, `matching` |
 | C. Android (Storely) | 2, 4 to 6 | `tools`, `matching`, `analyst`, `biller`, `messages` |
 | D. Website (storelyweb) | 4 to 6 | `analyst`, `biller`, `messages` |
-| E. Live Biller (storelyapi) | 2, 6, 7 | `biller`, `messages` |
+| E. Live Biller (storelyapi) | 2, 6, 8 | `biller`, `messages` |
+| F. Stocker (storelyapi, Storely) | 7, 8 | `stocker_bill`, `stocker_items`, `stocker_columns` |
 
 **Biller on the website:** E runs `propose_bill` matching with B's code, because the page does not
 hold the catalog. The page receives the outcome in `tool.call.match`, writes it to the open bill
@@ -367,7 +419,7 @@ Every `propose_bill` call to the website carries `match`. `match.quantity` and
 
 Copy this folder into each repository's test fixtures. Do not edit the copies.
 
-## 9. Checked against today's app
+## 10. Checked against today's app
 
 On 23 Dec 2026 the `tools` and `matching` cases were run against the current phone code, using a
 temporary test. All figures and matches agreed. The phone differs in two places, and part C must
@@ -380,7 +432,7 @@ fix both:
 The `coverage` field is also new. The `analyst`, `biller` and `messages` cases describe messages
 that do not exist yet, so they were only checked against the schemas and for consistency.
 
-## 10. Choices made while writing this
+## 11. Choices made while writing this
 
 The plan did not settle these. Change them here before building if they are wrong.
 
@@ -391,7 +443,7 @@ The plan did not settle these. Change them here before building if they are wron
 - Editing a line by hand locks it against voice.
 - Items added by hand, prices and customer details are never sent to the live model.
 - One live session per user and shop. A new one ends the old one.
-- Out-of-stock items on the website are not added by voice (section 8).
+- Out-of-stock items on the website are not added by voice (section 9).
 
 **Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
 start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
@@ -399,8 +451,9 @@ cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, g
 Later the same day: `set_bill_customer`, for a name said without an item, and names in English
 letters.
 
-## 11. Not fixed yet
+## 12. Not fixed yet
 
+- Stocker's daily reads for Free and Premium, and its main model: after the test with real bills.
 - The daily seconds for Free and Premium, and who gets GPT-Live 1.2: after the model test.
 - Biller's backup when Gemini Live 1 is down: after the model test. Clients need no change.
 - Sound for GPT-Live may need another sample rate. The server converts it.

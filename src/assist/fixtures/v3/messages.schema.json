@@ -76,6 +76,24 @@
         "notice_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "stocker": {
+          "description": "Only for the phone, until the website has it.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "available",
+            "reads_left"
+          ]
         }
       },
       "required": [
@@ -1152,6 +1170,775 @@
             "reason",
             "code",
             "seconds_used"
+          ]
+        }
+      ]
+    },
+    "stocker_request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "request_key": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
+            },
+            "job": {
+              "enum": [
+                "bill",
+                "items"
+              ]
+            },
+            "photos": {
+              "description": "JPEG pages in order, base64. At most 7,500,000 characters together.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 7500000
+              }
+            }
+          },
+          "required": [
+            "v",
+            "request_key",
+            "job",
+            "photos"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "request_key": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]{1,128}$"
+            },
+            "job": {
+              "const": "columns"
+            },
+            "target": {
+              "enum": [
+                "purchase",
+                "items"
+              ]
+            },
+            "rows": {
+              "description": "The first rows of the file, as text. Every row has the same number of cells.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 15,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 40,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          "required": [
+            "v",
+            "request_key",
+            "job",
+            "target",
+            "rows"
+          ]
+        }
+      ]
+    },
+    "stocker_bill": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supplier_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "supplier_gstin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{2}[A-Z0-9]{13}$"
+        },
+        "bill_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "bill_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "tax": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "charges": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "discount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "round_off": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "printed_total": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "unclear": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "supplier_name",
+              "supplier_gstin",
+              "bill_number",
+              "bill_date",
+              "tax",
+              "charges",
+              "discount",
+              "round_off",
+              "printed_total"
+            ]
+          }
+        }
+      },
+      "required": [
+        "supplier_name",
+        "supplier_gstin",
+        "bill_number",
+        "bill_date",
+        "tax",
+        "charges",
+        "discount",
+        "round_off",
+        "printed_total",
+        "unclear"
+      ]
+    },
+    "stocker_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "quantity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "free_quantity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "pack_size": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "rate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "discount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "discount_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,3}(\\.[0-9]{1,2})?$"
+        },
+        "gst_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,3}(\\.[0-9]{1,2})?$"
+        },
+        "hsn_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4,8}$"
+        },
+        "mrp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "batch_no": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "expiry_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+        },
+        "unclear": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "name",
+              "quantity",
+              "free_quantity",
+              "unit",
+              "pack_size",
+              "rate",
+              "discount",
+              "discount_percent",
+              "gst_percent",
+              "hsn_code",
+              "mrp",
+              "batch_no",
+              "expiry_date",
+              "amount"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "quantity",
+        "free_quantity",
+        "unit",
+        "pack_size",
+        "rate",
+        "discount",
+        "discount_percent",
+        "gst_percent",
+        "hsn_code",
+        "mrp",
+        "batch_no",
+        "expiry_date",
+        "amount",
+        "unclear"
+      ]
+    },
+    "stocker_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "quantity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "selling_price": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "purchase_price": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "mrp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,10}(\\.[0-9]{1,4})?$"
+        },
+        "gst_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,3}(\\.[0-9]{1,2})?$"
+        },
+        "hsn_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4,8}$"
+        },
+        "barcode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "product_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "unclear": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "name",
+              "quantity",
+              "unit",
+              "selling_price",
+              "purchase_price",
+              "mrp",
+              "gst_percent",
+              "hsn_code",
+              "barcode",
+              "product_code"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "quantity",
+        "unit",
+        "selling_price",
+        "purchase_price",
+        "mrp",
+        "gst_percent",
+        "hsn_code",
+        "barcode",
+        "product_code",
+        "unclear"
+      ]
+    },
+    "stocker_reply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "bill"
+            },
+            "status": {
+              "const": "read"
+            },
+            "bill": {
+              "$ref": "#/$defs/stocker_bill"
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "$ref": "#/$defs/stocker_line"
+              }
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "bill",
+            "lines",
+            "reads_left"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "items"
+            },
+            "status": {
+              "const": "read"
+            },
+            "price_labelled": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "$ref": "#/$defs/stocker_item"
+              }
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "price_labelled",
+            "items",
+            "reads_left"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "columns"
+            },
+            "status": {
+              "const": "read"
+            },
+            "header_row": {
+              "description": "Index in the rows sent. Null when the file has no headings.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 14
+            },
+            "columns": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "product_name": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "purchase_price": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "selling_price": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "mrp_price": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "unit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "product_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "barcode": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "category": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "hsn_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "gst_percent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "reorder_level": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "batch_no": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                },
+                "expiry_date": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 39
+                }
+              },
+              "required": [
+                "product_name",
+                "quantity",
+                "purchase_price",
+                "selling_price",
+                "mrp_price",
+                "unit",
+                "product_code",
+                "barcode",
+                "category",
+                "hsn_code",
+                "gst_percent",
+                "reorder_level",
+                "batch_no",
+                "expiry_date"
+              ]
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "header_row",
+            "columns",
+            "reads_left"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "bill"
+            },
+            "status": {
+              "const": "not_a_bill"
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "reads_left"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "items"
+            },
+            "status": {
+              "enum": [
+                "not_a_list",
+                "is_a_bill"
+              ]
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "reads_left"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 3
+            },
+            "job": {
+              "const": "columns"
+            },
+            "status": {
+              "const": "not_a_list"
+            },
+            "reads_left": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "v",
+            "job",
+            "status",
+            "reads_left"
           ]
         }
       ]
