@@ -1,6 +1,6 @@
 # storelyweb
 
-**Storely Assist planning** — [merchant AI and developer console](docs/AI_IMPLEMENTATION.md) and [cross-repository orchestration](../Storely/docs/AI_ORCHESTRATION.md).
+**Storely AI** — [API contract](../storelyapi/docs/API_CONTRACT.md), [unbuilt work](../Storely/plan.md) and [voice deployment checks](#voice-billing-deployment-checks).
 
 Desktop web app for Storely shop owners and staff (React, TypeScript, Vite, Node 26).
 For **Vercel**, set `STORELY_API_ORIGIN` to the backend HTTPS origin. `vercel.ts`
@@ -51,6 +51,14 @@ hostname (only `/v1` is forwarded; the API's `/health` checks are not public her
 refresh `/login` directly, then verify Google and email-code sign-in, reload/session
 refresh and logout. A successful static build does not verify live cookie
 forwarding or account flows.
+
+## Voice billing deployment checks
+
+The checkout document at `/billing/new` requests first-party microphone access. Other entry documents keep the microphone disabled. On browsers that report a blocked permissions policy after client-side navigation, use the checkout reload link once the draft is saved. Validate both direct and in-app navigation under HTTPS before enabling voice. Camera access stays disabled.
+
+By default the browser opens WSS on the current host. The reverse proxy must carry upgrades for `/v1/shops/{shop_id}/ai/live`. On Vercel, set the public build variable `VITE_STORELY_VOICE_ORIGIN` to the WSS origin matching `STORELY_API_ORIGIN` when using direct sockets. Include the exact HTTPS merchant origin in the API origin allowlist. Do not put credentials, paths or query parameters in either origin. Check deployed CSP, Permissions-Policy and ticket redemption in staging.
+
+Use test data only. Check permission denial, microphone disconnection, hidden tab, interrupting playback with Skip reply, and a manually changed cart while a voice proposal is pending. Confirm that ending a session releases the microphone and that an interrupted instruction is never automatically replayed.
 
 ## Local development
 
