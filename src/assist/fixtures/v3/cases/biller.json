@@ -1,0 +1,1750 @@
+{
+  "about": "Items use the products in the tools cases. 'bill' is what the screen shows at the end; 'unclear' is the list on the bill. Every product is in stock unless the case lists it in 'out_of_stock'. On the website, put 'web_match' into the message as 'match'; the phone never gets it.",
+  "cases": [
+    {
+      "id": "biller-start-and-stop",
+      "script": [
+        {
+          "from": "client",
+          "message": {
+            "type": "auth",
+            "v": 3,
+            "session_id": "s1",
+            "ticket": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.state",
+            "items": []
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "session.ready",
+            "seconds_left": 240
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "mic.stop"
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "session.ended",
+            "reason": "user",
+            "seconds_used": 12
+          }
+        }
+      ],
+      "bill": [],
+      "unclear": []
+    },
+    {
+      "id": "biller-fast-two-items",
+      "why": "The second item is heard before the first is finished.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Salt",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ],
+        [
+          "Salt",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-second-match-ready-first",
+      "why": "Matching k2 finishes before k1. The bill order must still be the spoken order.",
+      "match_finishes": [
+        "k2",
+        "k1"
+      ],
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Salt",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ],
+        [
+          "Salt",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-unclear-does-not-block",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "milk",
+                  "quantity": "1",
+                  "unit": "pack",
+                  "names": [
+                    "milk"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "milk",
+              "quantity": "1",
+              "unit": "pack",
+              "status": "needs_choice",
+              "options": [
+                {
+                  "product_uuid": "p1",
+                  "name": "Amul Milk 500ml",
+                  "unit": "pack"
+                },
+                {
+                  "product_uuid": "p2",
+                  "name": "Mother Dairy Milk 500ml",
+                  "unit": "pack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "needs_choice",
+                  "name": "milk",
+                  "quantity": "1",
+                  "unit": "pack"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "user",
+          "action": {
+            "choose": "v1",
+            "product": "Amul Milk 500ml"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.changed",
+            "changed": [
+              {
+                "ref": "v1",
+                "status": "added",
+                "name": "Amul Milk 500ml",
+                "quantity": "1",
+                "unit": "pack"
+              }
+            ],
+            "removed": []
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ],
+        [
+          "Amul Milk 500ml",
+          "1"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-correct-quantity",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "set_quantity",
+              "quantity": "3"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "changed",
+              "quantity": "3"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "3"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-remove",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                },
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            },
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                },
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Salt",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v2",
+              "action": "remove"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v2",
+              "status": "removed"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-undo-correction",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "set_quantity",
+              "quantity": "3"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "changed",
+              "quantity": "3"
+            }
+          }
+        },
+        {
+          "from": "user",
+          "action": {
+            "undo": "k2"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.changed",
+            "changed": [
+              {
+                "ref": "v1",
+                "status": "added",
+                "name": "Potato",
+                "quantity": "2",
+                "unit": "kg"
+              }
+            ],
+            "removed": []
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-correct-only-the-spoken-part",
+      "bill_before": [
+        [
+          "Potato",
+          "1"
+        ]
+      ],
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "set_quantity",
+              "quantity": "3"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "changed",
+              "quantity": "3"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "4"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-hand-edit-locks",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "user",
+          "action": {
+            "set_line": "Potato",
+            "quantity": "5"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.changed",
+            "changed": [
+              {
+                "ref": "v1",
+                "status": "locked",
+                "name": "Potato",
+                "quantity": "5",
+                "unit": "kg"
+              }
+            ],
+            "removed": []
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v1",
+              "action": "remove"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v1",
+              "status": "locked"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "5"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-unknown-ref",
+      "bill_before": [
+        [
+          "Umbrella",
+          "1"
+        ]
+      ],
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "correct_bill_item",
+            "arguments": {
+              "ref": "v7",
+              "action": "remove"
+            }
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "correct_bill_item",
+            "result": {
+              "ref": "v7",
+              "status": "unknown_item"
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Umbrella",
+          "1"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-same-call-twice",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-same-item-said-twice",
+      "why": "A new call is a new addition.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "4"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-reconnect",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "session.ended",
+            "reason": "provider_lost",
+            "seconds_used": 20
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "auth",
+            "v": 3,
+            "session_id": "s2",
+            "ticket": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.state",
+            "items": [
+              {
+                "ref": "v1",
+                "status": "added",
+                "name": "Potato",
+                "quantity": "2",
+                "unit": "kg"
+              }
+            ]
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "session.ready",
+            "seconds_left": 220
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k5",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "namak",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p4",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k5",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Salt",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ],
+        [
+          "Salt",
+          "2"
+        ]
+      ],
+      "unclear": [],
+      "note": "seq starts again at 1. Refs continue at v2."
+    },
+    {
+      "id": "biller-limit",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "limit.warning",
+            "seconds_left": 60
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "session.ended",
+            "reason": "limit",
+            "seconds_used": 240
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-website",
+      "client": "web",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            },
+            "match": [
+              {
+                "mention": "aloo",
+                "quantity": "2",
+                "unit": "kg",
+                "status": "matched",
+                "product_uuid": "p3",
+                "options": []
+              }
+            ]
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": []
+    },
+    {
+      "id": "biller-website-out-of-stock",
+      "client": "web",
+      "out_of_stock": [
+        "Salt"
+      ],
+      "why": "The website refuses an out-of-stock item added by hand, so voice does not add it either.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "namak",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "salt"
+                  ]
+                },
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            },
+            "match": [
+              {
+                "mention": "namak",
+                "quantity": "2",
+                "unit": "kg",
+                "status": "matched",
+                "product_uuid": "p4",
+                "options": []
+              },
+              {
+                "mention": "aloo",
+                "quantity": "2",
+                "unit": "kg",
+                "status": "matched",
+                "product_uuid": "p3",
+                "options": []
+              }
+            ]
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "needs_choice",
+                  "name": "namak",
+                  "quantity": "2",
+                  "unit": "kg"
+                },
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "2"
+        ]
+      ],
+      "unclear": [
+        "namak"
+      ]
+    },
+    {
+      "id": "biller-hand-edit-two-refs",
+      "why": "Two spoken additions share one line. After a hand edit each ref reports the quantity of the whole line.",
+      "script": [
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 1,
+            "call_id": "k1",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k1",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v1",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "server",
+          "message": {
+            "type": "tool.call",
+            "seq": 2,
+            "call_id": "k2",
+            "name": "propose_bill",
+            "arguments": {
+              "items": [
+                {
+                  "mention": "aloo",
+                  "quantity": "2",
+                  "unit": "kg",
+                  "names": [
+                    "potato"
+                  ]
+                }
+              ]
+            }
+          },
+          "web_match": [
+            {
+              "mention": "aloo",
+              "quantity": "2",
+              "unit": "kg",
+              "status": "matched",
+              "product_uuid": "p3",
+              "options": []
+            }
+          ]
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "tool.result",
+            "call_id": "k2",
+            "name": "propose_bill",
+            "result": {
+              "items": [
+                {
+                  "ref": "v2",
+                  "status": "added",
+                  "name": "Potato",
+                  "quantity": "2",
+                  "unit": "kg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "from": "user",
+          "action": {
+            "set_line": "Potato",
+            "quantity": "5"
+          }
+        },
+        {
+          "from": "client",
+          "message": {
+            "type": "bill.changed",
+            "changed": [
+              {
+                "ref": "v1",
+                "status": "locked",
+                "name": "Potato",
+                "quantity": "5",
+                "unit": "kg"
+              },
+              {
+                "ref": "v2",
+                "status": "locked",
+                "name": "Potato",
+                "quantity": "5",
+                "unit": "kg"
+              }
+            ],
+            "removed": []
+          }
+        }
+      ],
+      "bill": [
+        [
+          "Potato",
+          "5"
+        ]
+      ],
+      "unclear": []
+    }
+  ]
+}

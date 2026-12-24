@@ -125,7 +125,7 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
             value={limits[f.key]} onChange={e => setLimits({ ...limits, [f.key]: e.target.value })} />)}
         </div>
         {limitError && <Alert>{limitError}</Alert>}
-        <p className="muted">A question counts once, even when a backup model also answers. Limits and trials reset at midnight IST across devices. Unused trials expire.</p>
+        <p className="muted">A question counts once, even when a backup model also answers. Biller time counts while the mic is on: 60 is one minute, 0 turns it off. Limits and trials reset at midnight IST across devices. Unused trials expire.</p>
         {routingReady ? <ModelRoutes policy={policy} draft={routes} change={setRoutes} />
           : <Alert>Model routing is unavailable. Refresh the policy before publishing.</Alert>}
         <Field label="Reason for change" required maxLength={200} value={reason} onChange={e => setReason(e.target.value)} />

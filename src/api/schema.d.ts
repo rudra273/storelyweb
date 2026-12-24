@@ -3098,44 +3098,6 @@ export interface components {
             /** Shop Id */
             shop_id: string;
         };
-        /** Access */
-        Access: {
-            /**
-             * Contract Version
-             * @default 1
-             * @constant
-             */
-            contract_version: 1;
-            /** Features */
-            features: ("help" | "bill" | "chat")[];
-            limits: components["schemas"]["Limits"];
-            /** Modes */
-            modes: ("text" | "voice")[];
-            /**
-             * Questions Left
-             * @default 0
-             */
-            questions_left: number;
-            /** Reason */
-            reason: string | null;
-            /** Remaining */
-            remaining: number | null;
-            /**
-             * Reserved
-             * @default 0
-             */
-            reserved: number;
-            /**
-             * Reset At
-             * Format: date-time
-             */
-            reset_at: string;
-            /**
-             * Voice Left
-             * @default 0
-             */
-            voice_left: number;
-        };
         /**
          * AccountPremiumOut
          * @description The account's Premium. It covers every business the account owns.
@@ -3263,6 +3225,15 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** AnalystAccess */
+        AnalystAccess: {
+            /** Available */
+            available: boolean;
+            /** Chats Left */
+            chats_left: number | null;
+            /** Questions Left */
+            questions_left: number;
+        };
         /**
          * Analytics
          * @description The phone's Reports dashboard: best and worst items, busy days, profit by category,
@@ -3291,14 +3262,46 @@ export interface components {
             top_by_units: components["schemas"]["TopUnits"][];
         };
         /** Answer */
-        Answer: {
-            allowance: components["schemas"]["Access"];
+        "Answer-Input": {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
+        };
+        /** AnswerReply */
+        AnswerReply: {
+            access: components["schemas"]["app__domains__ai__messages__Access"];
             /** Answer */
             answer: string;
-            /** Evidence */
-            evidence: string[];
-            /** Task Id */
-            task_id: string;
+            /** Append */
+            append: (components["schemas"]["Question-Output"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["app__domains__ai__messages__Answer"])[];
+            /** Cards */
+            cards: string[];
+            /** Conversation Id */
+            conversation_id: string;
+            /**
+             * Status
+             * @default answer
+             * @constant
+             */
+            status: "answer";
+            /** Step */
+            step: number;
+            /** Tool Data */
+            tool_data?: {
+                [key: string]: components["schemas"]["Match"][];
+            } | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
         };
         /** Archive */
         Archive: {
@@ -3628,6 +3631,13 @@ export interface components {
             total_amount: string;
             /** Uuid */
             uuid: string;
+        };
+        /** BillerAccess */
+        BillerAccess: {
+            /** Available */
+            available: boolean;
+            /** Seconds Left */
+            seconds_left: number;
         };
         /**
          * BulkExpected
@@ -4031,7 +4041,7 @@ export interface components {
         };
         /** ChatReply */
         ChatReply: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /** Answer */
             answer?: string | null;
             /** Cards */
@@ -4048,9 +4058,36 @@ export interface components {
             /** Step */
             step: number;
             /** Tool Calls */
-            tool_calls?: components["schemas"]["ToolCall"][];
+            tool_calls?: components["schemas"]["app__domains__ai__contracts__ToolCall"][];
             /** Turn Id */
             turn_id: string;
+        };
+        /** ChatRequest */
+        ChatRequest: {
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history: (components["schemas"]["app__domains__ai__messages__Question"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["Answer-Input"])[];
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "auto" | "en" | "hi" | "hinglish";
+            /** Provider State */
+            provider_state?: string | null;
+            /** Question */
+            question?: string | null;
+            /** Step */
+            step: number;
+            /** Tool Results */
+            tool_results?: components["schemas"]["app__domains__ai__messages__ToolResult"][] | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
         };
         /** ChatTurn */
         ChatTurn: {
@@ -4069,7 +4106,7 @@ export interface components {
             /** Step */
             step: number;
             /** Tool Results */
-            tool_results?: components["schemas"]["ToolResult"][];
+            tool_results?: components["schemas"]["app__domains__ai__contracts__ToolResult"][];
             /** Turn Id */
             turn_id: string;
         };
@@ -4778,7 +4815,7 @@ export interface components {
         };
         /** Events */
         Events: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /** Events */
             events: components["schemas"]["Event"][];
         };
@@ -5834,6 +5871,27 @@ export interface components {
             /** Profit */
             profit: string;
         };
+        /**
+         * Match
+         * @description Item IDs of a draft bill, for the web page only. Never sent to a model.
+         */
+        Match: {
+            /** Mention */
+            mention: string;
+            /** Options */
+            options: components["schemas"]["Option"][];
+            /** Product Uuid */
+            product_uuid?: string | null;
+            /** Quantity */
+            quantity: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "matched" | "needs_choice" | "not_found";
+            /** Unit */
+            unit: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -6655,6 +6713,15 @@ export interface components {
              * @enum {string}
              */
             status: "committed" | "not_found";
+        };
+        /** Option */
+        Option: {
+            /** Name */
+            name: string;
+            /** Product Uuid */
+            product_uuid: string;
+            /** Unit */
+            unit: string;
         };
         /** Overview */
         Overview: {
@@ -7693,21 +7760,14 @@ export interface components {
             quantity: string;
         };
         /** Question */
-        Question: {
+        "Question-Output": {
+            /** Text */
+            text: string;
             /**
-             * Intent
-             * @constant
-             */
-            intent: "help";
-            /**
-             * Locale
+             * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
-            /** Prompt */
-            prompt: string;
-            /** Request Key */
-            request_key: string;
+            type: "question";
         };
         /**
          * Quotas
@@ -7719,6 +7779,11 @@ export interface components {
              * @default 200
              */
             all_questions: number;
+            /**
+             * All Seconds
+             * @default 3600
+             */
+            all_seconds: number;
             /**
              * All Voice
              * @default 30
@@ -7735,6 +7800,11 @@ export interface components {
              */
             free_questions: number;
             /**
+             * Free Seconds
+             * @default 120
+             */
+            free_seconds: number;
+            /**
              * Free Voice
              * @default 3
              */
@@ -7744,6 +7814,11 @@ export interface components {
              * @default 20
              */
             premium_questions: number;
+            /**
+             * Premium Seconds
+             * @default 600
+             */
+            premium_seconds: number;
             /**
              * Premium Voice
              * @default 10
@@ -8241,7 +8316,7 @@ export interface components {
         };
         /** Session */
         Session: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /**
              * Expires At
              * Format: date-time
@@ -8280,6 +8355,49 @@ export interface components {
              * Format: date-time
              */
             last_used_at: string;
+        };
+        /** SessionReply */
+        SessionReply: {
+            /** Seconds Left */
+            seconds_left: number;
+            /** Session Id */
+            session_id: string;
+            /** Ticket */
+            ticket: string;
+            /**
+             * Ticket Expires At
+             * Format: date-time
+             */
+            ticket_expires_at: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
+        };
+        /**
+         * SessionRequest
+         * @description Start a Biller session (section 6.1).
+         */
+        SessionRequest: {
+            /**
+             * Agent
+             * @constant
+             */
+            agent: "biller";
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi" | "hinglish";
+            /** Request Key */
+            request_key: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
         };
         /** SetCategory */
         SetCategory: {
@@ -8831,8 +8949,8 @@ export interface components {
              */
             token_type: string;
         };
-        /** ToolCall */
-        ToolCall: {
+        /** ToolCallItem */
+        ToolCallItem: {
             /** Arguments */
             arguments: {
                 [key: string]: unknown;
@@ -8844,16 +8962,50 @@ export interface components {
              * @enum {string}
              */
             name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_call";
         };
-        /** ToolResult */
-        ToolResult: {
+        /** ToolCallsReply */
+        ToolCallsReply: {
+            access: components["schemas"]["app__domains__ai__messages__Access"];
+            /** Append */
+            append: (components["schemas"]["Question-Output"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["app__domains__ai__messages__Answer"])[];
+            /** Conversation Id */
+            conversation_id: string;
+            /** Provider State */
+            provider_state?: string | null;
+            /**
+             * Status
+             * @default tool_calls
+             * @constant
+             */
+            status: "tool_calls";
+            /** Step */
+            step: number;
+            /** Tool Calls */
+            tool_calls: components["schemas"]["app__domains__ai__messages__ToolCall"][];
+            /** Tool Data */
+            tool_data?: {
+                [key: string]: components["schemas"]["Match"][];
+            } | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
+        };
+        /** ToolResultItem */
+        ToolResultItem: {
             /** Call Id */
             call_id: string;
-            /**
-             * Is Error
-             * @default false
-             */
-            is_error: boolean;
+            /** Is Error */
+            is_error?: true | null;
             /**
              * Name
              * @enum {string}
@@ -8863,6 +9015,11 @@ export interface components {
             result: {
                 [key: string]: unknown;
             };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_result";
         };
         /** TopProduct */
         TopProduct: {
@@ -9001,6 +9158,185 @@ export interface components {
             shop_id?: string | null;
             /** Shop Name */
             shop_name: string;
+        };
+        /** Access */
+        app__domains__ai__contracts__Access: {
+            /**
+             * Contract Version
+             * @default 1
+             * @constant
+             */
+            contract_version: 1;
+            /** Features */
+            features: ("help" | "bill" | "chat")[];
+            limits: components["schemas"]["Limits"];
+            /** Modes */
+            modes: ("text" | "voice")[];
+            /**
+             * Questions Left
+             * @default 0
+             */
+            questions_left: number;
+            /** Reason */
+            reason: string | null;
+            /** Remaining */
+            remaining: number | null;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Reset At
+             * Format: date-time
+             */
+            reset_at: string;
+            /**
+             * Voice Left
+             * @default 0
+             */
+            voice_left: number;
+        };
+        /** Answer */
+        app__domains__ai__contracts__Answer: {
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
+            /** Answer */
+            answer: string;
+            /** Evidence */
+            evidence: string[];
+            /** Task Id */
+            task_id: string;
+        };
+        /** Question */
+        app__domains__ai__contracts__Question: {
+            /**
+             * Intent
+             * @constant
+             */
+            intent: "help";
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
+            /** Prompt */
+            prompt: string;
+            /** Request Key */
+            request_key: string;
+        };
+        /** ToolCall */
+        app__domains__ai__contracts__ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        app__domains__ai__contracts__ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+        };
+        /** Access */
+        app__domains__ai__messages__Access: {
+            analyst: components["schemas"]["AnalystAccess"];
+            biller: components["schemas"]["BillerAccess"];
+            /**
+             * Notice Version
+             * @default 2
+             */
+            notice_version: number;
+            /**
+             * Providers
+             * @default [
+             *       "google",
+             *       "openai"
+             *     ]
+             */
+            providers: ("google" | "openai")[];
+            /** Reason */
+            reason: ("ai_unavailable" | "ai_daily_limit" | "ai_capacity") | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+            /**
+             * V
+             * @default 2
+             * @constant
+             */
+            v: 2;
+        };
+        /** Answer */
+        app__domains__ai__messages__Answer: {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
+        };
+        /** Question */
+        app__domains__ai__messages__Question: {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "question";
+        };
+        /** ToolCall */
+        app__domains__ai__messages__ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        app__domains__ai__messages__ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /** Is Error */
+            is_error?: true | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: never;
@@ -10683,7 +11019,9 @@ export interface operations {
     };
     ai_access_v1_shops__shop_id__ai_access_get: {
         parameters: {
-            query?: never;
+            query?: {
+                v?: number;
+            };
             header?: never;
             path: {
                 shop_id: string;
@@ -10698,7 +11036,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Access"];
+                    "application/json": components["schemas"]["app__domains__ai__contracts__Access"] | components["schemas"]["app__domains__ai__messages__Access"];
                 };
             };
             /** @description Validation Error */
@@ -10723,7 +11061,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChatTurn"];
+                "application/json": components["schemas"]["ChatTurn"] | components["schemas"]["ChatRequest"];
             };
         };
         responses: {
@@ -10733,7 +11071,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChatReply"];
+                    "application/json": components["schemas"]["ChatReply"] | components["schemas"]["ToolCallsReply"] | components["schemas"]["AnswerReply"];
                 };
             };
             /** @description Validation Error */
@@ -10758,7 +11096,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Question"];
+                "application/json": components["schemas"]["app__domains__ai__contracts__Question"];
             };
         };
         responses: {
@@ -10768,7 +11106,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Answer"];
+                    "application/json": components["schemas"]["app__domains__ai__contracts__Answer"];
                 };
             };
             /** @description Validation Error */
@@ -10793,7 +11131,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Start"];
+                "application/json": components["schemas"]["Start"] | components["schemas"]["SessionRequest"];
             };
         };
         responses: {
@@ -10803,7 +11141,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Session"];
+                    "application/json": components["schemas"]["Session"] | components["schemas"]["SessionReply"];
                 };
             };
             /** @description Validation Error */
