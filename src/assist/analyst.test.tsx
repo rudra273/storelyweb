@@ -96,8 +96,11 @@ test('answers with cards from the results, says they are synced records, and kee
   renderApp('/assist')
   expect(await screen.findByRole('heading', { name: 'Storely AI' })).toBeVisible()
   expect(await screen.findByText(/records synced to the cloud only/)).toBeVisible()
+  const moods = () => [...document.querySelectorAll('.analyst-face')].map(face => face.getAttribute('data-mood'))
+  expect(moods()).toEqual(['ready'])
   await ask('Ramesh ka kitna baki hai?')
   expect(await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')).toBeVisible()
+  expect(moods()).toEqual(['happy'])
   const card = screen.getByRole('region', { name: 'Customer dues' })
   expect(within(card).getByText('Ramesh Kumar')).toBeVisible()
   expect(within(card).getByText(/Synced records only · As of 23 Dec/)).toBeVisible()
@@ -106,6 +109,8 @@ test('answers with cards from the results, says they are synced records, and kee
   // The next question carries the history as it was received, and starts without the old state.
   await ask('Phir se?')
   await waitFor(() => expect(chats(calls)).toHaveLength(4))
+  // The older answer keeps a plain face.
+  await waitFor(() => expect(moods()).toEqual(['ready', 'happy']))
   expect(chats(calls)[2]).toMatchObject({ step: 0, history: website.flatMap(e => e.reply!.append as []) })
   expect(chats(calls)[2]).not.toHaveProperty('provider_state')
   expect(chats(calls)[3]).toMatchObject({ step: 1, provider_state: 'opaque-1' })

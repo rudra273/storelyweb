@@ -6,7 +6,7 @@ import { formatMoney } from '../../lib/money'
 import { useDebounced } from '../../lib/useDebounced'
 import { useProducts, useCategories, type Product, type ProductPage } from '../../products/queries'
 import { useShop } from '../../shops/context'
-import { outOfStock, stockText } from './cart'
+import { stockText } from './cart'
 import type { Status } from './scanStatus'
 
 /**
@@ -126,7 +126,7 @@ export function ScanBox({ status, onStatus, onProduct, onUnknown, onCreate, onDo
       {searchCurrent && results.error && <p className="field-error" role="alert">{describeError(results.error)}</p>}
       {matches && !matches.items.length && <p className="muted">{copy.noItems}</p>}
       {matches && matches.items.length > 0 && <ul className="plain">{matches.items.map(p => <li key={p.uuid}>
-        <button type="button" disabled={outOfStock(p)} onClick={() => pick(p)}>
+        <button type="button" onClick={() => pick(p)}>
           <span className="picker-name">{p.name}<small className="muted">{[p.barcode || p.product_code, stockText(p)].filter(Boolean).join(' · ')}</small></span>
           <span className="picker-price">{formatMoney(p.selling_price)}</span>
         </button></li>)}</ul>}

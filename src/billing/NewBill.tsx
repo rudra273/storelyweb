@@ -17,6 +17,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ApiError, api, request } from '../api/client'
+import { useConfirm } from '../components/ui/confirmContext'
 import { Alert, Field } from '../components/ui/ui'
 import { describeError } from '../components/useAction'
 import { useAuth } from '../auth/context'
@@ -406,6 +407,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       revision.current++
       commit(next)
       setCartExpanded(true)
+      const short = next.filter(i => !items.includes(i) && outOfStock(i.product))
+      if (short.length) setScanStatus(note(short.map(i => billerCopy.outOfStock(i.product.name)).join(' '), 'warn'))
       return results
     } catch (err) {
       persistenceFailure(err)
@@ -432,9 +435,20 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     setStorageError('')
     setRestored(null); setPendingCatalogProduct(null)
   }
+  const confirm = useConfirm()
+  /** Starts over with an empty bill, after asking. The new form also ends voice billing. */
   async function discard() {
-    try { await draftStore.clear({ isActive: () => mounted.current }) } catch (error) { persistenceFailure(error); return }
-    resetCartState()
+    if (!await confirm({ title: copy.clearBillTitle, body: copy.clearBillBody, action: copy.clearBill, other: copy.keepBill })) return
+    if (!mounted.current || sending.current || checkoutOwner.current.blocked) return
+    // Nothing spoken may be written while the draft is being removed.
+    sending.current = true; setPreparing(true)
+    try {
+      await draftStore.clear({ isActive: () => mounted.current })
+      // An empty bill takes a waiting Analyst draft by itself. It can be opened again from the chat.
+      clearOfferedBill(queryClient, userId, shop)
+      if (mounted.current) another()
+    } catch (error) { persistenceFailure(error) }
+    finally { sending.current = false; if (mounted.current) setPreparing(false) }
   }
   const mutation = useBillingMutation(createBill)
   const productMutation = useProductMutation(saveProduct)
@@ -546,11 +560,17 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     if (observedReview.current === null && !saved?.reviewedContext) setReviewedContext(context)
     observedReview.current = context
   }, [totals, priceCurrent, preview.isFetching, preview.error, attempt, saved])
-  // A cart the server refused (not enough stock, a whole-unit item): retrying cannot help.
+  // A cart the server refused (for example part of a whole-unit item): retrying cannot help.
   const cartProblem = previewError instanceof ApiError && previewError.status === 422
   const customPreview = totals?.lines?.filter(l => l.product_uuid === null) ?? []
 
   const note = (text: string, kind: Status['kind'] = 'ok'): Status => ({ kind, text })
+  function addedNote(product: Product, { quantity, added }: { quantity: string; added: boolean }): Status {
+    if (added && outOfStock(product)) return note(billerCopy.outOfStock(product.name), 'warn')
+    const warning = stockProblem(product, quantity)
+    if (warning) return note(`${product.name} × ${formatQty(quantity)}. ${warning}`, 'warn')
+    return note(added ? copy.addedItem(product.name) : `${product.name} × ${formatQty(quantity)}`)
+  }
   function addProduct(product: Product): Status {
     const owner = checkoutOwner.current
     if (!mounted.current || owner.userId !== userId || owner.shop !== shop || owner.uncertain || owner.conflict || owner.blocked) return note('This bill is no longer available for adding products.', 'error')
@@ -558,13 +578,10 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     const current = itemsNow.current
     const existing = current.some(i => i.product.uuid === product.uuid)
     if (!existing && current.length + custom.length >= MAX_LINES) return note(`A bill can have ${MAX_LINES} lines. Create this bill first.`, 'error')
-    if (outOfStock(product)) return note(`${product.name} is out of stock, so it cannot be sold. Receive stock first.`, 'error')
     const next = addOrIncrement(current, product)
     if (saleQuantity(next.quantity) === null) return note(`${product.name}: ${SALE_QUANTITY_ERROR}`, 'error')
     commit(next.items)
-    const warning = stockProblem(product, next.quantity)
-    if (warning) return note(`${product.name} × ${formatQty(next.quantity)}. ${warning}`, 'warn')
-    return note(next.added ? copy.addedItem(product.name) : `${product.name} × ${formatQty(next.quantity)}`)
+    return addedNote(product, next)
   }
   // A quantity set by hand locks the line's voice items against voice.
   const setQuantity = (index: number, quantity: string) => {
@@ -637,8 +654,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const now = itemsNow.current
       const at = now.findIndex(i => i.product.uuid === uuid)
       if (at < 0 && delta <= 0) return true
-      // The same rule as adding by hand.
-      if (delta > 0 && product && outOfStock(product)) return false
       const line = at >= 0 ? now[at] : product ? { product, quantity: '0' } : removedLines.current.get(uuid)
       if (!line || (at < 0 && (line.product.selling_price == null || now.length + custom.length >= MAX_LINES))) return false
       const before = at < 0 ? '0' : saleQuantity(line.quantity)
@@ -652,6 +667,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const quantity = saleQuantity(quantityText(amount))
       if (!quantity) return false
       commit(at < 0 ? [...now, { ...line, quantity }] : now.map(i => i === line ? { ...i, quantity } : i))
+      if (delta > 0 && product && outOfStock(product)) billerNote(billerCopy.outOfStock(product.name))
       return true
     },
     lineQuantity(uuid) {
@@ -698,7 +714,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       const left: Match[] = bill.items.flatMap((m, i) => {
         const product = products[i]
         if (product && hostNow.current.change(product.uuid, thousandths(m.quantity), product)) return []
-        return [{ ...m, options: product ? [asOption(product)] : m.options, ...(product && outOfStock(product) ? { outOfStock: true as const } : {}) }]
+        return [{ ...m, options: product ? [asOption(product)] : m.options }]
       })
       biller.addUnclear(left)
       setCartExpanded(true)
@@ -1012,11 +1028,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   async function receiveCatalogProduct(product: Product, refresh = false) {
     if (sending.current || !ownsCatalogCheckout()) return
     // A product is already committed in the catalogue. Retry only its cart handoff.
-    if (!refresh && outOfStock(product)) {
-      setScanStatus(note(`${product.name} is out of stock, so it cannot be sold. Receive stock first.`, 'error'))
-      setUnknown(null); setCreating(null)
-      return
-    }
     sending.current = true; setPreparing(true); setPendingCatalogProduct(product)
     try {
       if (refresh) {
@@ -1028,7 +1039,6 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       }
       // Keep exact identity recoverable even if the subsequent larger cart write fails.
       await draftStore.save({ ...activeDraft, pendingCatalogProduct: product }, { isActive: ownsCatalogCheckout })
-      if (outOfStock(product)) throw new Error(`${product.name} is out of stock, so it cannot be sold. Receive stock first.`)
       if (!activeDraft.items.some(line => line.product.uuid === product.uuid) && activeDraft.items.length + activeDraft.custom.length >= MAX_LINES) {
         setStorageError(`The product is saved in the catalogue. This bill already has ${MAX_LINES} lines. Remove a line, then retry adding the saved product.`)
         return
@@ -1038,8 +1048,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       await draftStore.save({ ...activeDraft, items: next.items, pendingCatalogProduct: null }, { isActive: ownsCatalogCheckout })
       if (!ownsCatalogCheckout()) return
       commit(next.items); setPendingCatalogProduct(null); setUnknown(null); setStorageError('')
-      const warning = stockProblem(product, next.quantity)
-      setScanStatus(note(warning ? `${product.name} × ${formatQty(next.quantity)}. ${warning}` : next.added ? copy.addedItem(product.name) : `${product.name} × ${formatQty(next.quantity)}`, warning ? 'warn' : 'ok'))
+      setScanStatus(addedNote(product, next))
     } catch (error) {
       if (mounted.current) {
         persistenceFailure(error)
@@ -1075,7 +1084,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     </Alert>}
     {restored && <Alert kind="info">
       {attempt ? 'A bill you were saving was not confirmed before this page closed. Retry saving to safely finish this same bill; it will not be created twice.' : `Your unfinished bill from ${new Date(restored.savedAt).toLocaleString()} was restored.`}
-      {!attempt && !draftConflict && <> <button type="button" className="link" onClick={discard}>Discard draft</button></>}
+      {!attempt && !draftConflict && <> <button type="button" className="link" disabled={locked} onClick={() => void discard()}>Discard draft</button></>}
     </Alert>}
     {!attempt && !draftConflict && !creating && !storageError && <BillAssist shop={shop} version={version} disabled={locked} apply={applyAssist} />}
     {!attempt && !draftConflict && !storageError && <Biller items={biller} onLive={session => { billerLive.current = session }} disabled={locked} notes={billerNotes} onUndo={note => void undoSpoken(note)} />}
@@ -1189,6 +1198,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
         <div className="actions">
           <button type="button" className="secondary" disabled={locked || !hasDraft} onClick={() => void moveDraft('hold')}>{copy.holdBill}</button>
           <button type="button" className="secondary" disabled={locked || lineCount === 0} onClick={() => void sendToAnotherDevice()}>{copy.sendBill}</button>
+          {hasDraft && <button type="button" className="secondary" disabled={locked} onClick={() => void discard()}>{copy.clearBill}</button>}
         </div>
         {handoffError && <Alert>{handoffError}</Alert>}
         {handoffNotice && <Alert kind="info">{handoffNotice}</Alert>}
@@ -1303,7 +1313,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
       onAdd={line => { setCustom(previous => [...previous, line]); setCustomEditor(null); setUnknown(null) }}
     />}
     {choosing && unclear.some(i => i.ref === choosing.ref) && <ChooseItem item={choosing} shop={shop} onClose={() => setChoosing(null)}
-      onPick={async product => await biller.choose(choosing.ref, product) ? null : outOfStock(product) ? billerCopy.outOfStock(product.name) : billerCopy.notChanged} />}
+      onPick={async product => await biller.choose(choosing.ref, product) ? null : billerCopy.notChanged} />}
     {creating && <ProductForm startingBarcode={creating} onClose={() => setCreating(null)} onSaved={(_id, savedProduct) => receiveCatalogProduct(savedProduct)} />}
   </div>
 }

@@ -13,6 +13,8 @@ export interface Turn {
   results: ToolResultItem[]
   /** IDs for a draft bill, by call. For this page only; never part of the history. */
   toolData: Record<string, Match[]>
+  /** The person has sent a report about this answer. It cannot be reported again. */
+  reported?: boolean
 }
 
 /** A chat. It lives in this tab's memory only: never in storage or an address. */

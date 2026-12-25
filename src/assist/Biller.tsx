@@ -130,8 +130,7 @@ export function UnclearItems({ items, onChoose, onRemove }: { items: BillerItem[
     <h3>{copy.unclearCount(items.length)}</h3>
     <p className="muted">{copy.unclearNote}</p>
     <ul className="plain">{items.map(item => <li key={item.ref}>
-      <span dir="auto"><strong>{item.mention}</strong> · {said(item)}{item.status === 'not_found' && <small className="muted"> · {copy.notFound}</small>}
-        {item.outOfStock && <small className="muted"> · {copy.outOfStock(item.options[0]?.name ?? item.mention)}</small>}</span>
+      <span dir="auto"><strong>{item.mention}</strong> · {said(item)}{item.status === 'not_found' && <small className="muted"> · {copy.notFound}</small>}</span>
       <span className="actions">
         <button type="button" className="secondary" aria-label={`${copy.choose}: ${item.mention}`} onClick={() => onChoose(item)}>{copy.choose}</button>
         <button type="button" className="link" aria-label={`${copy.remove}: ${item.mention}`} onClick={() => onRemove(item)}>{copy.remove}</button>

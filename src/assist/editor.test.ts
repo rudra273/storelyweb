@@ -23,3 +23,9 @@ test('Hindi input falls back to an exact English name only when no exact Hindi m
   expect(search.mock.calls).toEqual([['दूध'], ['milk']])
   expect(resolve(page('Milk powder')).results[0]?.status).toBe('needs_choice')
 })
+
+test('adds an out-of-stock item, but not one without a price', () => {
+  const milk = (change: object) => ({ ...page(), items: [{ ...page('Milk').items[0]!, track_stock: true, quantity: '0', ...change } as Product] })
+  expect(resolve(milk({}))).toMatchObject({ results: [{ status: 'applied' }], next: [{ quantity: '1' }] })
+  expect(resolve(milk({ selling_price: null }))).toMatchObject({ results: [{ status: 'unavailable' }], next: [] })
+})

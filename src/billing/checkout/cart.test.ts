@@ -30,6 +30,7 @@ describe('cart', () => {
   it('flags a request above the stock shown, only for tracked products', () => {
     expect(stockProblem(rice, '3')).toBeNull()
     expect(stockProblem(rice, '4')).toBe('Only 3 kg in stock.')
+    for (const quantity of ['0', '-2']) expect(stockProblem({ ...rice, quantity }, '1')).toBe('Out of stock.')
     expect(stockProblem({ ...rice, track_stock: false }, '99')).toBeNull()
   })
   it('describes stock for the picker', () => {

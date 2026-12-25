@@ -37,6 +37,7 @@ export function outOfStock(product: Product): boolean {
 export function stockProblem(product: Product, quantity: string): string | null {
   if (!counted(product) || product.quantity == null) return null
   if (Number(quantity) <= Number(product.quantity)) return null
+  if (outOfStock(product)) return 'Out of stock.'
   return `Only ${formatQty(product.quantity)}${product.unit_name ? ` ${product.unit_name}` : ''} in stock.`
 }
 

@@ -2076,7 +2076,7 @@
       "out_of_stock": [
         "Salt"
       ],
-      "why": "The website refuses an out-of-stock item added by hand, so voice does not add it either.",
+      "why": "An out-of-stock item is billed by hand and by voice, on the phone and the website. The screen warns.",
       "script": [
         {
           "from": "server",
@@ -2135,8 +2135,8 @@
               "items": [
                 {
                   "ref": "v1",
-                  "status": "needs_choice",
-                  "name": "namak",
+                  "status": "added",
+                  "name": "Salt",
                   "quantity": "2",
                   "unit": "kg"
                 },
@@ -2154,13 +2154,15 @@
       ],
       "bill": [
         [
+          "Salt",
+          "2"
+        ],
+        [
           "Potato",
           "2"
         ]
       ],
-      "unclear": [
-        "namak"
-      ]
+      "unclear": []
     },
     {
       "id": "biller-hand-edit-two-refs",

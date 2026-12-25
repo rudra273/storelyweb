@@ -1,4 +1,4 @@
-import { MAX_LINES, outOfStock, type CartItem } from '../billing/checkout/cart'
+import { MAX_LINES, type CartItem } from '../billing/checkout/cart'
 import { saleQuantity } from '../billing/checkout/quantity'
 import type { ProductPage } from '../products/queries'
 import type { Operation, ProposalEvent, Result, Session, Turn } from './contract'
@@ -42,7 +42,7 @@ export function resolveAdds(items: CartItem[], customCount: number, operations: 
     const product = matches[0]
     if (!page.items.length) return { op_id, status: 'unavailable' }
     if (page.next_cursor || matches.length !== 1 || !product) return { op_id, status: 'needs_choice' }
-    if (outOfStock(product) || product.selling_price == null) return { op_id, status: 'unavailable' }
+    if (product.selling_price == null) return { op_id, status: 'unavailable' }
     const prior = next.find(i => i.product.uuid === product.uuid)
     if (!prior && next.length + customCount >= MAX_LINES) return { op_id, status: 'invalid' }
     if (prior && (!saleQuantity(prior.quantity) || prior.product.unit_name !== product.unit_name)) return { op_id, status: 'invalid' }
