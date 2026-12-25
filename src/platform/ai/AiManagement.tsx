@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { validRoutes, tasks } from './routing'
 import { ModelRoutes, RoutePreview } from './ModelRoutes'
 import { Usage } from './Usage'
@@ -71,12 +72,13 @@ function PolicyEditor({ policy, refresh, notify }: { policy: Policy; refresh: ()
     setError('')
     setUncertain(false)
   }
+  const confirm = useConfirm()
   async function run(action: 'validate' | 'publish' | 'stop') {
     if (action !== 'stop' && (!routingReady || limitError)) return
     if (!ready || (action === 'publish' && !preview)) return
     const common: Stop = { expected_version: base.version, request_key: crypto.randomUUID(), reason: reason.trim() }
     const draft: Publish = { ...common, enabled, daily_trials: daily, max_turns: Number(turns), routes, quotas: fromDraft(limits) }
-    if (action === 'stop' && !window.confirm('Pause Assist for all shops now?')) return
+    if (action === 'stop' && !await confirm({ title: 'Pause Assist for all shops now?', body: 'Nobody can use it until you turn it on again.', action: 'Pause' })) return
     notify('')
     setBusy(true)
     setError('')

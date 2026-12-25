@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { useToast } from '../../components/ui/toastContext'
 import { day, stockReason } from '../../components/labels'
 import { useState } from 'react'
@@ -14,12 +15,13 @@ import { Labels } from './Labels'
 import { MOVEMENT_KIND, movementTime } from './ledgerLabels'
 import { StockLedger } from './StockLedger'
 import { ProductForm } from './ProductForm'
+import { QuickEdit } from './QuickEdit'
 import { removeProduct, useGodownStock, useProduct, useProductMutation } from '../queries'
 import { GodownStockSection } from './GodownStock'
 
 const KIND = MOVEMENT_KIND
 
-export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: { id: string; canEdit: boolean; /** Opened straight after Add product: offers the label first. */ justAdded?: boolean; onClose: () => void }) {
+export function ProductDetailPanel({ id, canEdit, canRestock, canBulk, justAdded = false, onClose }: { id: string; canEdit: boolean; /** May record purchases. */ canRestock: boolean; /** May change several items at once. */ canBulk: boolean; /** Opened straight after Add product: offers the label first. */ justAdded?: boolean; onClose: () => void }) {
   const detail = useProduct(id)
   const navigate = useNavigate()
   const [mode, setMode] = useState<null | 'edit' | 'adjust' | 'labels' | 'ledger'>(null)
@@ -39,8 +41,9 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
   const defaultGodown = stockByGodown.find(g => g.is_default)?.uuid
   const godownOf = (uuid: string | null | undefined) => godownNames?.get(uuid ?? defaultGodown ?? '')
 
+  const confirm = useConfirm()
   async function confirmDelete() {
-    if (!p || !window.confirm(`Delete “${p.name}”? It disappears from the shop and from phones after they sync. Any remaining stock will be removed from inventory; past sales will remain in history.`)) return
+    if (!p || !await confirm({ title: `Delete “${p.name}”?`, body: `It disappears from the shop and from phones after they sync. Any remaining stock will be removed from inventory; past sales will remain in history.`, action: 'Delete' })) return
     const ok = await run(async () => {
       await remove.mutateAsync(p.uuid)
       return true
@@ -67,6 +70,7 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
       )}
       {p && (
         <>
+          {canEdit && <QuickEdit key={p.uuid} p={p} onPrintLabel={() => setMode('labels')} />}
           <div className="product-overview"><span>Sales price</span><strong>{formatMoney(p.selling_price)}</strong><div className="product-stock-summary">{p.track_stock ? `${formatQty(p.quantity)} ${p.unit_name ?? ''} in stock` : 'Stock is not tracked'}{out ? <span className="badge warn">Out of stock</span> : p.low_stock && <span className="badge warn">Low stock</span>}</div></div>
           <dl className="facts">
             {p.mrp_price && (
@@ -114,19 +118,20 @@ export function ProductDetailPanel({ id, canEdit, justAdded = false, onClose }: 
           </dl>
           {pricing && <section className="detail-pricing" aria-label="How the price is made up"><h3>How the price is made up</h3><PriceBreakdown preview={pricing} pending={false} error={null} /></section>}
           {(p.barcode || p.product_code) && <div className="actions"><Button disabled={busy} onClick={() => setMode('labels')}>Print label</Button></div>}
-          {canEdit && !p.barcode && !p.product_code && <Alert kind="info">This item has no barcode or code, so it cannot be scanned or labelled. Select it in the table and choose Assign codes.</Alert>}
+          {canEdit && !p.barcode && !p.product_code && <Alert kind="info">This item has no barcode or code, so it cannot be scanned or labelled. {canBulk ? 'Select it in the table and choose Assign codes.' : 'Edit it to add one.'}</Alert>}
           {canEdit && (
             <div className="actions">
               <Button variant="primary" disabled={busy} onClick={() => setMode('edit')}>
                 Edit
               </Button>
-              {p.track_stock && <Button disabled={busy} onClick={() => navigate(`/purchases/new?product=${p.uuid}`)}>Restock</Button>}
+              {canRestock && p.track_stock && <Button disabled={busy} onClick={() => navigate(`/purchases/new?product=${p.uuid}`)}>Restock</Button>}
               <Button disabled={busy} onClick={() => setMode('adjust')}>Adjust stock</Button>
               <Button variant="danger" disabled={busy} onClick={confirmDelete}>
                 {busy ? 'Deleting…' : 'Delete'}
               </Button>
             </div>
           )}
+          {!canEdit && canRestock && p.track_stock && <div className="actions"><Button onClick={() => navigate(`/purchases/new?product=${p.uuid}`)}>Restock</Button></div>}
           {tracked && <GodownStockSection product={p} stock={stockByGodown} canEdit={canEdit} busy={busy} />}
           <div className="history-head"><h3 className="detail-section-heading">Recent stock history</h3>{p.track_stock && <button type="button" className="link" onClick={() => setMode('ledger')}>See the full history</button>}</div>
           {movements.length === 0 && <p className="muted">No stock movements yet.</p>}

@@ -57,7 +57,7 @@ export function BillDetailPage() {
 
 /** One bill: its numbers and state on top, the paper on the left, what can be done on the right. */
 function Detail({ detail }: { detail: BillDetail }) {
-  const { role, current } = useShop()
+  const { current } = useShop()
   const pdf = useAction()
   const location = useLocation()
   const navigate = useNavigate()
@@ -80,7 +80,8 @@ function Detail({ detail }: { detail: BillDetail }) {
   const kind = documentKind(b)
   const isNote = b.document_type === 'credit_note'
   const live = !b.cancelled
-  const isAdmin = can(role, 'billing.cancel')
+  const canBill = can(current, 'billing.create')
+  const canReturn = can(current, 'billing.return')
   const isPaid = b.payment_status === 'paid'
   function remind() {
     const link = billReminderLink(b, settings.data?.shop_name || current?.name || 'our shop', settings.data?.upi_id)
@@ -119,7 +120,7 @@ function Detail({ detail }: { detail: BillDetail }) {
       </dl>}
       {isNote && <dl className="invoice-figures" role="group" aria-label="Amounts"><div><dt>Credit total</dt><dd>{formatMoney(String(Math.abs(Number(b.total_amount))))}</dd></div>{b.original_bill_uuid && <div><dt>Against bill</dt><dd><Link to={`/billing/${b.original_bill_uuid}`}>{b.original_bill_number}</Link></dd></div>}</dl>}
     </header>
-    {b.cancelled && <div className="no-print"><Alert kind="info">Voided: {b.cancel_reason}. The number stays on record and nothing was deleted.</Alert></div>}
+    {b.cancelled && <div className="no-print"><Alert kind="info">Cancelled: {b.cancel_reason}. The number stays on record and nothing was deleted.</Alert></div>}
 
     <div className="invoice-workspace">
       <div className="paper-stage" aria-label={`${kind} preview`}><InvoiceSheet detail={detail} settings={settings} paper={paper} options={{ pageTemplate: options.pageTemplate, thermalTemplate: options.thermalTemplate, copies: options.copies }} /></div>
@@ -134,14 +135,14 @@ function Detail({ detail }: { detail: BillDetail }) {
           {pdf.error && <Alert>{pdf.error}</Alert>}
           <p className="muted rail-note">The PDF is made when you ask and uses the invoice options below. Nothing is stored.</p>
           {live && <div className="rail-secondary">
-            {!isNote && Number(b.balance_due) > 0 && <button type="button" className="primary" onClick={() => setAction('payment')}>Record payment</button>}
-            {!isNote && (!isPaid || isAdmin) && <button type="button" onClick={() => setPaidStatus(true)}>{isPaid ? 'Mark Unpaid' : 'Mark Paid'}</button>}
+            {canBill && !isNote && Number(b.balance_due) > 0 && <button type="button" className="primary" onClick={() => setAction('payment')}>Record payment</button>}
+            {!isNote && (isPaid ? canReturn : canBill) && <button type="button" onClick={() => setPaidStatus(true)}>{isPaid ? 'Mark Unpaid' : 'Mark Paid'}</button>}
             {!isNote && Number(b.balance_due) > 0 && <button type="button" disabled={!b.customer_phone} title={b.customer_phone ? undefined : 'This bill has no phone number'} onClick={remind}>Remind</button>}
             {!isNote && detail.profit && <button type="button" onClick={() => setShowProfit(true)}>View Profit</button>}
-            {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setAction('return')}>Return items</button>}
-            {!isNote && can(role, 'billing.cancel') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
+            {!isNote && canReturn && <button type="button" onClick={() => setAction('return')}>Return items</button>}
+            {!isNote && can(current, 'billing.edit') && <button type="button" onClick={() => setEditing(true)}>Edit details</button>}
           </div>}
-          {live && can(role, 'billing.cancel') && <ActionMenu><button type="button" className="danger-link" onClick={() => setAction('cancel')}>Void {kind.toLowerCase()}</button></ActionMenu>}
+          {live && canReturn && <ActionMenu><button type="button" className="danger-link" onClick={() => setAction('cancel')}>Cancel {kind.toLowerCase()}</button></ActionMenu>}
         </section>
         <section className="card rail-card invoice-options" aria-labelledby="invoice-options-title">
           <h2 id="invoice-options-title" className="rail-title">Invoice options</h2>
@@ -160,7 +161,7 @@ function Detail({ detail }: { detail: BillDetail }) {
           {oneOff
             ? <p className="muted rail-note">For this bill only. Your saved invoice settings don’t change. <button type="button" className="link" onClick={resetOptions}>Use saved settings</button></p>
             : <p className="muted rail-note">Saved design and copies. Change them here for this bill only.</p>}
-          {can(role, 'shop.settings') && <Link to="/settings" className="rail-link">Change the saved paper and layout</Link>}
+          {can(current, 'shop.settings') && <Link to="/settings" className="rail-link">Change the saved paper and layout</Link>}
         </section>
       </aside>
     </div>

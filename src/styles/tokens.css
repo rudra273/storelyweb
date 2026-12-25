@@ -3,65 +3,72 @@
    Dark values live under `screen` so printing is always light. */
 :root {
   /* Surfaces */
-  --bg: #f7f8fa;
+  --bg: #f8f9fa;
   --surface: #ffffff;
-  --surface-subtle: #f9fafb;
-  --surface-hover: #f3f4f6;
+  --surface-subtle: #f8f9fa;
+  --surface-hover: #f1f3f4;
   --canvas: #eef0f3;            /* behind paper previews */
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
+  --border: #e8eaed;
+  --border-strong: #d5d8dd;
 
   /* Text */
-  --text: #111827;
-  --text-muted: #6b7280;
-  --text-faint: #9ca3af;
+  --text: #16171b;
+  --text-muted: #5f636d;
+  --text-faint: #8b8f98;
 
   /* Brand */
-  --ink: #1b2838;
-  --accent: #f5a623;
-  --accent-hover: #e8981a;
-  --accent-text: #8a5a00;       /* accent used as text or icon on a light surface */
-  --accent-subtle: #fef6e7;
-  --on-accent: #1b2838;
+  --ink: #16171b;
+  --accent: #ffc21a;
+  --accent-hover: #f0ae00;
+  --accent-text: #6b4e00;       /* accent used as text or icon on a light surface */
+  --accent-subtle: #fff1c2;
+  --on-accent: #16171b;
 
-  /* Primary action: dark ink in light, light ink in dark */
-  --primary: var(--ink);
-  --primary-hover: #26374d;
-  --on-primary: #ffffff;
+  /* Primary action: Storely yellow with ink text in both themes */
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --on-primary: var(--on-accent);
 
   /* Semantic: base color is the text color on its -subtle background */
-  --success: #067647;
-  --success-subtle: #ecfdf3;
-  --success-border: #abefc6;
-  --danger: #b42318;
-  --danger-subtle: #fef3f2;
-  --danger-border: #fecdca;
-  --warning: #93370d;
-  --warning-subtle: #fffaeb;
-  --warning-border: #fedf89;
-  --info: #175cd3;
-  --info-subtle: #eff8ff;
-  --info-border: #b2ddff;
-  --neutral: #374151;
-  --neutral-subtle: #f3f4f6;
+  --success: #11784a;
+  --success-subtle: #e5f4ec;
+  --success-border: #b5dfc8;
+  --danger: #b93a2b;
+  --danger-subtle: #fcece8;
+  --danger-border: #f1c5bc;
+  --warning: #a8500a;
+  --warning-subtle: #fff1e3;
+  --warning-border: #f6d0a9;
+  --info: #2759b8;
+  --info-subtle: #eaf0fb;
+  --info-border: #bfd1f2;
+  --neutral: #3e4149;
+  --neutral-subtle: #f1f3f4;
+
+  /* Storely AI only */
+  --ai: #5b3fd0;
+  --ai-subtle: #f3f0ff;
+  --ai-border: #d9d1ff;
+  --ai-fill: linear-gradient(135deg, #7d60f5, #4e33c0);
+  --ai-banner: linear-gradient(135deg, #f3f0ff, #e9e6ff);
 
   /* Data */
-  --track: #eef0f3;
-  --axis: #9ca3af;
-  --chart-accent: #b36b00;
-  --chart-bar: #1b2838;
+  --track: #f1f3f4;
+  --axis: #8b8f98;
+  --chart-accent: #a87900;
+  --chart-bar: #16171b;
 
   /* Feedback layers */
-  --focus: #b36b00;             /* 3:1 against page and card */
-  --focus-ring: 0 0 0 3px rgb(245 166 35 / .35);
-  --toast-bg: #1b2838;
+  --focus: #16171b;             /* 3:1 against page and card */
+  --focus-ring: 0 0 0 3px rgb(255 194 26 / .45);
+  --toast-bg: #16171b;
   --toast-fg: #ffffff;
   --overlay: rgb(17 24 39 / .4);
   --shadow-popover: 0 4px 12px rgb(17 24 39 / .08), 0 1px 3px rgb(17 24 39 / .06);
   --shadow-dialog: 0 16px 48px rgb(17 24 39 / .18);
 
   /* Select chevron: a data URI cannot read tokens, so the stroke is --text-muted written out. */
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%235f636d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 
   /* Type */
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -82,16 +89,17 @@
   --space-8: 32px;
 
   /* Radius */
-  --radius-sm: 4px;             /* badges */
-  --radius-md: 6px;             /* controls */
-  --radius-lg: 8px;             /* cards, dialogs */
+  --radius-sm: 6px;             /* badges */
+  --radius-md: 10px;             /* controls */
+  --radius-lg: 14px;            /* cards */
+  --radius-xl: 20px;            /* dialogs, banners, the sales card */
 
   /* Sizes */
-  --control-h: 36px;
-  --control-h-sm: 28px;
-  --control-h-lg: 40px;
+  --control-h: 38px;
+  --control-h-sm: 30px;
+  --control-h-lg: 44px;
   --row-h: 40px;
-  --topbar-h: 48px;
+  --topbar-h: 56px;
   --sidebar-w: 232px;
 
   font-family: var(--font-sans);
@@ -114,39 +122,41 @@
     --border: #2a2e36;
     --border-strong: #3a3f49;
 
-    --text: #e6e8eb;
-    --text-muted: #9ba1ab;
+    --text: #f9fafb;
+    --text-muted: #9ca3af;
     --text-faint: #6b717c;
 
-    --accent-hover: #ffb948;
-    --accent-text: #f5b84a;
-    --accent-subtle: #2c2312;
+    --accent-hover: #ffd966;
+    --accent-text: #ffd966;
+    --accent-subtle: #3a3220;
 
-    --primary: #e6e8eb;
-    --primary-hover: #ffffff;
-    --on-primary: #111827;
-
-    --success: #4cd08a;
-    --success-subtle: #12291e;
+    --success: #5cc98f;
+    --success-subtle: #16291f;
     --success-border: #1f5a3d;
-    --danger: #ff8078;
-    --danger-subtle: #331a1d;
+    --danger: #f08a7b;
+    --danger-subtle: #33201d;
     --danger-border: #6e2d36;
-    --warning: #f5c46b;
-    --warning-subtle: #2e2510;
+    --warning: #f5a55a;
+    --warning-subtle: #33261a;
     --warning-border: #66511f;
-    --info: #9ccaf7;
-    --info-subtle: #132638;
+    --info: #8ab0f5;
+    --info-subtle: #1b2537;
     --info-border: #24527f;
     --neutral: #c4c9d1;
     --neutral-subtle: #22252c;
 
+    --ai: #a99bff;
+    --ai-subtle: #2a2447;
+    --ai-border: #453b75;
+    --ai-fill: linear-gradient(135deg, #9a85ff, #6a4de0);
+    --ai-banner: linear-gradient(135deg, #2a2447, #221d3a);
+
     --track: #2a2e36;
     --axis: #6b717c;
-    --chart-accent: #f5a623;
-    --chart-bar: #8fa6e0;
+    --chart-accent: #ffc21a;
+    --chart-bar: #ffc21a;
 
-    --focus: #f5a623;
+    --focus: #ffc21a;
     --toast-bg: #e6e8eb;
     --toast-fg: #111827;
     --overlay: rgb(0 0 0 / .6);

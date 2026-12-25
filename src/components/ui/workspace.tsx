@@ -2,8 +2,8 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 're
 import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass'
 
 /**
- * The one button. `primary` is dark ink; `accent` (gold) is reserved for the single main call to action
- * on a screen, such as starting a bill.
+ * The one button. `primary` is Storely yellow with ink text: the main action of a screen or dialog.
+ * `accent` is the same yellow, kept for the Create bill button.
  */
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
   return <button {...props} type={type} className={buttonClass(variant, size, className)} />

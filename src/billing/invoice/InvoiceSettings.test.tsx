@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { focusManager, QueryClient } from '@tanstack/react-query'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../../test-utils'
+import { SIGNED_IN, fakeApi, ok, renderApp, pickShop } from '../../test-utils'
 
 afterEach(() => { vi.unstubAllGlobals(); focusManager.setFocused(undefined) })
 
@@ -356,7 +356,7 @@ test('settings finder clears its query when the workspace changes', async () => 
   const input = await screen.findByLabelText('Search settings')
   await userEvent.type(input, 'thermal')
   expect(screen.getByRole('region', { name: 'Settings search results' })).toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Shop' }), 's2')
+  await pickShop('Second Stores')
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Store name' })).toHaveValue('Second Stores'))
   expect(screen.getByLabelText('Search settings')).toHaveValue('')
   expect(screen.queryByRole('region', { name: 'Settings search results' })).not.toBeInTheDocument()

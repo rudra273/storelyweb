@@ -278,7 +278,7 @@ function hasInvoiceDraft(draft: BillDraft): boolean {
 }
 
 function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void; lastSaved?: SavedBill }) {
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current!.shop_id
   const userId = useAuth().user?.id ?? ''
   const [draftStore] = useState(() => openInvoiceDraft<BillDraft>(userId, shop, isBillDraft))
@@ -290,9 +290,10 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     if (error instanceof InvoiceDraftError && error.kind !== 'storage') setDraftConflict(true)
   }
   const saved = restored?.data
-  const canCustom = can(role, 'billing.custom')
-  const canCreateProduct = can(role, 'products.edit')
-  const canBackdate = can(role, 'billing.cancel')
+  const canCustom = can(current, 'billing.custom')
+  const canCreateProduct = can(current, 'products.edit')
+  const canSaveParty = can(current, 'customers.edit')
+  const canBackdate = can(current, 'billing.edit')
   const today = localToday()
   const checkoutOwner = useRef({ userId, shop, allowed: canCreateProduct, blocked: false, uncertain: false, conflict: false })
   const [custom, setCustom] = useState<CustomLine[]>(saved?.custom ?? [])
@@ -615,7 +616,7 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
   async function createParty(name: string) {
     if (creatingParty) return
     const turn = partyTurn.current
-    if (!canCreateProduct) { settledParty.current = name; putCustomer({ ...BLANK_CUSTOMER, customer_name: name }); return }
+    if (!canSaveParty) { settledParty.current = name; putCustomer({ ...BLANK_CUSTOMER, customer_name: name }); return }
     setCreatingParty(true)
     try {
       if (newPartyKey.current?.name !== name) newPartyKey.current = { name, key: crypto.randomUUID() }
@@ -1086,8 +1087,8 @@ function BillForm({ another, lastSaved }: { another: (saved?: SavedBill) => void
     <form className="checkout-grid" onSubmit={submit}>
       <fieldset className="checkout-main" disabled={locked}>
         {/* The party bar first (Walk-in / Cash until someone is picked), then scanning right below it. */}
-        <CustomerPanel customer={customer} onChange={next => { forgetParty(); setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} canSave={canCreateProduct} onCreate={name => void createParty(name)} />
-        {saidParty && !customerOpen && (!saidParty.added || saidParty.added.uuid === customer.customer_uuid) && <SaidPartyCard said={saidParty} canSave={canCreateProduct} busy={creatingParty}
+        <CustomerPanel customer={customer} onChange={next => { forgetParty(); setCustomer(next); setAllowUnassigned(false) }} billType={billType} onBillType={next => { setBillType(next); setAllowUnassigned(false) }} errors={shownErrors} open={customerOpen || !!(shownErrors.phone || shownErrors.gstin)} onOpen={setCustomerOpen} disabled={locked} canSave={canSaveParty} onCreate={name => void createParty(name)} />
+        {saidParty && !customerOpen && (!saidParty.added || saidParty.added.uuid === customer.customer_uuid) && <SaidPartyCard said={saidParty} canSave={canSaveParty} busy={creatingParty}
           onChoose={party => { settledParty.current = saidParty.name; putCustomer(fromCustomer(party)) }}
           onCreate={() => void createParty(saidParty.name)}
           onUndo={() => { settledParty.current = saidParty.name; putCustomer(BLANK_CUSTOMER, { name: saidParty.name, options: saidParty.options, canCreate: true }) }}

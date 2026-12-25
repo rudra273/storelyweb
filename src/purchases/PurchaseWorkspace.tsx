@@ -1,3 +1,4 @@
+import { useConfirm } from '../components/ui/confirmContext'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -180,9 +181,11 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
       }
     } finally { sending.current = false; setBusy(false) }
   }
-  function discard() {
+  const confirmBox = useConfirm()
+  async function discard() {
     if (sending.current || draftRef.current.submitted || conflict) return
-    if (!window.confirm('Discard this local purchase draft? If it could not be read, check purchase history first to avoid recording the same purchase twice.')) return
+    if (!await confirmBox({ title: 'Discard this draft?', body: 'If it could not be read, check purchase history first to avoid recording the same purchase twice.', action: 'Discard' })) return
+    if (sending.current || draftRef.current.submitted) return
     try {
       localStorage.removeItem(key)
       lastStored.current = null
@@ -241,7 +244,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
 
   return <div className="purchase-workspace">
     <p className="crumbs"><Link to="/purchases" onClick={leave}>Purchases</Link></p>
-    <PageHeader title="Record purchase" description="Stock you have received from a supplier. Your draft is kept on this browser, so you can leave and come back." />
+    <PageHeader title="New purchase" description="Stock you have received from a supplier. Your draft is kept on this browser, so you can leave and come back." />
     {productMissing && <Alert kind="info">That product could not be opened, so nothing was filled in. Search for it below.</Alert>}
     {resumed && draft.items.length > 0 && !draft.submitted && <Alert kind="info">Continuing your saved draft ({draft.items.length} item{draft.items.length === 1 ? '' : 's'}). <button type="button" className="link" onClick={discard}>Start over</button></Alert>}
     {conflict && <Alert>This draft changed in another tab. Reload this page to load the latest version.</Alert>}

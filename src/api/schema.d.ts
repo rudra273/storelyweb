@@ -1403,8 +1403,8 @@ export interface paths {
         /**
          * Set Paid Status
          * @description The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one
-         *     payment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a
-         *     correction, so owner / admin only. Repeating either changes nothing more.
+         *     payment (Billing). Mark Unpaid removes every recorded payment on the bill: a
+         *     correction, so it needs Returns. Repeating either changes nothing more.
          */
         post: operations["set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post"];
         delete?: never;
@@ -5221,6 +5221,8 @@ export interface components {
              * Format: email
              */
             email: string;
+            /** Permissions */
+            permissions?: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[] | null;
             /**
              * Role
              * @default staff
@@ -5242,6 +5244,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
         };
@@ -5954,6 +5958,8 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string | null;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
             /**
@@ -6113,6 +6119,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
             /** Shop Id */
@@ -8506,14 +8514,15 @@ export interface components {
         };
         /** RoleChangeIn */
         RoleChangeIn: {
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "admin" | "staff";
+            /** Permissions */
+            permissions?: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[] | null;
+            /** Role */
+            role?: ("admin" | "staff") | null;
         };
         /** RoleOut */
         RoleOut: {
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
         };
@@ -8743,6 +8752,8 @@ export interface components {
             is_owner: boolean;
             /** Name */
             name: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /**
              * Plan
              * @enum {string}

@@ -43,7 +43,7 @@ export function Biller(props: {
 }) {
   const state = useAssist()
   if (!state.agents || !state.canBill) return null
-  return <Mic key={JSON.stringify([state.userId, state.shop, state.role])} {...props} agents={state.agents} base={state.base} userId={state.userId} refresh={() => void state.query.refetch()} />
+  return <Mic key={JSON.stringify([state.userId, state.shop, state.who])} {...props} agents={state.agents} base={state.base} userId={state.userId} refresh={() => void state.query.refetch()} />
 }
 
 function Mic({ items, onLive, disabled, notes, onUndo, agents, base, userId, refresh }: Parameters<typeof Biller>[0] & { agents: AccessV2; base: string; userId: string; refresh: () => void }) {

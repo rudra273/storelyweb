@@ -203,8 +203,8 @@ export async function request<T>(
   if (!response.ok) {
     const error = await parseError(response)
     const match = /^\/v1\/shops\/([^/]+)\/(?!entitlement(?:\?|$))/.exec(path)
-    if (match?.[1] && (error.code === 'premium_required' || error.code === 'shop_suspended' || error.code === 'forbidden' || (error.status === 404 && error.message === 'No such shop.'))) {
-      reportShopAccess({ shopId: decodeURIComponent(match[1]), membership: error.code !== 'premium_required' && error.code !== 'shop_suspended', roleOnly: error.code === 'forbidden' })
+    if (match?.[1] && (error.code === 'premium_required' || error.code === 'shop_suspended' || error.code === 'forbidden' || error.code === 'cost_hidden' || (error.status === 404 && error.message === 'No such shop.'))) {
+      reportShopAccess({ shopId: decodeURIComponent(match[1]), membership: error.code !== 'premium_required' && error.code !== 'shop_suspended', roleOnly: error.code === 'forbidden' || error.code === 'cost_hidden' })
     }
     if (error.code === 'free_web_read_only') reportUpgradeNeeded()
     throw error

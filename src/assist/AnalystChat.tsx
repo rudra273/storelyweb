@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
+import { NavIcon } from '../components/layout/NavIcon'
 import { Alert } from '../components/ui/ui'
-import { can } from '../permissions'
 import { analystMessage, type useAssist } from './access'
 import { AiNotice } from './AiNotice'
-import { analystProblem, askAnalyst, newChat, type Chat, type Turn } from './analyst'
+import { analystProblem, askAnalyst, newChats, startChat, type Chat, type Chats, type Turn } from './analyst'
 import { offerBill } from './billHandoff'
 import { agreeNotice, noticeAgreed } from './notice'
 import { ResultCard } from './ResultCard'
@@ -18,13 +18,16 @@ const DOING: Partial<Record<AnalystTool, string>> = {
   list_bills: 'Finding bills…', purchases_summary: 'Checking purchases…', profit_summary: 'Working out profit…', propose_bill: 'Preparing the bill…',
 }
 
-/** Storely Analyst. The chat is held in the query cache, in this tab's memory: it survives a
- *  look at another page, and is gone on reload, sign-out or a change of shop or role. */
-export function AnalystChat({ state, agents }: { state: ReturnType<typeof useAssist>; agents: AccessV2 }) {
+const LANGUAGES: [ChatLocale, string][] = [['auto', 'Any language'], ['en', 'English'], ['hi', 'हिन्दी'], ['hinglish', 'Hinglish']]
+
+/** Storely Analyst. The chats are held in the query cache, in this tab's memory: they survive a
+ *  look at another page, and are gone on reload, sign-out or a change of shop, role or jobs. */
+export function AnalystChat({ state, agents, helpers, shopName }: { state: ReturnType<typeof useAssist>; agents: AccessV2; helpers: ReactNode; shopName: string }) {
   const client = useQueryClient()
   const navigate = useNavigate()
-  const key = ['analyst-chat', state.userId, state.shop, state.role]
-  const { data: chat } = useQuery({ queryKey: key, queryFn: newChat, enabled: false, initialData: newChat, staleTime: Infinity, gcTime: Infinity })
+  const key = ['analyst-chat', state.userId, state.shop, state.who]
+  const { data: chats } = useQuery({ queryKey: key, queryFn: newChats, enabled: false, initialData: newChats, staleTime: Infinity, gcTime: Infinity })
+  const chat = chats.list.find(c => c.id === chats.open) ?? chats.list[0]!
   const [text, setText] = useState('')
   const [locale, setLocale] = useState<ChatLocale>('auto')
   const [waiting, setWaiting] = useState<string | null>(null)
@@ -36,15 +39,16 @@ export function AnalystChat({ state, agents }: { state: ReturnType<typeof useAss
   const busy = last?.status === 'running'
   useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest' }) }, [last?.id, last?.status, last?.results.length])
 
-  const { questions_left: questions, chats_left: chats, available } = agents.analyst
+  const { questions_left: questions, chats_left: chatsLeft, available } = agents.analyst
   // Today's last new chat may go on: the server decides about each question.
   const blocked = agents.reason === 'ai_unavailable' ? 'Storely AI is unavailable right now.'
     : agents.reason === 'ai_capacity' ? 'Storely AI has reached today’s limit for all shops. It resets at midnight IST.'
       : questions === 0 ? 'Today’s questions are used. They reset at midnight IST.'
-        : !chat.turns.length && (chats === 0 || !available) ? 'Today’s new chats are used. They reset at midnight IST.' : ''
+        : !chat.turns.length && (chatsLeft === 0 || !available) ? 'Today’s new chats are used. They reset at midnight IST.' : ''
 
   // After sign-out the cache is empty, and stays so: a late answer has nowhere to go.
-  const update = (change: (chat: Chat) => Chat) => { client.setQueryData<Chat>(key, old => old && change(old)) }
+  const update = (change: (chat: Chat) => Chat) => { client.setQueryData<Chats>(key, old => old && { ...old, list: old.list.map(c => c.id === chat.id ? change(c) : c) }) }
+  const switchTo = (change: (chats: Chats) => Chats) => { stop(); setText(''); client.setQueryData<Chats>(key, old => old && change(old)) }
   const patch = (id: string, change: Partial<Turn>) => update(c => ({ ...c, turns: c.turns.map(t => t.id === id ? { ...t, ...change } : t) }))
 
   async function ask(question: string) {
@@ -82,20 +86,28 @@ export function AnalystChat({ state, agents }: { state: ReturnType<typeof useAss
 
   // Each draft replaces the one before, so only the newest can be opened.
   const newestDraft = chat.turns.flatMap(t => t.results.filter(r => r.name === 'propose_bill').map(r => t.id + r.call_id)).at(-1)
-  const suggestions = can(state.role, 'reports.view')
-    ? ['Aaj kitni sale hui?', 'Who owes me money?', 'Which items are running low?', 'सबसे ज़्यादा क्या बिका?']
-    : ['Which items are running low?', 'Do we have potatoes in stock?']
+  const suggestions = state.reports
+    ? [['trend', 'Sales', 'Aaj kitni sale hui?'], ['products', 'Stock', 'Which items are running low?'], ['expenses', 'Dues', 'Who owes me money?'], ['invoice', 'Make a bill', 'Ramesh ka bill: 2 kg chini']] as const
+    : [['products', 'Stock', 'Which items are running low?'], ['search', 'Items', 'Do we have potatoes in stock?']] as const
+  const past = chats.list.filter(c => c.turns.length)
 
-  return <section className="analyst" aria-label="Chat with Storely Analyst">
-    <div className="analyst-bar">
-      <p className="muted">{analystMessage(agents)}</p>
-      {chat.turns.length > 0 && <button type="button" className="link" onClick={() => { stop(); client.setQueryData<Chat>(key, newChat()) }}>New chat</button>}
-    </div>
+  return <div className="ai-page">
+    <nav className="ai-chats" aria-label="Your chats">
+      <button type="button" className="secondary" disabled={!chat.turns.length} onClick={() => switchTo(startChat)}><NavIcon name="plus" />New chat</button>
+      {past.length > 0 && <ul className="plain">{past.map(c => <li key={c.id}>
+        <button type="button" dir="auto" title={c.turns[0]!.question} aria-label={`Open chat: ${c.turns[0]!.question}`} aria-current={c.id === chat.id || undefined} onClick={() => { if (c.id !== chat.id) switchTo(old => ({ ...old, open: c.id })) }} >{c.turns[0]!.question}</button>
+      </li>)}</ul>}
+      <small className="muted">Private to you and this shop. Chats are cleared when you reload or close this page.</small>
+    </nav>
+    <section className="analyst" aria-label="Chat with Storely Analyst">
+    {helpers}
     <div className="analyst-log" role="log" aria-label="Conversation">
-      {!chat.turns.length && <div className="empty">
-        <h3>Ask about your shop</h3>
-        <p>Sales, stock, dues, purchases and profit, in English, Hindi or Hinglish.</p>
-        <div className="chip-row">{suggestions.map(s => <button type="button" className="chip" key={s} disabled={!!blocked} onClick={() => void ask(s)}>{s}</button>)}</div>
+      {!chat.turns.length && <div className="ai-welcome">
+        <h2>Namaste! How can I help today?</h2>
+        <p>I know {shopName}’s sales, stock, customers and bills.</p>
+        <ul className="plain ai-suggestions">{suggestions.map(([icon, kind, question]) => <li key={question}><button type="button" aria-label={question} disabled={!!blocked} onClick={() => void ask(question)}>
+          <span><i aria-hidden="true"><NavIcon name={icon} /></i>{kind}</span><strong>{question}</strong>
+        </button></li>)}</ul>
       </div>}
       {chat.turns.map((turn, index) => <article key={turn.id} className="analyst-turn">
         <p className="analyst-question" dir="auto">{turn.question}</p>
@@ -122,21 +134,21 @@ export function AnalystChat({ state, agents }: { state: ReturnType<typeof useAss
     </div>
     {blocked && !busy && <Alert kind="info">{blocked}</Alert>}
     <form className="analyst-form" onSubmit={e => { e.preventDefault(); void ask(text) }}>
-      <textarea aria-label="Your question" rows={2} maxLength={1000} value={text} placeholder="Ask about sales, stock or dues" disabled={!!blocked && !busy}
+      <div className="chip-row" role="group" aria-label="Answer in">{LANGUAGES.map(([value, label]) => <button key={value} type="button" className="chip" aria-pressed={locale === value} onClick={() => setLocale(value)}>{label}</button>)}</div>
+      <div className="ai-composer">
+      <textarea aria-label="Your question" rows={1} maxLength={1000} value={text} placeholder="Ask about sales, stock or dues" disabled={!!blocked && !busy}
         onChange={e => setText(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(text) } }} />
-      <div className="actions">
-        <label>Answer in <select value={locale} onChange={e => setLocale(e.target.value as ChatLocale)}>
-          <option value="auto">The language I ask in</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option>
-        </select></label>
-        {busy ? <button type="button" className="secondary" onClick={stop}>Stop</button>
-          : <button type="submit" className="primary" disabled={!!blocked || !text.trim()}>Ask</button>}
+        {busy ? <button type="button" className="ai-send" aria-label="Stop" onClick={stop}><NavIcon name="stop" /></button>
+          : <button type="submit" className="ai-send" aria-label="Ask" disabled={!!blocked || !text.trim()}><NavIcon name="send" /></button>}
       </div>
+      <small className="muted">{analystMessage(agents)}. Answers cover records synced to the cloud only, and may contain mistakes. Check important figures in Reports.</small>
     </form>
     {waiting !== null && <AiNotice onClose={() => setWaiting(null)} onAgree={() => {
       agreeNotice(state.userId, agents.notice_version)
       setWaiting(null)
       void ask(waiting)
     }} />}
-  </section>
+    </section>
+  </div>
 }

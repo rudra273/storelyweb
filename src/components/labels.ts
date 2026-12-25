@@ -11,6 +11,26 @@ export function day(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? value : DAY.format(date)
 }
 
+/** "Today", "Yesterday" or "1 Nov 2026", for lists people read from the top. */
+export function nearDay(value: string | null | undefined, now = new Date()): string {
+  const text = day(value)
+  if (text === DAY.format(now)) return 'Today'
+  return text === DAY.format(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) ? 'Yesterday' : text
+}
+
+/** Rows already in date order, under headings: consecutive rows with the same heading go together. */
+function grouped<T>(rows: readonly T[], heading: (row: T) => string): [string, T[]][] {
+  const groups: [string, T[]][] = []
+  for (const row of rows) {
+    const title = heading(row)
+    const last = groups.at(-1)
+    if (last?.[0] === title) last[1].push(row); else groups.push([title, [row]])
+  }
+  return groups
+}
+export const byDay = <T>(rows: readonly T[], at: (row: T) => string) => grouped(rows, row => nearDay(at(row)))
+export const byMonth = <T>(rows: readonly T[], at: (row: T) => string) => grouped(rows, row => new Date(`${at(row).slice(0, 7)}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }))
+
 /** "1 Nov 2026" or "1 – 30 Nov 2026" for a period. */
 export function dayRange(from: string, to: string): string {
   return from === to ? day(from) : `${day(from)} – ${day(to)}`
@@ -32,5 +52,5 @@ export const roleLabel = (code: string) => ROLES[code] ?? words(code)
 const REASONS: Record<string, string> = { damage: 'Damaged', expired: 'Expired', theft: 'Lost / theft', return: 'Customer return', own_use: 'Own use', count: 'Stock count corrected', other: 'Other', purchase_reversal: 'Purchase reversed', purchase_return: 'Purchase return' }
 export const stockReason = (code: string | null | undefined) => (code ? REASONS[code] ?? words(code) : '')
 
-const ACTIONS: Record<string, string> = { created: 'Created', payment: 'Payment recorded', cancelled: 'Voided', credit_note: 'Items returned', refund: 'Refund', marked_unpaid: 'Marked unpaid (payments reversed)', commission: 'Commission changed' }
+const ACTIONS: Record<string, string> = { created: 'Created', payment: 'Payment recorded', cancelled: 'Cancelled', credit_note: 'Items returned', refund: 'Refund', marked_unpaid: 'Marked unpaid (payments reversed)', commission: 'Commission changed' }
 export const billAction = (code: string) => ACTIONS[code] ?? words(code)

@@ -32,7 +32,7 @@ test('Analytics shows commission and net profit, the best and lowest margin item
   expect(within(low).getByText('No cost price')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Top 10 — Highest Profit Items' })).toBeInTheDocument()
   expect(screen.getByText('Grains')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('heading', { level: 1, name: 'Analytics' })).toBeInTheDocument()
   const q = new URLSearchParams(calls.find(c => c.path.includes('/reports/analytics'))!.path.split('?')[1])
   expect(q.get('from')).toBeTruthy()
 })

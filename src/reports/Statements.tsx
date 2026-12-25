@@ -96,7 +96,9 @@ export function ProfitLossPage() {
                   <tr className="total"><td>Gross profit</td><td>{formatMoney(p.gross_profit)}</td></tr>
                   {p.expenses_by_category.map((e) => <tr key={e.category}><td className="indent"><Link to={`/expenses?start=${period.from}&end=${period.to}&category=${encodeURIComponent(e.category)}`}>{e.category}</Link></td><td>{formatMoney(e.amount)}</td></tr>)}
                   <tr><td><Link to={`/expenses?start=${period.from}&end=${period.to}`}>Total expenses</Link></td><td>{formatMoney(p.expenses)}</td></tr>
-                  <tr className="total"><td>Net profit</td><td className={Number(p.net_profit) < 0 ? 'bad' : undefined}>{formatMoney(p.net_profit)}</td></tr>
+                  {Number(p.net_profit) < 0
+                    ? <tr className="total"><td>Net loss</td><td className="bad">{formatMoney(p.net_profit.replace('-', ''))}</td></tr>
+                    : <tr className="total"><td>Net profit</td><td>{formatMoney(p.net_profit)}</td></tr>}
                 </tbody>
               </table></div>
               <p className="muted">GST collected in this period, which is not income: {formatMoney(p.gst_collected)}. Sales and cost are after returns.{!p.gst_registered && ' Your shop is not GST-registered, so cost of goods includes the GST paid when buying stock (see Stock value for the rate per product).'}</p>

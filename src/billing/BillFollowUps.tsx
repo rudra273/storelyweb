@@ -1,3 +1,5 @@
+import { useShop } from '../shops/context'
+import { can } from '../permissions'
 import { useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import { Modal } from '../components/ui/Modal'
@@ -70,6 +72,8 @@ export function PaidStatusDialog({ bill, close }: { bill: Bill; close: () => voi
 export function ProfitDialog({ detail, close }: { detail: BillDetail; close: () => void }) {
   const toast = useToast()
   const profit = detail.profit!
+  // Only the owner and admins set a commission; others who see costs look at it.
+  const canSave = can(useShop().current, 'billing.edit')
   const saved = Number(profit.commission_percent)
   const [text, setText] = useState(saved === 0 ? '' : saved.toFixed(2))
   const percent = Math.min(100, Math.max(0, Number.parseFloat(text) || 0))
@@ -96,7 +100,7 @@ export function ProfitDialog({ detail, close }: { detail: BillDetail; close: () 
         <div className="row"><dt>Cost</dt><dd>{formatMoney(profit.cost)}</dd></div>
         <div className="row grand-total"><dt>Gross Profit</dt><dd>{money(gross)}</dd></div>
       </dl>
-      <fieldset disabled={mutation.isPending}>
+      <fieldset disabled={mutation.isPending || !canSave}>
         <Field label="Partner Commission %" inputMode="decimal" value={text} onChange={e => setText(e.target.value)} />
       </fieldset>
       <dl className="bill-totals">
@@ -105,7 +109,7 @@ export function ProfitDialog({ detail, close }: { detail: BillDetail; close: () 
       </dl>
       {mutation.error && <Alert>{describeError(mutation.error)}</Alert>}
       <div className="actions">
-        <Button type="submit" variant="primary" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save Commission'}</Button>
+        {canSave && <Button type="submit" variant="primary" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save Commission'}</Button>}
         <Button disabled={mutation.isPending} onClick={close}>Close</Button>
       </div>
     </form>

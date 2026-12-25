@@ -8,7 +8,7 @@ export const PRESETS: { value: Preset; label: string }[] = [
   { value: 'month', label: 'This month' },
   { value: 'lastmonth', label: 'Last month' },
   { value: 'year', label: 'This year' },
-  { value: 'custom', label: 'Custom dates' },
+  { value: 'custom', label: 'Pick dates' },
 ]
 
 export function localDay(date: Date): string {

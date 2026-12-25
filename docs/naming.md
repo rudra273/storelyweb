@@ -13,7 +13,7 @@ instead of retyping a label. Internal API and route names do not have to match.
 | Inventory | Products |
 | Purchases | Purchase invoices, Suppliers |
 | Business | Expenses, Reports, Team activity |
-| Administration | Shop settings, Team & permissions, Subscription |
+| Administration | Shop settings, Staff, Subscription |
 
 - **New invoice** is a persistent action above the groups, not a destination.
 - Destinations only appear for roles that may use them. Planned features

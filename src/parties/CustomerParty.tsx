@@ -1,3 +1,4 @@
+import { useConfirm } from '../components/ui/confirmContext'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -31,10 +32,10 @@ const HISTORY_PAGE = 200
 
 /** One customer: details, balance, actions, bills and payments, and their own item prices. */
 export function CustomerParty({ id }: { id: string }) {
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current?.shop_id ?? ''
   const base = `/v1/shops/${shop}`
-  const canEdit = can(role, 'products.edit')
+  const canEdit = can(current, 'customers.edit')
   const navigate = useNavigate()
   const toast = useToast()
   const path = `${base}/customers/${encodeURIComponent(id)}`
@@ -67,8 +68,9 @@ export function CustomerParty({ id }: { id: string }) {
     void client.invalidateQueries({ queryKey: [...detailKey, 'ledger'] })
     void client.invalidateQueries({ queryKey: ['customers', shop, 'accounts'] })
   }
+  const confirm = useConfirm()
   async function deleteParty(name: string) {
-    if (!window.confirm(`Delete party?\n\n"${name}" is removed from your parties. Bills and purchases already made keep their details.`)) return
+    if (!await confirm({ title: 'Delete this party?', body: `“${name}” is removed from your parties. Bills and purchases already made keep their details.`, action: 'Delete' })) return
     const done = await remove.run(async () => { await api.delete(path); return true })
     if (done) {
       await refresh()
@@ -97,7 +99,7 @@ export function CustomerParty({ id }: { id: string }) {
       const lines = detailLines(c, settings.data, formatMoney, phoneLabel)
       return <>
         <PageHeader title={c.name} description={['Customer', c.category].filter(Boolean).join(' · ')} actions={<>
-          {canEdit && owes && <Button variant="primary" onClick={() => setPaying(true)}>Payment in</Button>}
+          {can(current, 'billing.create') && owes && <Button variant="primary" onClick={() => setPaying(true)}>Payment in</Button>}
           <Button onClick={() => remind(c, bills)}>Remind</Button>
           <Button disabled={download.busy} onClick={() => void download.run(() => downloadFile(`${path}/statement.pdf`, statementFileName(c.name)))}>{download.busy ? 'Downloading…' : 'Statement'}</Button>
           {canEdit && <Button onClick={() => setEditing(true)}>Edit</Button>}

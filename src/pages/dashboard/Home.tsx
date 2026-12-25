@@ -1,60 +1,65 @@
-import { Alert, Loading } from '../../components/ui/ui'
-import { useBillingQuery, type BillPage } from '../../billing/queries'
-import { NeedsAction } from './NeedsAction'
-import { WorkspaceSearch } from './WorkspaceSearch'
-import { PageHeader } from '../../components/ui/workspace'
-import { buttonClass } from '../../components/ui/buttonClass'
-import { billCopy, billingLanguage } from '../../lib/billCopy'
-import { useProducts } from '../../products/queries'
 import { Link } from 'react-router'
-import { can } from '../../permissions'
-import { ALL_DESTINATIONS } from '../../navigation'
+import { useAssistOffers } from '../../assist/access'
+import { AiMark } from '../../assist/AiMark'
+import { useBillingQuery, type BillPage } from '../../billing/queries'
+import { NavIcon } from '../../components/layout/NavIcon'
+import { Picture, type PictureName } from '../../components/ui/pictures'
+import { Alert, Loading } from '../../components/ui/ui'
+import { billCopy } from '../../lib/billCopy'
+import { can, type Capability } from '../../permissions'
+import { useProducts } from '../../products/queries'
 import { useShop } from '../../shops/context'
 import { useShopAccess } from '../../subscriptions/context'
-import { Tile } from '../../reports/ReportBits'
-import { useReport, type Kpis } from '../../reports/queries'
-import { State } from '../../reports/State'
-import { KpiSkeletons } from '../../components/ui/states'
-import { today } from '../../reports/periods'
-import { formatMoney } from '../../lib/money'
+import { LatestBills } from './LatestBills'
+import { NeedsAction } from './NeedsAction'
+import { SalesHero } from './SalesHero'
+
+const TILES: { to: string; label: string; picture: PictureName; needs: Capability; writes?: boolean }[] = [
+  { to: '/billing', label: 'Bills', picture: 'bills', needs: 'billing.view' },
+  { to: '/purchases', label: 'Purchases', picture: 'purchases', needs: 'purchases.manage' },
+  { to: '/expenses', label: 'Expenses', picture: 'expenses', needs: 'expenses.view' },
+  { to: '/reports/day-book', label: 'Day book', picture: 'day-book', needs: 'reports.view' },
+  { to: '/reports', label: 'Reports', picture: 'reports', needs: 'reports.view' },
+  { to: '/products/settings', label: 'Labels', picture: 'labels', needs: 'products.edit' },
+  { to: '/products?new=1', label: 'Add item', picture: 'add-item', needs: 'products.edit', writes: true },
+]
 
 export function Home() {
-  const { role } = useShop()
+  const { current } = useShop()
   const { readOnly } = useShopAccess()
-  const shortcuts = ALL_DESTINATIONS.filter(item => item.blurb && (!item.needs || can(role, item.needs)))
+  const offers = useAssistOffers()
+  const reports = can(current, 'reports.view')
+  const tiles = TILES.filter(tile => can(current, tile.needs) && !(tile.writes && readOnly))
   return (
     <div className="home-page">
-      <PageHeader title={billCopy.dashboard} />
-      {!readOnly && can(role, 'billing.create') && <Link className={buttonClass('accent', 'lg', 'home-create-bill')} to="/billing/new" lang={billingLanguage}>{billCopy.createInvoice}</Link>}
-      <WorkspaceSearch>
-      <NeedsAction />
-      {!readOnly && can(role, 'products.edit') && <GettingStarted />}
-      {can(role, 'reports.view') && <DailySummary />}
-      <section className="home-shortcuts" aria-labelledby="shortcuts-heading">
-        <div className="section-heading"><h2 id="shortcuts-heading">Shortcuts</h2></div>
-        <ul className="shortcut-list">
-          {shortcuts.map(item => <li key={item.to}><Link to={item.to}><strong>{item.label}</strong><span>{item.blurb}</span></Link></li>)}
-        </ul>
-      </section>
-      </WorkspaceSearch>
+      <h1 className="sr-only">{billCopy.dashboard}</h1>
+      {!readOnly && can(current, 'shop.settings') && <GettingStarted />}
+      {(reports || offers.biller) && <div className={reports ? 'home-top' : undefined}>
+        {reports && <SalesHero />}
+        <div className="home-side">
+          {offers.biller && <BillerRow />}
+          <NeedsAction />
+        </div>
+      </div>}
+      {tiles.length > 0 && <nav aria-label="Shortcuts"><ul className="plain home-tiles">
+        {tiles.map(tile => <li key={tile.label}><Link to={tile.to}><Picture name={tile.picture} size={48} />{tile.label}</Link></li>)}
+      </ul></nav>}
+      {offers.listed && <Link className="ai-banner" to="/assist">
+        <span><small><AiMark size={18} /> Storely Analyst</small><strong>Ask about your shop</strong><span className="ai-banner-go">“Who owes me money?” <NavIcon name="arrow" /></span></span>
+        <Picture name="ask" size={104} />
+      </Link>}
+      {can(current, 'billing.view') && <LatestBills />}
     </div>
   )
 }
 
-function DailySummary() {
-  const day = today()
-  const query = useReport<Kpis>('kpis', { from: day, to: day })
-  return <section aria-labelledby="daily-heading"><div className="section-heading"><div><h2 id="daily-heading">Today</h2><p className="muted">Sales and collections for today. Stock and unpaid bills across your shop.</p></div><Link to="/reports">View reports</Link></div>
-    <State query={query} fallback={<KpiSkeletons count={4} className="kpis home-kpis" />}>{k => <>
-      <div className="kpis home-kpis">
-        <Tile label="Today’s sales" value={formatMoney(k.revenue)} note={`${k.invoices} bill${k.invoices === 1 ? '' : 's'} · net of returns`} comparison={k.comparisons ? k.comparisons.revenue ?? null : undefined} to={`/billing?from=${day}&to=${day}`} />
-        <Tile label="Money received today" value={formatMoney(k.collected)} comparison={k.comparisons ? k.comparisons.collected ?? null : undefined} to={`/reports/day-book?day=${day}`} />
-        <Tile label="Outstanding payments" value={formatMoney(k.unpaid_total)} note={`${k.unpaid_count} unpaid bill${k.unpaid_count === 1 ? '' : 's'} · all time`} tone={k.unpaid_count ? 'bad' : undefined} to="/parties?type=customer" />
-        <Tile label="Stock at cost" value={formatMoney(k.inventory_value)} note={k.gst_registered ? 'Current inventory value' : 'Current inventory value, incl. GST paid on purchase'} to="/reports/stock" />
-      </div>
-      <div className="attention-strip"><div><strong>Stock</strong><span>{k.low_stock_count} running low · {k.out_of_stock_count} out of stock</span></div><Link to="/products?low=1">Review stock</Link></div>
-    </>}</State>
-  </section>
+/** Opens the bill by a full page load: the server allows the microphone only on that page's own address. */
+function BillerRow() {
+  return <Link className="biller-row-link" to="/billing/new" reloadDocument>
+    <Picture name="biller" size={76} />
+    <span className="biller-bubble"><strong>Speak, I’ll bill</strong><small>“Ramesh ke liye 2 aloo”</small></span>
+    <span className="biller-mic"><NavIcon name="mic" /></span>
+  </Link>
 }
 
 /** A saved bill, including a voided original, completes the first-invoice milestone. */

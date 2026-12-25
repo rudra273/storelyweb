@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Modal } from '../../components/ui/Modal'
@@ -14,8 +15,8 @@ type Ask = { title: string; initial: string; done: (name: string) => Promise<unk
 
 /** The shop's godowns: add, rename, make default, delete (empty ones), as on the phone. */
 export function GodownsPage() {
-  const { role } = useShop()
-  const canEdit = can(role, 'products.edit')
+  const { current } = useShop()
+  const canEdit = can(current, 'products.edit')
   const godowns = useGodowns()
   const add = useGodownMutation(addGodown)
   const rename = useGodownMutation(renameGodown)
@@ -24,8 +25,9 @@ export function GodownsPage() {
   const action = useAction()
   const [ask, setAsk] = useState<Ask | null>(null)
 
-  function confirmDelete(g: Godown) {
-    if (!window.confirm(`Delete godown?\n\n"${g.name}" must have no stock left.`)) return
+  const confirm = useConfirm()
+  async function confirmDelete(g: Godown) {
+    if (!await confirm({ title: 'Delete this godown?', body: `“${g.name}” must have no stock left.`, action: 'Delete' })) return
     void action.run(() => remove.mutateAsync(g.uuid))
   }
 

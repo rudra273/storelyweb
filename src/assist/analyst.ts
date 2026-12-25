@@ -19,6 +19,16 @@ export interface Turn {
 export interface Chat { id: string; history: HistoryItem[]; turns: Turn[] }
 export const newChat = (): Chat => ({ id: crypto.randomUUID(), history: [], turns: [] })
 
+/** The chats of this tab, newest first. The open one may still be empty. */
+export interface Chats { open: string; list: Chat[] }
+const MAX_CHATS = 20
+export const newChats = (): Chats => { const chat = newChat(); return { open: chat.id, list: [chat] } }
+/** Opens an empty chat in front of the ones that were used. */
+export const startChat = ({ list }: Chats): Chats => {
+  const chat = newChat()
+  return { open: chat.id, list: [chat, ...list.filter(c => c.turns.length)].slice(0, MAX_CHATS) }
+}
+
 const MAX_STEPS = 6
 const MAX_RESENDS = 3
 // The contract allows 60 items and 96 KB. Like the phone, leave room for the calls and

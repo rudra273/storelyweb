@@ -39,9 +39,10 @@ function SettingRow({ title, subtitle, children }: { title: string; subtitle?: s
  * the item masters (godowns, labels, units). Every change is saved at once; owner / admin only.
  */
 export function ItemSettingsPage() {
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current?.shop_id ?? ''
-  const canEdit = can(role, 'products.edit')
+  const canEdit = can(current, 'shop.settings')
+  const canEditLists = can(current, 'products.edit')
   const settings = useItemSettings()
   const categories = useCategories()
   const client = useQueryClient()
@@ -65,7 +66,7 @@ export function ItemSettingsPage() {
     {settings.isPending && <Loading />}
     {settings.error && <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />}
     {action.error && <Alert>Could not save: {action.error}</Alert>}
-    {!canEdit && s && <p className="muted">Only the owner or an admin can change these.</p>}
+    {!canEdit && s && <p className="muted">Only the owner or an admin can change these switches.</p>}
     {s && <>
       <Card title="Pricing">
         <ul className="item-settings-list">
@@ -86,7 +87,7 @@ export function ItemSettingsPage() {
               ? <Badge>{taxLabel(c.tax_type ?? (c.gst_percent != null ? 'taxable' : null), c.gst_percent, c.cess_percent)}</Badge>
               : <span className="muted">Not set</span>}</li>)}
           </ul>}
-          {canEdit && <Button onClick={() => setDialog('lists')}>Edit category GST</Button>}
+          {canEditLists && <Button onClick={() => setDialog('lists')}>Edit category GST</Button>}
         </>}
       </Card>
       <Card title="Tracking">
@@ -105,7 +106,7 @@ export function ItemSettingsPage() {
         <ul className="item-settings-list">
           <SettingRow title="Godowns"><Link to="/products/godowns">Open</Link></SettingRow>
           <SettingRow title="Item labels"><button type="button" className="link" onClick={() => setDialog('labels')}>Open</button></SettingRow>
-          {canEdit && <SettingRow title="Units"><button type="button" className="link" onClick={() => setDialog('lists')}>Open</button></SettingRow>}
+          {canEditLists && <SettingRow title="Units"><button type="button" className="link" onClick={() => setDialog('lists')}>Open</button></SettingRow>}
         </ul>
       </Card>
     </>}

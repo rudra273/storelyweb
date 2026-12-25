@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '../api/client'
 import { useAuth } from '../auth/context'
-import { can } from '../permissions'
+import { can, accessKey } from '../permissions'
 import { useShop } from '../shops/context'
 import { useShopAccess } from '../subscriptions/context'
 import type { Access } from './contract'
@@ -12,10 +12,11 @@ function useAssistShop() {
   const { user } = useAuth()
   const { active, readOnly, entitlement } = useShopAccess()
   const shop = current?.shop_id
-  const enabled = !!user && !!shop && active && can(role, 'products.view') && (!readOnly || role === 'owner')
-  const scope = [shop, user?.id, role, readOnly, entitlement?.revision]
+  const enabled = !!user && !!shop && active && can(current, 'products.view') && (!readOnly || role === 'owner')
+  const who = accessKey(current)
+  const scope = [shop, user?.id, who, readOnly, entitlement?.revision]
   const base = '/v1/shops/' + encodeURIComponent(shop ?? '') + '/ai'
-  return { role, readOnly, enabled, scope, base, shop: shop ?? '', userId: user?.id ?? '' }
+  return { current, who, readOnly, enabled, scope, base, shop: shop ?? '', userId: user?.id ?? '' }
 }
 
 /** Access v2, or version 1 from a server that does not have the new agents yet. The version 1
@@ -34,26 +35,32 @@ async function loadAccess(client: QueryClient, queryKey: readonly unknown[], bas
 
 const isV2 = (access: unknown): access is AccessV2 => !!access && typeof access === 'object' && 'v' in access && access.v === 2
 
-/** Whether to list Assist in the menu: only once the server offers it. Asked once
- *  per shop, not polled, because the menu is on every page. */
-export function useAssistMenu(): boolean {
+export interface AssistOffers { /** Storely AI is in the menu. */ listed: boolean; /** Bills can be made by voice here. */ biller: boolean }
+const NO_OFFERS: AssistOffers = { listed: false, biller: false }
+
+/** What to show of Storely AI in the menu and on the dashboard: only what the server offers.
+ *  Asked once per shop, not polled, because the menu is on every page. */
+export function useAssistOffers(): AssistOffers {
   const client = useQueryClient()
-  const { enabled, scope, base } = useAssistShop()
+  const { enabled, scope, base, current, readOnly } = useAssistShop()
   const queryKey = ['assist-menu', ...scope]
   const { data } = useQuery({
     queryKey, enabled, retry: false, staleTime: Infinity,
     refetchOnWindowFocus: false, refetchOnReconnect: false,
     queryFn: ({ signal }) => loadAccess(client, queryKey, base, signal),
   })
-  if (!enabled || !data) return false
+  if (!enabled || !data) return NO_OFFERS
   // A used-up limit comes back tomorrow, so the entry stays.
-  if (isV2(data)) return data.analyst.available || data.reason === 'ai_daily_limit' || data.reason === 'ai_capacity'
-  return data.contract_version === 1 && data.modes.includes('text') && data.features.includes('help')
+  if (isV2(data)) {
+    const resting = data.reason === 'ai_daily_limit' || data.reason === 'ai_capacity'
+    return { listed: data.analyst.available || resting, biller: data.biller.available && !readOnly && can(current, 'billing.create') }
+  }
+  return { biller: false, listed: data.contract_version === 1 && data.modes.includes('text') && data.features.includes('help') }
 }
 
 export function useAssist() {
   const client = useQueryClient()
-  const { role, readOnly, enabled, scope, base, shop, userId } = useAssistShop()
+  const { current, who, readOnly, enabled, scope, base, shop, userId } = useAssistShop()
   const queryKey = ['assist', ...scope]
   const query = useQuery({
     queryKey, enabled, retry: false, gcTime: 0, staleTime: 0, refetchInterval: 60000,
@@ -63,9 +70,9 @@ export function useAssist() {
   const agents = enabled && !refused && isV2(query.data) ? query.data : undefined
   const access = enabled && !query.error && query.data && !isV2(query.data) && query.data.contract_version === 1 && query.data.modes.includes('text') ? query.data : undefined
   // Free shops are read-only on the web: answers, but no bills.
-  const canBill = !readOnly && can(role, 'billing.create')
+  const canBill = !readOnly && can(current, 'billing.create')
   return {
-    query, access, agents, canBill, queryKey, base, shop, userId, role, readOnly, scope: JSON.stringify(queryKey), enabled,
+    query, access, agents, canBill, reports: can(current, 'reports.view'), queryKey, base, shop, userId, who, readOnly, scope: JSON.stringify(queryKey), enabled,
     bill: canBill && access?.features.includes('bill'),
     help: access?.features.includes('help'),
   }

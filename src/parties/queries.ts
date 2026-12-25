@@ -50,11 +50,11 @@ export function useAllCustomers() {
   })
 }
 
-/** Suppliers are purchase-side data: the API serves them to owners and admins only. */
+/** Suppliers are purchase-side data: only for those who enter purchases. */
 export function usePartySuppliers() {
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current?.shop_id ?? ''
-  return useQuery({ queryKey: ['suppliers', shop], queryFn: () => api.get<Supplier[]>(`/v1/shops/${shop}/suppliers`), enabled: !!shop && can(role, 'products.edit') })
+  return useQuery({ queryKey: ['suppliers', shop], queryFn: () => api.get<Supplier[]>(`/v1/shops/${shop}/suppliers`), enabled: !!shop && can(current, 'suppliers.manage') })
 }
 
 export function usePartySettings() {
@@ -94,10 +94,10 @@ export function partyPath(type: PartyType, uuid: string) {
 }
 
 /** "To collect" (positive), "To pay" (negative) or "Settled", as on the phone. */
-export function balanceTone(balance: string | number | null | undefined): { label: string; tone: 'good' | 'bad' | undefined } {
+export function balanceTone(balance: string | number | null | undefined): { label: string; tone: 'info' | 'bad' | undefined } {
   const value = Number(balance ?? 0)
-  if (value > 0.005) return { label: 'To collect', tone: 'good' }
-  if (value < -0.005) return { label: 'To pay', tone: 'bad' }
+  if (value > 0.005) return { label: 'To collect', tone: 'bad' }
+  if (value < -0.005) return { label: 'To pay', tone: 'info' }
   return { label: 'Settled', tone: undefined }
 }
 

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { day, paymentStatus } from '../components/labels'
-import { Kpi } from '../components/ui/Kpi'
+import { byMonth, day, paymentStatus } from '../components/labels'
+import { Avatar } from '../components/ui/Avatar'
+import { Chips, FilterMenu, SelectChip } from '../components/ui/filters'
 import { Alert, Empty, Field, Loading } from '../components/ui/ui'
-import { ErrorState, KpiSkeletons } from '../components/ui/states'
-import { Button, PageHeader, Toolbar } from '../components/ui/workspace'
+import { ErrorState } from '../components/ui/states'
+import { Button, PageHeader } from '../components/ui/workspace'
 import { useDebounced } from '../lib/useDebounced'
 import { can } from '../permissions'
 import { useSuppliers } from '../products/queries'
@@ -12,14 +13,15 @@ import { useShop } from '../shops/context'
 import { todayInShop } from './composer/draft'
 import { receiptMoney } from './composer/money'
 import { RECEIPT_PAGE_SIZE, useReceipts, usePurchaseSummary, type ReceiptFilters } from './queries'
+import { PayFirst } from './PayFirst'
 import './purchases.css'
 
-const STATUSES = [['', 'All payment states'], ['open', 'Still owed (unpaid or partial)'], ['unpaid', 'Unpaid'], ['partial', 'Partial'], ['paid', 'Paid'], ['not_recorded', 'Payment not recorded'], ['reversed', 'Reversed purchases']] as const
+const STATUSES = [['', 'Payment'], ['open', 'To pay (unpaid or partial)'], ['unpaid', 'Unpaid'], ['partial', 'Partial'], ['paid', 'Paid'], ['not_recorded', 'Payment not recorded'], ['reversed', 'Reversed purchases']] as const
 
 /** Stock received from suppliers: what came in, from whom, and what is still owed. Filters live in the address so Back keeps them. */
 export function PurchaseInvoicesPage() {
-  const { current, role } = useShop()
-  const canRecord = can(role, 'products.edit')
+  const { current } = useShop()
+  const canRecord = can(current, 'purchases.manage')
   const location = useLocation()
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState(params.get('q') ?? '')
@@ -40,57 +42,54 @@ export function PurchaseInvoicesPage() {
   const rows = receipts.data ?? []
   const filtered = !!(filters.supplier || filters.q || filters.status || filters.overdue || filters.from || filters.to)
   const today = todayInShop()
-  const periodNote = filters.from || filters.to ? 'In the dates chosen' : 'All time'
   const s = summary.data
   const here = location.pathname + location.search
 
+  const quick = filters.overdue ? 'overdue' : filters.status === 'open' || filters.status === 'reversed' ? filters.status : filters.status ? 'other' : ''
+
   return <div className="purchases-page">
-    <PageHeader title="Purchases" description={`Stock received from suppliers at ${current?.name ?? 'your shop'}, and what is still owed.`} actions={<>
-      {canRecord && <Link className="button primary" to="/purchases/new">Record purchase</Link>}
-      <Link className="button secondary" to="/parties?type=supplier">Parties</Link>
-    </>} />
-    {summary.isPending && <KpiSkeletons count={4} label="Loading purchase figures…" />}
+    <PageHeader title="Purchases" actions={canRecord && <Link className="button primary" to="/purchases/new">New purchase</Link>} />
+    {page === 0 && <PayFirst canPay={canRecord} summary={s} suppliers={suppliers.data} dated={!!(filters.from || filters.to)} />}
     {summary.error && <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />}
-    {s && <>
-      <div className="kpis purchase-kpis">
-        <Link to="?" onClick={e => { e.preventDefault(); change({ status: '', overdue: '' }) }} className="kpi-link"><Kpi label="Purchased" value={receiptMoney(s.purchase_value)} note={`${periodNote} · ${s.purchases} purchase${s.purchases === 1 ? '' : 's'}`} /></Link>
-        <Kpi label="Paid to suppliers" value={receiptMoney(s.payments_made)} note={periodNote} />
-        <Link to="?" onClick={e => { e.preventDefault(); change({ status: 'open', overdue: '' }) }} className="kpi-link"><Kpi label="You owe suppliers" value={receiptMoney(s.payable)} note={`Today · ${s.suppliers_owed} supplier${s.suppliers_owed === 1 ? '' : 's'}`} /></Link>
-        <Link to="?" onClick={e => { e.preventDefault(); change({ status: '', overdue: '1' }) }} className="kpi-link"><Kpi label="Overdue" value={receiptMoney(s.overdue)} tone={Number(s.overdue) > 0 ? 'bad' : undefined} note={`Today · ${s.overdue_purchases} purchase${s.overdue_purchases === 1 ? '' : 's'} past due date`} /></Link>
-      </div>
-      {s.unrecorded_purchases > 0 && <Alert kind="info">{s.unrecorded_purchases} purchase{s.unrecorded_purchases === 1 ? ' has' : 's have'} no payment terms recorded ({receiptMoney(s.unrecorded_stock_cost)} of stock). {s.unrecorded_purchases === 1 ? 'It is' : 'They are'} not counted in what you owe. <button className="link" onClick={() => change({ status: 'not_recorded', overdue: '' })}>Show {s.unrecorded_purchases === 1 ? 'it' : 'them'}</button></Alert>}
-    </>}
-    <Toolbar label="Filter purchases" className="purchase-filters">
-      <Field label="Search purchases" type="search" maxLength={100} placeholder="Supplier or invoice number" value={search} onChange={e => setSearch(e.target.value)} />
-      <div className="field"><label htmlFor="purchase-filter-supplier">Supplier</label><select id="purchase-filter-supplier" value={filters.supplier} onChange={e => change({ supplier: e.target.value })}><option value="">All suppliers</option>{suppliers.data?.map(x => <option key={x.uuid} value={x.uuid}>{x.name}</option>)}</select></div>
-      <div className="field"><label htmlFor="purchase-filter-status">Payment</label><select id="purchase-filter-status" value={filters.status} onChange={e => change({ status: e.target.value, overdue: '' })}>{STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-      <Field label="From" type="date" max={filters.to || undefined} value={filters.from} onChange={e => change({ from: e.target.value })} />
-      <Field label="To" type="date" min={filters.from || undefined} value={filters.to} onChange={e => change({ to: e.target.value })} />
-      <label className="check inline"><input type="checkbox" checked={filters.overdue} onChange={e => change({ overdue: e.target.checked ? '1' : '' })} />Overdue only</label>
-    </Toolbar>
-    {filtered && <button className="link clear-purchase-filters" onClick={() => { setSearch(''); setParams({}, { replace: true }) }}>Clear filters</button>}
+    {s && s.unrecorded_purchases > 0 && <Alert kind="info">{s.unrecorded_purchases} purchase{s.unrecorded_purchases === 1 ? ' has' : 's have'} no payment terms recorded ({receiptMoney(s.unrecorded_stock_cost)} of stock). {s.unrecorded_purchases === 1 ? 'It is' : 'They are'} not counted in what you owe. <button className="link" onClick={() => change({ status: 'not_recorded', overdue: '' })}>Show {s.unrecorded_purchases === 1 ? 'it' : 'them'}</button></Alert>}
+    <div className="list-filters" role="search" aria-label="Filter purchases">
+      <input type="search" aria-label="Search purchases" maxLength={100} placeholder="Supplier or bill number" value={search} onChange={e => setSearch(e.target.value)} />
+      <Chips label="Show" value={quick} options={[['', 'All'], ['open', 'To pay'], ['overdue', 'Overdue'], ['reversed', 'Reversed']]} onChange={v => change(v === 'overdue' ? { status: '', overdue: '1' } : { status: v, overdue: '' })} />
+      <SelectChip label="Supplier" value={filters.supplier} options={[['', 'Supplier'], ...(suppliers.data ?? []).map(x => [x.uuid, x.name] as const)]} onChange={supplier => change({ supplier })} />
+      <FilterMenu label="Dates" active={!!(filters.from || filters.to)}>
+        <Field label="From" type="date" max={filters.to || undefined} value={filters.from} onChange={e => change({ from: e.target.value })} />
+        <Field label="To" type="date" min={filters.from || undefined} value={filters.to} onChange={e => change({ to: e.target.value })} />
+      </FilterMenu>
+      <SelectChip label="Payment" value={filters.status} options={STATUSES} onChange={status => change({ status, overdue: '' })} />
+      {filtered && <button className="link" onClick={() => { setSearch(''); setParams({}, { replace: true }) }}>Clear filters</button>}
+    </div>
     {receipts.isPending && <Loading label="Loading purchases…" />}
     {receipts.error && <ErrorState error={receipts.error} onRetry={() => void receipts.refetch()} />}
     {receipts.data && rows.length === 0 && (page > 0
       ? <Empty title="No purchases on this page"><Button onClick={() => change({ page: page > 1 ? String(page - 1) : '' })}>Previous page</Button></Empty>
       : filtered
-        ? <Empty title="No purchases match">Change or clear the filters.</Empty>
-        : <Empty title="No purchases recorded yet">Record stock you receive from a supplier to keep stock and what you owe accurate.{canRecord && <div className="actions empty-actions"><Link className="button primary" to="/purchases/new">Record purchase</Link></div>}</Empty>)}
-    {rows.length > 0 && <div className="table-wrap"><table className="table">
-      <thead><tr><th>Date</th><th>Supplier</th><th className="hide-sm">Supplier invoice</th><th className="num">Total</th><th className="hide-sm">Payment</th><th className="hide-sm">Due date</th><th className="num">Balance due</th></tr></thead>
-      <tbody>{rows.map(r => {
-        const late = !!r.due_date && !r.reversed_at && r.due_date < today && Number(r.balance_due ?? '0') > 0
-        return <tr key={r.uuid} className={r.reversed_at ? 'reversed-row' : undefined}>
-          <td className="nowrap"><Link to={`/purchases/${r.uuid}`} state={{ from: here }} aria-label={`View purchase ${r.invoice_number ?? day(r.purchase_date)}`}>{day(r.purchase_date)}</Link></td>
-          <td>{r.supplier_name ?? <span className="muted">No supplier</span>}<small className="show-sm muted">{r.invoice_number ?? ''} {r.reversed_at ? 'Reversed' : paymentStatus(r.payment_status)}</small></td>
-          <td className="hide-sm">{r.invoice_number ?? <span className="muted">—</span>}</td>
-          <td className="num">{r.total == null ? <span className="muted" title="Stock cost; payment terms were not recorded">{receiptMoney(r.subtotal)}<small className="stacked-note">stock cost</small></span> : receiptMoney(r.total)}</td>
-          <td className="hide-sm">{r.reversed_at ? <span className="payment-badge reversed">Reversed</span> : <span className={`payment-badge ${r.payment_status}`}>{paymentStatus(r.payment_status)}</span>}</td>
-          <td className="hide-sm nowrap">{r.due_date ? <>{day(r.due_date)}{late && <span className="payment-badge unpaid overdue-flag">Overdue</span>}</> : <span className="muted">—</span>}</td>
-          <td className="num">{r.balance_due == null ? <span className="muted">—</span> : receiptMoney(r.balance_due)}{late && <small className="show-sm bad stacked-note">Overdue</small>}</td>
-        </tr>
-      })}</tbody>
-    </table></div>}
+        ? <Empty art="search" title="No purchases match">Change or clear the filters.</Empty>
+        : <Empty art="purchases" title="No purchases yet">Enter a supplier bill to add its stock and keep track of what you owe.{canRecord && <div className="actions empty-actions"><Link className="button primary" to="/purchases/new">New purchase</Link></div>}</Empty>)}
+    {byMonth(rows, r => r.purchase_date).map(([month, list]) => <Fragment key={month}>
+      <h2 className="row-heading">{month}</h2>
+      <ul className="plain row-list">{list.map(r => {
+        const owes = Number(r.balance_due ?? '0') > 0
+        const late = !!r.due_date && !r.reversed_at && r.due_date < today && owes
+        const name = r.supplier_name ?? 'No supplier'
+        return <li key={r.uuid} className={r.reversed_at ? 'struck' : undefined}><Link to={`/purchases/${r.uuid}`} state={{ from: here }}>
+          <Avatar name={name} />
+          <span className="row-who"><strong>{name}</strong><small>{day(r.purchase_date)}{r.invoice_number ? ` · Bill ${r.invoice_number}` : ''}{owes && !r.reversed_at && r.due_date ? ` · Due ${day(r.due_date)}` : ''}</small></span>
+          {late && <span className="payment-badge unpaid">Overdue</span>}
+          <span className="row-amount">
+            <strong>{receiptMoney(r.total ?? r.subtotal)}</strong>
+            {r.reversed_at ? <span className="payment-badge reversed">Reversed</span>
+              : r.total == null ? <small title="Payment terms were not recorded">Stock cost only</small>
+                : r.payment_status === 'partial' ? <span className="payment-badge partial">{receiptMoney(r.balance_due ?? '0')} left</span>
+                  : <span className={`payment-badge ${r.payment_status}`}>{paymentStatus(r.payment_status)}</span>}
+          </span>
+        </Link></li>
+      })}</ul>
+    </Fragment>)}
     {(page > 0 || rows.length === RECEIPT_PAGE_SIZE) && <div className="pager">
       <span className="muted">Page {page + 1}</span>
       <Button disabled={page === 0 || receipts.isFetching} onClick={() => change({ page: page > 1 ? String(page - 1) : '' })}>Previous</Button>

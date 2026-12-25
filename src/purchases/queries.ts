@@ -34,10 +34,10 @@ export function useReceipts(f: ReceiptFilters, page: number) {
 }
 
 /** Purchases and payments in the dates chosen, plus what is owed and overdue today. */
-export function usePurchaseSummary(f: ReceiptFilters) {
+export function usePurchaseSummary(f: ReceiptFilters, allowed = true) {
   const shop = useShop().current?.shop_id ?? ''
   const params = filterParams({ ...f, q: '', status: '', overdue: false })
-  return useQuery({ queryKey: ['purchase-summary', shop, params.toString()], enabled: !!shop,
+  return useQuery({ queryKey: ['purchase-summary', shop, params.toString()], enabled: !!shop && allowed,
     queryFn: () => api.get<PurchaseSummary>(`/v1/shops/${shop}/purchase-receipts/summary?${params}`) })
 }
 

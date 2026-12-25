@@ -94,8 +94,8 @@ const chats = (calls: { path: string; body: unknown }[]) => calls.filter(c => c.
 test('answers with cards from the results, says they are synced records, and keeps the chat out of storage and the address', async () => {
   const calls = fakeApi([...SIGNED_IN, shop(), ok('GET', root + '/access?v=2', access), answering([...website, ...website].map(e => e.reply!))])
   renderApp('/assist')
-  expect(await screen.findByRole('heading', { name: 'Storely Analyst' })).toBeVisible()
-  expect(screen.getByText(/records synced to the cloud only/)).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'Storely AI' })).toBeVisible()
+  expect(await screen.findByText(/records synced to the cloud only/)).toBeVisible()
   await ask('Ramesh ka kitna baki hai?')
   expect(await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')).toBeVisible()
   const card = screen.getByRole('region', { name: 'Customer dues' })
@@ -119,10 +119,10 @@ test('the chat survives a look at another page, and New chat clears it', async (
   await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')
   fireEvent.click(screen.getByRole('link', { name: 'Subscription' }))
   await waitFor(() => expect(screen.queryByText('Ramesh Kumar ka ₹70.00 baki hai.')).toBeNull())
-  fireEvent.click(await screen.findByRole('link', { name: 'Assist' }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Storely AI' }))
   expect(await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')).toBeVisible()
   fireEvent.click(screen.getByText('New chat'))
-  expect(await screen.findByText('Ask about your shop')).toBeVisible()
+  expect(await screen.findByText('Namaste! How can I help today?')).toBeVisible()
 })
 
 test('Stop keeps shown cards, ignores the late answer and keeps the history from before', async () => {
@@ -249,12 +249,55 @@ test('the menu keeps Assist while today’s limit is used, and an access outage 
   const spent = { ...access, analyst: { ...access.analyst, available: false }, reason: 'ai_daily_limit' }
   const calls = fakeApi([...SIGNED_IN, shop(), ok('GET', root + '/access?v=2', () => { if (down) throw new ApiError(0, 'network', 'x'); return spent })])
   renderApp('/assist')
-  expect(await screen.findByRole('link', { name: 'Assist' })).toBeVisible()
-  await screen.findByRole('heading', { name: 'Storely Analyst' })
+  expect(await screen.findByRole('link', { name: 'Storely AI' })).toBeVisible()
+  await screen.findByRole('heading', { name: 'Storely AI' })
   down = true
   const asked = calls.filter(c => c.path.includes('/access')).length
   window.dispatchEvent(new Event('visibilitychange'))
   await waitFor(() => expect(calls.filter(c => c.path.includes('/access')).length).toBeGreaterThan(asked))
-  expect(screen.getByRole('heading', { name: 'Storely Analyst' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Storely AI' })).toBeVisible()
   expect(calls.some(c => c.path === root + '/access')).toBe(false)
+})
+
+test('an earlier chat of this tab can be opened again and goes on from its own history', async () => {
+  const calls = fakeApi([...SIGNED_IN, shop(), ok('GET', root + '/access?v=2', access), answering([...website, ...website, ...website].map(e => ({ ...e.reply!, access })))])
+  renderApp('/assist')
+  await ask('Ramesh ka kitna baki hai?')
+  await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')
+  fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+  await ask('Doosra sawal')
+  await screen.findByText('Ramesh Kumar ka ₹70.00 baki hai.')
+  expect(chats(calls)[2]).toMatchObject({ history: [] })
+  fireEvent.click(screen.getByRole('button', { name: 'Open chat: Ramesh ka kitna baki hai?' }))
+  await ask('Phir se?')
+  await waitFor(() => expect(chats(calls)).toHaveLength(6))
+  expect(chats(calls)[4]).toMatchObject({ conversation_id: chats(calls)[0]!.conversation_id, history: website.flatMap(e => e.reply!.append as []) })
+  expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toMatch(/Ramesh|sawal/)
+})
+
+test('Stocker is named as phone-only, and only to people who may use it', async () => {
+  fakeApi([...SIGNED_IN, shop(), ok('GET', root + '/access?v=2', access)])
+  const owner = renderApp('/assist')
+  expect(await screen.findByText(/In the phone app for now/)).toBeVisible()
+  expect(screen.queryByRole('link', { name: /Storely Stocker/ })).toBeNull()
+  owner.unmount()
+  fakeApi([...SIGNED_IN, shop('staff'), ok('GET', root + '/access?v=2', access)])
+  renderApp('/assist')
+  expect(await screen.findByRole('link', { name: /Storely Biller/ })).toHaveAttribute('href', '/billing/new')
+  expect(screen.queryByText('Storely Stocker')).toBeNull()
+})
+
+test('the dashboard offers Biller only where the server does and bills can be made', async () => {
+  const offer = (available: boolean) => ok('GET', root + '/access?v=2', { ...access, biller: { available, seconds_left: 600 } })
+  fakeApi([...SIGNED_IN, shop('staff'), offer(true)])
+  let view = renderApp('/')
+  expect(await screen.findByRole('link', { name: /Speak, I’ll bill/ })).toHaveAttribute('href', '/billing/new')
+  view.unmount()
+  for (const routes of [[...SIGNED_IN, shop('staff'), offer(false)], [FREE, ...SIGNED_IN, shop(), offer(true)]]) {
+    fakeApi(routes)
+    view = renderApp('/')
+    expect(await screen.findByRole('link', { name: /Ask about your shop/ })).toBeVisible()
+    expect(screen.queryByRole('link', { name: /Speak, I’ll bill/ })).toBeNull()
+    view.unmount()
+  }
 })

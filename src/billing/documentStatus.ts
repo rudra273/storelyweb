@@ -9,7 +9,7 @@ export type StatusTone = 'ok' | 'warn' | 'bad' | 'neutral'
  */
 export function documentStatus(detail: BillDetail): { label: string; tone: StatusTone } {
   const { bill, payments } = detail
-  if (bill.cancelled) return { label: 'Voided', tone: 'bad' }
+  if (bill.cancelled) return { label: 'Cancelled', tone: 'bad' }
   if (bill.document_type === 'credit_note') {
     if (payments.some(p => p.payment_method === 'credit_note')) return { label: `Applied to bill ${bill.original_bill_number ?? ''}`.trim(), tone: 'neutral' }
     if (payments.length) return { label: 'Refunded', tone: 'neutral' }

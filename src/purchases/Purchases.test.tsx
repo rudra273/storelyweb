@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
+import { answerConfirm, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
 import { draftKey } from './composer/draft'
 
 import { installInvoiceLocks } from '../billing/checkout/invoiceLocksTestSupport'
@@ -28,12 +28,12 @@ function setup({ role = 'owner', fail = false } = {}) {
   ])
 }
 async function openPurchase() {
-  await screen.findByRole('heading', { name: 'Record purchase' })
+  await screen.findByRole('heading', { name: 'New purchase' })
 }
 // Leaving the page and coming back is how a draft is reopened: it was kept on this browser.
 async function reopen() {
   await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' }))
-  await userEvent.click(await screen.findByRole('link', { name: 'Record purchase' }))
+  await userEvent.click(await screen.findByRole('link', { name: 'New purchase' }))
   await openPurchase()
 }
 // Saving waits for the server's total, so tests wait for the button as a person would.
@@ -116,26 +116,55 @@ test('purchase invoices has its own address and opens saved document snapshots',
   expect(await screen.findByRole('heading', { name: 'Purchases' })).toBeInTheDocument()
   expect(document.title).toBe('Purchases · Storely')
   expect(screen.getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
-  await userEvent.click(await screen.findByRole('link', { name: 'View purchase 1 Oct 2026' }))
+  await userEvent.click(await screen.findByRole('link', { name: /No supplier.*1 Oct 2026/ }))
   expect(await screen.findByRole('heading', { name: 'Purchase with no supplier' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Rice' })).toHaveAttribute('href', '/products/p1')
   expect(screen.getByText(/not counted in what you owe/)).toBeInTheDocument()
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
 })
 
-test('the summary separates the dates chosen from what is owed today, and each figure opens its list', async () => {
+test('the summary names the dates chosen, and quick filters open what is owed or late', async () => {
   const calls = setup(); renderApp('/purchases?from=2026-10-01')
-  const owe = (await screen.findByText('You owe suppliers')).closest('.kpi') as HTMLElement
-  expect(within(owe).getByText('₹160.00')).toBeInTheDocument()
-  expect(within(owe).getByText(/Today · 2 suppliers/)).toBeInTheDocument()
-  expect(within(screen.getByText('Purchased').closest('.kpi') as HTMLElement).getByText(/In the dates chosen · 3 purchases/)).toBeInTheDocument()
+  const bought = (await screen.findByText('Bought in these dates')).closest('.kpi') as HTMLElement
+  expect(bought).toHaveTextContent('₹240.00')
+  expect(bought).toHaveTextContent('3 purchases · ₹80.00 paid')
   expect(screen.getByText(/1 purchase has no payment terms recorded \(₹36\.00 of stock\)/)).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'October 2026' })).toBeInTheDocument()
   // The summary is narrowed by dates and supplier only, never by the payment filters.
-  await userEvent.click(owe)
+  await userEvent.click(screen.getByRole('button', { name: 'To pay' }))
   await waitFor(() => expect(calls.some(c => /purchase-receipts\?.*status=open/.test(c.path))).toBe(true))
-  expect(calls.filter(c => /summary/.test(c.path)).every(c => !/status=/.test(c.path))).toBe(true)
-  await userEvent.click(screen.getByText('Overdue').closest('.kpi') as HTMLElement)
+  await userEvent.click(screen.getByRole('button', { name: 'Overdue' }))
   await waitFor(() => expect(calls.some(c => /purchase-receipts\?.*overdue=true/.test(c.path))).toBe(true))
+  expect(calls.filter(c => /summary/.test(c.path)).every(c => !/status=/.test(c.path))).toBe(true)
+})
+
+const OWED = (uuid: string, name: string, balance_due: string, overdue_due = '0.00') => ({ uuid, name, phone: null, email: null, gstin: null, address: null, notes: null, balance_due, overdue_due })
+function payFirst(role: string, open: unknown[]) {
+  return fakeApi([
+    ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role }]),
+    ok('GET', `${BASE}/suppliers`, [OWED('sup2', 'Kalinga Foods', '5400.00'), OWED('sup1', 'Shree Traders', '18600.00', '18600.00'), OWED('sup3', 'Paid Up', '0.00')]),
+    ok('GET', /^\/v1\/shops\/s1\/purchase-receipts\/summary/, SUMMARY),
+    ok('GET', /purchase-receipts\?status=open&limit=50/, open),
+    ok('GET', /^\/v1\/shops\/s1\/purchase-receipts\?/, [RECEIPT]),
+  ])
+}
+test('suppliers to pay first shows the late one first, and Pay opens its payment', async () => {
+  payFirst('owner', [{ ...RECEIPT, uuid: 'r1', supplier_uuid: 'sup1', due_date: '2020-01-01' }, { ...RECEIPT, uuid: 'r2', supplier_uuid: 'sup2', due_date: '2099-12-31' }])
+  renderApp('/purchases')
+  const late = await screen.findByRole('region', { name: 'Shree Traders' })
+  await waitFor(() => expect(late).toHaveTextContent(/[\d]+ days late/))
+  const next = screen.getByRole('region', { name: 'Kalinga Foods' })
+  expect(next).toHaveTextContent('Due 31 Dec 2099')
+  expect(late.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Paid Up' })).not.toBeInTheDocument()
+  await userEvent.click(within(late).getByRole('button', { name: 'Pay Shree Traders' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Shree Traders')
+})
+test('with too many open purchases to be sure of the dates, only the server\'s overdue amount is shown', async () => {
+  payFirst('owner', Array.from({ length: 50 }, (_, i) => ({ ...RECEIPT, uuid: `r${i}`, supplier_uuid: 'sup1', due_date: '2099-12-31' })))
+  renderApp('/purchases')
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Shree Traders' })).toHaveTextContent('₹18,600.00 overdue'))
+  expect(screen.queryByText(/Due 31 Dec 2099/)).not.toBeInTheDocument()
 })
 
 test('purchase filters live in the address and can be cleared', async () => {
@@ -162,8 +191,8 @@ test('a purchase past its due date is flagged, and a failed summary can be retri
 
 test('Record purchase on the Purchases page opens the full workspace at its own address', async () => {
   setup(); renderApp('/purchases')
-  await userEvent.click(await screen.findByRole('link', { name: 'Record purchase' }))
-  expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('link', { name: 'New purchase' }))
+  expect(await screen.findByRole('heading', { name: 'New purchase' })).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'Purchases' })).toHaveAttribute('href', '/purchases')
 })
@@ -171,12 +200,12 @@ test('Record purchase on the Purchases page opens the full workspace at its own 
 test('restock preselects the product and staff have no purchase entry', async () => {
   setup(); const view = renderApp('/products/p1')
   await userEvent.click(await screen.findByRole('button', { name: 'Restock' }))
-  expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'New purchase' })).toBeInTheDocument()
   expect(await screen.findByLabelText('Unit cost (₹) · item 1')).toHaveValue('18')
   view.unmount(); localStorage.clear()
   const calls = setup({ role: 'staff' }); renderApp('/products')
   await screen.findByRole('button', { name: 'Rice' })
-  expect(screen.queryByRole('button', { name: 'Record purchase' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'New purchase' })).not.toBeInTheDocument()
   expect(calls.some(c => c.path.includes('/purchase-receipts'))).toBe(false)
 })
 
@@ -339,8 +368,8 @@ test('purchase invoices pages through the address and asks the server for that p
 test('an empty purchase list offers to record the first purchase', async () => {
   fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]), ok('GET', /^\/v1\/shops\/s1\/purchase-receipts\?/, [])])
   renderApp('/purchases')
-  expect(await screen.findByText('No purchases recorded yet')).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'Record purchase' })).toHaveLength(2)
+  expect(await screen.findByText('No purchases yet')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: 'New purchase' })).toHaveLength(2)
 })
 
 const SUPPLIERS = [
@@ -396,9 +425,9 @@ test('recording what is owed needs a supplier, and the draft is resumed with a w
   expect(screen.getByText('Choose a supplier above to record what you owe.')).toBeInTheDocument()
   view.unmount(); withSuppliers(); renderApp('/purchases/new')
   expect(await screen.findByText(/Continuing your saved draft \(1 item\)/)).toBeInTheDocument()
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   await userEvent.click(screen.getByRole('button', { name: 'Start over' }))
-  expect(screen.queryByText(/Continuing your saved draft/)).not.toBeInTheDocument()
+  await answerConfirm('Discard this draft?', 'Discard')
+  await waitFor(() => expect(screen.queryByText(/Continuing your saved draft/)).not.toBeInTheDocument())
   expect(screen.queryByLabelText('Quantity · item 1')).not.toBeInTheDocument()
 })
 
@@ -409,7 +438,7 @@ test('after saving, the workspace links to the purchase and can start another', 
   await screen.findByRole('heading', { name: 'Purchase saved' })
   expect(screen.getByRole('link', { name: 'View purchase' })).toHaveAttribute('href', '/purchases/receipt1')
   await userEvent.click(screen.getByRole('button', { name: 'Record another purchase' }))
-  expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'New purchase' })).toBeInTheDocument()
   expect(screen.queryByLabelText('Quantity · item 1')).not.toBeInTheDocument()
 })
 

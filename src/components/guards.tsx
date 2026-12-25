@@ -25,14 +25,14 @@ export function PublicOnly() {
   return <Outlet />
 }
 
-/** Everything inside needs a role that holds the capability. */
+/** Everything inside needs a role or job that holds the capability. */
 export function RequireCapability({ needs }: { needs: Capability }) {
-  const { role } = useShop()
-  if (!can(role, needs)) {
+  const { current } = useShop()
+  if (!can(current, needs)) {
     return (
       <div>
         <PageHeader title="No access" />
-        <Alert kind="info">Your role in this shop does not include this page. Ask the shop owner if you need it.</Alert>
+        <Alert kind="info">This is not part of your work in this shop. The owner can allow it from Staff.</Alert>
         <p><Link className="button secondary" to="/">Back to dashboard</Link></p>
       </div>
     )

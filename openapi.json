@@ -6534,6 +6534,29 @@
       "title": "Email",
       "type": "string"
      },
+     "permissions": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "billing",
+          "items",
+          "purchases",
+          "returns",
+          "expenses",
+          "reports"
+         ],
+         "type": "string"
+        },
+        "maxItems": 6,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Permissions"
+     },
      "role": {
       "default": "staff",
       "enum": [
@@ -6566,6 +6589,21 @@
       "title": "Id",
       "type": "string"
      },
+     "permissions": {
+      "items": {
+       "enum": [
+        "billing",
+        "items",
+        "purchases",
+        "returns",
+        "expenses",
+        "reports"
+       ],
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
      "role": {
       "title": "Role",
       "type": "string"
@@ -6575,6 +6613,7 @@
      "id",
      "email",
      "role",
+     "permissions",
      "created_at"
     ],
     "title": "InviteOut",
@@ -8779,6 +8818,21 @@
       ],
       "title": "Full Name"
      },
+     "permissions": {
+      "items": {
+       "enum": [
+        "billing",
+        "items",
+        "purchases",
+        "returns",
+        "expenses",
+        "reports"
+       ],
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
      "role": {
       "title": "Role",
       "type": "string"
@@ -8794,6 +8848,7 @@
      "email",
      "full_name",
      "role",
+     "permissions",
      "created_at"
     ],
     "title": "MemberOut",
@@ -9254,6 +9309,21 @@
       "title": "Created At",
       "type": "string"
      },
+     "permissions": {
+      "items": {
+       "enum": [
+        "billing",
+        "items",
+        "purchases",
+        "returns",
+        "expenses",
+        "reports"
+       ],
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
      "role": {
       "title": "Role",
       "type": "string"
@@ -9277,6 +9347,7 @@
     "required": [
      "shop_id",
      "role",
+     "permissions",
      "created_at"
     ],
     "title": "MyInviteOut",
@@ -17420,30 +17491,73 @@
    },
    "RoleChangeIn": {
     "properties": {
-     "role": {
-      "enum": [
-       "admin",
-       "staff"
+     "permissions": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "billing",
+          "items",
+          "purchases",
+          "returns",
+          "expenses",
+          "reports"
+         ],
+         "type": "string"
+        },
+        "maxItems": 6,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
       ],
-      "title": "Role",
-      "type": "string"
+      "title": "Permissions"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "admin",
+         "staff"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
      }
     },
-    "required": [
-     "role"
-    ],
     "title": "RoleChangeIn",
     "type": "object"
    },
    "RoleOut": {
     "properties": {
+     "permissions": {
+      "items": {
+       "enum": [
+        "billing",
+        "items",
+        "purchases",
+        "returns",
+        "expenses",
+        "reports"
+       ],
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
      "role": {
       "title": "Role",
       "type": "string"
      }
     },
     "required": [
-     "role"
+     "role",
+     "permissions"
     ],
     "title": "RoleOut",
     "type": "object"
@@ -18152,6 +18266,21 @@
       "title": "Name",
       "type": "string"
      },
+     "permissions": {
+      "items": {
+       "enum": [
+        "billing",
+        "items",
+        "purchases",
+        "returns",
+        "expenses",
+        "reports"
+       ],
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
      "plan": {
       "enum": [
        "free",
@@ -18174,7 +18303,8 @@
      "name",
      "role",
      "plan",
-     "is_owner"
+     "is_owner",
+     "permissions"
     ],
     "title": "ShopOut",
     "type": "object"
@@ -20644,7 +20774,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -20668,7 +20798,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Get",
+         "title": "Response Health Health Head",
          "type": "object"
         }
        }
@@ -24526,7 +24656,7 @@
   },
   "/v1/shops/{shop_id}/bills/{bill_id}/paid-status": {
    "post": {
-    "description": "The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one\npayment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a\ncorrection, so owner / admin only. Repeating either changes nothing more.",
+    "description": "The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one\npayment (Billing). Mark Unpaid removes every recorded payment on the bill: a\ncorrection, so it needs Returns. Repeating either changes nothing more.",
     "operationId": "set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post",
     "parameters": [
      {

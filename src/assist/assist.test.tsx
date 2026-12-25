@@ -1,7 +1,7 @@
 import fixture from './F01.json'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
+import { answerConfirm, ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
 import { installInvoiceLocks } from '../billing/checkout/invoiceLocksTestSupport'
 import type { Access, Policy, Start, Turn } from './contract'
 
@@ -63,7 +63,7 @@ const mainMenu = () => within(screen.getByRole('navigation', { name: 'Main' }))
 test('the menu lists Assist once the server offers it', async () => {
   const calls = fakeApi([...SIGNED_IN, shop, ok('GET', root + '/access', access)])
   renderApp('/')
-  expect(await screen.findByRole('link', { name: 'Assist' })).toHaveAttribute('href', '/assist')
+  expect(await screen.findByRole('link', { name: 'Storely AI' })).toHaveAttribute('href', '/assist')
   expect(calls.filter(c => c.path === root + '/access')).toHaveLength(1)
 })
 
@@ -75,7 +75,7 @@ test.each([
   renderApp('/assist')
   expect(await screen.findByText(/Typed help is unavailable/)).toBeVisible()
   await waitFor(() => expect(calls.filter(c => c.path === root + '/access').length).toBeGreaterThan(1))
-  expect(mainMenu().queryByRole('link', { name: 'Assist' })).toBeNull()
+  expect(mainMenu().queryByRole('link', { name: 'Storely AI' })).toBeNull()
   expect(mainMenu().getByRole('link', { name: 'Items' })).toBeVisible()
 })
 
@@ -183,8 +183,6 @@ test('typed checkout commits exact matches once, flags ambiguous items, retries 
 })
 
 test('emergency pause requires confirmation and ignores unrelated draft changes', async () => {
-  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
-  vi.stubGlobal('confirm', confirm)
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 1, policy: { ...policy, enabled: true } }),
     ok('POST', '/v1/platform/ai/stop', { ...policy, version: 2 })])
@@ -193,8 +191,10 @@ test('emergency pause requires confirmation and ignores unrelated draft changes'
   expect(stop).toBeDisabled()
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Incident' } })
   fireEvent.click(stop)
+  await answerConfirm(/Pause Assist/, 'Cancel')
   expect(calls.some(c => c.path.endsWith('/stop'))).toBe(false)
   fireEvent.click(stop)
+  await answerConfirm(/Pause Assist/, 'Pause')
   await screen.findByText(/Version 2 accepted/)
   expect(calls.find(c => c.path.endsWith('/stop'))?.body).toEqual({ reason: 'Incident', expected_version: 1, request_key: expect.any(String) })
   expect(calls.some(c => c.path.includes('/policy/'))).toBe(false)

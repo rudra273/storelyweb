@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
+import { answerConfirm, SIGNED_IN, fakeApi, ok, renderApp, pickShop, shopMenu } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -75,10 +75,9 @@ test('switching shop with an unsaved form asks first and keeps the form if decli
   renderApp('/expenses')
   await userEvent.click(await screen.findByRole('button', { name: 'Add expense' }))
   await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/Amount/), '75')
-  const shopSelect = screen.getByLabelText('Shop', { selector: 'select' })
-  await userEvent.selectOptions(shopSelect, 's2')
+  await pickShop('Asha Stores · S2')
   expect(confirm).toHaveBeenCalledTimes(1)
-  expect(shopSelect).toHaveValue('s1')
+  expect(await shopMenu('Shop: Asha Stores · S1')).toBeInTheDocument()
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   confirm.mockRestore()
 })
@@ -88,4 +87,39 @@ test('expense filters stay in the address so Back returns to the same view', asy
   renderApp('/expenses?start=2026-10-01&end=2026-10-15&category=Rent&q=office')
   expect(await screen.findByLabelText('Search')).toHaveValue('office')
   await waitFor(() => expect(calls.some(c => c.path.includes('/expenses?start=2026-10-01&end=2026-10-15&category=Rent&q=office'))).toBe(true))
+})
+
+const rent = { uuid: 'e1', expense_date: '2026-10-05', amount: '12000.00', category: 'Rent', payment_method: 'bank', notes: 'Shop rent', created_at: 'x', updated_at: 'x' }
+const full = { ...page, items: [rent], count: 2, total: '12650.00', cash_total: '650.00', by_category: [{ category: 'Rent', amount: '12000.00' }, { category: 'Transport', amount: '650.00' }] }
+
+test('category tiles filter the list, and the other tiles stay while one is chosen', async () => {
+  const calls = fakeApi([...SIGNED_IN, SHOP, ok('GET', /expenses\?.*category=Rent/, { ...full, count: 1, total: '12000.00', cash_total: '0.00', by_category: [full.by_category[0]] }), ok('GET', /^\/v1\/shops\/s1\/expenses\?/, full)])
+  renderApp('/expenses')
+  await userEvent.click(await screen.findByRole('button', { name: /^Rent ?₹12,000/ }))
+  await waitFor(() => expect(calls.some(c => c.path.includes('category=Rent'))).toBe(true))
+  expect(await screen.findByText(/1 expense · ₹0.00 paid in cash/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Rent ?₹12,000/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: /^Transport ?₹650/ })).toBeInTheDocument()
+})
+
+test('the month arrows move one month, and never past this month', async () => {
+  const calls = fakeApi([...SIGNED_IN, SHOP, list])
+  renderApp('/expenses?month=2026-03')
+  await userEvent.click(await screen.findByRole('button', { name: 'Previous month' }))
+  await waitFor(() => expect(calls.some(c => c.path.includes('start=2026-02-01&end=2026-02-28'))).toBe(true))
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled()
+})
+
+test('an expense is deleted from its own form, only after saying yes', async () => {
+  const calls = fakeApi([...SIGNED_IN, SHOP, ok('GET', /^\/v1\/shops\/s1\/expenses\?/, full), ok('DELETE', '/v1/shops/s1/expenses/e1', undefined, 204)])
+  renderApp('/expenses')
+  await userEvent.click(within(await screen.findByRole('list', { name: 'Expenses' })).getByRole('button', { name: /Rent/ }))
+  await userEvent.click(within(screen.getByRole('dialog', { name: 'Edit expense' })).getByRole('button', { name: 'Delete' }))
+  expect(await answerConfirm('Delete this expense?', 'Cancel')).toContain('Rent, ₹12,000.00 on 5 Oct 2026')
+  expect(calls.some(c => c.method === 'DELETE')).toBe(false)
+  await userEvent.click(within(screen.getByRole('dialog', { name: 'Edit expense' })).getByRole('button', { name: 'Delete' }))
+  await answerConfirm('Delete this expense?', 'Delete')
+  await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.path === '/v1/shops/s1/expenses/e1')).toBe(true))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })

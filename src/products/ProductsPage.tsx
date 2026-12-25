@@ -2,8 +2,10 @@ import { useToast } from '../components/ui/toastContext'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useDebounced } from '../lib/useDebounced'
+import { ErrorState } from '../components/ui/states'
 import { Alert, Empty, Loading } from '../components/ui/ui'
-import { ActionMenu, Button, PageHeader, Toolbar } from '../components/ui/workspace'
+import { Chips, SelectChip, ToggleChip } from '../components/ui/filters'
+import { ActionMenu, Button, PageHeader } from '../components/ui/workspace'
 import { can } from '../permissions'
 import { useShop } from '../shops/context'
 import { ImportDialog } from './components/ImportDialog'
@@ -43,14 +45,17 @@ export function ProductsPage() {
 }
 
 function ProductsWorkspace() {
-  const { current, role } = useShop()
+  const { current } = useShop()
   const navigate = useNavigate()
   const { id: selectedId } = useParams()
   const [params, setParams] = useSearchParams()
   const query = useMemo(() => readQuery(params), [params])
-  const canEdit = can(role, 'products.edit')
-  const canExport = can(role, 'data.export')
-  const seeCost = canEdit // purchase-side fields only ever arrive for owner and admin
+  const canEdit = can(current, 'products.edit')
+  const canExport = can(current, 'products.export')
+  const canImport = can(current, 'products.import')
+  const canBulk = can(current, 'products.bulk')
+  const canRestock = can(current, 'purchases.manage')
+  const seeCost = can(current, 'costs.view') // the server sends cost fields to nobody else
 
   const [search, setSearch] = useState(query.q)
   const settled = useDebounced(search, 300)
@@ -68,8 +73,6 @@ function ProductsWorkspace() {
   const [bulk, setBulk] = useState<BulkKind | null>(null)
   // The product just added: its details open with the label offered straight away.
   const [added, setAdded] = useState<string | null>(null)
-  // One product's label, opened from its row after its price changed.
-  const [labelFor, setLabelFor] = useState<string | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
 
   const update = (changes: Record<string, string | null>, keepPage = false) => {
@@ -93,7 +96,7 @@ function ProductsWorkspace() {
   const filtered = !!(query.q || query.category || query.low || query.expiring || query.noCode || query.out)
   const filters: Filters = { q: query.q, category: query.category, low: query.low, expiring: query.expiring, noCode: query.noCode, outOfStock: query.out }
   const summary = useStockSummary()
-  const count = (n: number | undefined) => (n === undefined ? '' : ` (${n.toLocaleString('en-IN')})`)
+  const count = (n: number | undefined) => (n === undefined ? '' : ` · ${n.toLocaleString('en-IN')}`)
   // A selection belongs to the filters it was made under: change them and it no longer applies.
   const sel = liveSelection(selection, filters)
   const lostCount = selection.kind !== 'none' && sel.kind === 'none' ? selectedCount(selection) : 0
@@ -118,12 +121,10 @@ function ProductsWorkspace() {
   return (
     <div className="split catalogue">
       <div className="split-main">
-        <PageHeader title="Items" description="Your products and services, stock and pricing in one place." actions={<>
-          {canEdit && <Button variant="primary" onClick={() => setDialog('new')}>Add item</Button>}
-          {canEdit && <Button onClick={() => setDialog('import')}>Import</Button>}
-          <Button onClick={() => setDialog('ledger')}>Stock ledger</Button>
-          <Button disabled={chosen === 0 || chosen > BULK_LIMIT} onClick={() => setDialog('labels')}>Print labels{chosen ? ` (${chosen.toLocaleString('en-IN')})` : ''}</Button>
+        <PageHeader title="Items" actions={<>
+          {canImport && <Button onClick={() => setDialog('import')}>Import</Button>}
           <ActionMenu>
+            <Button onClick={() => setDialog('ledger')}>Stock ledger</Button>
             <Button onClick={() => navigate('/products/settings')}>Item settings</Button>
             {canExport && <>
               <Button onClick={() => void downloadExport(current?.shop_id ?? '', 'csv').catch(e => setExportError(describeError(e)))}>Export CSV</Button>
@@ -132,53 +133,33 @@ function ProductsWorkspace() {
             {canEdit && <Button onClick={() => setDialog('lists')}>Categories &amp; units</Button>}
             {canEdit && <Button onClick={() => setDialog('category-tax')}>Set GST for a category</Button>}
           </ActionMenu>
+          {canEdit && <Button variant="primary" onClick={() => setDialog('new')}>Add item</Button>}
         </>} />
         {exportError && <Alert>{exportError}</Alert>}
 
-        <div className="catalogue-heading"><h2>All items {data && <span className="count-badge">{total}</span>}</h2><span className="muted">{chosen ? `${chosen.toLocaleString('en-IN')} selected` : canEdit ? 'Select items to print labels or change them together' : 'Select items to print labels'}</span></div>
-        <Toolbar label="Filter items">
-          <input type="search" aria-label="Search items" placeholder="Search items by name, code or barcode" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select aria-label="Category" value={query.category} onChange={(e) => update({ cat: e.target.value })}>
-            <option value="">All categories</option>
-            {categories.data?.map((c) => (
-              <option key={c.uuid} value={c.uuid}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <label className="check inline">
-            <input type="checkbox" checked={query.low} onChange={(e) => update({ low: e.target.checked ? '1' : null })} />
-            Low stock{count(summary.data?.low)}
-          </label>
-          <label className="check inline">
-            <input type="checkbox" checked={query.out} onChange={(e) => update({ out: e.target.checked ? '1' : null })} />
-            Out of stock{count(summary.data?.out)}
-          </label>
-          <label className="check inline">
-            <input type="checkbox" checked={query.expiring} onChange={(e) => update({ exp: e.target.checked ? '1' : null })} />
-            Expiring in 30 days{count(summary.data?.expiring)}
-          </label>
-          {canEdit && <label className="check inline">
-            <input type="checkbox" checked={query.noCode} onChange={(e) => update({ nocode: e.target.checked ? '1' : null })} />
-            No barcode or code
-          </label>}
+        <div className="list-filters" role="search" aria-label="Filter items">
+          <input type="search" aria-label="Search items" placeholder="Search by name, code or barcode" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Chips label="Stock" value={query.low ? 'low' : query.out ? 'out' : query.expiring ? 'exp' : ''} options={[['', `All${count(summary.data?.all)}`], ['low', `Low stock${count(summary.data?.low)}`], ['out', `Out of stock${count(summary.data?.out)}`], ['exp', `Expiring${count(summary.data?.expiring)}`]]}
+            onChange={v => update({ low: null, out: null, exp: null, ...(v ? { [v]: '1' } : {}) })} />
+          <SelectChip label="Category" value={query.category} options={[['', 'Category'], ...(categories.data ?? []).map(c => [c.uuid, c.name] as const)]} onChange={cat => update({ cat })} />
+          {canEdit && <ToggleChip on={query.noCode} onChange={on => update({ nocode: on ? '1' : null })}>No barcode</ToggleChip>}
           {filtered && <button className="link" onClick={() => { setSearch(''); update({ q: null, cat: null, low: null, exp: null, nocode: null, out: null }) }}>Clear filters</button>}
-        </Toolbar>
-        {canEdit && (query.low || query.out || query.expiring) && data && data.items.length > 0 && <Alert kind="info">
+        </div>
+        {canRestock && (query.low || query.out || query.expiring) && data && data.items.length > 0 && <Alert kind="info">
           {query.expiring && !query.low && !query.out ? 'These items have stock that expires within 30 days.' : 'These items are running low or have run out.'}{' '}
           Use Restock on a row, or <Link to="/purchases/new">record a purchase</Link> for several at once.
         </Alert>}
-        {canEdit && data && data.items.length > 0 && <p className="muted inline-hint">Use the pencil on a row to change its name, category, price or reorder level. Open an item for everything else. Stock changes from its details, so the history stays complete.</p>}
+        {data && data.items.length > 0 && chosen === 0 && <p className="muted inline-hint">{canBulk ? 'Tick items to print labels, change price or move category together.' : canEdit ? 'Tick items to print labels or set GST together.' : 'Tick items to print labels.'}</p>}
         {categories.error && <Alert>Categories could not be loaded. <button className="link" onClick={() => void categories.refetch()}>Retry categories</button></Alert>}
 
         {products.isPending && <Loading />}
-        {products.error && <Alert>{describeError(products.error)}</Alert>}
+        {products.error && <ErrorState error={products.error} onRetry={() => void products.refetch()} />}
         {data && data.items.length === 0 && (
           <>
-            <Empty title={filtered ? 'No items match' : 'No items yet'}>
-              {filtered ? 'Try another search or clear the filters.' : canEdit ? 'Add your first item, or import a list from Excel or CSV.' : 'Ask the owner to add items.'}
+            <Empty art={filtered ? 'search' : 'items'} title={filtered ? 'No items match' : 'No items yet'}>
+              {filtered ? 'Try another search or clear the filters.' : canImport ? 'Add your first item, or import a list from Excel or CSV.' : canEdit ? 'Add your first item.' : 'Ask the owner to add items.'}
             </Empty>
-            {!filtered && canEdit && <div className="actions empty-actions"><Button variant="primary" onClick={() => setDialog('new')}>Add item</Button><Button onClick={() => setDialog('import')}>Import a file</Button></div>}
+            {!filtered && canEdit && <div className="actions empty-actions"><Button variant="primary" onClick={() => setDialog('new')}>Add item</Button>{canImport && <Button onClick={() => setDialog('import')}>Import a file</Button>}</div>}
           </>
         )}
         {lostCount > 0 && <Alert kind="info">Your selection of {lostCount.toLocaleString('en-IN')} item{lostCount === 1 ? '' : 's'} was cleared because the search or filters changed. <button className="link" onClick={() => setSelection(NONE)}>Dismiss</button></Alert>}
@@ -194,9 +175,9 @@ function ProductsWorkspace() {
           </p>
           <div className="bulk-actions">
             <Button onClick={() => setDialog('labels')} disabled={chosen > BULK_LIMIT}>Print labels</Button>
-            {canEdit && <>
-              <Button onClick={() => setBulk('category')} disabled={chosen > BULK_LIMIT}>Change category</Button>
-              <Button onClick={() => setDialog('tax')} disabled={chosen > BULK_LIMIT}>Set GST</Button>
+            {canBulk && <Button onClick={() => setBulk('category')} disabled={chosen > BULK_LIMIT}>Change category</Button>}
+            {canEdit && <Button onClick={() => setDialog('tax')} disabled={chosen > BULK_LIMIT}>Set GST</Button>}
+            {canBulk && <>
               <Button onClick={() => setBulk('reorder')} disabled={chosen > BULK_LIMIT}>Set reorder level</Button>
               <Button onClick={() => setBulk('price')} disabled={chosen > BULK_LIMIT}>Change prices</Button>
               <Button onClick={() => setBulk('codes')} disabled={chosen > BULK_LIMIT}>Assign codes</Button>
@@ -222,13 +203,12 @@ function ProductsWorkspace() {
                     {head('quantity', 'Stock')}
                     <th className="hide-sm">Reorder at</th>
                     <th className="hide-sm">Expiry</th>
-                    {canEdit && <th><span className="sr-only">Actions</span></th>}
+                    <th aria-hidden="true" />
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((p) => (
-                    <ProductRow key={p.uuid} p={p} selected={p.uuid === selectedId} picked={sel.kind === 'matching' || (sel.kind === 'picked' && sel.ids.includes(p.uuid))} pickLocked={sel.kind === 'matching'} canEdit={canEdit} seeCost={seeCost}
-                      categories={categories.data ?? []} onPick={() => setSelection(toggleOne(sel, p.uuid, filters))} onOpen={() => open(p.uuid)} onRestock={() => navigate(`/purchases/new?product=${p.uuid}`)} onPrintLabel={() => setLabelFor(p.uuid)} />
+                    <ProductRow key={p.uuid} p={p} selected={p.uuid === selectedId} picked={sel.kind === 'matching' || (sel.kind === 'picked' && sel.ids.includes(p.uuid))} pickLocked={sel.kind === 'matching'} canRestock={canRestock} seeCost={seeCost} onPick={() => setSelection(toggleOne(sel, p.uuid, filters))} onOpen={() => open(p.uuid)} onRestock={() => navigate(`/purchases/new?product=${p.uuid}`)} />
                   ))}
                 </tbody>
               </table>
@@ -248,8 +228,7 @@ function ProductsWorkspace() {
         )}
       </div>
 
-      {selectedId && <ProductDetailPanel key={selectedId} id={selectedId} canEdit={canEdit} justAdded={added === selectedId} onClose={() => open(null)} />}
-      {labelFor && <Labels scope={{ ids: [labelFor] }} onClose={() => setLabelFor(null)} />}
+      {selectedId && <ProductDetailPanel key={selectedId} id={selectedId} canEdit={canEdit} canRestock={canRestock} canBulk={canBulk} justAdded={added === selectedId} onClose={() => open(null)} />}
       {dialog === 'new' && <ProductForm onClose={() => setDialog(null)} onSaved={(id) => { setDialog(null); setAdded(id); open(id); toast('Item added') }} onSavedAndNew={(id) => { setAdded(id); toast('Item added') }} />}
       {dialog === 'import' && <ImportDialog onClose={() => setDialog(null)} />}
       {dialog === 'lists' && <ListsManager onClose={() => setDialog(null)} />}

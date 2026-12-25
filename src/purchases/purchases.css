@@ -17,9 +17,9 @@
 .modal .purchase-line { scroll-margin-bottom: 96px; }
 
 /* Purchases workspace */
-.purchase-kpis .kpi-link { color: inherit; text-decoration: none; display: block; border-radius: var(--radius-lg); }
-.purchase-kpis .kpi-link:hover .kpi, .purchase-kpis .kpi-link:focus-visible .kpi { border-color: var(--accent); }
-.purchase-kpis .kpi-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
+.pay-card { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+.pay-card .row-who a { color: var(--text); font-weight: 600; } .pay-card .bad { color: var(--danger); } .pay-card .info { color: var(--info); font-variant-numeric: tabular-nums; }
 .overdue-flag { margin-left: .5rem; }
 .purchase-detail .card { margin-top: 1rem; }
 .purchase-detail .card h2 { font-size: var(--text-base); margin: 0 0 var(--space-3); }

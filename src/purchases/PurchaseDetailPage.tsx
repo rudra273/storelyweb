@@ -26,7 +26,7 @@ export function PurchaseDetailPage() {
   const location = useLocation()
   const back = (location.state as { from?: string } | null)?.from ?? '/purchases'
   const query = useReceipt(id)
-  const { role } = useShop()
+  const { current } = useShop()
   const [paying, setPaying] = useState(false)
   const [returning, setReturning] = useState(false)
   const [reversing, setReversing] = useState(false)
@@ -44,19 +44,19 @@ export function PurchaseDetailPage() {
     {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
     {r && <>
       <PageHeader title={r.supplier_name ? `Purchase from ${r.supplier_name}` : 'Purchase with no supplier'} description={`Received ${day(r.purchase_date)}${r.invoice_number ? ` · Supplier invoice ${r.invoice_number}` : ''}`} actions={<>
-        {!r.reversed_at && r.supplier_uuid && can(role, 'products.edit') && Number(r.balance_due ?? '0') > 0 && <Button variant="primary" onClick={() => setPaying(true)}>Pay supplier</Button>}
-        {!r.reversed_at && can(role, 'products.edit') && hasReturnableItems && <Button onClick={() => setReturning(true)}>Return items</Button>}
+        {!r.reversed_at && r.supplier_uuid && can(current, 'purchases.manage') && Number(r.balance_due ?? '0') > 0 && <Button variant="primary" onClick={() => setPaying(true)}>Pay supplier</Button>}
+        {!r.reversed_at && can(current, 'purchases.manage') && hasReturnableItems && <Button onClick={() => setReturning(true)}>Return items</Button>}
         {r.supplier_uuid && <Link className="button secondary" to={`/parties/supplier/${r.supplier_uuid}`}>Supplier account</Link>}
-        {!r.reversed_at && can(role, 'products.edit') && <ActionMenu><button type="button" onClick={() => { setReturnsBlocked(false); setReversing(true) }}>Reverse purchase…</button></ActionMenu>}
+        {!r.reversed_at && can(current, 'purchases.manage') && <ActionMenu><button type="button" onClick={() => { setReturnsBlocked(false); setReversing(true) }}>Reverse purchase…</button></ActionMenu>}
       </>} />
-      {r.reversed_at && <Alert kind="info"><strong>This purchase was reversed on {day(r.reversed_at)}.</strong> Reason: {r.reversal_reason}. Its stock was taken back out and it is not counted in what you owe. {can(role, 'products.edit') && <Link to={`/purchases/new${r.supplier_uuid ? `?supplier=${r.supplier_uuid}` : ''}`}>Record the corrected purchase</Link>}</Alert>}
+      {r.reversed_at && <Alert kind="info"><strong>This purchase was reversed on {day(r.reversed_at)}.</strong> Reason: {r.reversal_reason}. Its stock was taken back out and it is not counted in what you owe. {can(current, 'purchases.manage') && <Link to={`/purchases/new${r.supplier_uuid ? `?supplier=${r.supplier_uuid}` : ''}`}>Record the corrected purchase</Link>}</Alert>}
       <div className="kpis purchase-kpis">
         <Kpi label={PURCHASE.total} value={r.total == null ? null : receiptMoney(r.total)} note={r.total == null ? 'Payment terms were not recorded' : undefined} />
         <Kpi label={PURCHASE.paid} value={r.total == null ? null : receiptMoney(r.paid_amount ?? '0')} />
         <Kpi label={PURCHASE.balance} value={r.balance_due == null ? null : receiptMoney(r.balance_due)} tone={late ? 'bad' : undefined} note={r.due_date ? `${late ? 'Overdue since' : 'Due'} ${day(r.due_date)}` : undefined} />
         <Kpi label="Payment" value={r.reversed_at ? 'Reversed' : paymentStatus(r.payment_status)} />
       </div>
-      {r.payment_status === 'not_recorded' && !r.reversed_at && <Alert kind="info">Payment is not recorded for this purchase, so it is not counted in what you owe the supplier. {!r.supplier_uuid ? 'It has no supplier, so what you owe cannot be recorded here. If you owe money for it, reverse it and record it again with the supplier.' : can(role, 'products.edit') && <button className="link" onClick={() => setTerms(true)}>Record payment terms</button>}</Alert>}
+      {r.payment_status === 'not_recorded' && !r.reversed_at && <Alert kind="info">Payment is not recorded for this purchase, so it is not counted in what you owe the supplier. {!r.supplier_uuid ? 'It has no supplier, so what you owe cannot be recorded here. If you owe money for it, reverse it and record it again with the supplier.' : can(current, 'purchases.manage') && <button className="link" onClick={() => setTerms(true)}>Record payment terms</button>}</Alert>}
       <section className="card" aria-label="Items received">
         <h2>Items received</h2>
         <div className="table-wrap"><table className="table">

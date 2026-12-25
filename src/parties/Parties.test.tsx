@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
+import { answerConfirm, SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
 import { ITEM_SETTINGS } from '../test-fallbacks'
 import { reminderMessage, whatsAppLink } from './duesReminder'
 
@@ -19,34 +19,38 @@ const detail = { customer: ravi, bills: [{ uuid: 'b1', bill_number: 'INV/1', doc
 test('Parties lists customers and suppliers with To collect and To pay, and filters by type, category and search', async () => {
   fakeApi([...SIGNED_IN, SHOP(), ACCOUNTS, SETTINGS, ok('GET', '/v1/shops/s1/suppliers', [asha])])
   renderApp('/parties')
-  expect(await screen.findByRole('link', { name: 'Ravi' })).toHaveAttribute('href', '/parties/customer/c1')
-  expect(screen.getByRole('link', { name: 'Asha Wholesale' })).toHaveAttribute('href', '/parties/supplier/v1')
+  expect(await screen.findByRole('link', { name: /^Ravi/ })).toHaveAttribute('href', '/parties/customer/c1')
   const kpi = (label: string) => (screen.getByText(label, { selector: '.kpi-label' }).closest('.kpi') as HTMLElement)
-  expect(kpi('To collect')).toHaveTextContent('₹305.00')
-  expect(kpi('To pay')).toHaveTextContent('₹40.00')
-  await userEvent.click(screen.getByRole('button', { name: 'Suppliers' }))
-  expect(screen.queryByRole('link', { name: 'Ravi' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'All' }))
-  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Retail')
-  expect(screen.getByRole('link', { name: 'Ravi' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Asha Wholesale' })).not.toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByLabelText('Category'), '')
+  expect(kpi('You will collect')).toHaveTextContent('₹305.00from 1 customer')
+  expect(kpi('You will pay')).toHaveTextContent('₹40.00to 1 supplier')
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Wholesale')
+  expect(screen.getByText('Nobody is in this filter right now.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Show all' }))
   await userEvent.type(screen.getByLabelText('Search'), '98765')
-  expect(screen.getByRole('link', { name: 'Ravi' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Asha Wholesale' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /^Ravi/ })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Settled' }))
+  expect(screen.queryByRole('link', { name: /^Ravi/ })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'To collect' }))
+  expect(screen.getByRole('link', { name: /^Ravi/ })).toBeInTheDocument()
+  await userEvent.clear(screen.getByLabelText('Search'))
+  await userEvent.click(screen.getByRole('radio', { name: 'Suppliers' }))
+  expect(screen.queryByRole('link', { name: /^Ravi/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /^Asha Wholesale/ })).toHaveAttribute('href', '/parties/supplier/v1')
+  expect(screen.getByRole('button', { name: 'Add supplier' })).toBeInTheDocument()
 })
 
-test('staff see customers only, never request suppliers, and get no create, edit or delete', async () => {
+test('staff see customers only, never request suppliers, and get no create, edit or delete, but may take a payment', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ACCOUNTS, SETTINGS, ok('GET', customerPath, detail), ok('GET', '/v1/shops/s1/invoice-settings', {})])
   renderApp('/parties')
-  expect(await screen.findByRole('link', { name: 'Ravi' })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Create party' })).not.toBeInTheDocument()
-  expect(screen.queryByText('To pay', { selector: '.kpi-label' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /^Ravi/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument()
+  expect(screen.queryByText('You will pay', { selector: '.kpi-label' })).not.toBeInTheDocument()
   expect(calls.some(c => c.path.endsWith('/suppliers'))).toBe(false)
-  await userEvent.click(screen.getByRole('link', { name: 'Ravi' }))
+  await userEvent.click(screen.getByRole('link', { name: /^Ravi/ }))
   expect(await screen.findByRole('heading', { name: 'Ravi' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Remind' })).toBeInTheDocument()
-  for (const name of ['Edit', 'Delete', 'Payment in']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Payment in' })).toBeInTheDocument()
+  for (const name of ['Edit', 'Delete']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
 })
 
 test('the old Customers address opens Parties', async () => {
@@ -61,7 +65,7 @@ test('Create party sends the phone\'s fields, with the opening balance signed by
     ok('POST', '/v1/shops/s1/suppliers', { ...asha, uuid: 'v2', name: 'Kiran Traders' }, 201),
     ok('GET', '/v1/shops/s1/suppliers/v2/statement', { balance_due: '0', overdue: '0', purchased_total: '0', paid_total: '0', unrecorded_purchases: 0, purchases: [], payments: [], ledger: [] })])
   renderApp('/parties')
-  await userEvent.click(await screen.findByRole('button', { name: 'Create party' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add customer' }))
   const dialog = within(screen.getByRole('dialog', { name: 'Create party' }))
   await userEvent.click(dialog.getByLabelText('Supplier'))
   expect(dialog.getByLabelText('To pay')).toBeChecked()
@@ -86,7 +90,7 @@ test('creating a customer keeps the same Idempotency-Key on retry after failure'
   const calls = fakeApi([...SIGNED_IN, SHOP(), ACCOUNTS, SETTINGS, ok('GET', '/v1/shops/s1/suppliers', []),
     ok('POST', '/v1/shops/s1/customers', { error: { code: 'internal_error', message: 'Temporary failure' } }, 500)])
   renderApp('/parties')
-  await userEvent.click(await screen.findByRole('button', { name: 'Create party' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Add customer' }))
   const dialog = within(screen.getByRole('dialog'))
   await userEvent.type(dialog.getByLabelText(/Party name/), 'Meena')
   await userEvent.click(dialog.getByRole('button', { name: 'Save party' }))
@@ -151,13 +155,13 @@ test('Payment in reviews the allocation and confirmation sends the review key', 
 
 test('Delete asks first and removes the party', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP(), SETTINGS, ACCOUNTS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', customerPath, detail), ok('GET', '/v1/shops/s1/invoice-settings', {}), ok('DELETE', customerPath, undefined, 204)])
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
   renderApp('/parties/customer/c1')
   await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+  expect(await answerConfirm('Delete this party?', 'Cancel')).toContain('Bills and purchases already made keep their details.')
   expect(calls.some(c => c.method === 'DELETE')).toBe(false)
   await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await answerConfirm('Delete this party?', 'Delete')
   await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.path === customerPath)).toBe(true))
-  expect(confirm.mock.calls[0]![0]).toContain('Bills and purchases already made keep their details.')
   expect(await screen.findByRole('heading', { name: 'Parties' })).toBeInTheDocument()
 })
 
@@ -194,7 +198,6 @@ test('party settings add, rename and delete categories and cap custom fields at 
   const calls = fakeApi([...SIGNED_IN.filter(r => !String(r.path).includes('party-settings')), SHOP(),
     ok('GET', '/v1/shops/s1/party-settings', { categories: ['Retail'], custom_fields: fields }),
     ok('PUT', '/v1/shops/s1/party-settings', (_p: string, body: unknown) => body)])
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderApp('/parties/settings')
   await userEvent.click(await screen.findByRole('button', { name: 'Rename Retail' }))
   const name = within(screen.getByRole('dialog', { name: 'Rename category' })).getByLabelText('Name')
@@ -208,5 +211,6 @@ test('party settings add, rename and delete categories and cap custom fields at 
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Add custom field' })).not.toBeInTheDocument())
   expect(calls.filter(c => c.method === 'PUT').at(-1)?.body).toMatchObject({ custom_fields: [...fields, { name: 'Route' }] })
   await userEvent.click(screen.getByRole('button', { name: 'Delete Shops' }))
+  await answerConfirm('Delete “Shops”?', 'Delete')
   await waitFor(() => expect(calls.filter(c => c.method === 'PUT').at(-1)?.body).toMatchObject({ categories: [] }))
 })

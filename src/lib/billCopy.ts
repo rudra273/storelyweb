@@ -1,5 +1,5 @@
 const en = {
-  createInvoice: 'Create bill / invoice',
+  createInvoice: 'Create bill',
   generate: 'Generate bill',
   saveNew: 'Save & New',
   saving: 'Saving…',
@@ -108,7 +108,7 @@ const en = {
 }
 
 const hi: typeof en = {
-  createInvoice: 'बिल / इनवॉइस बनाएं',
+  createInvoice: 'बिल बनाएं',
   generate: 'बिल बनाएं',
   saveNew: 'सेव करें और नया बनाएं',
   saving: 'सेव हो रहा है…',

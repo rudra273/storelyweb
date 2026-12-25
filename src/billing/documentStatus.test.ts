@@ -11,8 +11,8 @@ describe('documentStatus', () => {
     expect(documentStatus(detail({ payment_status: 'partial' }))).toEqual({ label: 'Partial', tone: 'warn' })
     expect(documentStatus(detail({ payment_status: 'unpaid' }))).toEqual({ label: 'Unpaid', tone: 'bad' })
   })
-  it('calls a cancelled document Voided whatever it was', () => {
-    expect(documentStatus(detail({ cancelled: true, payment_status: 'paid' })).label).toBe('Voided')
+  it('calls a cancelled document Cancelled whatever it was', () => {
+    expect(documentStatus(detail({ cancelled: true, payment_status: 'paid' })).label).toBe('Cancelled')
   })
   it('describes a credit note by what happened to the money, never as Paid', () => {
     const note = { document_type: 'credit_note' as const, payment_status: 'unpaid', original_bill_number: 'INV/1' }
