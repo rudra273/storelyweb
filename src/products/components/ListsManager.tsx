@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../../api/client'
 import { Modal } from '../../components/ui/Modal'
@@ -41,6 +42,7 @@ function Section({ kind, title, items, loading, blocked, onBusyChange }: { kind:
     if (await run(async () => { await create.mutateAsync({ name: name.trim(), tax }); return true })) { setName(''); setTax(NO_TAX_CHOICE) }
   }
 
+  const confirm = useConfirm()
   async function saveEdit(e: FormEvent, it: Item) {
     e.preventDefault()
     if (!editing) return
@@ -48,7 +50,7 @@ function Section({ kind, title, items, loading, blocked, onBusyChange }: { kind:
     if (problem) { setError(problem); return }
     // A new default never touches past invoices; existing items change only when the owner says so.
     const apply = withTax && editing.count > 0 && !sameTax(editing.tax, editing.was)
-      && window.confirm(`Also update existing items in this category?\n\nOK sets ${describe(editing.tax)} on all ${itemCount(editing.count)} in ${it.name}. Cancel changes only the default for new items. Past invoices never change.`)
+      && await confirm({ title: 'Also update existing items?', body: `Set ${describe(editing.tax)} on all ${itemCount(editing.count)} in ${it.name}, or only make it the default for new items. Past invoices never change.`, action: 'Update all items', other: 'Only new items', danger: false })
     const saved = await run(() => rename.mutateAsync({ id: it.uuid, name: editing.name.trim(), tax: editing.tax, apply }))
     if (saved) {
       setEditing(null)

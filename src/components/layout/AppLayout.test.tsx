@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../../test-utils'
+import { SIGNED_IN, fakeApi, ok, renderApp, shopMenu } from '../../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 const SHOPS = (...shops: { shop_id: string; name: string; role: string }[]) => ok('GET', '/v1/shops', shops)
@@ -12,8 +12,8 @@ test('destinations are grouped by task and New bill is one click from anywhere',
   fakeApi([...SIGNED_IN, OWNER])
   renderApp('/parties')
   await screen.findByRole('navigation', { name: 'Main' })
-  for (const group of ['Sales', 'Inventory', 'Business', 'Administration']) expect(within(nav()).getByRole('group', { name: group })).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'Create bill / invoice' })[0]).toHaveAttribute('href', '/billing/new')
+  for (const group of ['Sales', 'Stock', 'Business', 'Shop']) expect(within(nav()).getByRole('group', { name: group })).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: 'Create bill' })[0]).toHaveAttribute('href', '/billing/new')
   expect(within(nav()).getByRole('link', { name: 'Parties' })).toHaveAttribute('aria-current', 'page')
   expect(document.title).toBe('Parties · Storely')
 })
@@ -55,8 +55,14 @@ test('the account menu holds profile, appearance and sign out, and closes on Esc
 test('two shops with one name can be told apart in the switcher', async () => {
   fakeApi([...SIGNED_IN, SHOPS({ shop_id: 'aaaa-1111', name: 'abcd', role: 'owner' }, { shop_id: 'bbbb-2222', name: 'abcd', role: 'owner' }, { shop_id: 'cccc-3333', name: 'Other', role: 'owner' })])
   renderApp('/')
-  const select = await screen.findByLabelText('Shop', { selector: 'select' })
-  expect(within(select).getAllByRole('option').map(o => o.textContent)).toEqual(['abcd · 1111', 'abcd · 2222', 'Other'])
+  const toggle = await shopMenu('Shop: abcd · 1111')
+  await userEvent.click(toggle)
+  const panel = screen.getByRole('group', { name: 'Your shops' })
+  expect(within(panel).getAllByRole('button')[0]).toHaveFocus()
+  expect(within(panel).getAllByRole('button').map(o => o.textContent)).toEqual(['abcd · 1111', 'abcd · 2222', 'Other'])
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('group', { name: 'Your shops' })).not.toBeInTheDocument()
+  expect(toggle).toHaveFocus()
 })
 
 test('the skip link leads to a main area that can take focus', async () => {

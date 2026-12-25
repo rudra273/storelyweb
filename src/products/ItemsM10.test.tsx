@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp, type Route } from '../test-utils'
+import { answerConfirm, SIGNED_IN, fakeApi, ok, renderApp, type Route } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -155,15 +155,13 @@ test('Generate fills a fresh code and asks before replacing one already typed', 
 
   await userEvent.clear(code)
   await userEvent.type(code, '8901234')
-  const confirm = vi.fn(() => false)
-  vi.stubGlobal('confirm', confirm)
   await userEvent.click(within(form).getByRole('button', { name: 'Generate' }))
-  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('8901234'))
+  expect(await answerConfirm('Replace this code?', 'Cancel')).toContain('8901234')
   expect(code).toHaveValue('8901234')
   expect(calls.filter(c => c.path.endsWith('/generate-code'))).toHaveLength(1)
 
-  confirm.mockReturnValue(true)
   await userEvent.click(within(form).getByRole('button', { name: 'Generate' }))
+  await answerConfirm('Replace this code?', 'Replace')
   await waitFor(() => expect(code).toHaveValue('2000000000015'))
   expect(calls.filter(c => c.path.endsWith('/generate-code'))).toHaveLength(2)
 })
@@ -216,8 +214,6 @@ test('Set GST can apply to every item in a category', async () => {
 for (const apply of [true, false]) {
   test(`changing a category's default GST asks about existing items (${apply ? 'update them' : 'leave them'})`, async () => {
     const calls = setup([ok('PATCH', '/v1/shops/s1/categories/c2', { ...DRINKS, gst_percent: '18', items_updated: apply ? 3 : null })])
-    const confirm = vi.fn(() => apply)
-    vi.stubGlobal('confirm', confirm)
     renderApp('/products')
     await screen.findByRole('button', { name: 'Basmati Rice' })
     await userEvent.click(screen.getByText('More actions'))
@@ -227,7 +223,7 @@ for (const apply of [true, false]) {
     await userEvent.click(within(row).getByRole('button', { name: 'Edit' }))
     await userEvent.selectOptions(within(dialog).getByLabelText('Default GST for Drinks'), 'gst:18')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Also update existing items in this category?'))
+    expect(await answerConfirm('Also update existing items?', apply ? 'Update all items' : 'Only new items')).toContain('Past invoices never change.')
     await waitFor(() => expect(calls.some(c => c.method === 'PATCH')).toBe(true))
     expect(calls.find(c => c.method === 'PATCH')!.body).toEqual({ name: 'Drinks', tax_type: 'taxable', gst_percent: '18', cess_percent: '12', apply_tax_to_items: apply })
     if (apply) expect(await within(dialog).findByText('Drinks: tax updated on 3 items.')).toBeInTheDocument()

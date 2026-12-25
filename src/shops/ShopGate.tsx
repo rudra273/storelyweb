@@ -1,3 +1,6 @@
+import { accessKey } from '../permissions'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { Link, Outlet } from 'react-router'
 import { useAuth } from '../auth/context'
 import { Alert, Loading } from '../components/ui/ui'
@@ -10,6 +13,16 @@ import { SubscribersOnly } from '../subscriptions/SubscribersOnly'
 export function ShopGate() {
   const { shops, current, loading, error, refresh } = useShop()
   const { logout } = useAuth()
+  const client = useQueryClient()
+  const shop = current?.shop_id
+  const access = accessKey(current)
+  const last = useRef({ shop, access })
+  useEffect(() => {
+    const before = last.current
+    last.current = { shop, access }
+    // The same shop with other jobs: what was read before may now hold more or less than they may see.
+    if (shop && before.shop === shop && before.access !== access) void client.invalidateQueries({ predicate: q => q.queryKey[0] !== 'shops' && q.queryKey.includes(shop) })
+  }, [client, shop, access])
   if (loading) return <Loading />
   if (error) {
     return (
@@ -24,7 +37,7 @@ export function ShopGate() {
     )
   }
   if (shops.length === 0) return <SubscribersOnly />
-  return <AccessProvider key={`${current?.shop_id}:${current?.role}`}><Subscribed /></AccessProvider>
+  return <AccessProvider key={`${current?.shop_id}:${access}`}><Subscribed /></AccessProvider>
 }
 
 function Subscribed() {

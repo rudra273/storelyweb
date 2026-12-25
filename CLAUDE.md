@@ -10,7 +10,7 @@ Related projects:
 - API: `/Users/rudra/projects/storelyapi` (FastAPI). Its OpenAPI schema is the
   contract; generate the TypeScript client from it, do not hand-write types.
 - Mobile app: `/Users/rudra/projects/Storely` (Flutter). Match its look
-  (light theme, gold `#F5A623` + navy accent) and its business rules (GST,
+  (light and dark theme, yellow `#FFC21A` with ink text) and its business rules (GST,
   invoice numbering).
 
 ## Local development

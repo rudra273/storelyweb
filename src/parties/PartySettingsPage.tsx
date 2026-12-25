@@ -1,3 +1,4 @@
+import { useConfirm } from '../components/ui/confirmContext'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -20,6 +21,7 @@ export function PartySettingsPage() {
   const settings = usePartySettings()
   const client = useQueryClient()
   const action = useAction()
+  const confirm = useConfirm()
   const [ask, setAsk] = useState<Ask | null>(null)
   const s = settings.data
   async function save(next: PartySettings, renamed: Record<string, string> = {}) {
@@ -43,7 +45,7 @@ export function PartySettingsPage() {
           <span>{name}</span>
           <span className="row-actions">
             <button className="link" disabled={action.busy} aria-label={`Rename ${name}`} onClick={() => setAsk({ title: 'Rename category', hint: 'Category name', initial: name, taken: s.categories.filter(c => c !== name), done: next => { if (next !== name) void save({ ...s, categories: s.categories.map(c => (c === name ? next : c)) }, { [name]: next }) } })}>Rename</button>
-            <button className="link danger" disabled={action.busy} aria-label={`Delete ${name}`} onClick={() => { if (window.confirm(`Delete "${name}"?\n\nParties in this category stay, with no category.`)) void save({ ...s, categories: s.categories.filter(c => c !== name) }) }}>Delete</button>
+            <button className="link danger" disabled={action.busy} aria-label={`Delete ${name}`} onClick={async () => { if (await confirm({ title: `Delete “${name}”?`, body: 'Parties in this category stay, with no category.', action: 'Delete' })) void save({ ...s, categories: s.categories.filter(c => c !== name) }) }}>Delete</button>
           </span>
         </li>)}</ul>
         <Button disabled={action.busy} onClick={() => setAsk({ title: 'New category', hint: 'Ex: Retail, Wholesale, Route A', initial: '', taken: s.categories, done: name => void save({ ...s, categories: [...s.categories, name] }) })}>Add category</Button>

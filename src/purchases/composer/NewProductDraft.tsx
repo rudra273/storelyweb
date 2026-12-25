@@ -3,11 +3,12 @@ import { Modal } from '../../components/ui/Modal'
 import { Alert, Field } from '../../components/ui/ui'
 import { Button } from '../../components/ui/workspace'
 import { useCategories, useUnits, useProducts } from '../../products/queries'
-import { amountInCents, type DraftLine } from './draft'
+import { itemGst, amountInCents, type DraftLine } from './draft'
 import type { NewReceiptProduct } from './contracts'
+import { GST_RATE_PROBLEM, isGstRate } from '../../lib/tax'
 import { useDebounced } from '../../lib/useDebounced'
 
-export function NewProductDraft({ line, onClose, onStage }: { line?: DraftLine; onClose: () => void; onStage: (line: DraftLine) => void }) {
+export function NewProductDraft({ line, registered, onClose, onStage }: { line?: DraftLine; registered?: boolean; onClose: () => void; onStage: (line: DraftLine) => void }) {
   const original = line?.new_product
   const [form, setForm] = useState({ name: original?.name ?? '', product_code: original?.product_code ?? '', barcode: original?.barcode ?? '', selling_price: original?.selling_price ?? '', unit_name: original?.unit_name ?? 'pcs', category_name: original?.category_name ?? '', hsn_code: original?.hsn_code ?? '', gst_percent: original?.gst_percent ?? '', mrp_price: original?.mrp_price ?? '', reorder_level: original?.reorder_level ?? '' })
   const [quantity, setQuantity] = useState(line?.quantity ?? '1')
@@ -24,9 +25,11 @@ export function NewProductDraft({ line, onClose, onStage }: { line?: DraftLine; 
     for (const field of ['selling_price', 'mrp_price', 'reorder_level'] as const) {
       if (form[field].trim() && amountInCents('1', form[field]) === null) { setError('Check selling price, MRP and reorder level.'); return }
     }
-    if (form.gst_percent && (!/^\d{1,3}(\.\d{1,2})?$/.test(form.gst_percent) || Number(form.gst_percent) > 100)) { setError('GST must be between 0 and 100.'); return }
+    if (form.gst_percent.trim() && !isGstRate(form.gst_percent)) { setError(GST_RATE_PROBLEM); return }
     const spec: NewReceiptProduct = { client_key: original?.client_key ?? crypto.randomUUID(), name: form.name.trim(), ...Object.fromEntries(Object.entries(form).filter(([key]) => key !== 'name').map(([key, value]) => [key, value.trim() || null])) }
-    onStage({ id: line?.id ?? crypto.randomUUID(), product_uuid: '', new_product: spec, name: spec.name, unit: spec.unit_name ?? null, quantity: quantity.trim(), unit_cost: cost.trim(), batch_no: line?.batch_no ?? '', expiry_date: line?.expiry_date ?? '', ...(line?.import_key ? { import_key: line.import_key, import_row_number: line.import_row_number } : {}) })
+    // The line keeps the GST set in its bill details unless the item's own GST was changed here.
+    const gst = line && (original?.gst_percent ?? '') === form.gst_percent.trim() ? {} : { gst_percent: undefined, rate_includes_tax: undefined, ...itemGst(form.gst_percent, !!line?.cost_includes_tax, registered) }
+    onStage({ ...line, ...gst, id: line?.id ?? crypto.randomUUID(), product_uuid: '', new_product: spec, name: spec.name, unit: spec.unit_name ?? null, quantity: quantity.trim(), unit_cost: cost.trim(), batch_no: line?.batch_no ?? '', expiry_date: line?.expiry_date ?? '', ...(line?.import_key ? { import_key: line.import_key, import_row_number: line.import_row_number } : {}) })
   }
   const field = (key: keyof typeof form, label: string, maxLength: number, decimal = false) => <Field label={label} maxLength={maxLength} inputMode={decimal ? 'decimal' : undefined} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />
   return <Modal title={line ? 'Edit staged product' : 'New product for purchase'} onClose={onClose}>

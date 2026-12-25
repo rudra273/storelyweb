@@ -1,6 +1,7 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { DirtyProvider } from './lib/DirtyProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { ConfirmProvider } from './components/ui/Confirm'
 import { ToastProvider } from './components/ui/Toast'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppLayout } from './components/layout/AppLayout'
@@ -17,12 +18,13 @@ import { Overview } from './reports/Overview'
 import { Analytics } from './reports/Analytics'
 import { ExpiringPage, PurchasesPage, StockValuePage, TaxPage } from './reports/Registers'
 import { ReportsLayout } from './reports/ReportsLayout'
+import { SupplierDuesPage } from './reports/SupplierDues'
 import { DayBookPage, ProfitLossPage, ReceivablesPage } from './reports/Statements'
 import { Home } from './pages/dashboard/Home'
 import { Login } from './pages/auth/Login'
 import { GoogleReturn } from './pages/auth/GoogleReturn'
 import { ShopActivity } from './pages/shop/ShopActivity'
-import { Team } from './pages/shop/Team'
+import { StaffPage } from './pages/shop/StaffPage'
 import { DeleteAccount } from './pages/account/DeleteAccount'
 import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicy'
 import { TermsOfServicePage } from './pages/legal/TermsOfService'
@@ -33,11 +35,17 @@ import { ShopProvider } from './shops/ShopProvider'
 import { NewBusinessPage } from './shops/Businesses'
 import { PlatformLayout, PlatformGate } from './platform/PlatformLayout'
 import { AssistPage } from './assist/AssistPage'
-import { AiManagement } from './platform/ai/AiManagement'
+import { PlatformAi } from './platform/ai/AiPage'
 import { PlatformOverview } from './platform/Overview'
 import { PlatformShops } from './platform/Shops'
-import { PlatformRequests } from './platform/Requests'
-import { PlatformHistory } from './platform/History'
+import { PlatformShop } from './platform/ShopPage'
+import { PlatformUsers } from './platform/Users'
+import { PlatformUser } from './platform/UserPage'
+import { PlatformPremium } from './platform/Premium'
+import { PlatformUsage } from './platform/Usage'
+import { PlatformHealth } from './platform/Health'
+import { PlatformAppControl } from './platform/AppControl'
+import { PlatformAudit } from './platform/Audit'
 import { RequirePaid, SubscriptionStatus } from './subscriptions/Status'
 import { RequireWritable } from './subscriptions/FreePlan'
 import { PremiumRequestPage } from './subscriptions/PremiumRequestPage'
@@ -60,10 +68,15 @@ function NotFound() {
   )
 }
 
+/** An old address, with whatever followed the question mark. */
+function MovedTo({ path }: { path: string }) {
+  return <Navigate to={path + useLocation().search} replace />
+}
+
 /** Needs a router and a QueryClientProvider around it (see main.tsx and the tests). */
 export default function App() {
   return (
-    <ThemeProvider><AuthProvider><ToastProvider><DirtyProvider>
+    <ThemeProvider><AuthProvider><ToastProvider><ConfirmProvider><DirtyProvider>
       <Routes>
         <Route element={<PublicOnly />}>
           <Route path="/login" element={<Login />} />
@@ -85,10 +98,18 @@ export default function App() {
             <Route path="account" element={<Profile />} />
             <Route element={<PlatformGate />}>
               <Route index element={<PlatformOverview />} />
-              <Route path="ai" element={<AiManagement />} />
+              <Route path="users" element={<PlatformUsers />} />
+              <Route path="users/:id" element={<PlatformUser />} />
               <Route path="shops" element={<PlatformShops />} />
-              <Route path="requests" element={<PlatformRequests />} />
-              <Route path="history" element={<PlatformHistory />} />
+              <Route path="shops/:id" element={<PlatformShop />} />
+              <Route path="premium" element={<PlatformPremium />} />
+              <Route path="usage" element={<PlatformUsage />} />
+              <Route path="ai" element={<PlatformAi />} />
+              <Route path="health" element={<PlatformHealth />} />
+              <Route path="app" element={<PlatformAppControl />} />
+              <Route path="audit" element={<PlatformAudit />} />
+              <Route path="requests" element={<MovedTo path="/platform/premium" />} />
+              <Route path="history" element={<MovedTo path="/platform/audit" />} />
             </Route>
           </Route>
           <Route
@@ -110,14 +131,14 @@ export default function App() {
                 <Route path="products/settings" element={<ItemSettingsPage />} />
                 <Route path="products/godowns" element={<GodownsPage />} />
               </Route>
-              <Route element={<RequireCapability needs="products.edit" />}>
+              <Route element={<RequireCapability needs="purchases.manage" />}>
                 <Route path="purchases" element={<PurchaseInvoicesPage />} />
                 <Route element={<RequireWritable />}><Route path="purchases/new" element={<PurchaseWorkspacePage />} /></Route>
                 <Route path="purchases/:id" element={<PurchaseDetailPage />} />
                 <Route path="suppliers" element={<LegacyPartyRedirect type="supplier" />} />
                 <Route path="suppliers/:id" element={<LegacyPartyRedirect type="supplier" />} />
-                <Route path="parties/settings" element={<PartySettingsPage />} />
               </Route>
+              <Route element={<RequireCapability needs="customers.edit" />}><Route path="parties/settings" element={<PartySettingsPage />} /></Route>
               <Route element={<RequireCapability needs="reports.view" />}>
                 <Route path="reports" element={<ReportsLayout />}>
                   <Route index element={<Overview />} />
@@ -125,15 +146,16 @@ export default function App() {
                   <Route path="day-book" element={<DayBookPage />} />
                   <Route path="profit-loss" element={<ProfitLossPage />} />
                   <Route path="receivables" element={<ReceivablesPage />} />
+                  <Route element={<RequireCapability needs="reports.suppliers" />}><Route path="supplier-dues" element={<SupplierDuesPage />} /></Route>
                   <Route path="expiring" element={<ExpiringPage />} />
                   <Route path="purchases" element={<PurchasesPage />} />
                   <Route path="tax" element={<TaxPage />} />
                   <Route path="stock" element={<StockValuePage />} />
                 </Route>
               </Route>
-              <Route element={<RequireCapability needs="billing.create" />}>
+              <Route element={<RequireCapability needs="billing.view" />}>
                 <Route path="billing" element={<BillsPage />} />
-                <Route element={<RequireWritable />}><Route path="billing/new" element={<NewBill />} /></Route>
+                <Route element={<RequireCapability needs="billing.create" />}><Route element={<RequireWritable />}><Route path="billing/new" element={<NewBill />} /></Route></Route>
                 <Route path="billing/:id" element={<BillDetailPage />} />
               </Route>
               <Route element={<RequireCapability needs="customers.view" />}>
@@ -142,11 +164,11 @@ export default function App() {
                 <Route path="customers" element={<LegacyPartyRedirect type="customer" />} />
                 <Route path="customers/:id" element={<LegacyPartyRedirect type="customer" />} />
               </Route>
-              <Route element={<RequireCapability needs="expenses.manage" />}>
+              <Route element={<RequireCapability needs="expenses.view" />}>
                 <Route path="expenses" element={<ExpensesPage />} />
               </Route>
               <Route element={<RequireCapability needs="team.manage" />}>
-                <Route path="team" element={<Team />} />
+                <Route path="team" element={<StaffPage />} />
               </Route>
               <Route element={<RequireCapability needs="shop.events" />}>
                 <Route path="activity" element={<ShopActivity />} />
@@ -160,6 +182,6 @@ export default function App() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </DirtyProvider></ToastProvider></AuthProvider></ThemeProvider>
+    </DirtyProvider></ConfirmProvider></ToastProvider></AuthProvider></ThemeProvider>
   )
 }

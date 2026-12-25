@@ -1,0 +1,1526 @@
+{
+  "about": "Send each request and expect the reply. Model output is scripted by the test.",
+  "cases": [
+    {
+      "id": "analyst-one-tool",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "append": [
+              {
+                "type": "tool_result",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "answer",
+                "text": "Ramesh Kumar ka ₹70.00 baki hai."
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "answer",
+            "answer": "Ramesh Kumar ka ₹70.00 baki hai.",
+            "cards": [
+              "k1"
+            ]
+          }
+        }
+      ],
+      "questions_used": 1,
+      "server_must_not_store": [
+        "Ramesh ka kitna baki hai?",
+        "Ramesh",
+        "70.00",
+        "opaque-1"
+      ]
+    },
+    {
+      "id": "analyst-no-tool",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "How do I add an item?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "How do I add an item?"
+              },
+              {
+                "type": "answer",
+                "text": "Open Items and tap Add."
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "answer",
+            "answer": "Open Items and tap Add.",
+            "cards": []
+          }
+        }
+      ],
+      "questions_used": 1
+    },
+    {
+      "id": "analyst-lost-reply",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply_lost": true
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "append": [
+              {
+                "type": "tool_result",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "answer",
+                "text": "Ramesh Kumar ka ₹70.00 baki hai."
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "answer",
+            "answer": "Ramesh Kumar ka ₹70.00 baki hai.",
+            "cards": [
+              "k1"
+            ]
+          }
+        }
+      ],
+      "questions_used": 1,
+      "model_calls": 3
+    },
+    {
+      "id": "analyst-lost-reply-too-often",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply_lost": true,
+          "times": 4
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "error": "ai_unavailable"
+        }
+      ],
+      "note": "The first send plus 3 more."
+    },
+    {
+      "id": "analyst-same-ids-other-body",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Suresh ka?"
+          },
+          "error": "ai_key_conflict"
+        }
+      ]
+    },
+    {
+      "id": "analyst-history-changed",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Suresh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "error": "ai_invalid_task"
+        }
+      ]
+    },
+    {
+      "id": "analyst-wrong-result",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k9",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "error": "ai_invalid_task"
+        }
+      ]
+    },
+    {
+      "id": "analyst-backup-mid-question",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "model": "main"
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "append": [
+              {
+                "type": "tool_result",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "answer",
+                "text": "Ramesh Kumar ka ₹70.00 baki hai."
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "answer",
+            "answer": "Ramesh Kumar ka ₹70.00 baki hai.",
+            "cards": [
+              "k1"
+            ]
+          },
+          "model": "backup"
+        }
+      ],
+      "questions_used": 1,
+      "backup_must_not_receive": [
+        "opaque-1"
+      ]
+    },
+    {
+      "id": "analyst-website",
+      "client": "web",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "append": [
+              {
+                "type": "tool_result",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "cloud",
+                  "coverage": "synced_records",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "answer",
+                "text": "Ramesh Kumar ka ₹70.00 baki hai."
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "answer",
+            "answer": "Ramesh Kumar ka ₹70.00 baki hai.",
+            "cards": [
+              "k1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "analyst-website-sends-results",
+      "client": "web",
+      "exchanges": [
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "locale": "auto",
+            "history": [],
+            "question": "Ramesh ka kitna baki hai?"
+          },
+          "reply": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 0,
+            "append": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "access": {
+              "v": 2,
+              "analyst": {
+                "available": true,
+                "questions_left": 4,
+                "chats_left": 0
+              },
+              "biller": {
+                "available": true,
+                "seconds_left": 240
+              },
+              "resets_at": "2026-12-24T00:00:00+05:30",
+              "reason": null,
+              "providers": [
+                "google",
+                "openai"
+              ],
+              "notice_version": 2
+            },
+            "status": "tool_calls",
+            "tool_calls": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          }
+        },
+        {
+          "request": {
+            "v": 3,
+            "conversation_id": "c1",
+            "turn_id": "t1",
+            "step": 1,
+            "locale": "auto",
+            "history": [
+              {
+                "type": "question",
+                "text": "Ramesh ka kitna baki hai?"
+              },
+              {
+                "type": "tool_call",
+                "call_id": "k1",
+                "name": "customer_dues",
+                "arguments": {
+                  "name": "Ramesh",
+                  "limit": 10
+                }
+              }
+            ],
+            "tool_results": [
+              {
+                "call_id": "k1",
+                "name": "customer_dues",
+                "result": {
+                  "source": "phone",
+                  "coverage": "device",
+                  "as_of": "2026-12-23T21:00:00+05:30",
+                  "count": 1,
+                  "total_to_collect": {
+                    "amount": "70.00",
+                    "display": "₹70.00"
+                  },
+                  "customers": [
+                    {
+                      "name": "Ramesh Kumar",
+                      "to_collect": {
+                        "amount": "70.00",
+                        "display": "₹70.00"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "provider_state": "opaque-1"
+          },
+          "error": "ai_invalid_task"
+        }
+      ]
+    },
+    {
+      "id": "analyst-tools-offered",
+      "offered": [
+        {
+          "client": "android",
+          "role": "owner",
+          "premium": false,
+          "tools": [
+            "low_stock",
+            "search_products",
+            "sales_summary",
+            "sales_by_day",
+            "top_items",
+            "customer_dues",
+            "supplier_dues",
+            "customer_activity",
+            "list_bills",
+            "purchases_summary",
+            "profit_summary",
+            "inventory_overview",
+            "propose_bill"
+          ]
+        },
+        {
+          "client": "android",
+          "role": "staff",
+          "premium": true,
+          "tools": [
+            "low_stock",
+            "search_products",
+            "propose_bill"
+          ]
+        },
+        {
+          "client": "web",
+          "role": "owner",
+          "premium": true,
+          "tools": [
+            "low_stock",
+            "search_products",
+            "sales_summary",
+            "sales_by_day",
+            "top_items",
+            "customer_dues",
+            "supplier_dues",
+            "customer_activity",
+            "list_bills",
+            "purchases_summary",
+            "profit_summary",
+            "inventory_overview",
+            "propose_bill"
+          ]
+        },
+        {
+          "client": "web",
+          "role": "owner",
+          "premium": false,
+          "tools": [
+            "low_stock",
+            "search_products",
+            "sales_summary",
+            "sales_by_day",
+            "top_items",
+            "customer_dues",
+            "supplier_dues",
+            "customer_activity",
+            "list_bills",
+            "purchases_summary",
+            "profit_summary",
+            "inventory_overview"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analyst-convert-v2",
+      "v2": [
+        {
+          "type": "user_input",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ramesh ka kitna baki hai?"
+            }
+          ]
+        },
+        {
+          "type": "thought",
+          "signature": "abc"
+        },
+        {
+          "type": "function_call",
+          "id": "k1",
+          "name": "customer_dues",
+          "arguments": {
+            "name": "Ramesh",
+            "limit": 10
+          },
+          "signature": "def"
+        },
+        {
+          "type": "function_result",
+          "call_id": "k1",
+          "name": "customer_dues",
+          "result": {
+            "source": "phone",
+            "coverage": "device",
+            "as_of": "2026-12-23T21:00:00+05:30",
+            "count": 1,
+            "total_to_collect": {
+              "amount": "70.00",
+              "display": "₹70.00"
+            },
+            "customers": [
+              {
+                "name": "Ramesh Kumar",
+                "to_collect": {
+                  "amount": "70.00",
+                  "display": "₹70.00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "model_output",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ramesh Kumar ka ₹70.00 baki hai."
+            }
+          ]
+        }
+      ],
+      "v3": [
+        {
+          "type": "question",
+          "text": "Ramesh ka kitna baki hai?"
+        },
+        {
+          "type": "tool_call",
+          "call_id": "k1",
+          "name": "customer_dues",
+          "arguments": {
+            "name": "Ramesh",
+            "limit": 10
+          }
+        },
+        {
+          "type": "tool_result",
+          "call_id": "k1",
+          "name": "customer_dues",
+          "result": {
+            "source": "phone",
+            "coverage": "device",
+            "as_of": "2026-12-23T21:00:00+05:30",
+            "count": 1,
+            "total_to_collect": {
+              "amount": "70.00",
+              "display": "₹70.00"
+            },
+            "customers": [
+              {
+                "name": "Ramesh Kumar",
+                "to_collect": {
+                  "amount": "70.00",
+                  "display": "₹70.00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "answer",
+          "text": "Ramesh Kumar ka ₹70.00 baki hai."
+        }
+      ]
+    }
+  ]
+}

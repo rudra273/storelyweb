@@ -1,3 +1,4 @@
+import { can } from '../permissions'
 import { useState, type FormEvent } from 'react'
 import { api, request } from '../api/client'
 import { Modal } from '../components/ui/Modal'
@@ -70,7 +71,9 @@ export function PartyForm({ type: startType, initialType = 'customer', party, on
   onClose: () => void
   onSaved: (type: PartyType, uuid: string) => void
 }) {
-  const shop = useShop().current?.shop_id ?? ''
+  const { current } = useShop()
+  const shop = current?.shop_id ?? ''
+  const allowed = { customer: can(current, 'customers.edit'), supplier: can(current, 'suppliers.manage') }
   const settings = usePartySettings()
   const refresh = useRefreshParties()
   const retryKey = useRetryKey()
@@ -146,7 +149,7 @@ export function PartyForm({ type: startType, initialType = 'customer', party, on
             <legend>Type</legend>
             <div className="segmented" role="radiogroup" aria-label="Party type">
               {(['customer', 'supplier'] as const).map(t => <label key={t} className={type === t ? 'on' : undefined}>
-                <input type="radio" name="party-type" checked={type === t} disabled={editing} onChange={() => pickType(t)} />{t === 'customer' ? 'Customer' : 'Supplier'}
+                <input type="radio" name="party-type" checked={type === t} disabled={editing || !allowed[t]} onChange={() => pickType(t)} />{t === 'customer' ? 'Customer' : 'Supplier'}
               </label>)}
             </div>
           </fieldset>

@@ -7,18 +7,39 @@ import { Alert, Card, Loading } from '../components/ui/ui'
 import { PageHeader } from '../components/ui/workspace'
 import { describeError } from '../components/useAction'
 import { accessMessage, useAssist } from './access'
+import { Picture } from '../components/ui/pictures'
+import { useShop } from '../shops/context'
+import { can } from '../permissions'
+import { AnalystChat } from './AnalystChat'
 import type { Answer, Question } from './contract'
 
 export function AssistPage() {
   const state = useAssist()
-  const { access, query, enabled, bill, help, readOnly } = state
+  const { access, agents, query, enabled, bill, help, readOnly, canBill } = state
+  const { current } = useShop()
+  if (agents) return <>
+    <h1 className="sr-only">Storely AI</h1>
+    {readOnly && <p className="muted">Your web access is read-only. You can ask questions here and make bills in the Storely app.</p>}
+    <AnalystChat key={JSON.stringify([state.userId, state.shop, state.who])} state={state} agents={agents} shopName={current?.name ?? 'your shop'} helpers={<Helpers biller={canBill} stocker={can(current, 'purchases.manage')} />} />
+  </>
+  if (enabled && query.isPending) return <><h1 className="sr-only">Storely AI</h1><Loading label="Opening Storely AI…" /></>
+  // The old typed help, until every server has the new agents (step 4 removes it).
   return <>
-    <PageHeader title="Storely Assist" description="Ask Gemini about using Storely. Answers may be inaccurate and cannot confirm your shop’s sales or stock." actions={bill ? <Link className="button" to="/billing/new">Open bill</Link> : null} />
+    <PageHeader title="Storely AI" description="Ask Gemini about using Storely. Answers may be inaccurate and cannot confirm your shop’s sales or stock." actions={bill ? <Link className="button" to="/billing/new">Open bill</Link> : null} />
     {readOnly && <p className="muted">Your web access is read-only.</p>}
-    {enabled && query.isPending ? <Loading /> : access && help
+    {access && help
       ? <Questions key={state.scope} state={state} access={access} />
       : <Alert kind="info">Typed help is unavailable for this shop. {enabled && <button type="button" className="link" onClick={() => void query.refetch()}>Check again</button>}</Alert>}
   </>
+}
+
+/** The three helpers, by job. Stocker works only in the phone app until the server opens it to the website. */
+function Helpers({ biller, stocker }: { biller: boolean | undefined; stocker: boolean }) {
+  return <ul className="plain ai-helpers" aria-label="Storely AI helpers">
+    <li><div className="ai-helper on" aria-current="true"><Picture name="ask" size={52} /><span><strong>Storely Analyst</strong><small>Answers about your shop</small></span></div></li>
+    {biller && <li><Link className="ai-helper" to="/billing/new" reloadDocument><Picture name="biller" size={52} /><span><strong>Storely Biller</strong><small>Speak, and it makes the bill</small></span></Link></li>}
+    {stocker && <li><div className="ai-helper off"><Picture name="photo" size={52} /><span><strong>Storely Stocker</strong><small>Reads supplier bills. In the phone app for now</small></span></div></li>}
+  </ul>
 }
 
 function Questions({ state, access }: { state: ReturnType<typeof useAssist>; access: NonNullable<ReturnType<typeof useAssist>['access']> }) {
@@ -48,7 +69,7 @@ function Questions({ state, access }: { state: ReturnType<typeof useAssist>; acc
       void state.query.refetch()
     } finally { setBusy(false) }
   }
-  return <Card title="Ask Assist">
+  return <Card title="Ask about using Storely">
     <p className="muted">{accessMessage(access)}</p>
     <form onSubmit={e => { e.preventDefault(); void ask() }}>
       <label className="field">Language<select disabled={busy} value={locale} onChange={e => { setRetry(null); setLocale(e.target.value as Question['locale']) }}>

@@ -75,13 +75,13 @@ test('staff cannot manage suppliers and do not request supplier data', async () 
 
 test('Parties lists suppliers with what is to pay, and each opens its own account', async () => {
   setup(); renderApp('/suppliers')
-  const pay = (await screen.findByText('To pay', { selector: '.kpi-label' })).closest('.kpi') as HTMLElement
+  const pay = (await screen.findByText('You will pay', { selector: '.kpi-label' })).closest('.kpi') as HTMLElement
   expect(within(pay).getByText('₹100.00')).toBeInTheDocument()
-  const row = (await screen.findByRole('link', { name: 'Asha Wholesale' })).closest('tr') as HTMLElement
+  const row = (await screen.findByRole('link', { name: /^Asha Wholesale/ }))
   expect(within(row).getByText('₹100.00')).toBeInTheDocument()
-  expect(within(row).getByText('Supplier')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Asha Wholesale' })).toHaveAttribute('href', '/parties/supplier/vendor1')
-  await userEvent.click(screen.getByRole('link', { name: 'Asha Wholesale' }))
+  expect(within(row).getByText('To pay')).toBeInTheDocument()
+  expect(row).toHaveAttribute('href', '/parties/supplier/vendor1')
+  await userEvent.click(row)
   await screen.findByRole('heading', { name: 'Asha Wholesale' })
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'Parties' })).toHaveAttribute('href', '/parties')
 })
@@ -190,8 +190,8 @@ test('Record purchase on a supplier account opens the workspace with that suppli
     ok('GET', '/v1/shops/s1/suppliers/vendor1/statement', STATEMENT),
   ])
   renderApp('/suppliers/vendor1')
-  await userEvent.click(await screen.findByRole('link', { name: 'Record purchase' }))
-  expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('link', { name: 'New purchase' }))
+  expect(await screen.findByRole('heading', { name: 'New purchase' })).toBeInTheDocument()
   expect(await screen.findByText('Asha Wholesale')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Change' })).toBeInTheDocument()
 })
@@ -199,9 +199,9 @@ test('Record purchase on a supplier account opens the workspace with that suppli
 test('supplier filters live in the address, so a shared or revisited link keeps them', async () => {
   setup()
   renderApp('/suppliers?q=missing')
-  expect(await screen.findByText('No parties found')).toBeInTheDocument()
+  expect(await screen.findByText('No party matches “missing”.')).toBeInTheDocument()
   expect(screen.getByLabelText('Search')).toHaveValue('missing')
-  expect(screen.getByRole('button', { name: 'Suppliers' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('radio', { name: 'Suppliers' })).toBeChecked()
 })
 
 test('staff are kept out of suppliers and purchase invoices', async () => {

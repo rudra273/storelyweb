@@ -1,9 +1,9 @@
 import type { components } from '../api/schema'
 
 type S = components['schemas']
-export type Access = S['Access']
-export type Answer = S['Answer']
-export type Question = S['Question']
+export type Access = S['app__domains__ai__contracts__Access']
+export type Answer = S['app__domains__ai__contracts__Answer']
+export type Question = S['app__domains__ai__contracts__Question']
 export type Start = S['Start']
 export type Session = S['Session']
 export type Turn = S['Turn']

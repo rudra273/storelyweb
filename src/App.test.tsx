@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { BLANK_CUSTOMER } from './billing/checkout/customerFields'
 import { installInvoiceLocks } from './billing/checkout/invoiceLocksTestSupport'
-import { SIGNED_IN, PAID_SHOP, fakeApi, ok, renderApp } from './test-utils'
+import { SIGNED_IN, PAID_SHOP, fakeApi, ok, renderApp, pickShop, shopMenu } from './test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -93,7 +93,7 @@ test('owner and admin menus include reports, team, shop activity and settings', 
     fakeApi([...SIGNED_IN, SHOP(role)])
     const view = renderApp('/')
     await screen.findByRole('heading', { name: 'Dashboard' })
-    expect(menu()).toEqual(['Dashboard', 'Bills', 'Parties', 'Items', 'Purchases', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Team & permissions', 'Subscription'])
+    expect(menu()).toEqual(['Dashboard', 'Bills', 'Parties', 'Items', 'Purchases', 'Expenses', 'Reports', 'Activity & audit', 'Shop settings', 'Staff', 'Subscription'])
     view.unmount()
   }
 })
@@ -188,7 +188,7 @@ test('activation selects the new shop while the existing workspace is mounted', 
   await userEvent.click(screen.getByRole('checkbox', { name: /Create a new empty cloud shop/ }))
   await userEvent.click(activate)
   expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-  expect(await screen.findByRole('combobox', { name: 'Shop' })).toHaveValue(newShop.shop_id)
+  expect(await shopMenu(`Shop: ${newShop.name}`)).toBeInTheDocument()
 })
 
 test('the workspace remembers each account’s shop separately', async () => {
@@ -198,9 +198,8 @@ test('the workspace remembers each account’s shop separately', async () => {
   ]
   fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', shops)])
   const firstAccount = renderApp('/subscription')
-  const selector = await screen.findByRole('combobox', { name: 'Shop' })
-  await userEvent.selectOptions(selector, 's2')
-  expect(selector).toHaveValue('s2')
+  await pickShop('Second shop')
+  expect(await shopMenu('Shop: Second shop')).toBeInTheDocument()
   firstAccount.unmount()
   fakeApi([
     ok('GET', '/v1/me', { id: 'u2', email: 'second@example.test', email_verified: true }),
@@ -208,11 +207,11 @@ test('the workspace remembers each account’s shop separately', async () => {
     ok('GET', '/v1/shops', shops),
   ])
   const secondAccount = renderApp('/subscription')
-  expect(await screen.findByRole('combobox', { name: 'Shop' })).toHaveValue('s1')
+  expect(await shopMenu('Shop: First shop')).toBeInTheDocument()
   secondAccount.unmount()
   fakeApi([...SIGNED_IN, ok('GET', '/v1/shops', shops)])
   renderApp('/subscription')
-  expect(await screen.findByRole('combobox', { name: 'Shop' })).toHaveValue('s2')
+  expect(await shopMenu('Shop: Second shop')).toBeInTheDocument()
 })
 
 
@@ -236,12 +235,11 @@ test('switching shops restores only that shop’s invoice draft and role', async
   ])
   renderApp('/billing/new')
   expect(await screen.findByLabelText('Quantity for First draft item')).toHaveValue('2')
-  const picker = screen.getByRole('combobox', { name: 'Shop' })
-  await userEvent.selectOptions(picker, 's2')
+  await pickShop('Second shop')
   expect(await screen.findByLabelText('Quantity for Second draft item')).toHaveValue('3')
   expect(screen.queryByLabelText('Quantity for First draft item')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '+ Item not in the list' })).not.toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Shop' }), 's1')
+  await pickShop('First shop')
   expect(await screen.findByLabelText('Quantity for First draft item')).toHaveValue('2')
   expect(screen.queryByLabelText('Quantity for Second draft item')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '+ Item not in the list' })).toBeInTheDocument()

@@ -17,9 +17,9 @@
 .modal .purchase-line { scroll-margin-bottom: 96px; }
 
 /* Purchases workspace */
-.purchase-kpis .kpi-link { color: inherit; text-decoration: none; display: block; border-radius: var(--radius-lg); }
-.purchase-kpis .kpi-link:hover .kpi, .purchase-kpis .kpi-link:focus-visible .kpi { border-color: var(--accent); }
-.purchase-kpis .kpi-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
+.pay-card { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+.pay-card .row-who a { color: var(--text); font-weight: 600; } .pay-card .bad { color: var(--danger); } .pay-card .info { color: var(--info); font-variant-numeric: tabular-nums; }
 .overdue-flag { margin-left: .5rem; }
 .purchase-detail .card { margin-top: 1rem; }
 .purchase-detail .card h2 { font-size: var(--text-base); margin: 0 0 var(--space-3); }
@@ -55,6 +55,7 @@
 .pw-product-head > span { min-width: 0; }
 .pw-product-head .icon-button { flex-shrink: 0; }
 .pw-row-actions { display: flex; gap: .75rem; margin-top: .25rem; font-size: .85rem; }
+.pw-row-actions .link { text-align: left; }
 .pw-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; margin-bottom: .75rem; }
 .pw-choice { display: flex; gap: .6rem; align-items: flex-start; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; }
 .pw-choice.on { border-color: var(--primary); background: var(--surface-subtle); }

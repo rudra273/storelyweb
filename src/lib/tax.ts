@@ -9,6 +9,11 @@ export type ItemType = 'product' | 'service'
 /** GST rates offered first; the API also accepts the less common ones below. */
 export const MAIN_GST_RATES = ['0', '5', '12', '18', '28'] as const
 export const OTHER_GST_RATES = ['0.25', '3', '40'] as const
+/** True for a GST rate the API accepts on an item. */
+export function isGstRate(text: string): boolean {
+  return /^\d{1,3}(\.\d{1,2})?$/.test(text.trim()) && [...MAIN_GST_RATES, ...OTHER_GST_RATES].some(rate => Number(rate) === Number(text))
+}
+export const GST_RATE_PROBLEM = `GST % must be one of ${[...MAIN_GST_RATES, ...OTHER_GST_RATES].sort((a, b) => Number(a) - Number(b)).join(', ')}.`
 /** Common cess rates (tobacco, aerated drinks, cars and so on); any 0–100 is accepted. */
 export const CESS_PRESETS = ['1', '3', '5', '12', '15', '22'] as const
 

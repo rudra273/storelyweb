@@ -84,5 +84,18 @@ export function audioDevice(signal: AbortSignal, onEnded: () => void) {
       drained = undefined
     },
     interrupt,
+    /** The short sound when an item goes on the bill. Quiet, so the mic does not hear it as speech. */
+    chime() {
+      if (signal.aborted) return
+      const tone = context.createOscillator()
+      const volume = context.createGain()
+      const now = context.currentTime
+      tone.frequency.value = 880
+      volume.gain.setValueAtTime(0.08, now)
+      volume.gain.exponentialRampToValueAtTime(0.001, now + 0.12)
+      tone.connect(volume).connect(context.destination)
+      tone.start(now)
+      tone.stop(now + 0.12)
+    },
   }
 }

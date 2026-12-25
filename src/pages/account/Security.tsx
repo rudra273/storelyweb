@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -138,8 +139,9 @@ function SessionsCard() {
     } else await queryClient.invalidateQueries({ queryKey: ['sessions'] })
   }
 
+  const confirm = useConfirm()
   async function everywhere() {
-    if (!window.confirm('Sign out of every device, including this one?')) return
+    if (!await confirm({ title: 'Sign out of every device?', body: 'This one is included. You sign in again on each device you use.', action: 'Sign out' })) return
     const ok = await action.run(async () => {
       await api.post('/v1/auth/logout-all')
       return true

@@ -19,6 +19,10 @@ const SECTIONS: { title: string; body: string }[] = [
     body: 'Only enter information you have permission to use and share. Check invoices, stock, tax settings, GSTR-1 exports, and reports before relying on them or sharing them with customers.',
   },
   {
+    title: 'Storely AI',
+    body: 'Storely AI is optional and has daily limits. It can make mistakes and is not tax, legal or financial advice. Check every item, quantity, price, total and answer before you save, bill or act on it. Only send voice, photos and files you have permission to share.',
+  },
+  {
     title: 'Your privacy',
     body: 'The Privacy Policy explains how Storely uses your data. Sharing account switching analytics on Android is optional. You can use Storely without agreeing to analytics.',
   },
@@ -38,7 +42,7 @@ export function TermsOfServicePage() {
         </p>
         <h1>Terms of Service</h1>
         <p className="muted">
-          Updated December 19, 2026 · By continuing with Google or email sign-in, you agree to these terms for using Storely to manage your business.
+          Updated December 24, 2026 · By continuing with Google or email sign-in, you agree to these terms for using Storely to manage your business.
         </p>
         {SECTIONS.map((section) => (
           <section key={section.title} style={{ marginTop: 'var(--space-5)' }}>

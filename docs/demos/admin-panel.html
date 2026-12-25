@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storely admin panel demo</title><style>
+/* Storely design tokens. Imported first; every other stylesheet uses these names, never raw colors.
+   Light by default; dark under data-theme='dark' (set before first paint by /theme-init.js).
+   Dark values live under `screen` so printing is always light. */
+:root {
+  /* Surfaces */
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8f9fa;
+  --surface-hover: #f1f3f4;
+  --canvas: #eef0f3;            /* behind paper previews */
+  --border: #e8eaed;
+  --border-strong: #d5d8dd;
+
+  /* Text */
+  --text: #16171b;
+  --text-muted: #5f636d;
+  --text-faint: #8b8f98;
+
+  /* Brand */
+  --ink: #16171b;
+  --accent: #ffc21a;
+  --accent-hover: #f0ae00;
+  --accent-text: #6b4e00;       /* accent used as text or icon on a light surface */
+  --accent-subtle: #fff1c2;
+  --on-accent: #16171b;
+
+  /* Primary action: Storely yellow with ink text in both themes */
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --on-primary: var(--on-accent);
+
+  /* Semantic: base color is the text color on its -subtle background */
+  --success: #11784a;
+  --success-subtle: #e5f4ec;
+  --success-border: #b5dfc8;
+  --danger: #b93a2b;
+  --danger-subtle: #fcece8;
+  --danger-border: #f1c5bc;
+  --warning: #a8500a;
+  --warning-subtle: #fff1e3;
+  --warning-border: #f6d0a9;
+  --info: #2759b8;
+  --info-subtle: #eaf0fb;
+  --info-border: #bfd1f2;
+  --neutral: #3e4149;
+  --neutral-subtle: #f1f3f4;
+
+  /* Storely AI only */
+  --ai: #5b3fd0;
+  --ai-subtle: #f3f0ff;
+  --ai-border: #d9d1ff;
+  --ai-fill: linear-gradient(135deg, #7d60f5, #4e33c0);
+  --ai-banner: linear-gradient(135deg, #f3f0ff, #e9e6ff);
+
+  /* Data */
+  --track: #f1f3f4;
+  --axis: #8b8f98;
+  --chart-accent: #a87900;
+  --chart-bar: #16171b;
+
+  /* Feedback layers */
+  --focus: #16171b;             /* 3:1 against page and card */
+  --focus-ring: 0 0 0 3px rgb(255 194 26 / .45);
+  --toast-bg: #16171b;
+  --toast-fg: #ffffff;
+  --overlay: rgb(17 24 39 / .4);
+  --shadow-popover: 0 4px 12px rgb(17 24 39 / .08), 0 1px 3px rgb(17 24 39 / .06);
+  --shadow-dialog: 0 16px 48px rgb(17 24 39 / .18);
+
+  /* Select chevron: a data URI cannot read tokens, so the stroke is --text-muted written out. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%235f636d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+
+  /* Type */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;             /* badges */
+  --radius-md: 10px;             /* controls */
+  --radius-lg: 14px;            /* cards */
+  --radius-xl: 20px;            /* dialogs, banners, the sales card */
+
+  /* Sizes */
+  --control-h: 38px;
+  --control-h-sm: 30px;
+  --control-h-lg: 44px;
+  --row-h: 40px;
+  --topbar-h: 56px;
+  --sidebar-w: 232px;
+
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --bg: #0f1115;
+    --surface: #16181d;
+    --surface-subtle: #1b1e24;
+    --surface-hover: #22252c;
+    --canvas: #0b0d10;
+    --border: #2a2e36;
+    --border-strong: #3a3f49;
+
+    --text: #f9fafb;
+    --text-muted: #9ca3af;
+    --text-faint: #6b717c;
+
+    --accent-hover: #ffd966;
+    --accent-text: #ffd966;
+    --accent-subtle: #3a3220;
+
+    --success: #5cc98f;
+    --success-subtle: #16291f;
+    --success-border: #1f5a3d;
+    --danger: #f08a7b;
+    --danger-subtle: #33201d;
+    --danger-border: #6e2d36;
+    --warning: #f5a55a;
+    --warning-subtle: #33261a;
+    --warning-border: #66511f;
+    --info: #8ab0f5;
+    --info-subtle: #1b2537;
+    --info-border: #24527f;
+    --neutral: #c4c9d1;
+    --neutral-subtle: #22252c;
+
+    --ai: #a99bff;
+    --ai-subtle: #2a2447;
+    --ai-border: #453b75;
+    --ai-fill: linear-gradient(135deg, #9a85ff, #6a4de0);
+    --ai-banner: linear-gradient(135deg, #2a2447, #221d3a);
+
+    --track: #2a2e36;
+    --axis: #6b717c;
+    --chart-accent: #ffc21a;
+    --chart-bar: #ffc21a;
+
+    --focus: #ffc21a;
+    --toast-bg: #e6e8eb;
+    --toast-fg: #111827;
+    --overlay: rgb(0 0 0 / .6);
+    --shadow-popover: 0 4px 16px rgb(0 0 0 / .4);
+    --shadow-dialog: 0 16px 48px rgb(0 0 0 / .6);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%239ba1ab' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+
+:root{--c-biller:#5b3fd0;--c-analyst:#b87a00;--c-stocker:#0b8f80;--series:#16171b}
+:root[data-theme='dark']{--c-biller:#8b75f0;--c-analyst:#c48f00;--c-stocker:#1fa391;--series:#ffc21a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1:focus{outline:none}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.01em}
+h2{font-size:16px;line-height:1.35}
+small,.muted{color:var(--text-muted);font-size:13px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.demo{background:var(--ink);color:#fff;padding:8px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+:root[data-theme='dark'] .demo{background:#000}
+.demo .seg{background:rgb(255 255 255/.12);border:0}
+.demo .seg button{color:#fff}
+.demo .seg button[aria-pressed=true]{background:#ffc21a;color:#16171b}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 52px)}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px;padding:4px 10px 16px}
+.brand b{background:var(--accent);color:var(--on-accent);border-radius:9px;width:30px;height:30px;display:grid;place-items:center}
+.brand small{display:block;font-weight:500;line-height:1.2}
+.side button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;background:none;border-radius:var(--radius-md);text-align:left;color:var(--text-muted);font-weight:500;white-space:nowrap}
+.side button:hover{background:var(--surface-hover);color:var(--text)}
+.side button[aria-current]{background:var(--accent-subtle);color:var(--accent-text);font-weight:600}
+.side button .n{margin-left:auto;background:var(--accent);color:var(--on-accent);border-radius:99px;font-size:12px;font-weight:700;padding:0 7px;line-height:20px}
+.side h3{font-size:12px;color:var(--text-muted);font-weight:600;padding:16px 10px 4px}
+.side .later{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;color:var(--text-muted)}
+.main{padding:16px 28px 64px;max-width:1240px;width:100%}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.find{position:relative;flex:1;max-width:440px}
+.find svg{position:absolute;left:12px;top:11px;color:var(--text-muted)}
+input,select,textarea{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);min-height:40px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:76px;resize:vertical}
+.find input{padding-left:38px}
+.hits{position:absolute;z-index:5;inset:46px 0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-popover);padding:6px;max-height:340px;overflow:auto}
+.hits button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px;border-radius:var(--radius-md);text-align:left}
+.hits button:hover{background:var(--surface-hover)}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface);font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--surface-hover)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn.p:hover{background:var(--accent-hover)}
+.btn.d{color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{border:0;background:none;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.head{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.seg{display:inline-flex;background:var(--neutral-subtle);border:1px solid var(--border);border-radius:var(--radius-md);padding:3px;gap:2px}
+.seg button{border:0;background:none;min-height:32px;padding:0 12px;border-radius:7px;font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi span{color:var(--text-muted);font-weight:500;font-size:13px}
+.kpi strong{display:block;font-size:28px;line-height:1.25;letter-spacing:-.02em;margin:2px 0}
+.kpi .up{color:var(--success);font-weight:600}.kpi .down{color:var(--danger);font-weight:600}
+:root[data-theme='dark'] .main .seg button[aria-pressed=true]{background:var(--border-strong)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin-bottom:14px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.stack>*+*{margin-top:14px}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.ch p{color:var(--text-muted);font-size:13px}
+.plot{position:relative}.plot svg{display:block;width:100%;overflow:visible}
+.plot text{fill:var(--text-muted);font-size:12px}
+.grid{stroke:var(--border);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-popover);padding:8px 10px;font-size:13px;z-index:3;white-space:nowrap;top:0}
+.tip div{display:flex;align-items:center;gap:8px}.tip i{width:12px;height:3px;border-radius:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px}
+.hb{display:grid;grid-template-columns:minmax(96px,auto) 1fr auto;gap:8px 12px;align-items:center}
+.hb .t{height:14px}.hb .t i{display:block;height:14px;background:var(--series);border-radius:0 4px 4px 0;min-width:2px}
+.meter{height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--series);border-radius:99px}.meter.w i{background:var(--warning)}
+.todo{list-style:none;margin:0;padding:0}
+.todo li+li{border-top:1px solid var(--border)}
+.todo button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:11px 0;text-align:left}
+.todo button:hover strong{text-decoration:underline}
+.todo .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-subtle);color:var(--accent-text);flex:none}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
+th{font-size:13px;color:var(--text-muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.go{cursor:pointer}tr.go:hover{background:var(--surface-hover)}
+td .rowb{border:0;background:none;padding:0;text-align:left;font-weight:600}
+td small{display:block}
+.who{display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-subtle);color:var(--accent-text);font-weight:700;font-size:13px;flex:none}
+.av.shop{border-radius:10px;background:var(--neutral-subtle);color:var(--neutral)}
+.av.big{width:56px;height:56px;font-size:19px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--radius-sm);background:var(--neutral-subtle);color:var(--neutral);white-space:nowrap}
+.badge.ok{background:var(--success-subtle);color:var(--success)}.badge.bad{background:var(--danger-subtle);color:var(--danger)}
+.badge.warn{background:var(--warning-subtle);color:var(--warning)}.badge.gold{background:var(--accent-subtle);color:var(--accent-text)}
+.filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}.filters input{max-width:300px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px}.dl dt{color:var(--text-muted)}.dl dd{margin:0;text-align:right;font-weight:500}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;gap:12px;align-items:center;padding:10px 0}.rows li+li{border-top:1px solid var(--border)}
+.dots{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:8px}.dots i{aspect-ratio:1;border-radius:3px;background:var(--track)}.dots i.on{background:var(--series)}
+.note{display:flex;gap:10px;background:var(--info-subtle);color:var(--info);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;margin-bottom:14px}
+.banner{background:var(--danger-subtle);color:var(--danger);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:14px;font-weight:600}
+dialog{border:0;border-radius:var(--radius-xl);padding:24px;width:min(460px,calc(100vw - 32px));background:var(--surface);color:var(--text);box-shadow:var(--shadow-dialog)}
+dialog::backdrop{background:var(--overlay)}
+dialog form>*+*{margin-top:14px}
+label.f{display:block;font-weight:600}label.f>*{margin-top:6px;font-weight:400}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:600}.chk input{width:20px;min-height:20px;accent-color:var(--accent)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--toast-bg,#16171b);color:var(--toast-fg,#fff);border-radius:var(--radius-md);padding:12px 18px;font-weight:600;z-index:9}
+.phone{width:270px;margin:0 auto;border:8px solid #16171b;border-radius:34px;overflow:hidden;background:#f8f9fa;color:#16171b;height:470px;display:flex;flex-direction:column;position:relative}
+.phone .bar{background:#ffc21a;padding:26px 16px 14px;font-weight:700}
+.phone .in{padding:14px;flex:1}.phone .sk{height:54px;border-radius:12px;background:#e8eaed;margin-top:10px}
+.phone .sheet{position:absolute;inset:auto 0 0;background:#fff;border-radius:20px 20px 0 0;padding:20px 16px;box-shadow:0 -6px 30px rgb(0 0 0/.18)}
+.phone .cta{background:#ffc21a;border-radius:10px;text-align:center;font-weight:700;padding:10px;margin-top:12px}.phone .no{text-align:center;padding:10px 0 0;font-weight:600}
+.phone .strip{background:#fff1c2;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:13px}
+.old{padding:0 28px 60px;max-width:1240px;margin:0 auto}.old nav{display:flex;gap:18px;border-bottom:1px solid var(--border);padding:14px 0;margin-bottom:22px;flex-wrap:wrap;color:var(--text-muted)}
+.old .kpis strong{font-size:26px}
+details summary{cursor:pointer;font-size:13px;color:var(--text-muted);margin-top:10px;min-height:28px}
+details .tw{max-height:240px;overflow:auto;margin-top:6px}details th,details td{padding:6px 12px}
+.empty{text-align:center;padding:36px;color:var(--text-muted)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.half{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{display:block}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}.side h3,.side .later,.brand{display:none}.main{padding:14px 16px 60px}.kpi strong{font-size:24px}.card{padding:14px}.demo .grow{flex-basis:100%}.rows li{flex-wrap:wrap}.rows li .grow{flex:1 1 60%}}
+</style></head><body><div class="demo"><strong>Demo</strong><span class="grow">Made-up people, shops and numbers. Nothing here is real or saved.</span><span id="view"></span><button type="button" class="btn" id="theme" style="color:#fff;background:none;border-color:rgb(255 255 255/.3);min-height:34px">Dark</button></div><div id="root"></div><dialog aria-label="Confirm"></dialog><script>
+// ---------- made-up data: every number on every page is worked out from this one set ----------
+let seed=20261225;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const pick=a=>a[Math.floor(R()*a.length)],DAYS=180,LAST=DAYS-1
+const START=new Date(2026,11,24);START.setDate(START.getDate()-LAST)
+const dayOf=i=>{const d=new Date(START);d.setDate(d.getDate()+i);return d}
+const fmt=(i,y)=>dayOf(i).toLocaleDateString('en-IN',{day:'numeric',month:'short',...(y?{year:'numeric'}:{})})
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const num=n=>Math.round(n).toLocaleString('en-IN')
+const FIRST='Asha,Imran,Kavya,Ravi,Sunita,Deepak,Meena,Farhan,Lakshmi,Nikhil,Pooja,Suresh,Anita,Vikram,Rekha,Joseph,Harpreet,Manoj,Divya,Salim,Geeta,Arjun,Neha,Prakash,Shabana,Kiran,Tarun,Usha,Bikash,Leela'.split(',')
+const LASTN='Traders,Kirana,Electricals,Mobile Point,Hardware,General Store,Medical,Footwear,Stationery,Garments,Auto Parts,Sweets'.split(',')
+const SUR='Rao,Khan,Sharma,Patel,Das,Nair,Singh,Gupta,Reddy,Joshi,Paul,Verma'.split(',')
+const CITY='Pune,Indore,Kochi,Patna,Jaipur,Surat,Cuttack,Nagpur,Hyderabad,Ludhiana'.split(',')
+const JOBS=['Billing','Items','Purchases','Returns','Expenses','Reports']
+const users=[],shops=[];let audit=[]
+function person(i,joined,shop,role){const f=FIRST[i%FIRST.length],s=SUR[(i*5+Math.floor(i/30))%SUR.length];const p=.25+R()*.7,quietFrom=R()<.22?joined+10+Math.floor(R()*50):999
+ const act=[];for(let d=0;d<DAYS;d++)act.push(d>=joined&&d<quietFrom&&(d===joined||R()<p*(dayOf(d).getDay()?1:.55)))
+ return{id:'u'+i,name:f+' '+s,email:(f+'.'+s+(i>=30?i:'')).toLowerCase()+'@example.com',joined,shop,role,act,web:R()<.3,ver:R()<.74?'1.1.0':'1.0.0',phone:pick(['Redmi Note 13','Samsung A15','Vivo Y28','Realme C65','Moto G64']),blocked:false,sessions:1+Math.floor(R()*2),jobs:role==='Staff'?JOBS.filter((j,k)=>k===0||R()<.35):null}}
+let uid=0
+const shopName=(f,i)=>{let k=i,n;do n=f+' '+LASTN[k++%LASTN.length];while(shops.some(s=>s.name===n));return n}
+for(let i=0;i<58;i++){const joined=Math.floor(Math.pow(R(),.62)*(DAYS-1));const o=person(uid++,joined,'s'+i,'Owner');users.push(o)
+ const prem=R()<.34&&joined<165,items=Math.floor(8+R()*(prem?640:98)),age=DAYS-joined,rate=1+R()*(prem?14:5)
+ const s={id:'s'+i,name:shopName(o.name.split(' ')[0],i),city:CITY[i%CITY.length],owner:o,joined,prem,ends:prem?[4,6,19,27,48,83,120,200][i%8]:null,items,rate,staff:[],use:{},ai:[]}
+ if(prem)for(let k=0;k<Math.floor(R()*3.4);k++){const st=person(uid++,Math.min(LAST,joined+Math.floor(R()*30)),s.id,k===2?'Admin':'Staff');users.push(st);s.staff.push(st)}
+ const team=[o,...s.staff];s.active=[...Array(DAYS)].map((_,d)=>team.some(u=>u.act[d]));s.billDay=s.active.map(a=>a?Math.floor(rate*(.5+R())):0);s.bills=s.billDay.reduce((a,b)=>a+b,0);if(!prem&&s.bills>500){s.bills=430+i}
+ s.use={Bills:true,Purchases:R()<.55,Expenses:R()<.42,Returns:R()<.3,Staff:s.staff.length>0};const keen=R()
+ for(let d=0;d<DAYS;d++){const on=s.active[d]&&d>DAYS-100&&keen>.35,m=(prem?2.6:.8)*keen;s.ai.push(on?[Math.round(R()*m*.9),Math.round(R()*m*1.6),Math.round(R()*m*.45)]:[0,0,0])}
+ shops.push(s)}
+for(let k=0;k<7;k++)users.push(Object.assign(person(uid++,150+k*4,null,'No shop yet'),{act:Array(DAYS).fill(false).map((_,d)=>d===150+k*4)}))
+const shopOf=id=>shops.find(s=>s.id===id),lastOn=a=>a.lastIndexOf(true)
+const ago=d=>d<0?'Never':d===LAST?'Yesterday':(LAST-d+1)+' days ago'
+const reqs=[{id:1,shop:shops.find(s=>!s.prem&&s.items>60),phone:'98xxxxxx10',when:'Today, 9:12 am'},{id:2,shop:shops.filter(s=>!s.prem)[7],phone:'90xxxxxx41',when:'Yesterday, 6:40 pm'},{id:3,shop:shops.filter(s=>!s.prem)[12],phone:'81xxxxxx77',when:'23 Dec, 11:05 am'}]
+audit=[['24 Dec, 5:20 pm','Premium extended',shops.find(s=>s.prem).name,'Paid for 3 months'],['23 Dec, 10:02 am','AI limits changed','All shops','Free questions 5 a day'],['22 Dec, 4:48 pm','Premium request approved',shops.filter(s=>s.prem)[2].name,'Called the owner']].map(a=>({when:a[0],what:a[1],who:a[2],why:a[3]}))
+const AI=[['Analyst','--c-analyst','Questions about the shop'],['Biller','--c-biller','Bills by voice'],['Stocker','--c-stocker','Bill photos and files']]
+const COST=[.21,.94,.62]
+let aiOn=true,notice={min:'1.0.0',latest:'1.1.0',mode:'none',text:'New in Storely: files for your CA, staff jobs and voice billing.',strip:''},live={...notice}
+// ---------- state ----------
+let page='home',arg=null,range=30,tab='use',uf='all',sf='all',q='',view='new'
+const $=s=>document.querySelector(s)
+const I={home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-3.9M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7a4 4 0 0 1 0 7',shops:'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm7 10v-5h4v5',premium:'m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z',ai:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8ZM19 16v4m-2-2h4',app:'M7 3h10v18H7V3Zm4 15h2',audit:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2',usage:'M4 3v18h17M8 16v-5m5 5V7m5 9V4',health:'M3 12h4l3-8 4 16 3-8h4',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5',back:'m15 6-6 6 6 6',money:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 0 2.5-3H17v3m-1 6.5h2',lock:'M6 11h12v10H6V11Zm3 0V7a3 3 0 0 1 6 0v4',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-10v5m0-8.5v.01'}
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`
+const go=(p,a=null)=>{page=p;arg=a;q='';render();scrollTo(0,0);const h=$('.main h1');h&&(h.tabIndex=-1,h.focus({preventScroll:true}))}
+const B=(cls,act,txt,x='')=>`<button type="button" class="${cls}" data-a="${act}" ${x}>${txt}</button>`
+const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button type="button" data-a="${name}:${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`
+const av=(n,c='')=>`<span class="av ${c}" aria-hidden="true">${esc(n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>`
+const badge=(t,c='')=>`<span class="badge ${c}">${t}</span>`
+const plan=s=>s.prem?badge('Premium','gold'):badge('Free')
+const ustat=u=>u.blocked?badge('Blocked','bad'):LAST-u.joined<7?badge('New','ok'):LAST-lastOn(u.act)>14?badge('Quiet','warn'):badge('Active','ok')
+// ---------- numbers ----------
+const span=(n,off=0)=>[...Array(n)].map((_,k)=>LAST-off-n+1+k).filter(d=>d>=0)
+const dau=d=>users.filter(u=>u.act[d]).length
+const act=(n,off=0)=>{const s=span(n,off);return users.filter(u=>s.some(d=>u.act[d])).length}
+const billed=(n,off=0)=>{const s=span(n,off);return shops.filter(x=>s.some(d=>x.billDay[d]>0)).length}
+const joined=(a,n,off=0)=>{const s=span(n,off);return a.filter(x=>x.joined>=s[0]&&x.joined<=s[s.length-1]).length}
+const aiDay=d=>AI.map((_,h)=>shops.reduce((t,s)=>t+s.ai[d][h],0))
+const aiShop=(s,n)=>span(n).reduce((t,d)=>t.map((v,h)=>v+s.ai[d][h]),[0,0,0])
+const sum=a=>a.reduce((x,y)=>x+y,0),cost=a=>sum(a.map((v,h)=>v*COST[h]))
+const aiTot=(n,off=0)=>span(n,off).map(aiDay).reduce((t,a)=>t.map((v,h)=>v+a[h]),[0,0,0])
+const delta=(now,was)=>{if(!was)return'<small>No earlier data</small>';const p=Math.round((now-was)/was*100);return`<small><span class="${p<0?'down':'up'}">${p<0?'▼':'▲'} ${Math.abs(p)}%</span> from the ${range} days before</small>`}
+const kpi=(l,v,s)=>`<div class="card kpi"><span>${l}</span><strong>${v}</strong>${s}</div>`
+// group days into weeks for the long range so bars stay readable
+const buckets=()=>{const s=span(range);if(range<90)return s.map(d=>[d]);const o=[];for(let i=s.length;i>0;i-=7)o.unshift(s.slice(Math.max(0,i-7),i));return o}
+const blabel=b=>b.length>1?fmt(b[0])+' – '+fmt(b[b.length-1]):fmt(b[0])
+// ---------- charts ----------
+let charts=[]
+function chart(kind,labels,series){charts.push({kind,labels,series});return`<div class="plot" data-c="${charts.length-1}"></div>`}
+const nice=m=>{const p=[4,8,12,20,40,60,80,100,120,160,200,300,400,600,800,1000,2000];return p.find(x=>x>=m)||Math.ceil(m/1000)*1000}
+function draw(el){const c=charts[+el.dataset.c],W=Math.max(260,el.clientWidth),H=210,L=34,Bm=26,T=8,n=c.labels.length,iw=W-L-8,ih=H-T-Bm
+ const tot=c.labels.map((_,i)=>c.kind==='stack'?sum(c.series.map(s=>s.v[i])):Math.max(...c.series.map(s=>s.v[i]))),max=nice(Math.max(1,...tot)),y=v=>T+ih-v/max*ih,step=iw/n,x=i=>L+step*(i+.5)
+ let s='';for(let k=0;k<=4;k++){const v=max/4*k;s+=`<line class="grid" x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`}
+ const every=Math.ceil(n/Math.max(2,Math.floor(iw/84)));c.labels.forEach((l,i)=>{if(i%every===0&&x(i)<W-26)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l.split(' – ')[0]}</text>`})
+ if(c.kind==='line'){const v=c.series[0].v,pts=v.map((a,i)=>x(i)+','+y(a));s+=`<polygon points="${x(0)},${y(0)} ${pts.join(' ')} ${x(n-1)},${y(0)}" fill="${c.series[0].c}" opacity=".08"/><polyline points="${pts.join(' ')}" fill="none" stroke="${c.series[0].c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><line class="cross" y1="${T}" y2="${T+ih}" stroke="var(--axis)" visibility="hidden"/><circle class="dot" r="5" fill="${c.series[0].c}" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`}
+ else{const bw=Math.min(24,Math.max(3,step-2));c.labels.forEach((_,i)=>{let base=0;const top=c.series.reduce((t,se,k)=>se.v[i]?k:t,-1);c.series.forEach((se,k)=>{const v=se.v[i];if(!v)return;const y1=y(base+v),h=Math.max(1,y(base)-y1-(k<top?2:0)),yy=y1+(0),r=k===top?Math.min(4,h,bw/2):0;const y0=k<top?yy+2:yy;s+=`<path data-i="${i}" fill="${se.c}" d="M${x(i)-bw/2},${y(base)}V${y0+r}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}V${y(base)}Z"/>`;base+=v})})}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(c.series.map(s=>s.n).join(', '))} chart. The numbers are in the table below.">${s}</svg><div class="tip" hidden></div>`
+ const svg=el.firstChild,tip=el.lastChild,off=()=>{tip.hidden=true;el.querySelectorAll('.cross,.dot').forEach(e=>e.setAttribute('visibility','hidden'));el.querySelectorAll('path').forEach(p=>p.style.opacity=1)}
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor(((e.clientX-b.left)*W/b.width-L)/step)));tip.replaceChildren()
+  const h=document.createElement('small');h.textContent=c.labels[i];tip.append(h);c.series.forEach(se=>{const d=document.createElement('div'),k=document.createElement('i'),st=document.createElement('strong');k.style.background=se.c;st.textContent=num(se.v[i]);d.append(k,st,document.createTextNode(se.n));tip.append(d)});tip.hidden=false
+  const px=x(i)*b.width/W;tip.style.left=Math.max(0,px>b.width/2?px-tip.offsetWidth-12:px+12)+'px'
+  if(c.kind==='line'){const cr=el.querySelector('.cross'),dt=el.querySelector('.dot');cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));dt.setAttribute('cx',x(i));dt.setAttribute('cy',y(c.series[0].v[i]));[cr,dt].forEach(z=>z.setAttribute('visibility','visible'))}else el.querySelectorAll('path').forEach(p=>p.style.opacity=+p.dataset.i===i?1:.45)};svg.onpointerleave=off}
+const table=(labels,series,first='Day')=>`<details><summary>Show as a table</summary><div class="tw" tabindex="0"><table><thead><tr><th>${first}</th>${series.map(s=>`<th class="r">${s.n}</th>`).join('')}</tr></thead><tbody>${labels.map((l,i)=>`<tr><td>${l}</td>${series.map(s=>`<td class="r">${num(s.v[i])}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div></details>`
+const chartCard=(t,sub,kind,labels,series)=>`<section class="card"><div class="ch"><div><h2>${t}</h2><p>${sub}</p></div></div>${series.length>1?`<div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div>`:''}${chart(kind,labels,series)}${table(labels,series,labels[0].includes('–')?'Week':'Day')}</section>`
+const bars=(rows,max)=>`<div class="hb">${rows.map(([l,v,t])=>`<span>${l}</span><span class="t"><i style="width:${v/max*100}%"></i></span><strong>${t??num(v)}</strong>`).join('')}</div>`
+const meter=(l,v,m)=>`<div><div class="ch" style="margin:0"><span>${l}</span><strong>${num(v)} of ${num(m)}</strong></div><div class="meter ${v/m>=.8?'w':''}" role="img" aria-label="${l}: ${v} of ${m}"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`
+const rangeBar=()=>seg('range',[[7,'7 days'],[30,'30 days'],[90,'90 days']],range)
+const head=(t,s,r='')=>`<div class="head"><div><h1>${t}</h1><p class="muted">${s}</p></div>${r}</div>`
+const helperSeries=bs=>AI.map(([n,c],h)=>({n,c:`var(${c})`,v:bs.map(b=>sum(b.map(d=>aiDay(d)[h])))}))
+const today=()=>aiDay(LAST)
+// ---------- pages ----------
+const near=()=>shops.filter(s=>!s.prem&&(s.items>=80||s.bills>=400)),ending=n=>shops.filter(s=>s.prem&&s.ends<=n).sort((a,b)=>a.ends-b.ends)
+function home(){const bs=buckets(),lb=bs.map(blabel),t=aiTot(range),was=aiTot(range,range),days=span(range)
+ const todo=[];if(reqs.length)todo.push(['premium',null,'premium',`${reqs.length} Premium requests to answer`,'Oldest is from '+reqs[reqs.length-1].when.split(',')[0]])
+ if(ending(7).length)todo.push(['premium','ending','money',`Premium ends this week for ${ending(7).length} ${ending(7).length===1?'shop':'shops'}`,ending(7).map(s=>s.name).slice(0,3).join(', ')])
+ if(near().length)todo.push(['shops','near','shops',`${near().length} Free shops are close to their limit`,'Good people to offer Premium'])
+ const old=users.filter(u=>u.ver==='1.0.0'&&!u.blocked&&LAST-lastOn(u.act)<30).length;todo.push(['app',null,'app',`${old} active people still use app 1.0.0`,'You can ask them to update'])
+ if(!aiOn)todo.unshift(['ai',null,'ai','Storely AI is stopped','No shop can use it until you turn it on'])
+ return head('Home','How Storely is doing. Full days up to '+fmt(LAST,1)+'.',rangeBar())+`<div class="kpis">${kpi('Active people',act(range),delta(act(range),act(range,range)))}${kpi('Shops that made a bill',billed(range),delta(billed(range),billed(range,range)))}${kpi('New accounts',joined(users,range),delta(joined(users,range),joined(users,range,range)))}${kpi('Premium shops',shops.filter(s=>s.prem).length,`<small>${Math.round(shops.filter(s=>s.prem).length/shops.length*100)}% of ${shops.length} shops</small>`)}</div>
+ <div class="two">${chartCard('Active people each day','Used the app or website and synced that day','line',days.map(d=>fmt(d)),[{n:'People',c:'var(--series)',v:days.map(dau)}])}<section class="card"><h2>Needs attention</h2><ul class="todo">${todo.map(([p,a,i,h,s])=>`<li><button type="button" data-a="go:${p}:${a||''}"><span class="ic">${ic(i)}</span><span class="grow"><strong>${h}</strong><br><small>${esc(s)}</small></span></button></li>`).join('')}</ul></section></div>
+ <div class="half">${chartCard('Storely AI uses',`${num(sum(t))} uses, about ₹${num(cost(t))}`,'stack',lb,helperSeries(bs))}${chartCard('New accounts',`${joined(users,range)} people, ${joined(shops,range)} new shops`,'stack',lb,[{n:'New accounts',c:'var(--series)',v:bs.map(b=>users.filter(u=>b.includes(u.joined)).length)}])}</div>
+ <div class="half"><section class="card"><div class="ch"><div><h2>What shops use</h2><p>Shops that used it at least once</p></div></div>${bars(Object.keys(shops[0].use).map(k=>[k,shops.filter(s=>s.use[k]).length]).concat([['Storely AI',shops.filter(s=>sum(aiShop(s,range))>0).length]]).sort((a,b)=>b[1]-a[1]),shops.length)}</section>
+ <section class="card"><div class="ch"><div><h2>App versions</h2><p>People active in the last ${range} days</p></div></div>${(()=>{const s=span(range),a=users.filter(u=>s.some(d=>u.act[d])),v=['1.1.0','1.0.0'].map(x=>[x,a.filter(u=>u.ver===x).length]);return bars(v.map(([l,n])=>[l,n,num(n)+' · '+Math.round(n/a.length*100)+'%']),a.length)})()}</section></div>`}
+const F={all:()=>1,new:u=>LAST-u.joined<7,active:u=>!u.blocked&&LAST-lastOn(u.act)<=14,quiet:u=>!u.blocked&&LAST-lastOn(u.act)>14,blocked:u=>u.blocked}
+function usersPage(){if(arg)return userPage(users.find(u=>u.id===arg));return head('Users',`${users.length} people have an account`)+`<div class="filters"><input type="search" data-q aria-label="Search users" placeholder="Name or email" value="${esc(q)}">${seg('uf',[['all','All'],['new','New'],['active','Active'],['quiet','Quiet 14+ days'],['blocked','Blocked']],uf)}</div><div id="list">${userList()}</div>`}
+function userList(){const l=users.filter(u=>F[uf](u)&&(u.name+u.email).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>lastOn(b.act)-lastOn(a.act))
+ return l.length?`<p class="muted" style="margin-bottom:8px">${l.length} ${l.length===1?'person':'people'}</p><div class="tw"><table><thead><tr><th>Person</th><th>Shop</th><th>Status</th><th>Last active</th><th>App</th><th class="r">AI uses, 30 days</th></tr></thead><tbody>${l.slice(0,25).map(u=>{const s=u.shop&&shopOf(u.shop);return`<tr class="go" data-a="go:users:${u.id}"><td><span class="who">${av(u.name)}<span><button type="button" class="rowb">${esc(u.name)}</button><small>${esc(u.email)}</small></span></span></td><td>${s?esc(s.name):'—'}<small>${u.role}</small></td><td>${ustat(u)}</td><td>${ago(lastOn(u.act))}</td><td>${u.ver}</td><td class="r">${s&&u.role==='Owner'?num(sum(aiShop(s,30))):s?'In shop':'0'}</td></tr>`}).join('')}</tbody></table></div>${l.length>25?`<p class="muted" style="margin-top:10px">Showing the first 25. The real page has next and previous.</p>`:''}`:'<div class="card empty">No one matches. Try another name or filter.</div>'}
+function userPage(u){const s=u.shop&&shopOf(u.shop),d30=span(30);return B('link','go:users:',ic('back')+' All users','style="display:inline-flex;gap:4px;align-items:center;margin-bottom:12px"')+`<div class="head"><div class="who">${av(u.name,'big')}<div><h1>${esc(u.name)}</h1><p class="muted">${esc(u.email)} · joined ${fmt(u.joined,1)}</p></div>${ustat(u)}</div><div class="acts">${B('btn','signout:'+u.id,'Sign out everywhere',u.sessions?'':'disabled')}${u.blocked?B('btn p','unblock:'+u.id,'Unblock'):B('btn d','block:'+u.id,ic('lock')+'Block')}</div></div>${u.blocked?`<div class="banner">Blocked: ${esc(u.why)}. They cannot sign in. Their shop data is kept.</div>`:''}
+ <div class="half"><section class="card"><h2>Shops</h2>${s?`<ul class="rows"><li>${av(s.name,'shop')}<span class="grow"><strong>${esc(s.name)}</strong><br><small>${u.role}${u.jobs?' · '+u.jobs.join(', '):''}</small></span>${plan(s)}${B('link','go:shops:'+s.id,'Open')}</li></ul>`:'<p class="muted">Signed in, but has not made a shop yet.</p>'}</section>
+ <section class="card"><h2>Devices signed in</h2><ul class="rows">${u.sessions?`<li>${ic('app')}<span class="grow"><strong>${u.phone}</strong><br><small>Storely ${u.ver} · ${ago(lastOn(u.act))}</small></span></li>`+(u.sessions>1||u.web?`<li>${ic('usage')}<span class="grow"><strong>Chrome on Windows</strong><br><small>Website · ${ago(Math.max(u.joined,lastOn(u.act)-2))}</small></span></li>`:''):'<li><span class="muted">Not signed in on any device.</span></li>'}</ul></section></div>
+ <div class="half"><section class="card"><h2>Days active</h2><p class="muted">${d30.filter(d=>u.act[d]).length} of the last 30 days</p><div class="dots" role="img" aria-label="Active on ${d30.filter(d=>u.act[d]).length} of the last 30 days">${d30.map(d=>`<i class="${u.act[d]?'on':''}" title="${fmt(d)}: ${u.act[d]?'active':'not active'}"></i>`).join('')}</div></section>
+ <section class="card"><h2>History</h2><ul class="rows">${audit.filter(a=>a.who===u.name).map(a=>`<li><span class="grow"><strong>${a.what}</strong><br><small>${esc(a.why)}</small></span><small>${a.when}</small></li>`).join('')}<li><span class="grow"><strong>Last sign-in</strong></span><small>${fmt(Math.max(u.joined,lastOn(u.act)-9),1)}</small></li><li><span class="grow"><strong>Account created with Google</strong></span><small>${fmt(u.joined,1)}</small></li></ul></section></div>`}
+const SF={all:()=>1,free:s=>!s.prem,premium:s=>s.prem,near:s=>near().includes(s)}
+function shopsPage(){if(arg==='near'){sf='near';arg=null}if(arg)return shopPage(shopOf(arg));return head('Shops',`${shops.length} shops, ${shops.filter(s=>s.prem).length} with Premium`)+`<div class="filters"><input type="search" data-q aria-label="Search shops" placeholder="Shop, city or owner" value="${esc(q)}">${seg('sf',[['all','All'],['free','Free'],['premium','Premium'],['near','Near Free limit']],sf)}</div><div id="list">${shopList()}</div>`}
+function shopList(){const l=shops.filter(s=>SF[sf](s)&&(s.name+s.city+s.owner.name+s.owner.email).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>lastOn(b.active)-lastOn(a.active)||b.bills-a.bills);return l.length?`<p class="muted" style="margin-bottom:8px">${l.length} ${l.length===1?'shop':'shops'}</p><div class="tw"><table><thead><tr><th>Shop</th><th>Owner</th><th>Plan</th><th>Last sync</th><th class="r">Items</th><th class="r">Bills</th><th class="r">AI uses, 30 days</th></tr></thead><tbody>${l.slice(0,25).map(s=>`<tr class="go" data-a="go:shops:${s.id}"><td><span class="who">${av(s.name,'shop')}<span><button type="button" class="rowb">${esc(s.name)}</button><small>${s.city}</small></span></span></td><td>${esc(s.owner.name)}<small>${1+s.staff.length} ${s.staff.length?'people':'person'}</small></td><td>${plan(s)}</td><td>${ago(lastOn(s.active))}</td><td class="r">${num(s.items)}</td><td class="r">${num(s.bills)}</td><td class="r">${num(sum(aiShop(s,30)))}</td></tr>`).join('')}</tbody></table></div>${l.length>25?'<p class="muted" style="margin-top:10px">Showing the first 25. The real page has next and previous.</p>':''}`:'<div class="card empty">No shop matches. Try another name or filter.</div>'}
+function shopPage(s){const d=span(30);return B('link','go:shops:',ic('back')+' All shops','style="display:inline-flex;gap:4px;align-items:center;margin-bottom:12px"')+`<div class="head"><div class="who">${av(s.name,'big shop')}<div><h1>${esc(s.name)}</h1><p class="muted">${s.city} · joined ${fmt(s.joined,1)} · last sync ${ago(lastOn(s.active)).toLowerCase()}</p></div>${plan(s)}</div>${B('btn p','plan:'+s.id,s.prem?'Change Premium':'Give Premium')}</div>
+ <div class="kpis">${kpi('Items',num(s.items),'<small>Synced</small>')}${kpi('Bills',num(s.bills),`<small>${num(sum(d.map(x=>s.billDay[x])))} in 30 days</small>`)}${kpi('Days active',d.filter(x=>s.active[x]).length,'<small>Of the last 30</small>')}${kpi('AI uses',num(sum(aiShop(s,30))),`<small>About ₹${num(cost(aiShop(s,30)))} in 30 days</small>`)}</div>
+ <div class="half"><section class="card stack"><h2>Plan</h2>${s.prem?`<dl class="dl"><dt>Premium ends</dt><dd>${fmt(LAST+s.ends,1)}</dd><dt>Days left</dt><dd>${s.ends}</dd></dl>`:meter('Items on Free',s.items,100)+meter('Bills on Free',s.bills,500)}</section><section class="card"><h2>AI by helper, 30 days</h2><div style="margin-top:12px">${(()=>{const a=aiShop(s,30);return sum(a)?bars(AI.map(([n],h)=>[n,a[h]]),Math.max(1,...a)):'<p class="muted">Has not used Storely AI.</p>'})()}</div></section></div>
+ <section class="card"><h2>People</h2><ul class="rows">${[s.owner,...s.staff].map(u=>`<li>${av(u.name)}<span class="grow"><strong>${esc(u.name)}</strong><br><small>${u.role}${u.jobs?' · '+u.jobs.join(', '):''}</small></span>${ustat(u)}${B('link','go:users:'+u.id,'Open')}</li>`).join('')}</ul></section><p class="note" style="margin-top:14px">${ic('info')}You see counts only. This shop's bills, customers, prices and AI questions stay private.</p>`}
+function premium(){const e=ending(30);return head('Premium',`${shops.filter(s=>s.prem).length} shops have Premium`)+`<section class="card" style="margin-bottom:14px"><h2>Requests</h2>${reqs.length?`<ul class="rows">${reqs.map(r=>`<li>${av(r.shop.name,'shop')}<span class="grow"><strong>${esc(r.shop.name)}</strong><br><small>${esc(r.shop.owner.name)} · ${r.phone} · ${r.when}${r.called?' · Contacted':''}</small></span>${r.called?'':B('btn','called:'+r.id,'Mark contacted')}${B('btn','reject:'+r.id,'Reject')}${B('btn p','approve:'+r.id,'Approve')}</li>`).join('')}</ul>`:'<p class="empty">No requests waiting.</p>'}</section>
+ <section class="card"><h2>Ending in the next 30 days</h2>${e.length?`<ul class="rows">${e.map(s=>`<li>${av(s.name,'shop')}<span class="grow"><strong>${esc(s.name)}</strong><br><small>Ends ${fmt(LAST+s.ends,1)}</small></span>${badge(s.ends+' days left',s.ends<=7?'warn':'')}${B('btn','plan:'+s.id,'Extend')}</li>`).join('')}</ul>`:'<p class="muted">None.</p>'}</section>`}
+function ai(){const bs=buckets(),t=aiTot(range),was=aiTot(range,range),td=today();const top=shops.map(s=>[s,aiShop(s,range)]).filter(x=>sum(x[1])).sort((a,b)=>sum(b[1])-sum(a[1]))
+ const bar=head('Storely AI',aiOn?'On for all shops':'Stopped for all shops',`<div class="acts">${tab==='limits'?'':rangeBar()}${B(aiOn?'btn d':'btn p','aistop',aiOn?'Stop AI':'Turn AI on')}</div>`)+(aiOn?'':'<div class="banner">Storely AI is stopped. Billing without AI keeps working.</div>')+`<div class="filters">${seg('tab',[['use','Use and cost'],['shops','By shop'],['limits','Limits and models']],tab)}</div>`
+ if(tab==='shops')return bar+`<div class="tw"><table><thead><tr><th>Shop</th><th>Plan</th>${AI.map(a=>`<th class="r">${a[0]}</th>`).join('')}<th class="r">All uses</th><th class="r">About</th></tr></thead><tbody>${top.slice(0,20).map(([s,a])=>`<tr class="go" data-a="go:shops:${s.id}"><td><button type="button" class="rowb">${esc(s.name)}</button></td><td>${plan(s)}</td>${a.map(v=>`<td class="r">${num(v)}</td>`).join('')}<td class="r"><strong>${num(sum(a))}</strong></td><td class="r">₹${num(cost(a))}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="margin-top:10px">Top ${Math.min(20,top.length)} of ${top.length} shops that used AI in these ${range} days.</p>`
+ if(tab==='limits')return bar+`<div class="half"><section class="card stack"><h2>Daily limits</h2>${[['Free account: questions',5],['Premium account: questions',20],['Premium account: voice bills',10],['All shops: questions',200],['All shops: voice bills',30]].map(([l,v])=>`<label class="f">${l}<input type="number" min="1" value="${v}"></label>`).join('')}<div class="acts">${B('btn p','limits','Save limits')}</div></section><section class="card"><h2>Models</h2><ul class="rows">${[['Analyst','Gemini','OpenAI if Gemini fails'],['Biller','Gemini Live','No backup'],['Stocker','Gemini','OpenAI if Gemini fails']].map(m=>`<li><span class="grow"><strong>${m[0]}</strong><br><small>${m[2]}</small></span>${badge(m[1])}</li>`).join('')}</ul><p class="muted" style="margin-top:10px">Same choices as your AI page today. A daily money limit comes after release.</p></section></div>`
+ return bar+`<div class="kpis">${kpi('AI uses',num(sum(t)),delta(sum(t),sum(was)))}${kpi('Estimated cost','₹'+num(cost(t)),delta(cost(t),cost(was)))}${kpi('Shops using AI',top.length,`<small>${Math.round(top.length/shops.length*100)}% of all shops</small>`)}${kpi('Did not finish',num(sum(t)*.031),'<small>3.1% of uses</small>')}</div>
+ <div class="two">${chartCard('Uses by helper','Questions, voice bills and bill photos','stack',bs.map(blabel),helperSeries(bs))}<section class="card stack"><div><h2>Limits used on ${fmt(LAST)}</h2><p class="muted">Shared by all shops, reset at midnight</p></div>${meter('Questions',td[0],200)}${meter('Voice bills',td[1],30)}${B('link','tab:limits','Change limits')}</section></div>
+ <section class="card"><div class="ch"><div><h2>Cost by helper</h2><p>Tokens × the price you enter. An estimate, not the Google or OpenAI bill</p></div></div>${bars(AI.map(([n],h)=>[n,t[h]*COST[h],'₹'+num(t[h]*COST[h])]),Math.max(1,...t.map((v,h)=>v*COST[h])))}<p class="note" style="margin:14px 0 0">${ic('info')}Some voice models do not report tokens. Those uses are shown as “cost unknown”, never as ₹0.</p></section>`}
+function app(){const n=notice;return head('App control','What people see when they open the Storely app')+`<div class="two"><section class="card stack"><h2>Update message</h2><div>${seg('mode',[['none','Off'],['ask','Ask to update'],['must','Must update']],n.mode)}</div><label class="f">Show it to versions older than<select data-n="latest">${['1.1.0','1.2.0'].map(v=>`<option ${v===n.latest?'selected':''}>${v}</option>`).join('')}</select></label><label class="f">Message<textarea data-n="text" maxlength="160">${esc(n.text)}</textarea></label><hr style="border:0;border-top:1px solid var(--border)"><h2>Notice for everyone</h2><label class="f">Shown at the top of Home. Leave empty for none.<input data-n="strip" maxlength="100" placeholder="Sync will pause tonight, 11 pm to 12 am" value="${esc(n.strip)}"></label><p class="note" style="margin:0">${ic('info')}“Must update” never stops an owner from billing offline. It only pauses syncing until they update.</p><div class="acts">${B('btn p','publish','Publish',JSON.stringify(n)===JSON.stringify(live)?'disabled':'')}</div></section><section class="card"><h2 style="margin-bottom:14px">Preview</h2><div id="ph">${phone()}</div></section></div><p class="muted">Works only in app versions that include this feature. App 1.0.0 cannot show it.</p>`}
+const phone=()=>`<div class="phone"><div class="bar">Asha Kirana</div><div class="in">${notice.strip?`<div class="strip">${esc(notice.strip)}</div>`:''}<div class="sk"></div><div class="sk"></div><div class="sk"></div></div>${notice.mode==='none'?'':`<div class="sheet"><strong>${notice.mode==='must'?'Please update Storely':'A new Storely is ready'}</strong><p style="font-size:13px;margin-top:6px">${esc(notice.text)}</p><div class="cta">Update</div>${notice.mode==='ask'?'<div class="no">Later</div>':''}</div>`}</div>`
+const auditPage=()=>head('Audit','Every change made in this panel. It cannot be edited or deleted')+`<div class="tw"><table><thead><tr><th>When</th><th>What</th><th>For</th><th>Reason</th></tr></thead><tbody>${audit.map(a=>`<tr><td>${a.when}</td><td><strong>${a.what}</strong></td><td>${esc(a.who)}</td><td>${esc(a.why)}</td></tr>`).join('')}</tbody></table></div>`
+const old=()=>`<div class="old"><nav><strong style="color:var(--text)">Overview</strong><span>Premium requests</span><span>Shops</span><span>AI management</span><span>Audit history</span><span>Request Premium</span><span>Account security</span></nav><h1>Platform overview</h1><p class="muted" style="margin:4px 0 18px">Cloud shops, accounts and premium operations. Premium is per account.</p><div class="kpis">${[['Registered shops',shops.length],['Registered accounts',shops.length],['Active premium accounts',shops.filter(s=>s.prem).length],['Premium shops',shops.filter(s=>s.prem).length],['Request backlog',reqs.length],['Expiring within 7 days',ending(7).length],['Expired',0],['Suspended',0],['Scheduled',0],['Synced in 24 hours',shops.filter(s=>s.active[LAST]).length]].map(([l,v])=>kpi(l,v,'')).join('')}</div><p class="note">${ic('info')}Today’s panel: totals for right now only. No users, no charts, no AI use per shop.</p></div>`
+const NAV=[['home','Home'],['users','Users'],['shops','Shops'],['premium','Premium'],['ai','Storely AI'],['app','App control'],['audit','Audit']],PAGES={home,users:usersPage,shops:shopsPage,premium,ai,app,audit:auditPage}
+function render(){charts=[];$('#view').innerHTML=seg('view',[['old','Today'],['new','New panel']],view)
+ if(view==='old'){$('#root').innerHTML=old();return}
+ $('#root').innerHTML=`<div class="app"><nav class="side" aria-label="Admin"><div class="brand"><b>S</b><span>Storely<small>Admin</small></span></div>${NAV.map(([p,l])=>`<button type="button" data-a="go:${p}:" ${p===page?'aria-current="page"':''}>${ic(p)}${l}${p==='premium'&&reqs.length?`<span class="n">${reqs.length}</span>`:''}</button>`).join('')}<h3>After release</h3><div class="later">${ic('usage')}Usage</div><div class="later">${ic('health')}Health</div></nav><main class="main"><div class="top"><div class="find">${ic('search')}<input type="search" id="find" aria-label="Find a person or shop" placeholder="Find a person or shop" autocomplete="off"><div class="hits" hidden></div></div></div>${PAGES[page]()}</main></div>`
+ document.querySelectorAll('[data-c]').forEach(draw)}
+// ---------- actions ----------
+const toast=t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+const log=(what,who,why)=>audit.unshift({when:'Just now',what,who,why})
+function ask({title,body='',ok,danger,fields='',reason=true},done){const d=$('dialog');d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${body?`<p>${body}</p>`:''}${fields}${reason?`<label class="f">Reason<input name="why" required maxlength="200" placeholder="Saved in Audit"></label>`:''}<div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn ${danger?'d':'p'}">${ok}</button></div></form>`
+ d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{const f=Object.fromEntries(new FormData(e.target));if(reason&&!f.why.trim()){e.preventDefault();return}done(f);render()};d.showModal()}
+const planBox=(s,title,done)=>ask({title,ok:'Save',fields:`<label class="f">For how long<select name="days"><option value="30">1 month</option><option value="90">3 months</option><option value="365">1 year</option></select></label>${s.prem&&!done?'<label class="chk"><input type="checkbox" name="stop"> End Premium now instead</label>':''}`},f=>{if(f.stop){s.prem=false;s.ends=null;log('Premium ended',s.name,f.why);toast('Premium ended')}else{s.ends=(s.prem?s.ends:0)+ +f.days;s.prem=true;log(done?'Premium request approved':'Premium extended',s.name,f.why);done&&done();toast('Premium saved until '+fmt(LAST+s.ends,1))}})
+const DO={go:(p,a)=>go(p,a||null),range:v=>{range=+v;render()},uf:v=>{uf=v;render()},sf:v=>{sf=v;render()},tab:v=>{tab=v;render()},view:v=>{view=v;render()},mode:v=>{notice.mode=v;render()},
+ block:id=>{const u=users.find(x=>x.id===id);ask({title:`Block ${u.name}?`,body:'They are signed out everywhere and cannot sign in. Their shop data is kept, and you can unblock them later.'+(u.role==='Owner'&&shopOf(u.shop).staff.length?' Their staff can still work.':''),ok:'Block',danger:1},f=>{u.blocked=true;u.why=f.why;u.sessions=0;log('User blocked',u.name,f.why);toast(u.name+' is blocked')})},
+ unblock:id=>{const u=users.find(x=>x.id===id);ask({title:`Unblock ${u.name}?`,body:'They can sign in again.',ok:'Unblock'},f=>{u.blocked=false;log('User unblocked',u.name,f.why);toast(u.name+' can sign in again')})},
+ signout:id=>{const u=users.find(x=>x.id===id);ask({title:`Sign out ${u.name} everywhere?`,body:'They need to sign in again on every device. Work not yet synced stays on their phone.',ok:'Sign out'},f=>{u.sessions=0;log('Signed out everywhere',u.name,f.why);toast('Signed out everywhere')})},
+ plan:id=>{const s=shopOf(id);planBox(s,(s.prem?'Extend Premium for ':'Give Premium to ')+s.name)},
+ approve:id=>{const r=reqs.find(x=>x.id==id);planBox(r.shop,'Approve Premium for '+r.shop.name,()=>reqs.splice(reqs.indexOf(r),1))},
+ reject:id=>{const r=reqs.find(x=>x.id==id);ask({title:`Reject ${r.shop.name}?`,body:'The shop stays on Free.',ok:'Reject',danger:1},f=>{reqs.splice(reqs.indexOf(r),1);log('Premium request rejected',r.shop.name,f.why);toast('Request rejected')})},
+ called:id=>{const r=reqs.find(x=>x.id==id);r.called=1;log('Premium request contacted',r.shop.name,'Contacted');render();toast('Marked contacted')},
+ aistop:()=>ask({title:aiOn?'Stop Storely AI for all shops?':'Turn Storely AI on?',body:aiOn?'Analyst, Biller and Stocker stop at once. Billing without AI keeps working.':'All shops can use it again, within the daily limits.',ok:aiOn?'Stop AI':'Turn on',danger:aiOn},f=>{aiOn=!aiOn;log(aiOn?'AI turned on':'AI stopped','All shops',f.why);toast(aiOn?'AI is on':'AI is stopped')}),
+ limits:()=>ask({title:'Save the new limits?',body:'They apply to all shops at once.',ok:'Save'},f=>{log('AI limits changed','All shops',f.why);toast('Limits saved')}),
+ publish:()=>ask({title:'Publish to the app?',body:'People see it the next time they open Storely with internet.',ok:'Publish'},f=>{live={...notice};log('App message published','Everyone',f.why);toast('Published')})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!e.target.closest('.find'))$('.hits')?.setAttribute('hidden','');if(!b||b.disabled)return;const[k,...a]=b.dataset.a.split(':');if(['range','uf','sf','tab','mode','view'].includes(k)){DO[k](...a);document.querySelector(`[data-a="${b.dataset.a}"]`)?.focus()}else DO[k](...a)})
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find'){const h=$('.hits'),v=t.value.trim().toLowerCase();if(!v){h.hidden=true;return}const l=[...users.filter(u=>(u.name+u.email).toLowerCase().includes(v)).slice(0,5).map(u=>['users',u.id,u.name,u.email,'']),...shops.filter(s=>s.name.toLowerCase().includes(v)).slice(0,4).map(s=>['shops',s.id,s.name,s.city+' · shop','shop'])];h.innerHTML=l.length?l.map(x=>`<button type="button" data-a="go:${x[0]}:${x[1]}">${av(x[2],x[4])}<span><strong>${esc(x[2])}</strong><br><small>${esc(x[3])}</small></span></button>`).join(''):'<p class="empty">Nothing found</p>';h.hidden=false}
+ else if('q'in t.dataset){q=t.value;$('#list').innerHTML=page==='users'?userList():shopList()}else if(t.dataset.n){notice[t.dataset.n]=t.value;$('#ph').innerHTML=phone();$('[data-a=publish]').disabled=JSON.stringify(notice)===JSON.stringify(live)}})
+$('#theme').onclick=e=>{const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;e.target.textContent=d==='dark'?'Light':'Dark'}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('[data-c]').forEach(draw),120)})
+render()
+</script></body></html>

@@ -22,15 +22,15 @@ type Scope = { user: string; shop: string; role: 'owner' | 'staff' | null; activ
 const initial: Scope = { user: 'a', shop: 'one', role: 'staff', active: true }
 function mount(scope = initial) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const tree = (scope: Scope) => <QueryClientProvider client={client}><MemoryRouter><AuthContext.Provider value={{ user: { id: scope.user } } as AuthValue}><ShopContext.Provider value={{ current: { shop_id: scope.shop }, role: scope.role } as ShopValue}><AccessContext.Provider value={{ active: scope.active, readOnly: false, pending: false, error: null, entitlement: undefined, refresh: () => {} }}><WorkspaceSearch><p>Normal Home content</p></WorkspaceSearch></AccessContext.Provider></ShopContext.Provider></AuthContext.Provider></MemoryRouter></QueryClientProvider>
+  const tree = (scope: Scope) => <QueryClientProvider client={client}><MemoryRouter><AuthContext.Provider value={{ user: { id: scope.user } } as AuthValue}><ShopContext.Provider value={{ current: scope.role && { shop_id: scope.shop, role: scope.role }, role: scope.role } as ShopValue}><AccessContext.Provider value={{ active: scope.active, readOnly: false, pending: false, error: null, entitlement: undefined, refresh: () => {} }}><WorkspaceSearch /></AccessContext.Provider></ShopContext.Provider></AuthContext.Provider></MemoryRouter></QueryClientProvider>
   const view = render(tree(scope))
   return { ...view, scope(next: Scope) { view.rerender(tree(next)) } }
 }
 
-test('blank Home search sends no search requests; literal text uses all three bounded endpoints and exact detail links', async () => {
+test('blank search sends no search requests; literal text uses all three bounded endpoints and exact detail links', async () => {
   const calls = fakeApi(routes())
   mount()
-  expect(screen.getByText('Normal Home content')).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Workspace search results' })).not.toBeInTheDocument()
   expect(calls).toHaveLength(0)
   const text = 'Rice%_\\'
   await userEvent.type(screen.getByLabelText('Search workspace'), text)
@@ -44,7 +44,6 @@ test('blank Home search sends no search requests; literal text uses all three bo
     expect(url.searchParams.get('workspace_search')).toBe('true')
     expect(url.searchParams.get('limit')).toBe('5')
   }
-  expect(screen.queryByText('Normal Home content')).not.toBeInTheDocument()
   expect(screen.queryByText('₹999.00')).not.toBeInTheDocument()
 })
 
@@ -78,7 +77,7 @@ test('credit notes remain visible with a clear label and their exact existing in
   expect(link).toHaveAttribute('href', '/billing/b1')
 })
 
-test('clear and Escape restore Home and leave the input focused', async () => {
+test('clear and Escape close the results and leave the input focused', async () => {
   const calls = fakeApi(routes()); mount()
   const input = screen.getByLabelText('Search workspace')
   await userEvent.type(input, 'Rice')
@@ -86,7 +85,7 @@ test('clear and Escape restore Home and leave the input focused', async () => {
   await userEvent.keyboard('{Escape}')
   expect(input).toHaveValue('')
   expect(input).toHaveFocus()
-  expect(screen.getByText('Normal Home content')).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Workspace search results' })).not.toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Workspace search results' })).not.toBeInTheDocument()
   await userEvent.type(input, '   ')
   await new Promise(resolve => setTimeout(resolve, 300))
@@ -132,7 +131,7 @@ for (const change of [{ shop: 'two' }, { user: 'b' }, { role: 'owner' as const }
     await waitFor(() => expect(pending).toHaveLength(3))
     view.scope({ ...initial, ...change })
     expect(screen.getByLabelText('Search workspace')).toHaveValue('')
-    expect(screen.getByText('Normal Home content')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Workspace search results' })).not.toBeInTheDocument()
     expect(pending.every(request => request.signal.aborted)).toBe(true)
     await act(async () => { for (const request of pending) request.resolve(new Response(JSON.stringify(page([product])))) })
     expect(screen.queryByRole('region', { name: 'Workspace search results' })).not.toBeInTheDocument()

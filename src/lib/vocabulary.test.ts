@@ -17,6 +17,6 @@ test('every destination has one label and one address', () => {
   const items = NAV_GROUPS.flatMap(g => g.items)
   expect(new Set(items.map(i => i.to)).size).toBe(items.length)
   expect(new Set(items.map(i => i.label)).size).toBe(items.length)
-  // Sentence case: only the first letter is capitalised.
-  expect(items.every(i => /^[A-Z][^A-Z]*$/.test(i.label))).toBe(true)
+  // Sentence case: only the first letter is capitalised, except in Storely AI's own name.
+  expect(items.filter(i => i.label !== 'Storely AI').every(i => /^[A-Z][^A-Z]*$/.test(i.label))).toBe(true)
 })

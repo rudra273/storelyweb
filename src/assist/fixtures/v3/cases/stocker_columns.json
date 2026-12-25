@@ -1,0 +1,349 @@
+{
+  "about": "The first rows of made-up files, what a model answers and what the server returns. A null `reply` means status not_a_list.",
+  "cases": [
+    {
+      "id": "tally-stock-summary",
+      "about": "Lines above the headings, and names no fixed list knows.",
+      "target": "items",
+      "rows": [
+        [
+          "Shree Kirana Store",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Stock Summary 1-Apr-26 to 24-Dec-26",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Particulars",
+          "Closing Balance",
+          "Avg. Cost",
+          "Value"
+        ],
+        [
+          "Tata Salt 1kg",
+          "40 Pcs",
+          "21.50",
+          "860.00"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": 2,
+        "columns": {
+          "product_name": 0,
+          "quantity": 1,
+          "purchase_price": 2,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": 2,
+        "columns": {
+          "product_name": 0,
+          "quantity": 1,
+          "purchase_price": 2,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
+      "id": "supplier-hindi-headings",
+      "about": "Hindi headings of a supplier file.",
+      "target": "purchase",
+      "rows": [
+        [
+          "क्र.",
+          "माल का नाम",
+          "नग",
+          "भाव",
+          "रकम"
+        ],
+        [
+          "1",
+          "साबुन",
+          "12",
+          "32",
+          "384"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": 0,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": 3,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": 0,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": 3,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
+      "id": "no-headings",
+      "about": "The file starts with goods.",
+      "target": "items",
+      "rows": [
+        [
+          "Sugar",
+          "25",
+          "kg",
+          "44"
+        ],
+        [
+          "Rice",
+          "50",
+          "kg",
+          "52"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": null,
+        "columns": {
+          "product_name": 0,
+          "quantity": 1,
+          "purchase_price": null,
+          "selling_price": 3,
+          "mrp_price": null,
+          "unit": 2,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": null,
+        "columns": {
+          "product_name": 0,
+          "quantity": 1,
+          "purchase_price": null,
+          "selling_price": 3,
+          "mrp_price": null,
+          "unit": 2,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
+      "id": "row-numbers",
+      "about": "Row numbers without a heading never become item codes.",
+      "target": "items",
+      "rows": [
+        [
+          "1",
+          "Sugar",
+          "25",
+          "kg",
+          "44"
+        ],
+        [
+          "2",
+          "Rice",
+          "50",
+          "kg",
+          "52"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": null,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": null,
+          "selling_price": 4,
+          "mrp_price": null,
+          "unit": 3,
+          "product_code": 0,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": null,
+        "columns": {
+          "product_name": 1,
+          "quantity": 2,
+          "purchase_price": null,
+          "selling_price": 4,
+          "mrp_price": null,
+          "unit": 3,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
+      "id": "one-column-used-twice",
+      "about": "A column can mean only one thing. Both uses are dropped, so the owner chooses.",
+      "target": "items",
+      "rows": [
+        [
+          "Item",
+          "Rate"
+        ],
+        [
+          "Soap",
+          "30"
+        ]
+      ],
+      "model": {
+        "is_item_table": true,
+        "header_row": 0,
+        "columns": {
+          "product_name": 0,
+          "quantity": null,
+          "purchase_price": 1,
+          "selling_price": 1,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": {
+        "header_row": 0,
+        "columns": {
+          "product_name": 0,
+          "quantity": null,
+          "purchase_price": null,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "status": "read"
+    },
+    {
+      "id": "not-a-list",
+      "about": "A file of staff wages. Not counted.",
+      "target": "items",
+      "rows": [
+        [
+          "Staff",
+          "Wages"
+        ],
+        [
+          "A",
+          "9000"
+        ]
+      ],
+      "model": {
+        "is_item_table": false,
+        "header_row": 0,
+        "columns": {
+          "product_name": null,
+          "quantity": null,
+          "purchase_price": null,
+          "selling_price": null,
+          "mrp_price": null,
+          "unit": null,
+          "product_code": null,
+          "barcode": null,
+          "category": null,
+          "hsn_code": null,
+          "gst_percent": null,
+          "reorder_level": null,
+          "batch_no": null,
+          "expiry_date": null
+        }
+      },
+      "reply": null,
+      "status": "not_a_list"
+    }
+  ]
+}

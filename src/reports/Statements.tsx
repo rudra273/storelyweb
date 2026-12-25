@@ -38,7 +38,8 @@ export function DayBookPage() {
               <Tile label="Sales" value={formatMoney(b.sales)} to={`/billing?from=${day}&to=${day}`} />
               <Tile label="Money received" value={formatMoney(b.collected)} />
               <Tile label="Expenses" value={formatMoney(b.total_expenses)} to={`/expenses?start=${day}&end=${day}`} />
-              <Tile label="Cash drawer change" value={formatMoney(b.net_cash)} tone={Number(b.net_cash) < 0 ? 'bad' : undefined} note={`cash in ${formatMoney(b.cash_received)}, cash out ${formatMoney(b.cash_expenses)} · net movement, not opening or counted closing cash`} />
+              {b.supplier_money_included && <Tile label="Paid to suppliers" value={formatMoney(b.paid_to_suppliers)} note={Number(b.supplier_refunds) > 0 ? `${formatMoney(b.supplier_refunds)} refunded by suppliers` : undefined} />}
+              <Tile label="Cash drawer change" value={formatMoney(b.net_cash)} tone={Number(b.net_cash) < 0 ? 'bad' : undefined} note={`cash received, less cash expenses${b.supplier_money_included ? ' and cash paid to suppliers' : ''} · net movement, not opening or counted closing cash`} />
             </div>
             <h2>Bills</h2>
             {b.bills.length === 0 ? <Empty title="No bills on this day" /> : (
@@ -67,7 +68,12 @@ export function DayBookPage() {
                   <table className="table"><tbody>{b.expenses.map((e) => <tr key={e.uuid}><td><Link to={`/expenses?start=${day}&end=${day}&category=${encodeURIComponent(e.category)}`}>{e.category}</Link><br /><small className="muted">{paymentMethod(e.payment_method)}</small></td><td>{formatMoney(e.amount)}</td></tr>)}</tbody></table>
                 )}
               </section>
+              {b.supplier_money_included && b.supplier_money.length > 0 && <section className="card">
+                <h2>Suppliers</h2>
+                <table className="table"><tbody>{b.supplier_money.map((m) => <tr key={m.uuid}><td>{m.supplier_name || 'Supplier'}<br /><small className="muted">{[m.kind === 'refund' ? 'Refund from supplier' : 'Paid to supplier', paymentMethod(m.payment_method), m.reference].filter(Boolean).join(' · ')}</small></td><td>{formatMoney(m.amount)}</td></tr>)}</tbody></table>
+              </section>}
             </div>
+            {!b.supplier_money_included && <p className="muted">Money paid to suppliers is not counted here, because your work does not include purchases.</p>}
           </>
         )}
       </State>
@@ -96,7 +102,9 @@ export function ProfitLossPage() {
                   <tr className="total"><td>Gross profit</td><td>{formatMoney(p.gross_profit)}</td></tr>
                   {p.expenses_by_category.map((e) => <tr key={e.category}><td className="indent"><Link to={`/expenses?start=${period.from}&end=${period.to}&category=${encodeURIComponent(e.category)}`}>{e.category}</Link></td><td>{formatMoney(e.amount)}</td></tr>)}
                   <tr><td><Link to={`/expenses?start=${period.from}&end=${period.to}`}>Total expenses</Link></td><td>{formatMoney(p.expenses)}</td></tr>
-                  <tr className="total"><td>Net profit</td><td className={Number(p.net_profit) < 0 ? 'bad' : undefined}>{formatMoney(p.net_profit)}</td></tr>
+                  {Number(p.net_profit) < 0
+                    ? <tr className="total"><td>Net loss</td><td className="bad">{formatMoney(p.net_profit.replace('-', ''))}</td></tr>
+                    : <tr className="total"><td>Net profit</td><td>{formatMoney(p.net_profit)}</td></tr>}
                 </tbody>
               </table></div>
               <p className="muted">GST collected in this period, which is not income: {formatMoney(p.gst_collected)}. Sales and cost are after returns.{!p.gst_registered && ' Your shop is not GST-registered, so cost of goods includes the GST paid when buying stock (see Stock value for the rate per product).'}</p>

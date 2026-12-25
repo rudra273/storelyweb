@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp, type Route } from '../test-utils'
+import { SIGNED_IN, fakeApi, ok, renderApp, type Route, shopMenu } from '../test-utils'
 
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
 
@@ -21,6 +21,7 @@ test('a Premium owner under the limit adds a business, which opens at once', asy
     ok('GET', '/v1/shops', () => shops),
   ])
   renderApp('/')
+  await user.click(await shopMenu())
   const add = await screen.findByRole('link', { name: 'Add business' })
   expect(add).toHaveAttribute('href', '/businesses/new')
   await user.click(add)
@@ -32,7 +33,7 @@ test('a Premium owner under the limit adds a business, which opens at once', asy
   await user.type(screen.getByLabelText('City'), 'Pune')
   await user.selectOptions(screen.getByLabelText('State'), '27')
   await user.click(create)
-  await waitFor(() => expect(screen.getByLabelText('Shop', { selector: 'select' })).toHaveValue('s2'))
+  expect(await shopMenu('Shop: Asha Wholesale')).toBeInTheDocument()
   const body = calls.find(c => c.method === 'POST' && c.path === '/v1/shops')?.body as Record<string, unknown>
   expect(body).toMatchObject({ name: 'Asha Wholesale', city: 'Pune', state_code: '27', phone: null })
   expect(body).toMatchObject({ preset_units: true })
@@ -48,6 +49,7 @@ test('a free owner can tap Add business and sees what Premium unlocks', async ()
   const user = userEvent.setup()
   const calls = fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Asha Stores', { plan: 'free' })])])
   renderApp('/')
+  await user.click(await shopMenu())
   const add = await screen.findByRole('link', { name: 'Add business' })
   expect(add).toHaveAttribute('href', '/businesses/new')
   await user.click(add)
@@ -69,6 +71,7 @@ test('a free owner can tap Add business and sees what Premium unlocks', async ()
 test('an owner at the limit cannot add another business', async () => {
   fakeApi([me(PREMIUM, 5), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'One'), shop('s2', 'Two')])])
   renderApp('/')
+  await userEvent.click(await shopMenu())
   const button = await screen.findByRole('button', { name: 'Add business' })
   expect(button).toBeDisabled()
   expect(button).toHaveAccessibleDescription('You own 5 of 5 businesses, the most Premium allows.')
@@ -79,6 +82,8 @@ test('staff who own no business are not offered to add one', async () => {
   fakeApi([me(FREE, 0), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Boss Stores', { role: 'staff', is_owner: false })])])
   renderApp('/')
   await screen.findByRole('navigation', { name: 'Main' })
+  expect(await screen.findByText('Boss Stores')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Shop: / })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Add business' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Add business' })).not.toBeInTheDocument()
 })
@@ -86,8 +91,8 @@ test('staff who own no business are not offered to add one', async () => {
 test('the switcher shows each business plan when they differ', async () => {
   fakeApi([me(FREE, 1), ...SIGNED_IN, ok('GET', '/v1/shops', [shop('s1', 'Mine', { plan: 'free' }), shop('s2', 'Boss Stores', { role: 'staff', is_owner: false })])])
   renderApp('/')
-  const select = await screen.findByLabelText('Shop', { selector: 'select' })
-  expect(within(select).getAllByRole('option').map(o => o.textContent)).toEqual(['Mine · Free', 'Boss Stores · Premium'])
+  await userEvent.click(await shopMenu())
+  expect(within(screen.getByRole('group', { name: 'Your shops' })).getAllByRole('button').map(o => o.textContent)).toEqual(['Mine · Free', 'Boss Stores · Premium'])
 })
 
 for (const [code, status, message] of [

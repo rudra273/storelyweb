@@ -1,3 +1,5 @@
+import { can } from '../../permissions'
+import { useConfirm } from '../../components/ui/confirmContext'
 import { CategoryEditor, UnitEditor } from './QuickCreate'
 import { TaxSelector } from './TaxSelector'
 import { categoryTax } from './categoryTax'
@@ -87,7 +89,9 @@ export function ProductForm({ product, startingBarcode, onClose, onSaved, onSave
   type Fields = typeof blank
   // A new item is kept per person and shop, so a reload or an accidental close does not lose it.
   const userId = useAuth().user?.id ?? ''
-  const shopId = useShop().current?.shop_id ?? ''
+  const { current } = useShop()
+  const shopId = current?.shop_id ?? ''
+  const seeCost = can(current, 'costs.view')
   const [restored, setRestored] = useState(() => !keepsDraft ? null : loadDraft<Partial<Fields>>('product', userId, shopId))
   // A draft saved before a field existed is completed from the blank form.
   const [f, setF] = useState<Fields>(restored ? { ...blank, ...restored.data } : blank)
@@ -152,9 +156,10 @@ export function ProductForm({ product, startingBarcode, onClose, onSaved, onSave
     const scanned = f.barcode.trim()
     setCodeNote(scanned ? (barcodeForCreation(scanned) ? `Scanned ${scanned}.` : 'That scan does not look like a product barcode. Check it before saving.') : null)
   }
+  const confirm = useConfirm()
   async function generate() {
     if (generating || busy) return
-    if (f.barcode.trim() && !window.confirm(`Replace the code “${f.barcode.trim()}” with a new generated one?`)) return
+    if (f.barcode.trim() && !await confirm({ title: 'Replace this code?', body: `“${f.barcode.trim()}” is replaced with a new generated one.`, action: 'Replace', danger: false })) return
     setScanning(false)
     setGenerating(true)
     try {
@@ -198,7 +203,6 @@ export function ProductForm({ product, startingBarcode, onClose, onSaved, onSave
       hsn_code: decimalOrNull(f.hsn),
       selling_price: decimalOrNull(f.selling),
       sales_tax_mode: f.salesMode,
-      purchase_tax_mode: f.purchaseMode,
       reorder_level: service || !f.lowAlert ? null : decimalOrNull(f.reorder),
       track_stock: service ? false : f.track,
       description: f.description.trim() || null,
@@ -208,10 +212,10 @@ export function ProductForm({ product, startingBarcode, onClose, onSaved, onSave
     if (untaxed) Object.assign(body, { tax_type: f.taxType, gst_percent: '0', cess_percent: '0' })
     else if (editing) Object.assign(body, { tax_type: 'taxable', gst_percent: decimalOrNull(f.gst), cess_percent: decimalOrNull(f.cess) ?? '0' })
     else Object.assign(body, { tax_type: f.taxType || null, gst_percent: decimalOrNull(f.gst), cess_percent: decimalOrNull(f.cess) })
-    // The cost fields exist for owners and admins only; a staff member never sees this form.
     // The version this form was opened on: if someone changed the item since, the save is refused, not applied.
     if (editing) body.expected_updated_at = baseline?.updated_at
-    body.purchase_price = decimalOrNull(f.purchase)
+    // Someone who may not see costs sends none: the server refuses them and keeps the stored ones.
+    if (seeCost) Object.assign(body, { purchase_tax_mode: f.purchaseMode, purchase_price: decimalOrNull(f.purchase) })
     if (!editing && !service && decimalOrNull(f.opening)) body.opening_quantity = decimalOrNull(f.opening)
     sending.current = true
     try {
@@ -278,7 +282,7 @@ export function ProductForm({ product, startingBarcode, onClose, onSaved, onSave
               </select>
             </div>
             <PriceWithTax label="Sales price (₹)" required={!editing} value={f.selling} onChange={set('selling')} error={errors.selling_price} mode={f.salesMode} onMode={salesMode => change({ salesMode })} />
-            <PriceWithTax label="Purchase price (₹)" hint="Optional" value={f.purchase} onChange={set('purchase')} error={errors.purchase_price} mode={f.purchaseMode} onMode={purchaseMode => change({ purchaseMode })} />
+            {seeCost && <PriceWithTax label="Purchase price (₹)" hint="Optional" value={f.purchase} onChange={set('purchase')} error={errors.purchase_price} mode={f.purchaseMode} onMode={purchaseMode => change({ purchaseMode })} />}
             <div className="tax-field wide-row">
               <TaxSelector label="GST" defaultLabel={f.category ? 'Category or shop rate' : 'Shop default rate'} value={{ taxType: f.taxType, gst: f.gst, cess: f.cess }} error={errors.gst_percent ?? errors.tax_type ?? errors.cess_percent} onChange={next => { change({ taxType: next.taxType, gst: next.gst, cess: next.cess }); setTaxNote(null) }} />
               {taxNote && <small className="hint tax-note" role="status">{taxNote}</small>}

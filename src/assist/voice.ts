@@ -1,6 +1,9 @@
 import { request } from '../api/client'
 import { audioDevice, samples } from './audio'
+import { liveUrl } from './liveUrl'
 import type { Events, Session, Ticket, Turn } from './contract'
+
+export { liveUrl }
 
 export type VoiceTurn = Pick<Turn, 'turn_id' | 'base_revision' | 'previous_revision'>
 export type VoiceState = 'Connecting' | 'Listening' | 'Processing' | 'Replying'
@@ -11,14 +14,6 @@ type Options = {
   update: (state: VoiceState, transcript: string) => void
   result: (turn: VoiceTurn, response: Events, signal: AbortSignal) => Promise<void>
   stopped: (error?: string) => void
-}
-
-export function liveUrl(base: string) {
-  const target = new URL(import.meta.env.VITE_STORELY_VOICE_ORIGIN || ('wss://' + window.location.host))
-  if (target.protocol !== 'wss:' || target.username || target.password || target.search || target.hash || target.pathname !== '/') {
-    throw new Error('Invalid voice host')
-  }
-  return target.origin + base + '/live'
 }
 
 const fallback = 'Voice stopped. Check the bill and continue by typing.'

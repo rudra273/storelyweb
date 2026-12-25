@@ -5,10 +5,10 @@ import { Button } from '../../components/ui/workspace'
 import { useShop } from '../../shops/context'
 import { describeError } from '../../components/useAction'
 import { previewPurchaseImport } from '../queries'
-import { type DraftLine } from './draft'
+import { itemGst, type DraftLine } from './draft'
 import type { ImportPreview, ImportPreviewRow, ReceiptItemInput } from './contracts'
 
-export function PurchaseImport({ existingKeys, available, onClose, onStage }: { existingKeys: string[]; available: number; onClose: () => void; onStage: (lines: DraftLine[], allowDuplicate: boolean) => void }) {
+export function PurchaseImport({ supplier, registered, existingKeys, available, onClose, onStage }: { supplier: string; registered?: boolean; existingKeys: string[]; available: number; onClose: () => void; onStage: (lines: DraftLine[], allowDuplicate: boolean, fileKey?: string) => void }) {
   const shop = useShop().current?.shop_id ?? ''
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [choices, setChoices] = useState<Record<number, string>>({})
@@ -22,7 +22,7 @@ export function PurchaseImport({ existingKeys, available, onClose, onStage }: { 
     setError(null); setPreview(null); setChoices({}); setExcluded(new Set()); setAllowDuplicate(false)
     if (file.size > 5 * 1024 * 1024) { setError('Choose a file up to 5 MB.'); return }
     reading.current = true; setBusy(true)
-    try { setPreview(await previewPurchaseImport(shop, file)) }
+    try { setPreview(await previewPurchaseImport(shop, file, supplier)) }
     catch (failure) { setError(describeError(failure)) }
     finally { reading.current = false; setBusy(false) }
   }
@@ -43,12 +43,13 @@ export function PurchaseImport({ existingKeys, available, onClose, onStage }: { 
     const lines = included.map(row => {
       const item = resolved(row)!
       const candidate = row.candidates.find(c => c.uuid === item.product_uuid)
-      return { id: crypto.randomUUID(), product_uuid: item.product_uuid ?? '', name: candidate?.name ?? item.new_product?.name ?? row.name, unit: candidate?.unit_name ?? item.new_product?.unit_name ?? null, quantity: item.quantity, unit_cost: item.unit_cost, batch_no: item.batch_no ?? '', expiry_date: item.expiry_date ?? '', ...(item.new_product ? { new_product: item.new_product } : {}), import_key: preview.fingerprint, import_row_number: row.number }
+      const inclusive = candidate?.purchase_tax_mode === 'inclusive'
+      return { id: crypto.randomUUID(), product_uuid: item.product_uuid ?? '', name: candidate?.name ?? item.new_product?.name ?? row.name, unit: candidate?.unit_name ?? item.new_product?.unit_name ?? null, quantity: item.quantity, unit_cost: item.unit_cost, batch_no: item.batch_no ?? '', expiry_date: item.expiry_date ?? '', ...(item.new_product ? { new_product: item.new_product } : {}), import_key: preview.fingerprint, import_row_number: row.number, supplier_item_name: row.name, ...itemGst(candidate ? candidate.gst_percent : item.new_product?.gst_percent, inclusive, registered), ...(inclusive ? { cost_includes_tax: true } : {}) }
     })
-    onStage(lines, allowDuplicate)
+    onStage(lines, allowDuplicate, preview.file_key)
   }
   return <Modal title="Import purchase items" onClose={() => { if (!reading.current) onClose() }} canClose={!busy} wide>
-    <p>CSV or .xlsx, up to 5 MB and 200 rows. Required columns: product_name, quantity, purchase_price. Optional: product_code, barcode, selling_price, unit, category, hsn_code, gst_percent, reorder_level, mrp_price, batch_no, expiry_date.</p>
+    <p>CSV or .xlsx, up to 5 MB and 200 rows. Required columns: product_name, quantity, purchase_price. Common names on supplier bills, such as Item, Qty and Rate, are read too. Optional: product_code, barcode, selling_price, unit, category, hsn_code, gst_percent, reorder_level, mrp_price, batch_no, expiry_date.</p>
     <p className="muted">Preview creates no products or stock. Resolve name matches and fix the file or explicitly exclude invalid rows. After staging, quantities, costs and new-product details remain editable before saving the purchase.</p>
     <Field label="Purchase CSV or Excel file" type="file" accept=".csv,.xlsx" disabled={busy} onChange={e => { const file = e.target.files?.[0]; if (file) void read(file) }} />
     {busy && <p role="status">Reading purchase file…</p>}{error && <Alert>{error}</Alert>}

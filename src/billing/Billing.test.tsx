@@ -34,7 +34,7 @@ afterEach(() => { vi.unstubAllGlobals(); focusManager.setFocused(undefined) })
 test('staff can browse bills and filters are sent to the API', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { items: [bill], total: 1, next_cursor: null })])
   renderApp('/billing')
-  expect(await screen.findByRole('link', { name: bill.bill_number })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: new RegExp(bill.bill_number) })).toBeInTheDocument()
   await userEvent.selectOptions(screen.getByLabelText('Payment status'), 'unpaid')
   await userEvent.type(screen.getByLabelText('Search bills'), 'Ravi & Co')
   await waitFor(() => expect(calls.some(c => c.path.includes('q=Ravi+%26+Co') && c.path.includes('status=unpaid'))).toBe(true))
@@ -45,7 +45,7 @@ test('staff can record payments but cannot void or return items', async () => {
   renderApp('/billing/b1')
   expect(await screen.findByRole('button', { name: 'Record payment' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Return items' })).not.toBeInTheDocument()
-  expect(screen.queryByText('Void bill')).not.toBeInTheDocument()
+  expect(screen.queryByText('Cancel bill')).not.toBeInTheDocument()
   const figures = screen.getByRole('group', { name: 'Amounts' })
   expect(within(figures).getAllByText('₹189.00')).toHaveLength(2) // total and balance due
   expect(screen.getByText('Unpaid')).toBeInTheDocument()
@@ -88,8 +88,8 @@ test('owners can issue a return for selected quantities', async () => {
 test('a voided invoice has no payment, void or return actions', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), ok('GET', '/v1/shops/s1/bills/b1', { ...detail, bill: { ...bill, cancelled: true, cancel_reason: 'Mistake' } })])
   renderApp('/billing/b1')
-  await screen.findByText(/Voided: Mistake/)
-  for (const name of ['Record payment', 'Return items', 'Void bill']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  await screen.findByText(/Cancelled: Mistake/)
+  for (const name of ['Record payment', 'Return items', 'Cancel bill']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
 })
 
 test('a bill waits for server pricing and confirmation, then sends decimal input', async () => {
@@ -180,10 +180,24 @@ test('a bill whose save was not confirmed comes back locked with the same retry 
   expect(writes[0]!.headers.get('Idempotency-Key')).toBe(writes[1]!.headers.get('Idempotency-Key'))
 })
 
+test('bills are grouped by day, say what is left to pay, and filter with one click', async () => {
+  const now = new Date().toISOString()
+  const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { items: [{ ...bill, created_at: now, payment_status: 'partial', balance_due: '100.00' }, { ...bill, uuid: 'b2', bill_number: 'INV/2', customer_name: null }], total: 2, next_cursor: null })])
+  renderApp('/billing')
+  expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '26 Oct 2026' })).toBeInTheDocument()
+  expect(screen.getByText('₹100.00 left')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Walk-in customer/ })).toHaveAttribute('href', '/billing/b2')
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelled' }))
+  await waitFor(() => expect(calls.some(c => c.path.includes('cancelled=true'))).toBe(true))
+  await userEvent.click(screen.getByRole('button', { name: 'Unpaid' }))
+  await waitFor(() => expect(calls.some(c => c.path.includes('cancelled=false') && c.path.includes('status=unpaid'))).toBe(true))
+})
+
 test('empty and failed bill lists are explained', async () => {
   fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { items: [], total: 0, next_cursor: null })])
   const view = renderApp('/billing')
-  expect(await screen.findByText('No bills found')).toBeInTheDocument()
+  expect(await screen.findByText('No bills yet')).toBeInTheDocument()
   view.unmount()
   fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { error: { message: 'Please try later' } }, 500)])
   renderApp('/billing')
@@ -247,7 +261,7 @@ test('an idempotency conflict keeps the original bill request locked for safe re
 test('clearing bill filters restores the unfiltered request', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { items: [bill], total: 1, next_cursor: null })])
   renderApp('/billing')
-  await screen.findByRole('link', { name: bill.bill_number })
+  await screen.findByRole('link', { name: new RegExp(bill.bill_number) })
   await userEvent.selectOptions(screen.getByLabelText('Payment status'), 'unpaid')
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
   await waitFor(() => {
@@ -365,7 +379,7 @@ test('an inclusive amount-only bill can be saved with a fresh cart and without p
   await waitFor(() => expect(saveNew).toBeEnabled())
   await userEvent.click(screen.getByLabelText('Paid in full'))
   await userEvent.click(saveNew)
-  const savedBill = await screen.findByRole('link', { name: bill.bill_number })
+  const savedBill = await screen.findByRole('link', { name: new RegExp(bill.bill_number) })
   expect(savedBill).toHaveAttribute('href', '/billing/b1')
   expect(screen.queryByLabelText('Quantity for Sale')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Save & New' })).toBeDisabled()
@@ -506,16 +520,16 @@ test('voiding sits under More actions, shows its impact, and takes an optional r
   // Not in the routine row: it is behind the More actions menu.
   expect(screen.queryByRole('button', { name: /Cancel/ })).not.toBeInTheDocument()
   await userEvent.click(await screen.findByText('More actions'))
-  await userEvent.click(screen.getByRole('button', { name: 'Void bill' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel bill' }))
   const dialog = screen.getByRole('dialog')
-  const impact = within(dialog).getByRole('region', { name: 'What voiding does' })
-  expect(impact).toHaveTextContent('stay on record as voided')
+  const impact = within(dialog).getByRole('region', { name: 'What cancelling does' })
+  expect(impact).toHaveTextContent('stay on record as cancelled')
   expect(impact).toHaveTextContent('Stock for 1 product goes back to the shelf')
   expect(impact).toHaveTextContent('₹100.00 of recorded payments')
   expect(impact).toHaveTextContent('Storely does not refund money')
-  expect(within(dialog).getByLabelText('Reason for voiding')).not.toBeRequired()
-  await userEvent.type(within(dialog).getByLabelText('Reason for voiding'), 'Wrong customer')
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Void bill' }))
+  expect(within(dialog).getByLabelText('Reason for cancelling')).not.toBeRequired()
+  await userEvent.type(within(dialog).getByLabelText('Reason for cancelling'), 'Wrong customer')
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel bill' }))
   await waitFor(() => expect(calls.find(c => c.path.endsWith('/cancel'))?.body).toEqual({ reason: 'Wrong customer' }))
 })
 
@@ -523,10 +537,10 @@ test('an invoice with a credit note cannot be voided until the note is', async (
   fakeApi(withMore({ ...detail, credit_notes: [{ uuid: 'c1', bill_number: 'CN/1', total_amount: '-10.00', created_at: '2026-10-27T10:00:00' }] }))
   renderApp('/billing/b1')
   await userEvent.click(await screen.findByText('More actions'))
-  await userEvent.click(screen.getByRole('button', { name: 'Void bill' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel bill' }))
   const dialog = screen.getByRole('dialog')
-  expect(within(dialog).getByRole('alert')).toHaveTextContent('Void it first')
-  expect(within(dialog).getByRole('button', { name: 'Void bill' })).toBeDisabled()
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('Cancel it first')
+  expect(within(dialog).getByRole('button', { name: 'Cancel bill' })).toBeDisabled()
 })
 
 test('a credit note says what happened to the money instead of Paid', async () => {
@@ -628,10 +642,10 @@ test('an unpaid invoice that is still live does ask for payment by UPI', async (
 test('invoice list filters live in the address, so going back keeps them', async () => {
   const calls = fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /^\/v1\/shops\/s1\/bills\?/, { items: [bill], total: 1, next_cursor: null })])
   renderApp('/billing?status=unpaid&voided=1')
-  await screen.findByRole('link', { name: bill.bill_number })
+  await screen.findByRole('link', { name: new RegExp(bill.bill_number) })
   expect(screen.getByLabelText('Payment status')).toHaveValue('unpaid')
-  expect(screen.getByLabelText('Voided bills')).toBeChecked()
-  expect(screen.getByRole('link', { name: bill.bill_number })).toHaveAttribute('href', '/billing/b1')
+  expect(screen.getByRole('button', { name: 'Cancelled' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('link', { name: new RegExp(bill.bill_number) })).toHaveAttribute('href', '/billing/b1')
   expect(calls.some(c => c.path.includes('status=unpaid') && c.path.includes('cancelled=true'))).toBe(true)
 })
 
@@ -1612,7 +1626,7 @@ test('a bill can be voided without a reason, as on the phone', async () => {
   const calls = fakeApi([...withMore(detail), ok('POST', '/v1/shops/s1/bills/b1/cancel', { ...detail, bill: { ...bill, cancelled: true } })])
   renderApp('/billing/b1')
   await userEvent.click(await screen.findByText('More actions'))
-  await userEvent.click(screen.getByRole('button', { name: 'Void bill' }))
-  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Void bill' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel bill' }))
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel bill' }))
   await waitFor(() => expect(calls.find(c => c.path.endsWith('/cancel'))?.body).toEqual({ reason: null }))
 })

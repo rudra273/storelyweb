@@ -440,7 +440,7 @@ function Editor({ saved }: { saved: Settings }) {
               <Alert kind="info">Changing these affects new invoices only. Issued invoices keep their saved prices, tax and totals.</Alert>
             </section>
           </div>
-          <p className="muted settings-links">Team access is managed under <Link to="/team">Team &amp; permissions</Link>; plan and renewal under <Link to="/subscription">Subscription</Link>; history under <Link to="/activity">Activity &amp; audit</Link>.</p>
+          <p className="muted settings-links">Who can open the shop is managed under <Link to="/team">Staff</Link>; plan and renewal under <Link to="/subscription">Subscription</Link>; history under <Link to="/activity">Activity &amp; audit</Link>.</p>
         </fieldset>
         <div className="settings-save">
           {error && <Alert>{error}</Alert>}

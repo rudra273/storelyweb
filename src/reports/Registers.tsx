@@ -1,3 +1,5 @@
+import { useShop } from '../shops/context'
+import { can } from '../permissions'
 import { Link, useSearchParams } from 'react-router'
 import { day } from '../components/labels'
 import { Alert, Empty } from '../components/ui/ui'
@@ -51,6 +53,7 @@ export function ExpiringPage() {
 export function PurchasesPage() {
   const period = usePeriod()
   const params = { from: period.from, to: period.to }
+  const openPurchases = can(useShop().current, 'purchases.manage')
   const query = useReport<Purchases>('purchase-register', params, !period.invalid)
   const save = useReportDownload('purchase-register', params)
   return (
@@ -67,7 +70,7 @@ export function PurchasesPage() {
                   <tbody>
                     {p.rows.map((r, i) => (
                       <tr key={`${r.date}-${r.product_name}-${i}`}>
-                        <td>{r.purchase_uuid ? <Link to={`/purchases/${r.purchase_uuid}`}>{day(r.date)}</Link> : day(r.date)}</td><td><Link to={`/products?q=${encodeURIComponent(r.product_name)}`}>{r.product_name}</Link>{r.imported && <> <span className="badge">import</span></>}</td><td>{r.supplier ?? '—'}</td>
+                        <td>{r.purchase_uuid && openPurchases ? <Link to={`/purchases/${r.purchase_uuid}`}>{day(r.date)}</Link> : day(r.date)}</td><td><Link to={`/products?q=${encodeURIComponent(r.product_name)}`}>{r.product_name}</Link>{r.imported && <> <span className="badge">import</span></>}</td><td>{r.supplier ?? '—'}</td>
                         <td>{formatQty(r.quantity)} {r.unit ?? ''}</td><td>{formatMoney(r.unit_cost)}</td><td>{formatMoney(r.amount)}</td>
                         <td>{r.batch_no ?? '—'}{r.expiry ? <><br /><small className="muted">expires {r.expiry}</small></> : null}</td>
                       </tr>

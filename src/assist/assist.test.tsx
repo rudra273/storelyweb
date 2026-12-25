@@ -1,7 +1,7 @@
 import fixture from './F01.json'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
+import { answerConfirm, ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
 import { installInvoiceLocks } from '../billing/checkout/invoiceLocksTestSupport'
 import type { Access, Policy, Start, Turn } from './contract'
 
@@ -15,7 +15,7 @@ const textRoute = { primary: 'gemini-3.5-flash-lite', fallback: 'gemini-helium' 
 const models = [textRoute.primary, textRoute.fallback, 'gemini-4-hydrogen']
 const policy: Policy = {
   enabled: false, version: 1, provider: 'gemini', daily_trials: 1, max_turns: 10, available: true,
-  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30 },
+  quotas: { free_questions: 5, premium_questions: 20, all_questions: 200, free_pool: 140, free_voice: 3, premium_voice: 10, all_voice: 30, free_seconds: 120, premium_seconds: 600, all_seconds: 3600, free_reads: 1, premium_reads: 20, all_reads: 200 },
   routes: {
     help: textRoute, bill: textRoute, complex_bill: textRoute, analysis: textRoute, scans: textRoute,
     voice: { primary: 'gemini-live-1', fallback: null }, search: { primary: 'gemini-embedding-2', fallback: null },
@@ -63,7 +63,7 @@ const mainMenu = () => within(screen.getByRole('navigation', { name: 'Main' }))
 test('the menu lists Assist once the server offers it', async () => {
   const calls = fakeApi([...SIGNED_IN, shop, ok('GET', root + '/access', access)])
   renderApp('/')
-  expect(await screen.findByRole('link', { name: 'Assist' })).toHaveAttribute('href', '/assist')
+  expect(await screen.findByRole('link', { name: 'Storely AI' })).toHaveAttribute('href', '/assist')
   expect(calls.filter(c => c.path === root + '/access')).toHaveLength(1)
 })
 
@@ -75,7 +75,7 @@ test.each([
   renderApp('/assist')
   expect(await screen.findByText(/Typed help is unavailable/)).toBeVisible()
   await waitFor(() => expect(calls.filter(c => c.path === root + '/access').length).toBeGreaterThan(1))
-  expect(mainMenu().queryByRole('link', { name: 'Assist' })).toBeNull()
+  expect(mainMenu().queryByRole('link', { name: 'Storely AI' })).toBeNull()
   expect(mainMenu().getByRole('link', { name: 'Items' })).toBeVisible()
 })
 
@@ -90,7 +90,7 @@ test('developer validates and explicitly publishes a versioned policy', async ()
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', { ...policy, daily_trials: 2 }),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, daily_trials: 2, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   fireEvent.change(await screen.findByLabelText(/Daily trials/), { target: { value: '2' } })
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Second trial' } })
   expect(screen.getByText(/Provider · Google Gemini · Configured/)).toBeVisible()
@@ -102,7 +102,7 @@ test('developer validates and explicitly publishes a versioned policy', async ()
 })
 
 test('developer changes daily limits within bounds and sees usage by model', async () => {
-  const quotas = { ...policy.quotas, premium_questions: 30 }
+  const quotas = { ...policy.quotas, premium_questions: 30, premium_seconds: 900, free_reads: 0, premium_reads: 0, all_reads: 0 }
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 0, policy, days: [
       { day: '2026-12-22', questions: 12, free_questions: 4, voice: 2, models: [
@@ -110,7 +110,7 @@ test('developer changes daily limits within bounds and sees usage by model', asy
       { day: '2026-12-21', questions: 0, free_questions: 0, voice: 0, models: [] }] }),
     ok('POST', '/v1/platform/ai/policy/validate', { ...policy, quotas }),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, quotas, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   expect(await screen.findByText(/12 of 200 questions/)).toHaveTextContent(/4 from Free shops.*2 of 30 voice turns/)
   expect(screen.getByText('30 (6 without tokens)')).toBeVisible()
   expect(screen.getByText('64,000')).toBeVisible()
@@ -120,10 +120,24 @@ test('developer changes daily limits within bounds and sees usage by model', asy
   expect(screen.getByText('Validate changes')).toBeDisabled()
   fireEvent.change(share, { target: { value: '140' } })
   fireEvent.change(screen.getByLabelText(/Questions per Premium/), { target: { value: '30' } })
+  const seconds = screen.getByLabelText(/Biller mic seconds per Premium/)
+  expect(seconds).toHaveValue(600)
+  fireEvent.change(seconds, { target: { value: '36001' } })
+  expect(screen.getByText(/enter a whole number from 0 to 36000/)).toBeVisible()
+  expect(screen.getByText('Validate changes')).toBeDisabled()
+  fireEvent.change(seconds, { target: { value: '900' } })
+  for (const [label, most] of [['per Free owner', 20], ['per Premium owner and staff', 500], [', all shops together', 20000]] as const) {
+    const reads = screen.getByLabelText('Stocker reads' + (label.startsWith(',') ? '' : ' ') + label)
+    fireEvent.change(reads, { target: { value: String(most + 1) } })
+    expect(screen.getByText(new RegExp('Stocker reads.*enter a whole number from 0 to ' + most + '\\.'))).toBeVisible()
+    expect(screen.getByText('Validate changes')).toBeDisabled()
+    // Zero turns Stocker off by itself.
+    fireEvent.change(reads, { target: { value: '0' } })
+  }
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'More for Premium' } })
   fireEvent.click(screen.getByText('Validate changes'))
   fireEvent.click(await screen.findByText('Confirm and publish'))
-  await screen.findByText(/Version 2 accepted.*Premium 30/)
+  await screen.findByText(/Version 2 accepted.*Premium 30.*Biller mic seconds: Free 120, Premium 900, all shops 3600.*Stocker reads: Free 0, Premium 0, all shops 0/)
   expect(calls.find(c => c.path.endsWith('/publish'))?.body).toMatchObject({ quotas })
 })
 
@@ -169,18 +183,18 @@ test('typed checkout commits exact matches once, flags ambiguous items, retries 
 })
 
 test('emergency pause requires confirmation and ignores unrelated draft changes', async () => {
-  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
-  vi.stubGlobal('confirm', confirm)
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 1, policy: { ...policy, enabled: true } }),
     ok('POST', '/v1/platform/ai/stop', { ...policy, version: 2 })])
-  renderApp('/platform/ai')
-  const stop = await screen.findByText('Pause all Assist')
+  renderApp('/platform/ai?tab=limits')
+  const stop = await screen.findByText('Stop AI for all shops')
   expect(stop).toBeDisabled()
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Incident' } })
   fireEvent.click(stop)
+  await answerConfirm(/Stop Storely AI/, 'Cancel')
   expect(calls.some(c => c.path.endsWith('/stop'))).toBe(false)
   fireEvent.click(stop)
+  await answerConfirm(/Stop Storely AI/, 'Stop')
   await screen.findByText(/Version 2 accepted/)
   expect(calls.find(c => c.path.endsWith('/stop'))?.body).toEqual({ reason: 'Incident', expected_version: 1, request_key: expect.any(String) })
   expect(calls.some(c => c.path.includes('/policy/'))).toBe(false)
@@ -189,7 +203,7 @@ test('emergency pause requires confirmation and ignores unrelated draft changes'
 test('a conflict blocks publication and preserves the local draft for comparison', async () => {
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', { error: { code: 'conflict', message: 'Stale policy' } }, 409)])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   fireEvent.change(await screen.findByLabelText(/Daily trials/), { target: { value: '2' } })
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Second trial' } })
   fireEvent.click(screen.getByText('Validate changes'))
@@ -207,7 +221,7 @@ test('routing limits choices by task, clears duplicate fallback and requires val
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', (_: string, body: { routes: Policy['routes'] }) => ({ ...policy, routes: body.routes })),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, routes: proposed, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   const primary = await screen.findByLabelText('Typed help primary model')
   const fallback = screen.getByLabelText('Typed help fallback model')
   expect(screen.getAllByText('Planned')).toHaveLength(3)
@@ -233,9 +247,9 @@ test('a missing model allowlist blocks publication and leaves the emergency paus
   fakeApi([...SIGNED_IN, developer, ok('GET', '/v1/platform/ai/overview', {
     tasks: 1, consumed: 0, reserved: 1, policy: { ...policy, enabled: true, model_options: {} },
   })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   await screen.findByText(/Model routing is unavailable/)
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Missing configuration' } })
   expect(screen.getByText('Validate changes')).toBeDisabled()
-  expect(screen.getByText('Pause all Assist')).toBeEnabled()
+  expect(screen.getByText('Stop AI for all shops')).toBeEnabled()
 })

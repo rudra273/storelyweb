@@ -52,6 +52,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/app/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Status
+         * @description No sign-in. Phones ask at most every few minutes.
+         */
+        get: operations["app_status_v1_app_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/email-code": {
         parameters: {
             query?: never;
@@ -744,6 +764,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/ai/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Budget */
+        get: operations["budget_v1_platform_ai_budget_get"];
+        /**
+         * Set Budget
+         * @description Refuses new AI work for the day once the known estimated cost reaches the limit.
+         */
+        put: operations["set_budget_v1_platform_ai_budget_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/ai/overview": {
         parameters: {
             query?: never;
@@ -812,6 +853,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/ai/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prices */
+        get: operations["prices_v1_platform_ai_prices_get"];
+        /** Set Prices */
+        put: operations["set_prices_v1_platform_ai_prices_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rollback
+         * @description The settings before the current ones, published again as a new version.
+         */
+        post: operations["rollback_v1_platform_ai_rollback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shops */
+        get: operations["shops_v1_platform_ai_shops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/ai/stop": {
         parameters: {
             query?: never;
@@ -823,6 +919,112 @@ export interface paths {
         put?: never;
         /** Ai Stop */
         post: operations["ai_stop_v1_platform_ai_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: operations["usage_v1_platform_ai_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/app-control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App Control */
+        get: operations["app_control_v1_platform_app_control_get"];
+        /** Set App Control */
+        put: operations["set_app_control_v1_platform_app_control_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit */
+        get: operations["audit_v1_platform_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_v1_platform_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/export/{name}.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export
+         * @description At most 10,000 rows. Every export is in the audit list.
+         */
+        get: operations["export_v1_platform_export__name__csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_v1_platform_health_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -855,6 +1057,92 @@ export interface paths {
         };
         /** Kpis */
         get: operations["kpis_v1_platform_kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Note */
+        post: operations["add_note_v1_platform_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note_v1_platform_notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments */
+        get: operations["payments_v1_platform_payments_get"];
+        put?: never;
+        /** Record Payment */
+        post: operations["record_payment_v1_platform_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/payments/{payment_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Payment */
+        post: operations["void_payment_v1_platform_payments__payment_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Premium */
+        get: operations["premium_v1_platform_premium_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -900,6 +1188,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/platform/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_v1_platform_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/platform/shops": {
         parameters: {
             query?: never;
@@ -911,6 +1216,128 @@ export interface paths {
         get: operations["shops_v1_platform_shops_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/shops/{shop_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shop */
+        get: operations["shop_v1_platform_shops__shop_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: operations["usage_v1_platform_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users */
+        get: operations["users_v1_platform_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** User */
+        get: operations["user_v1_platform_users__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/users/{user_id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block
+         * @description Stops sign-in and ends every session. Shop data and other staff are not touched.
+         */
+        post: operations["block_v1_platform_users__user_id__block_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/users/{user_id}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign Out */
+        post: operations["sign_out_v1_platform_users__user_id__sign_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/platform/users/{user_id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unblock */
+        post: operations["unblock_v1_platform_users__user_id__unblock_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1085,6 +1512,26 @@ export interface paths {
         put?: never;
         /** Ai Turn */
         post: operations["ai_turn_v1_shops__shop_id__ai_sessions__session_id__turns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/ai/stocker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Stocker
+         * @description Read a bill, an item list or a file's headings (contract v3, section 7). Saves nothing.
+         */
+        post: operations["ai_stocker_v1_shops__shop_id__ai_stocker_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1383,8 +1830,8 @@ export interface paths {
         /**
          * Set Paid Status
          * @description The phone's Mark Paid / Mark Unpaid. Mark Paid records the whole balance due as one
-         *     payment (anyone in the shop). Mark Unpaid removes every recorded payment on the bill: a
-         *     correction, so owner / admin only. Repeating either changes nothing more.
+         *     payment (Billing). Mark Unpaid removes every recorded payment on the bill: a
+         *     correction, so it needs Returns. Repeating either changes nothing more.
          */
         post: operations["set_paid_status_v1_shops__shop_id__bills__bill_id__paid_status_post"];
         delete?: never;
@@ -2250,7 +2697,7 @@ export interface paths {
         /**
          * Import Products
          * @description The file is the raw request body (CSV or .xlsx). A dry run reports what would happen
-         *     and changes nothing; the real run adds each row's stock as a purchase.
+         *     and changes nothing; the real run adds each row's stock, which is not a purchase.
          */
         post: operations["import_products_v1_shops__shop_id__products_import_post"];
         delete?: never;
@@ -2593,6 +3040,26 @@ export interface paths {
          * @description Return items from a posted purchase (debit note): stock decreases and payables adjust.
          */
         post: operations["create_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shops/{shop_id}/purchase-receipts/{receipt_id}/returns/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Purchase Return
+         * @description What a return would come to. Nothing is saved.
+         */
+        post: operations["preview_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3098,44 +3565,6 @@ export interface components {
             /** Shop Id */
             shop_id: string;
         };
-        /** Access */
-        Access: {
-            /**
-             * Contract Version
-             * @default 1
-             * @constant
-             */
-            contract_version: 1;
-            /** Features */
-            features: ("help" | "bill" | "chat")[];
-            limits: components["schemas"]["Limits"];
-            /** Modes */
-            modes: ("text" | "voice")[];
-            /**
-             * Questions Left
-             * @default 0
-             */
-            questions_left: number;
-            /** Reason */
-            reason: string | null;
-            /** Remaining */
-            remaining: number | null;
-            /**
-             * Reserved
-             * @default 0
-             */
-            reserved: number;
-            /**
-             * Reset At
-             * Format: date-time
-             */
-            reset_at: string;
-            /**
-             * Voice Left
-             * @default 0
-             */
-            voice_left: number;
-        };
         /**
          * AccountPremiumOut
          * @description The account's Premium. It covers every business the account owns.
@@ -3263,6 +3692,165 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** AgentUse */
+        AgentUse: {
+            /**
+             * Agent
+             * @enum {string}
+             */
+            agent: "analyst" | "biller" | "stocker";
+            /** Failed */
+            failed: number;
+            /** Uses */
+            uses: number;
+        };
+        /** AiBudgetIn */
+        AiBudgetIn: {
+            /** Daily Limit */
+            daily_limit: number | string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Reason */
+            reason: string;
+        };
+        /** AiBudgetOut */
+        AiBudgetOut: {
+            /** Daily Limit */
+            daily_limit?: string | null;
+            /** Revision */
+            revision: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** AiDay */
+        AiDay: {
+            /** Analyst */
+            analyst: number;
+            /** Biller */
+            biller: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Failed */
+            failed: number;
+            /** Stocker */
+            stocker: number;
+        };
+        /**
+         * AiLimitsToday
+         * @description `voice` counts spoken turns of older apps; today's app uses voice_seconds.
+         */
+        AiLimitsToday: {
+            /** Questions Max */
+            questions_max: number;
+            /** Questions Used */
+            questions_used: number;
+            /** Reads Max */
+            reads_max: number;
+            /** Reads Used */
+            reads_used: number;
+            /** Voice Max */
+            voice_max: number;
+            /** Voice Seconds Max */
+            voice_seconds_max: number;
+            /** Voice Seconds Used */
+            voice_seconds_used: number;
+            /** Voice Used */
+            voice_used: number;
+        };
+        /** AiPricesIn */
+        AiPricesIn: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Prices */
+            prices: components["schemas"]["ModelPrice-Input"][];
+            /** Reason */
+            reason: string;
+        };
+        /** AiPricesOut */
+        AiPricesOut: {
+            /**
+             * Prices
+             * @default []
+             */
+            prices: components["schemas"]["ModelPrice-Output"][];
+            /** Revision */
+            revision: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** AiShop */
+        AiShop: {
+            /** Analyst */
+            analyst: number;
+            /** Biller */
+            biller: number;
+            /** Failed */
+            failed: number;
+            /** Name */
+            name: string;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
+            /** Shop Id */
+            shop_id: string;
+            /** Stocker */
+            stocker: number;
+            /** Total */
+            total: number;
+        };
+        /** AiShopsOut */
+        AiShopsOut: {
+            /** Items */
+            items: components["schemas"]["AiShop"][];
+            /** Total */
+            total: number;
+        };
+        /** AiUsageOut */
+        AiUsageOut: {
+            budget: components["schemas"]["BudgetUse"];
+            /** By Agent */
+            by_agent: components["schemas"]["AgentUse"][];
+            /** By Model */
+            by_model: components["schemas"]["ModelCost"][];
+            /** Cost */
+            cost: string | null;
+            /** Cost Complete */
+            cost_complete: boolean;
+            /** Daily */
+            daily: components["schemas"]["AiDay"][];
+            limits_today: components["schemas"]["AiLimitsToday"];
+            /** Previous Cost */
+            previous_cost: string | null;
+            /** Previous Uses */
+            previous_uses: number;
+            /** Recorded From */
+            recorded_from: string | null;
+            /** Shops Using */
+            shops_using: number;
+        };
+        /** AiUses */
+        AiUses: {
+            /** Analyst */
+            analyst: number;
+            /** Biller */
+            biller: number;
+            /** Stocker */
+            stocker: number;
+        };
+        /** AnalystAccess */
+        AnalystAccess: {
+            /** Available */
+            available: boolean;
+            /** Chats Left */
+            chats_left: number | null;
+            /** Questions Left */
+            questions_left: number;
+        };
         /**
          * Analytics
          * @description The phone's Reports dashboard: best and worst items, busy days, profit by category,
@@ -3291,14 +3879,171 @@ export interface components {
             top_by_units: components["schemas"]["TopUnits"][];
         };
         /** Answer */
-        Answer: {
-            allowance: components["schemas"]["Access"];
+        "Answer-Input": {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
+        };
+        /** AnswerReply */
+        AnswerReply: {
+            access: components["schemas"]["app__domains__ai__messages__Access"];
             /** Answer */
             answer: string;
-            /** Evidence */
-            evidence: string[];
-            /** Task Id */
-            task_id: string;
+            /** Append */
+            append: (components["schemas"]["Question-Output"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["app__domains__ai__messages__Answer"])[];
+            /** Cards */
+            cards: string[];
+            /** Conversation Id */
+            conversation_id: string;
+            /**
+             * Status
+             * @default answer
+             * @constant
+             */
+            status: "answer";
+            /** Step */
+            step: number;
+            /** Tool Data */
+            tool_data?: {
+                [key: string]: components["schemas"]["Match"][];
+            } | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
+        };
+        /** AppControlIn */
+        AppControlIn: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Latest Version */
+            latest_version?: string | null;
+            /**
+             * Maintenance
+             * @default false
+             */
+            maintenance: boolean;
+            /**
+             * Message En
+             * @default
+             */
+            message_en: string;
+            /**
+             * Message Hi
+             * @default
+             */
+            message_hi: string;
+            /** Min Version */
+            min_version?: string | null;
+            /**
+             * Mode
+             * @default none
+             * @enum {string}
+             */
+            mode: "none" | "ask" | "must";
+            /**
+             * Notice En
+             * @default
+             */
+            notice_en: string;
+            /**
+             * Notice Hi
+             * @default
+             */
+            notice_hi: string;
+            /** Reason */
+            reason: string;
+        };
+        /** AppControlOut */
+        AppControlOut: {
+            /** Latest Version */
+            latest_version?: string | null;
+            /**
+             * Maintenance
+             * @default false
+             */
+            maintenance: boolean;
+            /**
+             * Message En
+             * @default
+             */
+            message_en: string;
+            /**
+             * Message Hi
+             * @default
+             */
+            message_hi: string;
+            /** Min Version */
+            min_version?: string | null;
+            /**
+             * Mode
+             * @default none
+             * @enum {string}
+             */
+            mode: "none" | "ask" | "must";
+            /**
+             * Notice En
+             * @default
+             */
+            notice_en: string;
+            /**
+             * Notice Hi
+             * @default
+             */
+            notice_hi: string;
+            /** Revision */
+            revision: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * AppStatus
+         * @description `ask`: offer the update below latest_version. `must`: require it below min_version.
+         */
+        AppStatus: {
+            /** Latest Version */
+            latest_version?: string | null;
+            /**
+             * Maintenance
+             * @default false
+             */
+            maintenance: boolean;
+            /**
+             * Message En
+             * @default
+             */
+            message_en: string;
+            /**
+             * Message Hi
+             * @default
+             */
+            message_hi: string;
+            /** Min Version */
+            min_version?: string | null;
+            /**
+             * Mode
+             * @default none
+             * @enum {string}
+             */
+            mode: "none" | "ask" | "must";
+            /**
+             * Notice En
+             * @default
+             */
+            notice_en: string;
+            /**
+             * Notice Hi
+             * @default
+             */
+            notice_hi: string;
         };
         /** Archive */
         Archive: {
@@ -3315,6 +4060,23 @@ export interface components {
              * @enum {string}
              */
             type: "assign_codes";
+        };
+        /** Attention */
+        Attention: {
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** Ai Limit Used Pct */
+            ai_limit_used_pct: number;
+            /** Errors Yesterday */
+            errors_yesterday: number;
+            /** Near Free Limit */
+            near_free_limit: number;
+            /** Oldest Request At */
+            oldest_request_at: string | null;
+            /** Open Requests */
+            open_requests: number;
+            /** Premium Ending 7D */
+            premium_ending_7d: number;
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -3335,12 +4097,52 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** AuditItem */
+        AuditItem: {
+            /** Action */
+            action: string;
+            /** Actor Email */
+            actor_email: string | null;
+            /** Changes */
+            changes: components["schemas"]["Change"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Reason */
+            reason: string;
+            target: components["schemas"]["AuditTarget"] | null;
+        };
+        /** AuditOut */
+        AuditOut: {
+            /** Actions */
+            actions: string[];
+            /** Items */
+            items: components["schemas"]["AuditItem"][];
+            /** Total */
+            total: number;
+        };
         /** AuditPageOut */
         AuditPageOut: {
             /** Has More */
             has_more: boolean;
             /** Items */
             items: components["schemas"]["AuditEventOut"][];
+        };
+        /** AuditTarget */
+        AuditTarget: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "user" | "shop";
+            /** Label */
+            label: string;
         };
         /** BillDetail */
         BillDetail: {
@@ -3629,6 +4431,36 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** BillerAccess */
+        BillerAccess: {
+            /** Available */
+            available: boolean;
+            /** Seconds Left */
+            seconds_left: number;
+        };
+        /** Blocked */
+        Blocked: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Reason */
+            reason: string | null;
+        };
+        /** BudgetUse */
+        BudgetUse: {
+            /** Daily Limit */
+            daily_limit: string | null;
+            /** Reached */
+            reached: boolean;
+            /** Revision */
+            revision: number;
+            /** Spent Complete */
+            spent_complete: boolean;
+            /** Spent Today */
+            spent_today: string | null;
+        };
         /**
          * BulkExpected
          * @description What the review showed. If the products have changed since, the apply is refused.
@@ -3782,8 +4614,12 @@ export interface components {
         };
         /** Candidate */
         Candidate: {
+            /** Gst Percent */
+            gst_percent?: string | null;
             /** Name */
             name: string;
+            /** Purchase Tax Mode */
+            purchase_tax_mode?: string | null;
             /**
              * Unit Compatible
              * @default true
@@ -3981,6 +4817,15 @@ export interface components {
             /** Category */
             category: string;
         };
+        /** Change */
+        Change: {
+            /** After */
+            after: string | null;
+            /** Before */
+            before: string | null;
+            /** Field */
+            field: string;
+        };
         /** ChangeEntry */
         ChangeEntry: {
             /** Revision */
@@ -4031,7 +4876,7 @@ export interface components {
         };
         /** ChatReply */
         ChatReply: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /** Answer */
             answer?: string | null;
             /** Cards */
@@ -4048,9 +4893,36 @@ export interface components {
             /** Step */
             step: number;
             /** Tool Calls */
-            tool_calls?: components["schemas"]["ToolCall"][];
+            tool_calls?: components["schemas"]["app__domains__ai__contracts__ToolCall"][];
             /** Turn Id */
             turn_id: string;
+        };
+        /** ChatRequest */
+        ChatRequest: {
+            /** Conversation Id */
+            conversation_id: string;
+            /** History */
+            history: (components["schemas"]["app__domains__ai__messages__Question"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["Answer-Input"])[];
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "auto" | "en" | "hi" | "hinglish";
+            /** Provider State */
+            provider_state?: string | null;
+            /** Question */
+            question?: string | null;
+            /** Step */
+            step: number;
+            /** Tool Results */
+            tool_results?: components["schemas"]["app__domains__ai__messages__ToolResult"][] | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
         };
         /** ChatTurn */
         ChatTurn: {
@@ -4069,7 +4941,7 @@ export interface components {
             /** Step */
             step: number;
             /** Tool Results */
-            tool_results?: components["schemas"]["ToolResult"][];
+            tool_results?: components["schemas"]["app__domains__ai__contracts__ToolResult"][];
             /** Turn Id */
             turn_id: string;
         };
@@ -4077,6 +4949,13 @@ export interface components {
         CommissionIn: {
             /** Percent */
             percent: number | string;
+        };
+        /** Compared */
+        Compared: {
+            /** Current */
+            current: number;
+            /** Previous */
+            previous: number;
         };
         /**
          * ContractFeatures
@@ -4403,6 +5282,83 @@ export interface components {
             /** Revenue */
             revenue: string;
         };
+        /** DashboardAi */
+        DashboardAi: {
+            /** Cost */
+            cost: string | null;
+            /** Cost Complete */
+            cost_complete: boolean;
+            /** Previous Uses */
+            previous_uses: number;
+            /** Uses */
+            uses: number;
+        };
+        /** DashboardDay */
+        DashboardDay: {
+            /** Active People */
+            active_people: number;
+            ai: components["schemas"]["AiUses"];
+            /** Billing Shops */
+            billing_shops: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** New Accounts */
+            new_accounts: number;
+            /** New Shops */
+            new_shops: number;
+        };
+        /** DashboardOut */
+        DashboardOut: {
+            active_people: components["schemas"]["Compared"];
+            ai: components["schemas"]["DashboardAi"];
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            attention: components["schemas"]["Attention"];
+            billing_shops: components["schemas"]["Compared"];
+            /** Daily */
+            daily: components["schemas"]["DashboardDay"][];
+            /** Features */
+            features: components["schemas"]["FeatureUse"][];
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            new_accounts: components["schemas"]["Compared"];
+            new_shops: components["schemas"]["Compared"];
+            /** Premium Shops */
+            premium_shops: number;
+            /** Recorded From */
+            recorded_from: string | null;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /** Total Accounts */
+            total_accounts: number;
+            /** Total Shops */
+            total_shops: number;
+            /** Versions */
+            versions: components["schemas"]["VersionUse"][];
+        };
+        /** DatabaseOut */
+        DatabaseOut: {
+            /** Connections */
+            connections: number;
+            /** Migration */
+            migration: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Version */
+            version: string;
+        };
         /** DayBill */
         DayBill: {
             /** Balance Due */
@@ -4426,6 +5382,8 @@ export interface components {
         DayBook: {
             /** Bills */
             bills: components["schemas"]["DayBill"][];
+            /** Came In */
+            came_in: string;
             /** Cash Expenses */
             cash_expenses: string;
             /** Cash Received */
@@ -4438,12 +5396,22 @@ export interface components {
             expenses: components["schemas"]["DayExpense"][];
             /** Net Cash */
             net_cash: string;
+            /** Paid To Suppliers */
+            paid_to_suppliers: string;
             /** Payments By Method */
             payments_by_method: components["schemas"]["MethodAmount"][];
             /** Sales */
             sales: string;
+            /** Supplier Money */
+            supplier_money: components["schemas"]["DaySupplierMoney"][];
+            /** Supplier Money Included */
+            supplier_money_included: boolean;
+            /** Supplier Refunds */
+            supplier_refunds: string;
             /** Total Expenses */
             total_expenses: string;
+            /** Went Out */
+            went_out: string;
         };
         /** DayExpense */
         DayExpense: {
@@ -4455,6 +5423,24 @@ export interface components {
             notes: string | null;
             /** Payment Method */
             payment_method: string;
+            /** Uuid */
+            uuid: string;
+        };
+        /** DaySupplierMoney */
+        DaySupplierMoney: {
+            /** Amount */
+            amount: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "payment" | "refund";
+            /** Payment Method */
+            payment_method: string;
+            /** Reference */
+            reference: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
             /** Uuid */
             uuid: string;
         };
@@ -4655,6 +5641,18 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** EmailDay */
+        EmailDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Failed */
+            failed: number;
+            /** Sent */
+            sent: number;
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -4662,6 +5660,27 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** EndingPremium */
+        EndingPremium: {
+            /** Days Left */
+            days_left: number;
+            /** Email */
+            email: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Name */
+            name: string | null;
+            /** Shop Names */
+            shop_names: string[];
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** EntitlementOut */
         EntitlementOut: {
@@ -4726,6 +5745,18 @@ export interface components {
              */
             web_write: boolean;
         };
+        /** ErrorDay */
+        ErrorDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Server Errors */
+            server_errors: number;
+            /** Sync Refused */
+            sync_refused: number;
+        };
         /** Event */
         Event: {
             /** Base Revision */
@@ -4778,7 +5809,7 @@ export interface components {
         };
         /** Events */
         Events: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /** Events */
             events: components["schemas"]["Event"][];
         };
@@ -4900,6 +5931,16 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** FeatureUse */
+        FeatureUse: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "bills" | "purchases" | "expenses" | "returns" | "staff" | "ai";
+            /** Shops */
+            shops: number;
+        };
         /** ForgotIn */
         ForgotIn: {
             /**
@@ -4914,6 +5955,38 @@ export interface components {
             reset_id: string;
             /** Status */
             status: string;
+        };
+        /** FoundShop */
+        FoundShop: {
+            /** Name */
+            name: string;
+            /** Owner Email */
+            owner_email: string | null;
+            /** Shop Id */
+            shop_id: string;
+        };
+        /** FoundUser */
+        FoundUser: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** FreeLimitUse */
+        FreeLimitUse: {
+            /** Bills Max */
+            bills_max: number;
+            /** Bills Used */
+            bills_used: number;
+            /** Items Max */
+            items_max: number;
+            /** Items Used */
+            items_used: number;
         };
         /** FreeLimits */
         FreeLimits: {
@@ -5065,6 +6138,17 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HealthOut */
+        HealthOut: {
+            database: components["schemas"]["DatabaseOut"];
+            /** Email Daily */
+            email_daily: components["schemas"]["EmailDay"][];
+            /** Errors Daily */
+            errors_daily: components["schemas"]["ErrorDay"][];
+            jobs: components["schemas"]["JobsOut"];
+            /** Top Routes */
+            top_routes: components["schemas"]["RouteErrors"][];
+        };
         /** HistoryRow */
         HistoryRow: {
             /** Action */
@@ -5085,6 +6169,8 @@ export interface components {
         };
         /** ImportPreview */
         ImportPreview: {
+            /** File Key */
+            file_key: string;
             /** Fingerprint */
             fingerprint: string;
             /** Possible Duplicate */
@@ -5143,6 +6229,13 @@ export interface components {
              */
             requires_choice: boolean;
         };
+        /** Income */
+        Income: {
+            /** Current Month */
+            current_month: string;
+            /** Previous Month */
+            previous_month: string;
+        };
         /** InstallationIn */
         InstallationIn: {
             /** App Version */
@@ -5160,6 +6253,8 @@ export interface components {
              * Format: email
              */
             email: string;
+            /** Permissions */
+            permissions?: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[] | null;
             /**
              * Role
              * @default staff
@@ -5181,6 +6276,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
         };
@@ -5577,6 +6674,15 @@ export interface components {
              */
             updated_at: string;
         };
+        /** JobsOut */
+        JobsOut: {
+            /** Failed */
+            failed: number;
+            /** Oldest Waiting At */
+            oldest_waiting_at: string | null;
+            /** Waiting */
+            waiting: number;
+        };
         /** KpiComparison */
         KpiComparison: {
             /**
@@ -5834,6 +6940,27 @@ export interface components {
             /** Profit */
             profit: string;
         };
+        /**
+         * Match
+         * @description Item IDs of a draft bill, for the web page only. Never sent to a model.
+         */
+        Match: {
+            /** Mention */
+            mention: string;
+            /** Options */
+            options: components["schemas"]["Option"][];
+            /** Product Uuid */
+            product_uuid?: string | null;
+            /** Quantity */
+            quantity: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "matched" | "needs_choice" | "not_found";
+            /** Unit */
+            unit: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -5872,6 +6999,8 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string | null;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
             /**
@@ -5950,6 +7079,21 @@ export interface components {
             id: string;
             premium: components["schemas"]["AccountPremiumOut"];
         };
+        /** ModelCost */
+        ModelCost: {
+            /** Calls */
+            calls: number;
+            /** Cost */
+            cost: string | null;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model */
+            model: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Unmeasured */
+            unmeasured: number;
+        };
         /** ModelOutput */
         ModelOutput: {
             /** Content */
@@ -5959,6 +7103,24 @@ export interface components {
              * @enum {string}
              */
             type: "model_output";
+        };
+        /** ModelPrice */
+        "ModelPrice-Input": {
+            /** Input Per Million */
+            input_per_million: number | string;
+            /** Model */
+            model: string;
+            /** Output Per Million */
+            output_per_million: number | string;
+        };
+        /** ModelPrice */
+        "ModelPrice-Output": {
+            /** Input Per Million */
+            input_per_million: string;
+            /** Model */
+            model: string;
+            /** Output Per Million */
+            output_per_million: string;
         };
         /** ModelRoute */
         ModelRoute: {
@@ -6031,6 +7193,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
             /** Shop Id */
@@ -6179,10 +7343,24 @@ export interface components {
         /** NativeReceiptIn */
         NativeReceiptIn: {
             /**
+             * Charges Amount
+             * @default 0
+             */
+            charges_amount: number | string;
+            /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Discount Amount
+             * @default 0
+             */
+            discount_amount: number | string;
+            /** Due Date */
+            due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Invoice Number */
             invoice_number?: string | null;
             /** Items */
@@ -6195,23 +7373,39 @@ export interface components {
              * @constant
              */
             origin: "android";
+            /** Paid Now */
+            paid_now?: number | string | null;
+            /** Payment Method */
+            payment_method?: ("cash" | "upi" | "card" | "bank" | "bank_transfer" | "online") | null;
             /**
              * Payment Status
              * @default not_recorded
-             * @constant
+             * @enum {string}
              */
-            payment_status: "not_recorded";
+            payment_status: "not_recorded" | "unpaid" | "partial" | "paid";
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Purchase Date
              * Format: date
              */
             purchase_date: string;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /** Subtotal */
             subtotal: number | string;
             /** Supplier Name */
             supplier_name?: string | null;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
+            /**
+             * Tax Amount
+             * @default 0
+             */
+            tax_amount: number | string;
             /**
              * Uuid
              * Format: uuid
@@ -6226,19 +7420,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
             /** Line Number */
             line_number: number;
+            /** Line Tax */
+            line_tax?: number | string | null;
             /**
              * Movement Uuid
              * Format: uuid
              */
             movement_uuid: string;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Product Name */
             product_name: string;
             /** Product Uuid */
             product_uuid: string;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
             /** Unit Name */
@@ -6599,6 +7811,32 @@ export interface components {
             /** Unit Name */
             unit_name?: string | null;
         };
+        /** NoteIn */
+        NoteIn: {
+            /** Shop Id */
+            shop_id?: string | null;
+            /** Text */
+            text: string;
+            /** User Id */
+            user_id?: string | null;
+        };
+        /** NoteOut */
+        NoteOut: {
+            /** Author Email */
+            author_email: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+        };
         /** NoteRow */
         NoteRow: {
             /** Bill Number */
@@ -6655,6 +7893,15 @@ export interface components {
              * @enum {string}
              */
             status: "committed" | "not_found";
+        };
+        /** Option */
+        Option: {
+            /** Name */
+            name: string;
+            /** Product Uuid */
+            product_uuid: string;
+            /** Unit */
+            unit: string;
         };
         /** Overview */
         Overview: {
@@ -6852,6 +8099,57 @@ export interface components {
             /** Reference */
             reference?: string | null;
         };
+        /** PaymentOut */
+        PaymentOut: {
+            /** Amount */
+            amount: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "upi" | "bank" | "cash" | "card" | "other";
+            /** Name */
+            name: string | null;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Reason */
+            reason: string;
+            /** Recorded By Email */
+            recorded_by_email: string | null;
+            /** Reference */
+            reference: string | null;
+            /** User Id */
+            user_id: string | null;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+        };
         /** PaymentRecorded */
         PaymentRecorded: {
             /** Uuid */
@@ -6887,6 +8185,30 @@ export interface components {
             received_at: string;
             /** Uuid */
             uuid: string;
+        };
+        /** PaymentsOut */
+        PaymentsOut: {
+            /** Items */
+            items: components["schemas"]["PaymentOut"][];
+            /** Total */
+            total: number;
+        };
+        /** Photos */
+        Photos: {
+            /**
+             * Job
+             * @enum {string}
+             */
+            job: "bill" | "items";
+            /** Photos */
+            photos: string[];
+            /** Request Key */
+            request_key: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
         };
         /** PlatformAuditOut */
         PlatformAuditOut: {
@@ -7023,11 +8345,109 @@ export interface components {
              */
             updated_at: string;
         };
+        /** PlatformSearchOut */
+        PlatformSearchOut: {
+            /** Shops */
+            shops: components["schemas"]["FoundShop"][];
+            /** Users */
+            users: components["schemas"]["FoundUser"][];
+        };
+        /** PlatformShopDetail */
+        PlatformShopDetail: {
+            /** Active Days */
+            active_days: string[];
+            ai_30d: components["schemas"]["ShopAiUse"];
+            /**
+             * Ai Uses 30D
+             * @default 0
+             */
+            ai_uses_30d: number;
+            /**
+             * Bill Count
+             * @default 0
+             */
+            bill_count: number;
+            /** Bills 30D */
+            bills_30d: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Device Count */
+            device_count: number;
+            /** Devices */
+            devices: components["schemas"]["ShopDevice"][];
+            /**
+             * Effective Status
+             * @enum {string}
+             */
+            effective_status: "free" | "active" | "expired" | "suspended" | "scheduled";
+            /** Ends At */
+            ends_at: string | null;
+            /** History */
+            history: components["schemas"]["AuditItem"][];
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            limits: components["schemas"]["FreeLimitUse"] | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: components["schemas"]["NoteOut"][];
+            /** Owner Email */
+            owner_email: string | null;
+            /** Owner Name */
+            owner_name?: string | null;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** People */
+            people: components["schemas"]["ShopPerson"][];
+            /**
+             * People Count
+             * @default 0
+             */
+            people_count: number;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
+            /** Purchases Count */
+            purchases_count: number;
+            /** Recorded From */
+            recorded_from: string | null;
+            /** Revision */
+            revision: number;
+            /** Shop Id */
+            shop_id: string;
+            /** Starts At */
+            starts_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "free" | "active" | "expired" | "suspended";
+        };
         /**
          * PlatformShopOut
          * @description A live shop with its owner; plan fields are the owner's account subscription.
          */
         PlatformShopOut: {
+            /**
+             * Ai Uses 30D
+             * @default 0
+             */
+            ai_uses_30d: number;
+            /**
+             * Bill Count
+             * @default 0
+             */
+            bill_count: number;
             /**
              * Created At
              * Format: date-time
@@ -7042,14 +8462,26 @@ export interface components {
             effective_status: "free" | "active" | "expired" | "suspended" | "scheduled";
             /** Ends At */
             ends_at: string | null;
+            /**
+             * Item Count
+             * @default 0
+             */
+            item_count: number;
             /** Last Sync At */
             last_sync_at: string | null;
             /** Name */
             name: string;
             /** Owner Email */
             owner_email: string | null;
+            /** Owner Name */
+            owner_name?: string | null;
             /** Owner User Id */
             owner_user_id: string | null;
+            /**
+             * People Count
+             * @default 0
+             */
+            people_count: number;
             /**
              * Plan
              * @enum {string}
@@ -7071,6 +8503,96 @@ export interface components {
         PlatformShopsOut: {
             /** Items */
             items: components["schemas"]["PlatformShopOut"][];
+            /** Total */
+            total: number;
+        };
+        /** PlatformUserDetail */
+        PlatformUserDetail: {
+            /** Active Days */
+            active_days: string[];
+            /** App Version */
+            app_version: string | null;
+            blocked: components["schemas"]["Blocked"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Devices */
+            devices: components["schemas"]["UserDevice"][];
+            /** Email */
+            email: string;
+            /** Email Verified */
+            email_verified: boolean;
+            /** History */
+            history: components["schemas"]["AuditItem"][];
+            /** Is Developer */
+            is_developer: boolean;
+            /** Last Active At */
+            last_active_at: string | null;
+            /** Name */
+            name: string | null;
+            /** Notes */
+            notes: components["schemas"]["NoteOut"][];
+            /** Premium */
+            premium: boolean;
+            /** Recorded From */
+            recorded_from: string | null;
+            /** Security Events */
+            security_events: components["schemas"]["SecurityEvent"][];
+            /** Shop Count */
+            shop_count: number;
+            /** Shops */
+            shops: components["schemas"]["UserShopDetail"][];
+            /** Sign In */
+            sign_in: ("google" | "password")[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "active" | "quiet" | "blocked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** PlatformUserOut */
+        PlatformUserOut: {
+            /** App Version */
+            app_version: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /** Last Active At */
+            last_active_at: string | null;
+            /** Name */
+            name: string | null;
+            /** Premium */
+            premium: boolean;
+            /** Shop Count */
+            shop_count: number;
+            /** Shops */
+            shops: components["schemas"]["UserShop"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "active" | "quiet" | "blocked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** PlatformUsersOut */
+        PlatformUsersOut: {
+            /** Items */
+            items: components["schemas"]["PlatformUserOut"][];
             /** Total */
             total: number;
         };
@@ -7098,6 +8620,63 @@ export interface components {
             routes: components["schemas"]["Routes"];
             /** Version */
             version: number;
+        };
+        /**
+         * PremiumOut
+         * @description Counts are accounts: Premium covers every shop its owner has.
+         */
+        PremiumOut: {
+            /** Active */
+            active: number;
+            /** Ended 30D */
+            ended_30d: number;
+            /** Ending */
+            ending: components["schemas"]["EndingPremium"][];
+            /** Expired */
+            expired: number;
+            income: components["schemas"]["Income"];
+            /** Renewed 30D */
+            renewed_30d: number;
+            /** Scheduled */
+            scheduled: number;
+            /** Suspended */
+            suspended: number;
+        };
+        /** PremiumPaymentIn */
+        PremiumPaymentIn: {
+            /** Amount */
+            amount: number | string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "upi" | "bank" | "cash" | "card" | "other";
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Reason */
+            reason: string;
+            /** Reference */
+            reference?: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** Preview */
         Preview: {
@@ -7536,11 +9115,8 @@ export interface components {
              * Format: date
              */
             return_date: string;
-            /**
-             * Tax Amount
-             * @default 0
-             */
-            tax_amount: number | string;
+            /** Tax Amount */
+            tax_amount?: number | string | null;
         };
         /** PurchaseReturnItemIn */
         PurchaseReturnItemIn: {
@@ -7574,6 +9150,8 @@ export interface components {
         PurchaseReturnOut: {
             /** Created At */
             created_at: string;
+            /** Discount Amount */
+            discount_amount: string;
             /** Items */
             items: components["schemas"]["PurchaseReturnItemOut"][];
             /** Payable Credit */
@@ -7605,6 +9183,42 @@ export interface components {
             total: string;
             /** Uuid */
             uuid: string;
+        };
+        /** PurchaseReturnPreview */
+        PurchaseReturnPreview: {
+            /** Discount Amount */
+            discount_amount: string;
+            /** Items */
+            items: components["schemas"]["PurchaseReturnPreviewItem"][];
+            /** Payable Credit */
+            payable_credit: string;
+            /** Refund Amount */
+            refund_amount: string;
+            /** Subtotal */
+            subtotal: string;
+            /** Tax Amount */
+            tax_amount: string;
+            /** Total */
+            total: string;
+        };
+        /**
+         * PurchaseReturnPreviewIn
+         * @description What a return would come to before it is saved.
+         */
+        PurchaseReturnPreviewIn: {
+            /** Items */
+            items: components["schemas"]["PurchaseReturnItemIn"][];
+            /** Return Date */
+            return_date?: string | null;
+            /** Tax Amount */
+            tax_amount?: number | string | null;
+        };
+        /** PurchaseReturnPreviewItem */
+        PurchaseReturnPreviewItem: {
+            /** Amount */
+            amount: string;
+            /** Purchase Item Uuid */
+            purchase_item_uuid: string;
         };
         /** PurchaseRow */
         PurchaseRow: {
@@ -7693,21 +9307,14 @@ export interface components {
             quantity: string;
         };
         /** Question */
-        Question: {
+        "Question-Output": {
+            /** Text */
+            text: string;
             /**
-             * Intent
-             * @constant
-             */
-            intent: "help";
-            /**
-             * Locale
+             * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
-            /** Prompt */
-            prompt: string;
-            /** Request Key */
-            request_key: string;
+            type: "question";
         };
         /**
          * Quotas
@@ -7719,6 +9326,16 @@ export interface components {
              * @default 200
              */
             all_questions: number;
+            /**
+             * All Reads
+             * @default 200
+             */
+            all_reads: number;
+            /**
+             * All Seconds
+             * @default 3600
+             */
+            all_seconds: number;
             /**
              * All Voice
              * @default 30
@@ -7735,6 +9352,16 @@ export interface components {
              */
             free_questions: number;
             /**
+             * Free Reads
+             * @default 1
+             */
+            free_reads: number;
+            /**
+             * Free Seconds
+             * @default 120
+             */
+            free_seconds: number;
+            /**
              * Free Voice
              * @default 3
              */
@@ -7745,10 +9372,25 @@ export interface components {
              */
             premium_questions: number;
             /**
+             * Premium Reads
+             * @default 20
+             */
+            premium_reads: number;
+            /**
+             * Premium Seconds
+             * @default 600
+             */
+            premium_seconds: number;
+            /**
              * Premium Voice
              * @default 10
              */
             premium_voice: number;
+        };
+        /** ReasonIn */
+        ReasonIn: {
+            /** Reason */
+            reason: string;
         };
         /** Receipt */
         Receipt: {
@@ -7773,6 +9415,8 @@ export interface components {
             discount_amount: number | string;
             /** Due Date */
             due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Import Keys */
             import_keys?: string[];
             /** Invoice Number */
@@ -7794,6 +9438,8 @@ export interface components {
              * @enum {string}
              */
             payment_method: "cash" | "upi" | "card" | "bank" | "bank_transfer" | "online";
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Purchase Date
              * Format: date
@@ -7806,6 +9452,11 @@ export interface components {
             record_payment_terms: boolean;
             /** Request Key */
             request_key: string;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /** Supplier Uuid */
             supplier_uuid?: string | null;
             /**
@@ -7820,15 +9471,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
             /** Import Key */
             import_key?: string | null;
             /** Import Row Number */
             import_row_number?: number | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
+            /** Line Tax */
+            line_tax?: number | string | null;
+            /** New Mrp Price */
+            new_mrp_price?: number | string | null;
             new_product?: components["schemas"]["NewReceiptProduct-Input"] | null;
+            /** New Selling Price */
+            new_selling_price?: number | string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Product Uuid */
             product_uuid?: string | null;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
         };
@@ -7838,15 +9511,37 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: string | null;
+            /** Gst Percent */
+            gst_percent?: string | null;
             /** Import Key */
             import_key?: string | null;
             /** Import Row Number */
             import_row_number?: number | null;
+            /** Line Discount */
+            line_discount?: string | null;
+            /** Line Tax */
+            line_tax?: string | null;
+            /** New Mrp Price */
+            new_mrp_price?: string | null;
             new_product?: components["schemas"]["NewReceiptProduct-Output"] | null;
+            /** New Selling Price */
+            new_selling_price?: string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: string | null;
             /** Product Uuid */
             product_uuid?: string | null;
             /** Quantity */
             quantity: string;
+            /** Rate */
+            rate?: string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: string;
         };
@@ -7858,16 +9553,32 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: string | null;
+            /** Gst Percent */
+            gst_percent?: string | null;
+            /** Line Discount */
+            line_discount?: string | null;
             /** Line Number */
             line_number: number;
+            /** Line Tax */
+            line_tax?: string | null;
             /** Movement Uuid */
             movement_uuid: string;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: string | null;
             /** Product Name */
             product_name: string;
             /** Product Uuid */
             product_uuid: string;
             /** Quantity */
             quantity: string;
+            /** Rate */
+            rate?: string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
             /**
              * Returnable Quantity
              * @default 0
@@ -7878,6 +9589,8 @@ export interface components {
              * @default 0
              */
             returned_quantity: string;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: string;
             /** Unit Name */
@@ -7910,6 +9623,8 @@ export interface components {
             discount_amount: string;
             /** Due Date */
             due_date?: string | null;
+            /** File Keys */
+            file_keys?: string[];
             /** Invoice Number */
             invoice_number: string | null;
             /** Items */
@@ -7934,6 +9649,8 @@ export interface components {
             payment_status: "not_recorded" | "unpaid" | "partial" | "paid";
             /** Payments */
             payments?: components["schemas"]["ReceiptPaymentOut"][];
+            /** Printed Total */
+            printed_total?: string | null;
             /**
              * Purchase Date
              * Format: date
@@ -7950,6 +9667,11 @@ export interface components {
             reversal_reason?: string | null;
             /** Reversed At */
             reversed_at?: string | null;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: string;
             /** Subtotal */
             subtotal: string;
             /** Supplier Name */
@@ -7996,6 +9718,10 @@ export interface components {
             paid_now: string;
             /** Payment Recorded */
             payment_recorded: boolean;
+            /** Printed Difference */
+            printed_difference: string | null;
+            /** Round Off */
+            round_off: string;
             /** Subtotal */
             subtotal: string;
             /** Tax Amount */
@@ -8027,11 +9753,18 @@ export interface components {
             paid_in_full: boolean;
             /** Paid Now */
             paid_now?: number | string | null;
+            /** Printed Total */
+            printed_total?: number | string | null;
             /**
              * Record Payment Terms
              * @default false
              */
             record_payment_terms: boolean;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
             /**
              * Tax Amount
              * @default 0
@@ -8044,8 +9777,26 @@ export interface components {
             batch_no?: string | null;
             /** Expiry Date */
             expiry_date?: string | null;
+            /** Free Quantity */
+            free_quantity?: number | string | null;
+            /** Gst Percent */
+            gst_percent?: number | string | null;
+            /** Line Discount */
+            line_discount?: number | string | null;
+            /** Line Tax */
+            line_tax?: number | string | null;
+            /** Pack Name */
+            pack_name?: string | null;
+            /** Pack Size */
+            pack_size?: number | string | null;
             /** Quantity */
             quantity: number | string;
+            /** Rate */
+            rate?: number | string | null;
+            /** Rate Includes Tax */
+            rate_includes_tax?: boolean | null;
+            /** Supplier Item Name */
+            supplier_item_name?: string | null;
             /** Unit Cost */
             unit_cost: number | string;
         };
@@ -8122,6 +9873,24 @@ export interface components {
              * @enum {string}
              */
             status: "applied" | "needs_choice" | "unavailable" | "invalid" | "stale";
+        };
+        /**
+         * Retention
+         * @description People who joined in a week, and how many used Storely again 7-13 and 30-36 days
+         *     after joining. Null until everyone in the week has had that long.
+         */
+        Retention: {
+            /** New People */
+            new_people: number;
+            /** Returned 30D */
+            returned_30d: number | null;
+            /** Returned 7D */
+            returned_7d: number | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** ReturnPreview */
         ReturnPreview: {
@@ -8218,16 +9987,38 @@ export interface components {
         };
         /** RoleChangeIn */
         RoleChangeIn: {
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "admin" | "staff";
+            /** Permissions */
+            permissions?: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[] | null;
+            /** Role */
+            role?: ("admin" | "staff") | null;
         };
         /** RoleOut */
         RoleOut: {
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /** Role */
             role: string;
+        };
+        /** RollbackIn */
+        RollbackIn: {
+            /** Expected Version */
+            expected_version: number;
+            /** Reason */
+            reason: string;
+            /** Request Key */
+            request_key: string;
+        };
+        /**
+         * RouteErrors
+         * @description Status 0 means rows that sync refused.
+         */
+        RouteErrors: {
+            /** Calls */
+            calls: number;
+            /** Route */
+            route: string;
+            /** Status */
+            status: number;
         };
         /** Routes */
         Routes: {
@@ -8239,9 +10030,41 @@ export interface components {
             search: components["schemas"]["ModelRoute"];
             voice: components["schemas"]["ModelRoute"];
         };
+        /** Rows */
+        Rows: {
+            /**
+             * Job
+             * @constant
+             */
+            job: "columns";
+            /** Request Key */
+            request_key: string;
+            /** Rows */
+            rows: string[][];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "purchase" | "items";
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
+        };
+        /** SecurityEvent */
+        SecurityEvent: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Event */
+            event: string;
+        };
         /** Session */
         Session: {
-            allowance: components["schemas"]["Access"];
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
             /**
              * Expires At
              * Format: date-time
@@ -8280,6 +10103,46 @@ export interface components {
              * Format: date-time
              */
             last_used_at: string;
+        };
+        /** SessionReply */
+        SessionReply: {
+            /** Seconds Left */
+            seconds_left: number;
+            /** Session Id */
+            session_id: string;
+            /** Ticket */
+            ticket: string;
+            /**
+             * Ticket Expires At
+             * Format: date-time
+             */
+            ticket_expires_at: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
+        };
+        /**
+         * SessionRequest
+         * @description Start a Biller session (section 6.1).
+         */
+        SessionRequest: {
+            /**
+             * Agent
+             * @constant
+             */
+            agent: "biller";
+            /** Languages */
+            languages: ("hi" | "or" | "bn" | "mr" | "gu" | "pa" | "ta" | "te" | "kn" | "ml" | "as" | "ur")[];
+            /** Request Key */
+            request_key: string;
+            /**
+             * V
+             * @constant
+             */
+            v: 3;
         };
         /** SetCategory */
         SetCategory: {
@@ -8321,12 +10184,47 @@ export interface components {
             /** Amount */
             amount: number | string;
         };
+        /** Setup */
+        Setup: {
+            /** Made First Bill 7D */
+            made_first_bill_7d: number;
+            /** New Accounts */
+            new_accounts: number;
+        };
+        /** ShopAiUse */
+        ShopAiUse: {
+            /** Analyst */
+            analyst: number;
+            /** Biller */
+            biller: number;
+            /** Failed */
+            failed: number;
+            /** Stocker */
+            stocker: number;
+        };
         /** ShopCreatedOut */
         ShopCreatedOut: {
             /** Shop Id */
             shop_id: string;
             /** Status */
             status: string;
+        };
+        /**
+         * ShopDevice
+         * @description A phone that makes bills. `label` is its bill number code, such as A.
+         */
+        ShopDevice: {
+            /** Label */
+            label: string | null;
+            /** Last Seen At */
+            last_seen_at: string | null;
+            /**
+             * Registered At
+             * Format: date-time
+             */
+            registered_at: string;
+            /** Retired */
+            retired: boolean;
         };
         /** ShopEventOut */
         ShopEventOut: {
@@ -8393,6 +10291,8 @@ export interface components {
             is_owner: boolean;
             /** Name */
             name: string;
+            /** Permissions */
+            permissions: ("billing" | "items" | "purchases" | "returns" | "expenses" | "reports")[];
             /**
              * Plan
              * @enum {string}
@@ -8402,6 +10302,27 @@ export interface components {
             role: string;
             /** Shop Id */
             shop_id: string;
+        };
+        /** ShopPerson */
+        ShopPerson: {
+            /** Email */
+            email: string;
+            /** Jobs */
+            jobs: string[];
+            /** Name */
+            name: string | null;
+            /** Role */
+            role: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "active" | "quiet" | "blocked";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** ShopStockLedgerPage */
         ShopStockLedgerPage: {
@@ -8525,6 +10446,13 @@ export interface components {
             unit: string | null;
             /** Unit Cost */
             unit_cost: string;
+        };
+        /** StockerAccess */
+        StockerAccess: {
+            /** Available */
+            available: boolean;
+            /** Reads Left */
+            reads_left: number;
         };
         /** SubscriptionChange */
         SubscriptionChange: {
@@ -8773,6 +10701,8 @@ export interface components {
              * @enum {string}
              */
             payment_method: "cash" | "upi" | "card" | "bank" | "bank_transfer" | "online";
+            /** Round Off */
+            round_off?: number | string | null;
             /**
              * Tax Amount
              * @default 0
@@ -8831,8 +10761,8 @@ export interface components {
              */
             token_type: string;
         };
-        /** ToolCall */
-        ToolCall: {
+        /** ToolCallItem */
+        ToolCallItem: {
             /** Arguments */
             arguments: {
                 [key: string]: unknown;
@@ -8844,16 +10774,50 @@ export interface components {
              * @enum {string}
              */
             name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_call";
         };
-        /** ToolResult */
-        ToolResult: {
+        /** ToolCallsReply */
+        ToolCallsReply: {
+            access: components["schemas"]["app__domains__ai__messages__Access"];
+            /** Append */
+            append: (components["schemas"]["Question-Output"] | components["schemas"]["ToolCallItem"] | components["schemas"]["ToolResultItem"] | components["schemas"]["app__domains__ai__messages__Answer"])[];
+            /** Conversation Id */
+            conversation_id: string;
+            /** Provider State */
+            provider_state?: string | null;
+            /**
+             * Status
+             * @default tool_calls
+             * @constant
+             */
+            status: "tool_calls";
+            /** Step */
+            step: number;
+            /** Tool Calls */
+            tool_calls: components["schemas"]["app__domains__ai__messages__ToolCall"][];
+            /** Tool Data */
+            tool_data?: {
+                [key: string]: components["schemas"]["Match"][];
+            } | null;
+            /** Turn Id */
+            turn_id: string;
+            /**
+             * V
+             * @default 3
+             * @constant
+             */
+            v: 3;
+        };
+        /** ToolResultItem */
+        ToolResultItem: {
             /** Call Id */
             call_id: string;
-            /**
-             * Is Error
-             * @default false
-             */
-            is_error: boolean;
+            /** Is Error */
+            is_error?: true | null;
             /**
              * Name
              * @enum {string}
@@ -8863,6 +10827,11 @@ export interface components {
             result: {
                 [key: string]: unknown;
             };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_result";
         };
         /** TopProduct */
         TopProduct: {
@@ -8932,6 +10901,62 @@ export interface components {
             /** Uuid */
             uuid: string;
         };
+        /** UsageDay */
+        UsageDay: {
+            /** Android */
+            android: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** People */
+            people: number;
+            /** Shops */
+            shops: number;
+            /** Web */
+            web: number;
+        };
+        /** UsageOut */
+        UsageOut: {
+            /** Daily */
+            daily: components["schemas"]["UsageDay"][];
+            /** Features */
+            features: components["schemas"]["FeatureUse"][];
+            /** Monthly People */
+            monthly_people: number;
+            /** Recorded From */
+            recorded_from: string | null;
+            /** Retention */
+            retention: components["schemas"]["Retention"][];
+            setup: components["schemas"]["Setup"];
+            /** Versions */
+            versions: components["schemas"]["VersionUse"][];
+            /** Weekly People */
+            weekly_people: number;
+        };
+        /** UserDevice */
+        UserDevice: {
+            /** App Version */
+            app_version: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "android" | "web";
+            /** Label */
+            label: string;
+            /**
+             * Last Used At
+             * Format: date-time
+             */
+            last_used_at: string;
+        };
         /** UserInput */
         UserInput: {
             /** Content */
@@ -8941,6 +10966,31 @@ export interface components {
              * @enum {string}
              */
             type: "user_input";
+        };
+        /** UserShop */
+        UserShop: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Shop Id */
+            shop_id: string;
+        };
+        /** UserShopDetail */
+        UserShopDetail: {
+            /** Jobs */
+            jobs: string[];
+            /** Name */
+            name: string;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "premium";
+            /** Role */
+            role: string;
+            /** Shop Id */
+            shop_id: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -8964,6 +11014,13 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** VersionUse */
+        VersionUse: {
+            /** People */
+            people: number;
+            /** Version */
+            version: string | null;
         };
         /** WebActivationIn */
         WebActivationIn: {
@@ -9001,6 +11058,186 @@ export interface components {
             shop_id?: string | null;
             /** Shop Name */
             shop_name: string;
+        };
+        /** Access */
+        app__domains__ai__contracts__Access: {
+            /**
+             * Contract Version
+             * @default 1
+             * @constant
+             */
+            contract_version: 1;
+            /** Features */
+            features: ("help" | "bill" | "chat")[];
+            limits: components["schemas"]["Limits"];
+            /** Modes */
+            modes: ("text" | "voice")[];
+            /**
+             * Questions Left
+             * @default 0
+             */
+            questions_left: number;
+            /** Reason */
+            reason: string | null;
+            /** Remaining */
+            remaining: number | null;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Reset At
+             * Format: date-time
+             */
+            reset_at: string;
+            /**
+             * Voice Left
+             * @default 0
+             */
+            voice_left: number;
+        };
+        /** Answer */
+        app__domains__ai__contracts__Answer: {
+            allowance: components["schemas"]["app__domains__ai__contracts__Access"];
+            /** Answer */
+            answer: string;
+            /** Evidence */
+            evidence: string[];
+            /** Task Id */
+            task_id: string;
+        };
+        /** Question */
+        app__domains__ai__contracts__Question: {
+            /**
+             * Intent
+             * @constant
+             */
+            intent: "help";
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi" | "en-IN" | "hi-IN" | "hinglish";
+            /** Prompt */
+            prompt: string;
+            /** Request Key */
+            request_key: string;
+        };
+        /** ToolCall */
+        app__domains__ai__contracts__ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        app__domains__ai__contracts__ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /**
+             * Is Error
+             * @default false
+             */
+            is_error: boolean;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+        };
+        /** Access */
+        app__domains__ai__messages__Access: {
+            analyst: components["schemas"]["AnalystAccess"];
+            biller: components["schemas"]["BillerAccess"];
+            /**
+             * Notice Version
+             * @default 2
+             */
+            notice_version: number;
+            /**
+             * Providers
+             * @default [
+             *       "google",
+             *       "openai"
+             *     ]
+             */
+            providers: ("google" | "openai")[];
+            /** Reason */
+            reason: ("ai_unavailable" | "ai_daily_limit" | "ai_capacity") | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+            stocker?: components["schemas"]["StockerAccess"] | null;
+            /**
+             * V
+             * @default 2
+             * @constant
+             */
+            v: 2;
+        };
+        /** Answer */
+        app__domains__ai__messages__Answer: {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
+        };
+        /** Question */
+        app__domains__ai__messages__Question: {
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "question";
+        };
+        /** ToolCall */
+        app__domains__ai__messages__ToolCall: {
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Call Id */
+            call_id: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+        };
+        /** ToolResult */
+        app__domains__ai__messages__ToolResult: {
+            /** Call Id */
+            call_id: string;
+            /** Is Error */
+            is_error?: true | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low_stock" | "search_products" | "sales_summary" | "sales_by_day" | "top_items" | "customer_dues" | "supplier_dues" | "customer_activity" | "list_bills" | "purchases_summary" | "profit_summary" | "inventory_overview" | "propose_bill";
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: never;
@@ -9073,6 +11310,26 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+        };
+    };
+    app_status_v1_app_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppStatus"];
                 };
             };
         };
@@ -10273,6 +12530,59 @@ export interface operations {
             };
         };
     };
+    budget_v1_platform_ai_budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiBudgetOut"];
+                };
+            };
+        };
+    };
+    set_budget_v1_platform_ai_budget_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiBudgetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiBudgetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ai_overview_v1_platform_ai_overview_get: {
         parameters: {
             query?: never;
@@ -10379,6 +12689,125 @@ export interface operations {
             };
         };
     };
+    prices_v1_platform_ai_prices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPricesOut"];
+                };
+            };
+        };
+    };
+    set_prices_v1_platform_ai_prices_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPricesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPricesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollback_v1_platform_ai_rollback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RollbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shops_v1_platform_ai_shops_get: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiShopsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ai_stop_v1_platform_ai_stop_post: {
         parameters: {
             query?: never;
@@ -10399,6 +12828,216 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_v1_platform_ai_usage_get: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_control_v1_platform_app_control_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppControlOut"];
+                };
+            };
+        };
+    };
+    set_app_control_v1_platform_app_control_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppControlIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppControlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_v1_platform_audit_get: {
+        parameters: {
+            query?: {
+                action?: string | null;
+                account_id?: string | null;
+                shop_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_v1_platform_dashboard_get: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_v1_platform_export__name__csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: "users" | "shops" | "payments";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    health_v1_platform_health_get: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
                 };
             };
             /** @description Validation Error */
@@ -10462,6 +13101,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformKpisOut"];
+                };
+            };
+        };
+    };
+    add_note_v1_platform_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note_v1_platform_notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payments_v1_platform_payments_get: {
+        parameters: {
+            query?: {
+                user_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_payment_v1_platform_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumPaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_payment_v1_platform_payments__payment_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    premium_v1_platform_premium_get: {
+        parameters: {
+            query?: {
+                ending_days?: 7 | 30;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -10534,11 +13371,42 @@ export interface operations {
             };
         };
     };
+    search_v1_platform_search_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     shops_v1_platform_shops_get: {
         parameters: {
             query?: {
                 search?: string;
-                status?: "all" | "free" | "active" | "expired" | "suspended" | "scheduled";
+                status?: "all" | "free" | "active" | "expired" | "suspended" | "scheduled" | "near_limit";
                 limit?: number;
                 offset?: number;
             };
@@ -10555,6 +13423,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformShopsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shop_v1_platform_shops__shop_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformShopDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_v1_platform_usage_get: {
+        parameters: {
+            query?: {
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    users_v1_platform_users_get: {
+        parameters: {
+            query?: {
+                search?: string;
+                filter?: "all" | "new" | "active" | "quiet" | "blocked" | "premium";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUsersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    user_v1_platform_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_v1_platform_users__user_id__block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_out_v1_platform_users__user_id__sign_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_v1_platform_users__user_id__unblock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUserDetail"];
                 };
             };
             /** @description Validation Error */
@@ -10683,7 +13783,9 @@ export interface operations {
     };
     ai_access_v1_shops__shop_id__ai_access_get: {
         parameters: {
-            query?: never;
+            query?: {
+                v?: number;
+            };
             header?: never;
             path: {
                 shop_id: string;
@@ -10698,7 +13800,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Access"];
+                    "application/json": components["schemas"]["app__domains__ai__contracts__Access"] | components["schemas"]["app__domains__ai__messages__Access"];
                 };
             };
             /** @description Validation Error */
@@ -10723,7 +13825,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChatTurn"];
+                "application/json": components["schemas"]["ChatTurn"] | components["schemas"]["ChatRequest"];
             };
         };
         responses: {
@@ -10733,7 +13835,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChatReply"];
+                    "application/json": components["schemas"]["ChatReply"] | components["schemas"]["ToolCallsReply"] | components["schemas"]["AnswerReply"];
                 };
             };
             /** @description Validation Error */
@@ -10758,7 +13860,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Question"];
+                "application/json": components["schemas"]["app__domains__ai__contracts__Question"];
             };
         };
         responses: {
@@ -10768,7 +13870,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Answer"];
+                    "application/json": components["schemas"]["app__domains__ai__contracts__Answer"];
                 };
             };
             /** @description Validation Error */
@@ -10793,7 +13895,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Start"];
+                "application/json": components["schemas"]["Start"] | components["schemas"]["SessionRequest"];
             };
         };
         responses: {
@@ -10803,7 +13905,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Session"];
+                    "application/json": components["schemas"]["Session"] | components["schemas"]["SessionReply"];
                 };
             };
             /** @description Validation Error */
@@ -10908,6 +14010,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Events"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_stocker_v1_shops__shop_id__ai_stocker_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Photos"] | components["schemas"]["Rows"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -14128,6 +17265,7 @@ export interface operations {
         parameters: {
             query: {
                 filename: string;
+                supplier?: string | null;
             };
             header?: never;
             path: {
@@ -14420,6 +17558,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseReturnOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseReturnPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturnPreview"];
                 };
             };
             /** @description Validation Error */

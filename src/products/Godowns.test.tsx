@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp, type Route } from '../test-utils'
+import { answerConfirm, SIGNED_IN, fakeApi, ok, renderApp, type Route } from '../test-utils'
 import { ITEM_SETTINGS } from '../test-fallbacks'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -64,7 +64,7 @@ test('staff cannot change item settings', async () => {
   catalogue([], 'staff')
   renderApp('/products/settings')
   expect(await screen.findByRole('switch', { name: /Wholesale price/ })).toBeDisabled()
-  expect(screen.getByText('Only the owner or an admin can change these.')).toBeInTheDocument()
+  expect(screen.getByText('Only the owner or an admin can change these switches.')).toBeInTheDocument()
 })
 
 test('godowns: add, make default and delete follow the phone', async () => {
@@ -74,7 +74,6 @@ test('godowns: add, make default and delete follow the phone', async () => {
     ok('POST', '/v1/shops/s1/godowns/g2/make-default', { ...BACK, is_default: true }),
     ok('DELETE', '/v1/shops/s1/godowns/g2', undefined, 204),
   ])
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderApp('/products/godowns')
   const list = await screen.findByRole('list', { name: 'Godowns' })
   expect(within(list).getByText('Sales and purchases use this')).toBeInTheDocument()
@@ -91,7 +90,7 @@ test('godowns: add, make default and delete follow the phone', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Make Back store the default' }))
   await waitFor(() => expect(calls.some(c => c.path.endsWith('/g2/make-default'))).toBe(true))
   await userEvent.click(screen.getByRole('button', { name: 'Delete Back store' }))
-  expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('"Back store" must have no stock left.'))
+  expect(await answerConfirm('Delete this godown?', 'Delete')).toContain('“Back store” must have no stock left.')
   await waitFor(() => expect(calls.some(c => c.method === 'DELETE')).toBe(true))
 })
 

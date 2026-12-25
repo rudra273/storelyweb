@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ACCOUNT_SESSION, ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp } from '../test-utils'
+import { ACCOUNT_SESSION, ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, pickShop } from '../test-utils'
 import { reportShopAccess } from '../api/shopAccessEvents'
 import { NO_ACCESS_TITLE, NO_SHOP_TITLE } from './SubscribersOnly'
 
@@ -57,18 +57,17 @@ describe('paid web access', () => {
     expect(roleMenu()).toContain('Items')
   })
   it('switching to a shop without web access shows the subscribers screen and loads none of its data', async () => {
-    const user=userEvent.setup()
     const calls=fakeApi([...ACCOUNT_SESSION,requests,ok('GET','/v1/shops',[shop,{...shop,shop_id:'s2',name:'Other Store'}]),
       ok('GET','/v1/shops/s1/entitlement',ACTIVE_ENTITLEMENT),
       ok('GET','/v1/shops/s2/entitlement',{...ACTIVE_ENTITLEMENT,shop_id:'s2',web_access:false,cloud_sync:false,effective_status:'suspended'}),
     ])
     renderApp('/subscription')
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
-    await user.selectOptions(screen.getByLabelText('Shop'),'s2')
+    await pickShop('Other Store')
     expect(await screen.findByRole('heading',{name:SUBSCRIBERS})).toBeInTheDocument()
     expect(calls.some(c => c.path.startsWith('/v1/shops/s2/') && !c.path.endsWith('/entitlement'))).toBe(false)
     // The shop picker stays, so another shop can be chosen.
-    await user.selectOptions(screen.getByLabelText('Shop'),'s1')
+    await userEvent.selectOptions(screen.getByLabelText('Shop'),'s1')
     expect(await screen.findByText('Premium is active')).toBeInTheDocument()
   })
   it('closes business views on server rejection, then rechecks entitlement', async () => {

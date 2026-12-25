@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from './App'
@@ -42,6 +43,14 @@ export function renderApp(path = '/') {
   )
 }
 
+/** The shop menu's button; its name says which shop is open. */
+export const shopMenu = (name: string | RegExp = /^Shop: /) => screen.findByRole('button', { name })
+/** Opens another shop from the shop menu. */
+export async function pickShop(name: string) {
+  await userEvent.click(await shopMenu())
+  await userEvent.click(within(screen.getByRole('group', { name: 'Your shops' })).getByRole('button', { name }))
+}
+
 export const ok = (method: string, path: string | RegExp, body?: unknown, status = 200): Route => ({ method, path, body, status })
 
 export const ACCOUNT_SESSION: Route[] = [
@@ -63,3 +72,11 @@ export const PAID_SHOP: Route[] = [
 
 
 export const SIGNED_IN: Route[] = [...ACCOUNT_SESSION, ...PAID_SHOP, ok('GET', /^\/v1\/shops\/[^/]+\/capabilities$/, (path: string) => ({ contract_version: 1, shop_id: path.split('/')[3], role: 'owner', features: { operation_lookup: 1, supplier_payment_proof: 1, supplier_payment_binding: 2, product_expected_updated_at: 1, settings_revision: 1 } })), ok('GET', /^\/v1\/shops\/[^/]+\/preferences\/theme$/, { theme: 'system' }), ok('PUT', /^\/v1\/shops\/[^/]+\/preferences\/theme$/, (_path: string, body: unknown) => body)]
+
+/** Answers Storely's own "are you sure" box, and returns what it said. */
+export async function answerConfirm(title: string | RegExp, button: string): Promise<string> {
+  const box = await screen.findByRole('dialog', { name: title })
+  const text = box.textContent ?? ''
+  await userEvent.click(within(box).getByRole('button', { name: button }))
+  return text
+}

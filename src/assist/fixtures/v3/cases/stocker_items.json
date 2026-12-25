@@ -1,0 +1,254 @@
+{
+  "about": "What a model reads from made-up item lists, and what the server makes of it.",
+  "cases": [
+    {
+      "id": "printed-price-list",
+      "about": "Both prices are named. There is no stock on the list, so quantity is empty and not unclear.",
+      "model": {
+        "kind": "item_list",
+        "price_labelled": true,
+        "items": [
+          {
+            "name": "Parle-G 100g",
+            "quantity": null,
+            "unit": "Pkt",
+            "selling_price": "Rs. 10/-",
+            "purchase_price": "8.75",
+            "mrp": "10",
+            "gst_percent": "5%",
+            "hsn_code": "1905",
+            "barcode": "8901719100001",
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": " Amul  Butter 500g",
+            "quantity": null,
+            "unit": "Pc",
+            "selling_price": "1,275.50",
+            "purchase_price": "260",
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          }
+        ]
+      },
+      "reply": {
+        "price_labelled": true,
+        "items": [
+          {
+            "name": "Parle-G 100g",
+            "quantity": null,
+            "unit": "Pkt",
+            "selling_price": "10",
+            "purchase_price": "8.75",
+            "mrp": "10",
+            "gst_percent": "5",
+            "hsn_code": "1905",
+            "barcode": "8901719100001",
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": "Amul Butter 500g",
+            "quantity": null,
+            "unit": "Pc",
+            "selling_price": "1275.5",
+            "purchase_price": "260",
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          }
+        ]
+      },
+      "status": "read"
+    },
+    {
+      "id": "handwritten-hindi-stock",
+      "about": "Hindi digits, stock, and one price whose meaning is not written: the app asks once for the whole list.",
+      "model": {
+        "kind": "item_list",
+        "price_labelled": false,
+        "items": [
+          {
+            "name": "चावल",
+            "quantity": "२५ किलो",
+            "unit": "किलो",
+            "selling_price": "५२",
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": "चीनी",
+            "quantity": "10",
+            "unit": "kg",
+            "selling_price": null,
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": [
+              "selling_price"
+            ]
+          }
+        ]
+      },
+      "reply": {
+        "price_labelled": false,
+        "items": [
+          {
+            "name": "चावल",
+            "quantity": "25",
+            "unit": "किलो",
+            "selling_price": "52",
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": "चीनी",
+            "quantity": "10",
+            "unit": "kg",
+            "selling_price": null,
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": [
+              "selling_price"
+            ]
+          }
+        ]
+      },
+      "status": "read"
+    },
+    {
+      "id": "wrong-values",
+      "about": "Text in place of a number and a GST rate that does not exist are emptied and marked. A row without a name is marked. A bad HSN code is only left out. An empty row is dropped.",
+      "model": {
+        "kind": "item_list",
+        "price_labelled": true,
+        "items": [
+          {
+            "name": "Soap",
+            "quantity": "1O",
+            "unit": null,
+            "selling_price": "3S",
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": "17",
+            "hsn_code": "12",
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": null,
+            "quantity": null,
+            "unit": null,
+            "selling_price": "40",
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          },
+          {
+            "name": null,
+            "quantity": null,
+            "unit": null,
+            "selling_price": null,
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": []
+          }
+        ]
+      },
+      "reply": {
+        "price_labelled": true,
+        "items": [
+          {
+            "name": "Soap",
+            "quantity": null,
+            "unit": null,
+            "selling_price": null,
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": [
+              "quantity",
+              "selling_price",
+              "gst_percent"
+            ]
+          },
+          {
+            "name": null,
+            "quantity": null,
+            "unit": null,
+            "selling_price": "40",
+            "purchase_price": null,
+            "mrp": null,
+            "gst_percent": null,
+            "hsn_code": null,
+            "barcode": null,
+            "product_code": null,
+            "unclear": [
+              "name"
+            ]
+          }
+        ]
+      },
+      "status": "read"
+    },
+    {
+      "id": "a-supplier-bill",
+      "about": "A supplier bill is never added as opening stock. Not counted.",
+      "model": {
+        "kind": "supplier_bill",
+        "price_labelled": true,
+        "items": []
+      },
+      "reply": null,
+      "status": "is_a_bill"
+    },
+    {
+      "id": "not-a-list",
+      "about": "A photo of a shelf adds nothing. Not counted.",
+      "model": {
+        "kind": "other",
+        "price_labelled": false,
+        "items": []
+      },
+      "reply": null,
+      "status": "not_a_list"
+    }
+  ]
+}

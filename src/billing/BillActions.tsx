@@ -20,7 +20,7 @@ import { useBillingMutation, type BillDetail, type CreditInput, type PaymentInpu
 type ReturnPreview = components['schemas']['ReturnPreview']
 export type BillActionKind = 'payment' | 'cancel' | 'return'
 
-/** Record payment, Return items and Void bill: one dialog shell, each with its own review. */
+/** Record payment, Return items and Cancel bill: one dialog shell, each with its own review. */
 export function BillAction({ action, detail, close }: { action: BillActionKind; detail: BillDetail; close: () => void }) {
   const navigate = useNavigate()
   const [amount, setAmount] = useState(detail.bill.balance_due)
@@ -74,14 +74,14 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
     try {
       const result = await mutation.mutateAsync(next)
       close()
-      toast(action === 'payment' ? 'Payment recorded' : action === 'return' ? `Return saved as ${result.bill.bill_number}` : `${documentKind(detail.bill)} voided`)
+      toast(action === 'payment' ? 'Payment recorded' : action === 'return' ? `Return saved as ${result.bill.bill_number}` : `${documentKind(detail.bill)} cancelled`)
       if (action === 'return') void navigate(`/billing/${result.bill.uuid}`)
     } catch (error) {
       if (error instanceof ApiError && (error.status === 422 || (error.status === 409 && error.code !== 'idempotency_conflict'))) setAttempt(null)
     } finally { sending.current = false }
   }
   const kind = documentKind(detail.bill).toLowerCase()
-  const title = action === 'payment' ? 'Record payment' : action === 'cancel' ? `Void ${kind}` : 'Return items'
+  const title = action === 'payment' ? 'Record payment' : action === 'cancel' ? `Cancel ${kind}` : 'Return items'
   return <Modal title={title} canClose={!mutation.isPending && !attempt} onClose={() => { if (!mutation.isPending && !attempt) leave() }}><form onSubmit={submit}><fieldset disabled={mutation.isPending || !!attempt}>
     {action === 'cancel' && <VoidImpact detail={detail} />}
     {action === 'payment' && <Field label="Amount received (₹)" type="number" min="0.01" max={detail.bill.balance_due} step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} />}
@@ -107,20 +107,20 @@ export function BillAction({ action, detail, close }: { action: BillActionKind; 
     </>}
     {action !== 'cancel' && !(action === 'return' && settlement === 'adjust') && <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as typeof method)}>{['cash', 'upi', 'card', 'bank', 'online'].map(m => <option key={m} value={m}>{paymentMethod(m)}</option>)}</select></label>}
     {action === 'payment' && method !== 'cash' && <Field label="Reference" maxLength={100} value={reference} onChange={e => setReference(e.target.value)} />}
-    <Field label={action === 'payment' ? 'Notes' : action === 'cancel' ? 'Reason for voiding' : 'Reason for the return'} hint={action === 'payment' ? undefined : 'Optional'} maxLength={200} value={reason} error={reasonError || undefined} onChange={e => { setReason(e.target.value); setReasonError('') }} />
+    <Field label={action === 'payment' ? 'Notes' : action === 'cancel' ? 'Reason for cancelling' : 'Reason for the return'} hint={action === 'payment' ? undefined : 'Optional'} maxLength={200} value={reason} error={reasonError || undefined} onChange={e => { setReason(e.target.value); setReasonError('') }} />
     </fieldset>{mutation.error && <Alert>{describeError(mutation.error)} {attempt ? 'Details are locked. Retry to safely confirm the original request.' : 'Check the bill before trying again if the connection was interrupted.'}</Alert>}
     <div className="actions sticky-actions"><button className={action === 'cancel' ? 'danger-button' : 'primary'} disabled={mutation.isPending || uncertainCancel || (action === 'cancel' && detail.credit_notes.length > 0) || (action === 'return' && !attempt && !(Object.keys(picked).length > 0 && reviewCurrent && review.data.can_return))}>{mutation.isPending ? 'Saving…' : attempt ? `Retry ${action === 'payment' ? 'payment' : 'return'}` : title}</button><button type="button" disabled={mutation.isPending || !!attempt} onClick={leave}>{ACTION.cancel}</button></div>
   </form></Modal>
 }
 
-/** What voiding will do, said before it is confirmed. The bill and its number stay on record. */
+/** What cancelling will do, said before it is confirmed. The bill and its number stay on record. */
 function VoidImpact({ detail }: { detail: BillDetail }) {
   const b = detail.bill
   const isNote = b.document_type === 'credit_note'
   const stocked = detail.items.filter(i => i.product_uuid && i.item_type !== 'service').length
-  if (detail.credit_notes.length) return <Alert>This bill has {detail.credit_notes.length === 1 ? 'a credit note' : 'credit notes'} ({detail.credit_notes.map(n => n.bill_number).join(', ')}). Void {detail.credit_notes.length === 1 ? 'it' : 'them'} first.</Alert>
-  return <section className="void-impact" aria-label="What voiding does">
-    <p><strong>{b.bill_number}</strong> will stay on record as voided. Nothing is deleted.</p>
+  if (detail.credit_notes.length) return <Alert>This bill has {detail.credit_notes.length === 1 ? 'a credit note' : 'credit notes'} ({detail.credit_notes.map(n => n.bill_number).join(', ')}). Cancel {detail.credit_notes.length === 1 ? 'it' : 'them'} first.</Alert>
+  return <section className="void-impact" aria-label="What cancelling does">
+    <p><strong>{b.bill_number}</strong> will stay on record as cancelled. Nothing is deleted.</p>
     <ul>
       {stocked > 0 && <li>{isNote ? `The returned items of ${stocked} ${stocked === 1 ? 'product' : 'products'} leave stock again.` : `Stock for ${stocked} ${stocked === 1 ? 'product' : 'products'} goes back to the shelf.`}</li>}
       {!isNote && Number(b.paid_amount) > 0 && <li>{formatMoney(b.paid_amount)} of recorded payments is taken out of your reports. Storely does not refund money: give it back to the customer yourself.</li>}

@@ -12,7 +12,7 @@ const ARROW = { up: '▲', down: '▼', flat: '▬' } as const
  * tracked), which reads as an em dash and is announced as such; it is never shown as zero.
  * `comparison` of null means there is nothing to compare with ("No comparison").
  */
-export function Kpi({ label, value, note, tone, comparison, trend, trendTitle, to }: { label: string; value: string | null | undefined; note?: string; tone?: 'good' | 'bad'; comparison?: Comparison | null; trend?: Trend[]; trendTitle?: string; to?: string }) {
+export function Kpi({ label, value, note, noteTone, tone, comparison, trend, trendTitle, to }: { label: string; value: string | null | undefined; note?: string; /** Red when the note itself is the bad news. */ noteTone?: 'bad'; tone?: 'good' | 'bad' | 'info'; comparison?: Comparison | null; trend?: Trend[]; trendTitle?: string; to?: string }) {
   const missing = value === null || value === undefined
   return <div className="kpi">
     <span className="kpi-label">{to ? <Link className="kpi-link" to={to}>{label}</Link> : label}</span>
@@ -20,7 +20,7 @@ export function Kpi({ label, value, note, tone, comparison, trend, trendTitle, t
     {comparison !== undefined && (comparison
       ? <small className={`kpi-change ${comparison.direction}`}><span aria-hidden="true">{ARROW[comparison.direction]}</span> {comparison.text}</small>
       : <small className="muted kpi-change">No comparison</small>)}
-    {note && <small className="muted">{note}</small>}
+    {note && <small className={noteTone ? `kpi-note-${noteTone}` : 'muted'}>{note}</small>}
     {trend && trend.length > 1 && <Sparkline points={trend} title={trendTitle ?? label} />}
   </div>
 }

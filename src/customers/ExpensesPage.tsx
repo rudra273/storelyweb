@@ -1,20 +1,25 @@
+import { can } from '../permissions'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { api, request } from '../api/client'
 import type { components } from '../api/schema'
-import { day, dayRange, paymentMethod } from '../components/labels'
+import { day, dayRange, nearDay, paymentMethod } from '../components/labels'
+import { NavIcon } from '../components/layout/NavIcon'
+import { useConfirm } from '../components/ui/confirmContext'
+import { ErrorState } from '../components/ui/states'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/toastContext'
 import { useFirstError } from '../components/useFirstError'
 import { Alert, Empty, Field, Loading } from '../components/ui/ui'
-import { describeError, useAction } from '../components/useAction'
-import { PageHeader, Toolbar } from '../components/ui/workspace'
+import { useAction } from '../components/useAction'
+import { PageHeader } from '../components/ui/workspace'
 import { formatMoney } from '../lib/money'
 import { useRetryKey } from '../lib/retryKey'
 import { useDebounced } from '../lib/useDebounced'
 import { amountProblem, todayIso } from '../lib/validate'
 import { useShop } from '../shops/context'
+import { ExpenseIcon } from './ExpenseIcon'
 import './customers.css'
 import { useDirtyClose, useIsDirty } from '../lib/dirty'
 import { ACTION } from '../lib/vocabulary'
@@ -33,6 +38,13 @@ function monthRange(month: string): { start: string; end: string } {
   return { start: `${month}-01`, end: end > today ? today : end }
 }
 
+const monthName = (month: string) => new Date(`${month}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+function stepMonth(month: string, by: number): string {
+  const [y = 0, m = 1] = month.split('-').map(Number)
+  const next = new Date(y, m - 1 + by, 1)
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
+}
+
 /** Money spent running the shop. Counted in Profit and loss; cash ones lower the day's cash. */
 export function ExpensesPage() {
   // Keyed by shop so an open form or chosen filter never carries into another shop.
@@ -42,6 +54,7 @@ export function ExpensesPage() {
 function ExpensesWorkspace() {
   const shop = useShop().current?.shop_id ?? ''
   const base = `/v1/shops/${shop}`
+  const canManage = can(useShop().current, 'expenses.manage')
   const [url, setUrl] = useSearchParams()
   const currentMonth = todayIso().slice(0, 7)
   const month = url.get('month') ?? currentMonth
@@ -70,42 +83,62 @@ function ExpensesWorkspace() {
   const validRange = hasCustomDates ? customStart <= customEnd : /^\d{4}-\d{2}$/.test(month)
   const query = useQuery({ queryKey: ['expenses', shop, params.toString()], queryFn: () => api.get<S['ExpensePage']>(`${base}/expenses?${params}`), enabled: !!shop && validRange })
   const client = useQueryClient()
-  const toast = useToast()
-  const remove = useAction()
   const refresh = () => {
     for (const key of ['expenses', 'report']) void client.invalidateQueries({ queryKey: [key, shop] })
   }
-  async function del(e: Expense) {
-    if (!window.confirm(`Delete the ${formatMoney(e.amount)} ${e.category} expense of ${day(e.expense_date)}?`)) return
-    if (await remove.run(async () => { await api.delete(`${base}/expenses/${e.uuid}`); return true })) {
-      toast('Expense deleted')
-      refresh()
-    }
-  }
+  // While one category is chosen the server's list covers only that one, so the tiles come from the same period without it.
+  const whole = new URLSearchParams(params)
+  whole.delete('category'); whole.delete('offset')
+  const tiles = useQuery({ queryKey: ['expenses', shop, whole.toString()], queryFn: () => api.get<S['ExpensePage']>(`${base}/expenses?${whole}`), enabled: !!shop && validRange && (!!category || page > 0) })
+  const byCategory = (category || page > 0 ? tiles.data : query.data)?.by_category ?? []
   const categories = query.data?.categories ?? []
   const filtered = !!category || !!search || hasCustomDates || month !== currentMonth
+  const thisMonth = !hasCustomDates && month === currentMonth
+  const toMonth = (value: string) => change({ month: value === currentMonth ? '' : value, start: '', end: '' })
+  const shown = hasCustomDates ? customStart.slice(0, 7) : month
+  const d = query.data
   return <div className="expenses-page">
-    <PageHeader title="Expenses" description="Rent, salaries, electricity and other running costs. They are taken off your profit in Profit and loss." actions={<button className="primary" onClick={() => setEditing('new')}>Add expense</button>} />
-    <Toolbar label="Choose period" className="expense-filters">
-      <Field label="Month" type="month" min={FIRST_DAY.slice(0, 7)} max={currentMonth} value={hasCustomDates ? customStart.slice(0, 7) : month} onChange={e => e.target.value && change({ month: e.target.value === currentMonth ? '' : e.target.value, start: '', end: '' })} />
-      <label>Category<select value={category} onChange={e => change({ category: e.target.value })}><option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
-      <Field label="Search" type="search" placeholder="Category or notes" maxLength={100} value={search} onChange={e => setSearch(e.target.value)} />
-    </Toolbar>
-    {filtered && <button className="link clear-bill-filters" onClick={() => { setSearch(''); setUrl({}, { replace: true }) }}>Clear filters</button>}
-    {remove.error && <Alert>{remove.error}</Alert>}
-    {query.isPending && <Loading />}
-    {query.error && <Alert>{describeError(query.error)} <button className="link" onClick={() => void query.refetch()}>Retry</button></Alert>}
-    {query.data && <>
-      <div className="customer-summary" aria-label="Totals for this period">
-        <div><span className="muted">Spent {!hasCustomDates && month === currentMonth ? 'this month so far' : 'in this period'}</span><strong>{formatMoney(query.data.total)}</strong><small className="muted">{dayRange(range.start, range.end)}</small></div>
-        <div><span className="muted">Paid in cash</span><strong>{formatMoney(query.data.cash_total)}</strong><small className="muted">Lowers the day's closing cash</small></div>
-        {query.data.by_category.slice(0, 3).map(c => <div key={c.category}><span className="muted">{c.category}</span><strong>{formatMoney(c.amount)}</strong></div>)}
+    <PageHeader title="Expenses" actions={canManage && <button className="primary" onClick={() => setEditing('new')}>Add expense</button>} />
+    <section className="card expense-month" aria-label="Total for this period">
+      <div aria-live="polite">
+        <span className="muted">{thisMonth ? 'Spent this month' : hasCustomDates ? `Spent ${dayRange(range.start, range.end)}` : `Spent in ${monthName(month)}`}{category ? ` on ${category}` : ''}</span>
+        {d ? <><strong className="expense-total">{formatMoney(d.total)}</strong><small className="muted">{d.count} expense{d.count === 1 ? '' : 's'} · {formatMoney(d.cash_total)} paid in cash</small></>
+          : <strong className="expense-total"><span aria-hidden="true">—</span><span className="sr-only">Not available</span></strong>}
       </div>
-      {query.data.items.length ? <div className="table-wrap"><table className="table expense-table"><thead><tr><th className="hide-sm">Date</th><th>Category</th><th className="hide-sm">Notes</th><th className="hide-sm">Paid by</th><th className="num">Amount</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
-        {query.data.items.map(e => <tr key={e.uuid}><td className="nowrap hide-sm">{day(e.expense_date)}</td><td>{e.category}<small className="show-sm muted">{day(e.expense_date)}</small></td><td className="hide-sm">{e.notes || <span className="muted">—</span>}</td><td className="hide-sm">{paymentMethod(e.payment_method)}</td><td className="num">{formatMoney(e.amount)}</td>
-          <td className="row-actions"><button className="link" onClick={() => setEditing(e)}>Edit</button><button className="link danger-link" disabled={remove.busy} onClick={() => void del(e)}>Delete</button></td></tr>)}
-      </tbody></table>{query.data.has_more && <p className="muted">Showing the latest {query.data.items.length} of {query.data.count} expenses. The totals above include all {query.data.count}. Narrow the month or category to see the rest.</p>}</div> : <Empty title={category ? `No ${category} expenses in this period` : q ? 'No expenses match' : 'No expenses in this period'}>Add rent, salaries, bills and other costs to see your real profit.</Empty>}
-      {(page > 0 || query.data.has_more) && <div className="pager"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button><button disabled={!query.data.has_more} onClick={() => setPage(page + 1)}>Next</button></div>}
+      <div className="month-picker">
+        <button type="button" className="icon-button" aria-label="Previous month" disabled={shown <= FIRST_DAY.slice(0, 7)} onClick={() => toMonth(stepMonth(shown, -1))}><NavIcon name="collapse" /></button>
+        <input type="month" aria-label="Month" min={FIRST_DAY.slice(0, 7)} max={currentMonth} value={shown} onChange={e => e.target.value && toMonth(e.target.value)} />
+        <button type="button" className="icon-button" aria-label="Next month" disabled={shown >= currentMonth} onClick={() => toMonth(stepMonth(shown, 1))}><NavIcon name="expand" /></button>
+      </div>
+    </section>
+    {byCategory.length > 0 && <div className="expense-tiles" role="group" aria-label="Category">
+      {byCategory.map(c => <button key={c.category} type="button" aria-pressed={category === c.category} onClick={() => change({ category: category === c.category ? '' : c.category })}>
+        <ExpenseIcon category={c.category} /><small>{c.category}</small><strong>{formatMoney(c.amount)}</strong>
+      </button>)}
+    </div>}
+    {tiles.error && <ErrorState error={tiles.error} onRetry={() => void tiles.refetch()} retryLabel="Retry categories" />}
+    <div className="list-filters" role="search" aria-label="Find expenses">
+      <input type="search" aria-label="Search" placeholder="Search category or note" maxLength={100} value={search} onChange={e => setSearch(e.target.value)} />
+      {filtered && <button className="link" onClick={() => { setSearch(''); setUrl({}, { replace: true }) }}>Clear filters</button>}
+    </div>
+    {query.isPending && validRange && <Loading label="Loading expenses…" />}
+    {!validRange && <Alert>Choose a month to see its expenses.</Alert>}
+    {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
+    {d && <>
+      {d.items.length ? <>
+        <ul className="plain row-list" aria-label="Expenses">{d.items.map(e => {
+          const row = <>
+            <ExpenseIcon category={e.category} />
+            <span className="row-who"><strong>{e.category}</strong><small>{nearDay(e.expense_date)}{e.notes ? ` · ${e.notes}` : ''}</small></span>
+            <span className="row-amount"><strong>{formatMoney(e.amount)}</strong><small>{paymentMethod(e.payment_method)}</small></span>
+          </>
+          return <li key={e.uuid}>{canManage ? <button type="button" className="row-button" onClick={() => setEditing(e)}>{row}</button> : <div className="row-button">{row}</div>}</li>
+        })}</ul>
+        {d.has_more && <p className="muted">Showing the latest {d.items.length} of {d.count} expenses. The totals above include all {d.count}. Narrow the month or category to see the rest.</p>}
+      </> : filtered
+        ? <Empty art="search" title={category ? `No ${category} expenses in this period` : q ? 'No expenses match' : 'No expenses in this period'}>Try another month, category or search.</Empty>
+        : <Empty art="expenses" title="No expenses this month">Add rent, salary, tea or transport to see your real profit.</Empty>}
+      {(page > 0 || d.has_more) && <div className="pager"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button><button disabled={!d.has_more} onClick={() => setPage(page + 1)}>Next</button></div>}
     </>}
     {editing && <ExpenseForm current={editing === 'new' ? undefined : editing} categories={categories} close={() => setEditing(null)} saved={() => { setEditing(null); refresh() }} />}
   </div>
@@ -155,6 +188,14 @@ function ExpenseForm({ current, categories, close, saved }: { current?: Expense;
       saved()
     }
   }
+  const confirm = useConfirm()
+  async function remove() {
+    if (!current || !await confirm({ title: 'Delete this expense?', body: `${current.category}, ${formatMoney(current.amount)} on ${day(current.expense_date)}. This cannot be undone.`, action: 'Delete' })) return
+    if (await action.run(async () => { await api.delete(`/v1/shops/${shop}/expenses/${current.uuid}`); return true })) {
+      toast('Expense deleted')
+      saved()
+    }
+  }
   const err = (k: keyof Draft) => errors[k] ?? action.fieldErrors[k]
   return <Modal title={current ? 'Edit expense' : 'Add expense'} onClose={leave} canClose={!action.busy}>
     <form ref={formRef} onSubmit={submit} noValidate><fieldset disabled={action.busy}>
@@ -166,7 +207,7 @@ function ExpenseForm({ current, categories, close, saved }: { current?: Expense;
       <label className="field-block">Notes<textarea rows={2} maxLength={300} placeholder="What it was for" value={draft.notes} onChange={e => set('notes', e.target.value)} /></label>
     </fieldset>
     {action.error && <Alert>{action.error}</Alert>}
-    <div className="actions"><button className="primary" disabled={action.busy}>{action.busy ? 'Saving…' : current ? ACTION.saveChanges : 'Add expense'}</button><button type="button" onClick={leave} disabled={action.busy}>Cancel</button></div>
+    <div className="actions">{current && <button type="button" className="ui-button danger-button push-left" disabled={action.busy} onClick={() => void remove()}>Delete</button>}<button className="primary" disabled={action.busy}>{action.busy ? 'Saving…' : current ? ACTION.saveChanges : 'Add expense'}</button><button type="button" onClick={leave} disabled={action.busy}>Cancel</button></div>
     </form>
   </Modal>
 }

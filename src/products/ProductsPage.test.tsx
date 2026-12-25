@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
+import { SIGNED_IN, fakeApi, ok, renderApp, pickShop } from '../test-utils'
 import { canEncode } from '../lib/barcode'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -62,7 +62,7 @@ test('searching, filtering and sorting go to the server as query parameters', as
   renderApp('/products')
   await screen.findByRole('button', { name: 'Basmati Rice' })
   await userEvent.type(screen.getByLabelText('Search items'), 'rice & 100%')
-  await userEvent.click(screen.getByLabelText('Low stock'))
+  await userEvent.click(screen.getByRole('button', { name: /^Low stock/ }))
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'c1')
   await userEvent.click(screen.getByRole('button', { name: /^Price/ }))
   await waitFor(() => {
@@ -159,7 +159,7 @@ test('clearing catalogue filters resets search and server filters', async () => 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
   expect(screen.getByLabelText('Search items')).toHaveValue('')
   expect(screen.getByLabelText('Category')).toHaveValue('')
-  expect(screen.getByLabelText('Low stock')).not.toBeChecked()
+  expect(screen.getByRole('button', { name: /^Low stock/ })).toHaveAttribute('aria-pressed', 'false')
   await waitFor(() => {
     const last = [...calls].reverse().find(c => c.path.includes('/products?'))!.path
     const params = new URLSearchParams(last.split('?')[1])
@@ -194,7 +194,7 @@ test('switching shops clears the previous catalogue, selection and dialogs while
   await userEvent.click(await screen.findByLabelText('Select Basmati Rice'))
   await userEvent.click(screen.getByRole('button', { name: 'Add item' }))
   expect(screen.getByRole('dialog')).toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByLabelText('Shop'), 's2')
+  await pickShop('Second Shop')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Basmati Rice' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Print labels' })).not.toBeInTheDocument()
@@ -445,13 +445,13 @@ test('a product with no cost price shows no profit', async () => {
 
 const PATCHED = ok('PATCH', '/v1/shops/s1/products/p1', { product: { ...RICE, selling_price: '30' }, movements: [] })
 const patches = (calls: { method: string; path: string; body: unknown }[]) => calls.filter(c => c.method === 'PATCH')
-const owner = (extra: object[] = [PATCHED], item: object = { ...RICE, ...COST }) => fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([item])), ...(extra as never[])])
+const owner = (extra: object[] = [PATCHED], item: object = { ...RICE, ...COST }) => fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([item])), ok('GET', '/v1/shops/s1/products/p1', { product: item, movements: [] }), ...(extra as never[])])
 const editRice = async () => userEvent.click(await screen.findByRole('button', { name: 'Edit Basmati Rice' }))
 const fieldNamed = (name: string) => screen.getByRole('textbox', { name })
 
-test('each row has an edit icon, and nothing in the table can be typed into until it is clicked', async () => {
+test('an open item has an edit icon, and nothing can be typed into until it is clicked', async () => {
   owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   const edit = await screen.findByRole('button', { name: 'Edit Basmati Rice' })
   expect(edit).toHaveTextContent('')            // an icon, not the word Edit
   expect(edit.querySelector('svg')).not.toBeNull()
@@ -460,9 +460,9 @@ test('each row has an edit icon, and nothing in the table can be typed into unti
   expect(screen.queryByRole('button', { name: /Save|Confirm/ })).not.toBeInTheDocument()
 })
 
-test('clicking the icon makes this row editable and the same button becomes Save', async () => {
+test('clicking the icon makes the item editable and the same button becomes Save', async () => {
   owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   expect(fieldNamed('Name of Basmati Rice')).toHaveFocus()
   expect(fieldNamed('Price of Basmati Rice')).toHaveValue('25.5')
@@ -476,7 +476,7 @@ test('clicking the icon makes this row editable and the same button becomes Save
 
 test('a price change shows its effect first, then saves only what changed, and says Saved', async () => {
   const calls = owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   const price = fieldNamed('Price of Basmati Rice')
   await userEvent.clear(price)
@@ -494,7 +494,7 @@ test('a price change shows its effect first, then saves only what changed, and s
 
 test('name, category and reorder level save together without a price review', async () => {
   const calls = owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   const name = fieldNamed('Name of Basmati Rice')
   await userEvent.clear(name)
@@ -507,13 +507,13 @@ test('name, category and reorder level save together without a price review', as
   expect(patches(calls)[0]?.body).toEqual({ name: 'Basmati Rice 5 kg', category_uuid: null, reorder_level: null, expected_updated_at: RICE.updated_at })
 })
 
-test('Escape and Cancel leave the row as it was and send nothing', async () => {
+test('Escape and Cancel leave the item as it was and send nothing', async () => {
   const calls = owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   await userEvent.type(fieldNamed('Price of Basmati Rice'), '99{Escape}')
   expect(screen.queryByRole('textbox', { name: /Price of/ })).not.toBeInTheDocument()
-  expect(screen.getByText('₹25.50')).toBeInTheDocument()
+  expect(screen.getAllByText('₹25.50')[0]).toBeInTheDocument()
   await editRice()
   await userEvent.type(fieldNamed('Name of Basmati Rice'), ' changed')
   await userEvent.click(screen.getByRole('button', { name: 'Cancel editing Basmati Rice' }))
@@ -521,9 +521,9 @@ test('Escape and Cancel leave the row as it was and send nothing', async () => {
   expect(patches(calls)).toHaveLength(0)
 })
 
-test('Save with nothing changed just closes the row', async () => {
+test('Save with nothing changed just closes the fields', async () => {
   const calls = owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(screen.getByRole('button', { name: 'Edit Basmati Rice' })).toBeInTheDocument()
@@ -532,7 +532,7 @@ test('Save with nothing changed just closes the row', async () => {
 
 test('a bad price or an empty name is explained and kept for fixing; a price under cost is called out', async () => {
   const calls = owner()
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   const price = fieldNamed('Price of Basmati Rice')
   await userEvent.clear(price)
@@ -552,7 +552,7 @@ test('a bad price or an empty name is explained and kept for fixing; a price und
 test('someone else changing the product first is explained, nothing typed is lost, and saving again is a choice', async () => {
   const conflict = ok('PATCH', '/v1/shops/s1/products/p1', { error: { code: 'changed_elsewhere', message: 'Someone changed this product after you opened it. Check the current values and save again.' } }, 409)
   const calls = owner([conflict])
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   const reorder = fieldNamed('Reorder level of Basmati Rice')
   await userEvent.clear(reorder)
@@ -564,11 +564,20 @@ test('someone else changing the product first is explained, nothing typed is los
 
 test('staff have no edit icons', async () => {
   setup('staff', [RICE])
-  renderApp('/products')
-  await screen.findByRole('button', { name: 'Basmati Rice' })
-  expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument()
+  renderApp('/products/p1')
+  await screen.findByRole('heading', { name: 'Recent stock history' })
+  expect(screen.queryByRole('button', { name: /^Edit/ })).not.toBeInTheDocument()
 })
 
+
+test('the table itself has no fields; clicking anywhere in a row opens the item', async () => {
+  owner()
+  renderApp('/products')
+  const row = (await screen.findByRole('button', { name: 'Basmati Rice' })).closest('tr')!
+  expect(within(row).queryByRole('button', { name: /^Edit/ })).not.toBeInTheDocument()
+  await userEvent.click(within(row).getByText('Grains'))
+  expect(await screen.findByRole('complementary', { name: 'Product details' })).toBeInTheDocument()
+})
 
 // ── selecting products and changing many at once ──
 
@@ -587,7 +596,7 @@ test('the header checkbox selects this page and offers every matching product se
   expect(screen.getByText(/All/, { selector: 'p' })).toHaveTextContent('All 30 items matching your search and filters are selected')
   // Rows follow the selection; they cannot be unticked one by one until it is cleared.
   expect(screen.getByLabelText('Select Basmati Rice')).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Print labels (30)' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Print labels' })).toBeEnabled()
   await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }))
   expect(screen.queryByRole('region', { name: 'Selected items' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Select Basmati Rice')).not.toBeChecked()
@@ -620,7 +629,7 @@ test('changing the search clears the selection and says why', async () => {
   fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, TWO_PAGES])
   renderApp('/products')
   await userEvent.click(await screen.findByLabelText('Select all items on this page'))
-  await userEvent.click(screen.getByLabelText('Low stock'))
+  await userEvent.click(screen.getByRole('button', { name: /^Low stock/ }))
   expect(await screen.findByText(/Your selection of 4 items was cleared because the search or filters changed/)).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Selected items' })).not.toBeInTheDocument()
 })
@@ -784,7 +793,7 @@ test('products without a code can be listed and given one, reviewed first', asyn
   const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST, product_code: null, barcode: null }])),
     ok('POST', '/v1/shops/s1/products/bulk', { ...REVIEW, action: 'assign_codes', sample: [{ uuid: 'p1', name: 'Basmati Rice', before: 'No code', after: 'ST-000001' }], notes: ['Codes are internal to your shop (they are not retail barcodes). A code is never reused, even if its product is deleted.'], below_cost: null })])
   renderApp('/products')
-  await userEvent.click(await screen.findByLabelText('No barcode or code'))
+  await userEvent.click(await screen.findByRole('button', { name: 'No barcode' }))
   await waitFor(() => expect(calls.some(c => c.path.includes('no_code=true'))).toBe(true))
   await userEvent.click(await screen.findByLabelText('Select Basmati Rice'))
   await userEvent.click(screen.getByRole('button', { name: 'Assign codes' }))
@@ -801,7 +810,7 @@ test('staff do not get the missing-code filter or the Assign codes action', asyn
   setup('staff', [RICE])
   renderApp('/products')
   await userEvent.click(await screen.findByLabelText('Select Basmati Rice'))
-  expect(screen.queryByLabelText('No barcode or code')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'No barcode' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Assign codes' })).not.toBeInTheDocument()
 })
 
@@ -884,9 +893,9 @@ test('stock views show how many products are in each, and Out of stock filters t
     ok('GET', /^\/v1\/shops\/s1\/products\/stock-summary$/, { all: 40, low: 6, out: 2, expiring: 3, no_code: 0 }),
     ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST, quantity: '0', low_stock: true }]))])
   renderApp('/products')
-  expect(await screen.findByLabelText(/Low stock \(6\)/)).toBeInTheDocument()
-  expect(screen.getByLabelText(/Expiring in 30 days \(3\)/)).toBeInTheDocument()
-  await userEvent.click(screen.getByLabelText(/Out of stock \(2\)/))
+  expect(await screen.findByRole('button', { name: 'Low stock · 6' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Expiring · 3' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Out of stock · 2' }))
   await waitFor(() => expect(calls.some(c => c.path.startsWith('/v1/shops/s1/products?') && c.path.includes('out_of_stock=true'))).toBe(true))
   expect(await screen.findByText(/running low or have run out/)).toBeInTheDocument()
 })
@@ -896,7 +905,7 @@ test('a low product has a Restock shortcut that opens the purchase workspace wit
     ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST, quantity: '2', low_stock: true }]))])
   renderApp('/products')
   await userEvent.click(await screen.findByRole('button', { name: 'Restock Basmati Rice' }))
-  expect(await screen.findByRole('heading', { name: 'Record purchase' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'New purchase' })).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
@@ -922,11 +931,11 @@ test('adjusting stock shows what is on the shelf now and after, and takes nothin
 
 // ── reprint prompts after a price change ──
 
-test('after a price is changed in a row, the label can be reprinted from there', async () => {
+test('after a price is changed in an item, the label can be reprinted from there', async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ measureText: () => ({ width: 10 }) } as unknown as CanvasRenderingContext2D)
-  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), PATCHED,
+  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), PATCHED, ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] }),
     ok('POST', '/v1/shops/s1/products/label-data', [{ uuid: 'p1', name: 'Basmati Rice', product_code: 'R1', barcode: '8901', selling_price: '30' }])])
-  renderApp('/products')
+  renderApp('/products/p1')
   expect(screen.queryByRole('button', { name: /Reprint the label/ })).not.toBeInTheDocument()
   await userEvent.click(await screen.findByRole('button', { name: 'Edit Basmati Rice' }))
   const price = screen.getByRole('textbox', { name: 'Price of Basmati Rice' })
@@ -940,8 +949,8 @@ test('after a price is changed in a row, the label can be reprinted from there',
 })
 
 test('a name-only change does not offer a reprint, because nothing printed changed', async () => {
-  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), PATCHED])
-  renderApp('/products')
+  const calls = fakeApi([...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), PATCHED, ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] })])
+  renderApp('/products/p1')
   await userEvent.click(await screen.findByRole('button', { name: 'Edit Basmati Rice' }))
   const reorder = screen.getByRole('textbox', { name: 'Reorder level of Basmati Rice' })
   await userEvent.clear(reorder)
@@ -1044,9 +1053,9 @@ test('a file that was imported before says when, so a repeat is a knowing choice
 test('inline conflict keeps its opened version until explicit latest review and rebases only dirty fields', async () => {
   const latest = { ...RICE, ...COST, name: 'Updated Rice', selling_price: '40', updated_at: '2026-11-19T00:00:00Z' }
   let remoteChanged = false
-  const routes = [...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, () => page([remoteChanged ? latest : { ...RICE, ...COST }])), ok('GET', '/v1/shops/s1/products/p1', { product: latest, movements: [] })]
+  const routes = [...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, () => page([remoteChanged ? latest : { ...RICE, ...COST }])), ok('GET', '/v1/shops/s1/products/p1', () => ({ product: remoteChanged ? latest : { ...RICE, ...COST }, movements: [] }))]
   const calls = fakeApi([...routes, ok('PATCH', '/v1/shops/s1/products/p1', () => { remoteChanged = true; return { error: { code: 'changed_elsewhere', message: 'Changed elsewhere' } } }, 409)])
-  renderApp('/products')
+  renderApp('/products/p1')
   await editRice()
   const reorder = fieldNamed('Reorder level of Basmati Rice')
   await userEvent.clear(reorder)
@@ -1067,8 +1076,8 @@ test('inline conflict keeps its opened version until explicit latest review and 
 })
 
 test('a future capability refuses a product PATCH while preserving entered values', async () => {
-  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { contract_version: 99 }), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }]))])
-  renderApp('/products')
+  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { contract_version: 99 }), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] })])
+  renderApp('/products/p1')
   await editRice()
   const reorder = fieldNamed('Reorder level of Basmati Rice')
   await userEvent.clear(reorder)
@@ -1079,8 +1088,8 @@ test('a future capability refuses a product PATCH while preserving entered value
 })
 
 test('a missing capability route refuses a product PATCH while preserving entered values', async () => {
-  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { error: { code: 'http_404', message: 'Not Found' } }, 404), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }]))])
-  renderApp('/products')
+  const calls = fakeApi([ok('GET', '/v1/shops/s1/capabilities', { error: { code: 'http_404', message: 'Not Found' } }, 404), ...SIGNED_IN, SHOP('owner'), CATS, UNITS, ok('GET', '/v1/shops/s1/suppliers', []), ok('GET', /^\/v1\/shops\/s1\/products\?/, page([{ ...RICE, ...COST }])), ok('GET', '/v1/shops/s1/products/p1', { product: { ...RICE, ...COST }, movements: [] })])
+  renderApp('/products/p1')
   await editRice()
   const reorder = fieldNamed('Reorder level of Basmati Rice')
   await userEvent.clear(reorder)

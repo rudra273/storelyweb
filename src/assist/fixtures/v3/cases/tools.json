@@ -1,0 +1,892 @@
+{
+  "about": "Load the data, run the tool, compare the fields in expect. Role is owner unless given. Other result fields may be present.",
+  "data": {
+    "now": "2026-12-23T21:00:00+05:30",
+    "low_stock_threshold": "5",
+    "gst": "none",
+    "products": [
+      {
+        "uuid": "p1",
+        "name": "Amul Milk 500ml",
+        "unit": "pack",
+        "selling_price": "30.00",
+        "cost_price": "26.00",
+        "quantity": "4",
+        "track_stock": true
+      },
+      {
+        "uuid": "p2",
+        "name": "Mother Dairy Milk 500ml",
+        "unit": "pack",
+        "selling_price": "29.00",
+        "cost_price": "25.00",
+        "quantity": "20",
+        "track_stock": true
+      },
+      {
+        "uuid": "p3",
+        "name": "Potato",
+        "unit": "kg",
+        "selling_price": "40.00",
+        "cost_price": "30.00",
+        "quantity": "50",
+        "track_stock": true
+      },
+      {
+        "uuid": "p4",
+        "name": "Salt",
+        "unit": "kg",
+        "selling_price": "25.00",
+        "cost_price": "18.00",
+        "quantity": "0",
+        "track_stock": true
+      },
+      {
+        "uuid": "p5",
+        "name": "Soap",
+        "unit": "pc",
+        "selling_price": "35.00",
+        "cost_price": "0.00",
+        "quantity": "12",
+        "track_stock": true
+      },
+      {
+        "uuid": "p6",
+        "name": "Basmati Rice",
+        "unit": "kg",
+        "selling_price": "120.00",
+        "cost_price": "90.00",
+        "quantity": "6",
+        "track_stock": true,
+        "reorder_level": "10"
+      },
+      {
+        "uuid": "p7",
+        "name": "Carry Bag",
+        "unit": "pc",
+        "selling_price": "5.00",
+        "cost_price": "0.00",
+        "quantity": "0",
+        "track_stock": false
+      },
+      {
+        "uuid": "p8",
+        "name": "Umbrella",
+        "unit": "pc",
+        "selling_price": "250.00",
+        "cost_price": "180.00",
+        "quantity": "3",
+        "track_stock": true,
+        "reorder_level": "1",
+        "barcode": "8901234567890"
+      }
+    ],
+    "customers": [
+      {
+        "name": "Ramesh Kumar",
+        "opening_balance": "0.00"
+      },
+      {
+        "name": "Suresh",
+        "opening_balance": "100.00"
+      }
+    ],
+    "suppliers": [
+      {
+        "name": "Gupta Traders",
+        "opening_balance": "0.00"
+      }
+    ],
+    "bills": [
+      {
+        "number": "INV-090",
+        "created_at": "2026-12-16T12:00:00",
+        "customer": "Ramesh Kumar",
+        "type": "invoice",
+        "lines": [
+          {
+            "product": "p2",
+            "quantity": "4"
+          }
+        ],
+        "balance_due": "0.00",
+        "cancelled": false
+      },
+      {
+        "number": "INV-100",
+        "created_at": "2026-12-22T11:00:00",
+        "customer": "Suresh",
+        "type": "invoice",
+        "lines": [
+          {
+            "product": "p6",
+            "quantity": "5"
+          }
+        ],
+        "balance_due": "400.00",
+        "cancelled": false
+      },
+      {
+        "number": "INV-101",
+        "created_at": "2026-12-23T10:15:00",
+        "customer": "Ramesh Kumar",
+        "type": "invoice",
+        "lines": [
+          {
+            "product": "p3",
+            "quantity": "2"
+          },
+          {
+            "product": "p1",
+            "quantity": "3"
+          }
+        ],
+        "balance_due": "70.00",
+        "cancelled": false
+      },
+      {
+        "number": "INV-102",
+        "created_at": "2026-12-23T18:40:00",
+        "customer": "Walk-in",
+        "type": "invoice",
+        "lines": [
+          {
+            "product": "p5",
+            "quantity": "2"
+          }
+        ],
+        "balance_due": "0.00",
+        "cancelled": false
+      },
+      {
+        "number": "CN-1",
+        "created_at": "2026-12-23T19:00:00",
+        "customer": "Walk-in",
+        "type": "credit_note",
+        "lines": [
+          {
+            "product": "p5",
+            "quantity": "-1"
+          }
+        ],
+        "balance_due": "0.00",
+        "cancelled": false
+      },
+      {
+        "number": "INV-103",
+        "created_at": "2026-12-23T20:00:00",
+        "customer": "Walk-in",
+        "type": "invoice",
+        "lines": [
+          {
+            "product": "p8",
+            "quantity": "1"
+          }
+        ],
+        "balance_due": "250.00",
+        "cancelled": true
+      }
+    ],
+    "payments": [
+      {
+        "bill": "INV-090",
+        "received_at": "2026-12-16",
+        "method": "cash",
+        "amount": "116.00"
+      },
+      {
+        "bill": "INV-101",
+        "received_at": "2026-12-23",
+        "method": "cash",
+        "amount": "100.00"
+      },
+      {
+        "bill": "INV-102",
+        "received_at": "2026-12-23",
+        "method": "upi",
+        "amount": "70.00"
+      },
+      {
+        "bill": "INV-100",
+        "received_at": "2026-12-23",
+        "method": "upi",
+        "amount": "200.00"
+      }
+    ],
+    "purchases": [
+      {
+        "supplier": "Gupta Traders",
+        "date": "2026-12-20",
+        "total": "1000.00",
+        "paid": "400.00",
+        "due": "600.00"
+      }
+    ],
+    "expenses": [
+      {
+        "category": "Electricity",
+        "date": "2026-12-21",
+        "amount": "50.00"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "low-stock",
+      "tool": "low_stock",
+      "arguments": {},
+      "expect": {
+        "threshold": "5",
+        "low_stock_count": 3,
+        "out_of_stock_count": 1,
+        "items": [
+          {
+            "name": "Salt",
+            "quantity": "0",
+            "unit": "kg",
+            "reorder_level": "5",
+            "suggested_order_quantity": "6"
+          },
+          {
+            "name": "Basmati Rice",
+            "quantity": "6",
+            "unit": "kg",
+            "reorder_level": "10",
+            "suggested_order_quantity": "5"
+          },
+          {
+            "name": "Amul Milk 500ml",
+            "quantity": "4",
+            "unit": "pack",
+            "reorder_level": "5",
+            "suggested_order_quantity": "2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sales-today",
+      "tool": "sales_summary",
+      "arguments": {
+        "from": "2026-12-23",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "from": "2026-12-23",
+        "to": "2026-12-23",
+        "net_sales": {
+          "amount": "205.00",
+          "display": "₹205.00"
+        },
+        "invoice_total": {
+          "amount": "240.00",
+          "display": "₹240.00"
+        },
+        "credit_notes": {
+          "amount": "35.00",
+          "display": "₹35.00"
+        },
+        "bills": 2,
+        "average_bill": {
+          "amount": "120.00",
+          "display": "₹120.00"
+        },
+        "collected": {
+          "amount": "370.00",
+          "display": "₹370.00"
+        },
+        "still_due": {
+          "amount": "70.00",
+          "display": "₹70.00"
+        },
+        "payments_by_method": [
+          {
+            "method": "upi",
+            "amount": "270.00",
+            "display": "₹270.00"
+          },
+          {
+            "method": "cash",
+            "amount": "100.00",
+            "display": "₹100.00"
+          }
+        ],
+        "previous_period": {
+          "from": "2026-12-22",
+          "to": "2026-12-22",
+          "net_sales": {
+            "amount": "600.00",
+            "display": "₹600.00"
+          },
+          "bills": 1
+        }
+      }
+    },
+    {
+      "id": "sales-this-week",
+      "tool": "sales_summary",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "from": "2026-12-17",
+        "to": "2026-12-23",
+        "net_sales": {
+          "amount": "805.00",
+          "display": "₹805.00"
+        },
+        "invoice_total": {
+          "amount": "840.00",
+          "display": "₹840.00"
+        },
+        "credit_notes": {
+          "amount": "35.00",
+          "display": "₹35.00"
+        },
+        "bills": 3,
+        "average_bill": {
+          "amount": "280.00",
+          "display": "₹280.00"
+        },
+        "collected": {
+          "amount": "370.00",
+          "display": "₹370.00"
+        },
+        "still_due": {
+          "amount": "470.00",
+          "display": "₹470.00"
+        },
+        "payments_by_method": [
+          {
+            "method": "upi",
+            "amount": "270.00",
+            "display": "₹270.00"
+          },
+          {
+            "method": "cash",
+            "amount": "100.00",
+            "display": "₹100.00"
+          }
+        ],
+        "previous_period": {
+          "from": "2026-12-10",
+          "to": "2026-12-16",
+          "net_sales": {
+            "amount": "116.00",
+            "display": "₹116.00"
+          },
+          "bills": 1
+        }
+      }
+    },
+    {
+      "id": "sales-none",
+      "tool": "sales_summary",
+      "arguments": {
+        "from": "2026-11-01",
+        "to": "2026-11-01"
+      },
+      "expect": {
+        "net_sales": {
+          "amount": "0.00",
+          "display": "₹0.00"
+        },
+        "bills": 0,
+        "average_bill": {
+          "amount": "0.00",
+          "display": "₹0.00"
+        },
+        "payments_by_method": []
+      }
+    },
+    {
+      "id": "sales-by-day",
+      "tool": "sales_by_day",
+      "arguments": {
+        "from": "2026-12-21",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "granularity": "day",
+        "total_net_sales": {
+          "amount": "805.00",
+          "display": "₹805.00"
+        },
+        "rows": [
+          {
+            "date": "2026-12-21",
+            "net_sales": {
+              "amount": "0.00",
+              "display": "₹0.00"
+            },
+            "bills": 0
+          },
+          {
+            "date": "2026-12-22",
+            "net_sales": {
+              "amount": "600.00",
+              "display": "₹600.00"
+            },
+            "bills": 1
+          },
+          {
+            "date": "2026-12-23",
+            "net_sales": {
+              "amount": "205.00",
+              "display": "₹205.00"
+            },
+            "bills": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-items",
+      "tool": "top_items",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "by": "revenue",
+        "order": "top",
+        "items": [
+          {
+            "name": "Basmati Rice",
+            "quantity": "5",
+            "unit": "kg",
+            "revenue": {
+              "amount": "600.00",
+              "display": "₹600.00"
+            }
+          },
+          {
+            "name": "Amul Milk 500ml",
+            "quantity": "3",
+            "unit": "pack",
+            "revenue": {
+              "amount": "90.00",
+              "display": "₹90.00"
+            }
+          },
+          {
+            "name": "Potato",
+            "quantity": "2",
+            "unit": "kg",
+            "revenue": {
+              "amount": "80.00",
+              "display": "₹80.00"
+            }
+          },
+          {
+            "name": "Soap",
+            "quantity": "1",
+            "unit": "pc",
+            "revenue": {
+              "amount": "35.00",
+              "display": "₹35.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "slowest-items",
+      "tool": "top_items",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23",
+        "order": "bottom",
+        "limit": 2
+      },
+      "expect": {
+        "order": "bottom",
+        "items": [
+          {
+            "name": "Soap",
+            "quantity": "1",
+            "unit": "pc",
+            "revenue": {
+              "amount": "35.00",
+              "display": "₹35.00"
+            }
+          },
+          {
+            "name": "Potato",
+            "quantity": "2",
+            "unit": "kg",
+            "revenue": {
+              "amount": "80.00",
+              "display": "₹80.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-dues",
+      "tool": "customer_dues",
+      "arguments": {},
+      "expect": {
+        "count": 2,
+        "total_to_collect": {
+          "amount": "570.00",
+          "display": "₹570.00"
+        },
+        "customers": [
+          {
+            "name": "Suresh",
+            "to_collect": {
+              "amount": "500.00",
+              "display": "₹500.00"
+            }
+          },
+          {
+            "name": "Ramesh Kumar",
+            "to_collect": {
+              "amount": "70.00",
+              "display": "₹70.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-dues-limit",
+      "tool": "customer_dues",
+      "arguments": {
+        "limit": 1
+      },
+      "expect": {
+        "count": 2,
+        "total_to_collect": {
+          "amount": "570.00",
+          "display": "₹570.00"
+        },
+        "customers": [
+          {
+            "name": "Suresh",
+            "to_collect": {
+              "amount": "500.00",
+              "display": "₹500.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "supplier-dues",
+      "tool": "supplier_dues",
+      "arguments": {},
+      "expect": {
+        "count": 1,
+        "total_to_pay": {
+          "amount": "600.00",
+          "display": "₹600.00"
+        },
+        "suppliers": [
+          {
+            "name": "Gupta Traders",
+            "to_pay": {
+              "amount": "600.00",
+              "display": "₹600.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-activity",
+      "tool": "customer_activity",
+      "arguments": {
+        "name": "ramesh",
+        "from": "2026-12-17",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "query": "ramesh",
+        "customers": [
+          {
+            "name": "Ramesh Kumar",
+            "bills_all_time": 2,
+            "spend_all_time": {
+              "amount": "286.00",
+              "display": "₹286.00"
+            },
+            "last_visit": "2026-12-23",
+            "to_collect": {
+              "amount": "70.00",
+              "display": "₹70.00"
+            },
+            "in_period": {
+              "from": "2026-12-17",
+              "to": "2026-12-23",
+              "bills": 1,
+              "spend": {
+                "amount": "170.00",
+                "display": "₹170.00"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "unpaid-bills",
+      "tool": "list_bills",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23",
+        "status": "unpaid"
+      },
+      "expect": {
+        "matching_bills": 2,
+        "matching_total": {
+          "amount": "770.00",
+          "display": "₹770.00"
+        },
+        "matching_due": {
+          "amount": "470.00",
+          "display": "₹470.00"
+        },
+        "bills": [
+          {
+            "invoice_no": "INV-101",
+            "date": "2026-12-23",
+            "customer": "Ramesh Kumar",
+            "total": {
+              "amount": "170.00",
+              "display": "₹170.00"
+            },
+            "due": {
+              "amount": "70.00",
+              "display": "₹70.00"
+            }
+          },
+          {
+            "invoice_no": "INV-100",
+            "date": "2026-12-22",
+            "customer": "Suresh",
+            "total": {
+              "amount": "600.00",
+              "display": "₹600.00"
+            },
+            "due": {
+              "amount": "400.00",
+              "display": "₹400.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "purchases",
+      "tool": "purchases_summary",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "purchases": 1,
+        "total": {
+          "amount": "1000.00",
+          "display": "₹1,000.00"
+        },
+        "paid": {
+          "amount": "400.00",
+          "display": "₹400.00"
+        },
+        "due": {
+          "amount": "600.00",
+          "display": "₹600.00"
+        },
+        "without_payment_terms": 0,
+        "top_suppliers": [
+          {
+            "name": "Gupta Traders",
+            "amount": "1000.00",
+            "display": "₹1,000.00"
+          }
+        ]
+      }
+    },
+    {
+      "id": "profit",
+      "tool": "profit_summary",
+      "arguments": {
+        "from": "2026-12-17",
+        "to": "2026-12-23"
+      },
+      "expect": {
+        "revenue_ex_gst": {
+          "amount": "805.00",
+          "display": "₹805.00"
+        },
+        "cost_of_goods": {
+          "amount": "588.00",
+          "display": "₹588.00"
+        },
+        "gross_profit": {
+          "amount": "182.00",
+          "display": "₹182.00"
+        },
+        "margin_percent": "23.6",
+        "items_missing_cost": 1,
+        "sales_without_cost": {
+          "amount": "35.00",
+          "display": "₹35.00"
+        },
+        "expenses": {
+          "amount": "50.00",
+          "display": "₹50.00"
+        },
+        "net_profit": {
+          "amount": "132.00",
+          "display": "₹132.00"
+        }
+      }
+    },
+    {
+      "id": "inventory",
+      "tool": "inventory_overview",
+      "arguments": {},
+      "expect": {
+        "items": 8,
+        "inventory_value_at_cost": {
+          "amount": "3184.00",
+          "display": "₹3,184.00"
+        },
+        "out_of_stock": 1,
+        "low_stock": 3,
+        "dead_stock_30_days": 1,
+        "dead_stock_examples": [
+          {
+            "name": "Umbrella",
+            "quantity": "3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-barcode",
+      "tool": "search_products",
+      "arguments": {
+        "query": "8901234567890"
+      },
+      "expect": {
+        "items": [
+          {
+            "name": "Umbrella",
+            "stock": "3",
+            "unit": "pc",
+            "selling_price": {
+              "amount": "250.00",
+              "display": "₹250.00"
+            },
+            "barcode": "8901234567890",
+            "cost_price": {
+              "amount": "180.00",
+              "display": "₹180.00"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "range-backwards",
+      "tool": "sales_summary",
+      "role": "owner",
+      "arguments": {
+        "from": "2026-12-23",
+        "to": "2026-12-22"
+      },
+      "because": "checked in code"
+    },
+    {
+      "id": "range-too-long",
+      "tool": "sales_summary",
+      "role": "owner",
+      "arguments": {
+        "from": "2025-12-22",
+        "to": "2026-12-23"
+      },
+      "because": "checked in code"
+    },
+    {
+      "id": "date-not-real",
+      "tool": "sales_summary",
+      "role": "owner",
+      "arguments": {
+        "from": "2026-02-30",
+        "to": "2026-03-01"
+      },
+      "because": "checked in code"
+    },
+    {
+      "id": "one-date-only",
+      "tool": "customer_activity",
+      "role": "owner",
+      "arguments": {
+        "name": "ramesh",
+        "from": "2026-12-01"
+      },
+      "because": "schema"
+    },
+    {
+      "id": "limit-too-high",
+      "tool": "low_stock",
+      "role": "owner",
+      "arguments": {
+        "limit": 51
+      },
+      "because": "schema"
+    },
+    {
+      "id": "unknown-input",
+      "tool": "low_stock",
+      "role": "owner",
+      "arguments": {
+        "shop_id": "other"
+      },
+      "because": "schema"
+    },
+    {
+      "id": "zero-quantity",
+      "tool": "propose_bill",
+      "role": "owner",
+      "arguments": {
+        "items": [
+          {
+            "mention": "milk",
+            "quantity": "0",
+            "unit": "pack"
+          }
+        ]
+      },
+      "because": "schema"
+    },
+    {
+      "id": "staff-sales",
+      "tool": "sales_summary",
+      "role": "staff",
+      "arguments": {
+        "from": "2026-12-23",
+        "to": "2026-12-23"
+      },
+      "because": "role"
+    },
+    {
+      "id": "staff-profit",
+      "tool": "profit_summary",
+      "role": "staff",
+      "arguments": {
+        "from": "2026-12-23",
+        "to": "2026-12-23"
+      },
+      "because": "role"
+    }
+  ]
+}

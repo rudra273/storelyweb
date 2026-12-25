@@ -8,11 +8,11 @@ import { Empty } from '../components/ui/ui'
 /** `/parties/customer/:id` or `/parties/supplier/:id`. */
 export function PartyDetailRoute() {
   const { type, id = '' } = useParams()
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current?.shop_id
   // Keyed by shop so an open form never carries into another shop.
   if (type === 'customer') return <CustomerParty key={`${shop}/${id}`} id={id} />
-  if (type === 'supplier' && can(role, 'products.edit')) return <SupplierDetailPage key={`${shop}/${id}`} id={id} />
+  if (type === 'supplier' && can(current, 'suppliers.manage')) return <SupplierDetailPage key={`${shop}/${id}`} id={id} />
   return <Empty title="You do not have access to this page">Ask the shop owner if you need it.</Empty>
 }
 

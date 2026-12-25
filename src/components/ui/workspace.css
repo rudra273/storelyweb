@@ -168,7 +168,7 @@ dialog.modal.full { width: min(72rem, calc(100vw - 2rem)); max-height: 94vh; mar
 /* First-run checklist on the dashboard */
 .getting-started h2 { margin: 0 0 var(--space-1); }
 .getting-started ol { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2); }
-.getting-started ol a { display: grid; gap: 2px; height: 100%; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-lg); text-decoration: none; color: inherit; font-size: var(--text-sm); }
+.getting-started ol a { display: grid; align-content: start; gap: 2px; height: 100%; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-lg); text-decoration: none; color: inherit; font-size: var(--text-sm); }
 .getting-started ol a:hover { background: var(--surface-subtle); }
 .getting-started ol strong { font-weight: 500; }
 .getting-started span { color: var(--text-muted); font-size: var(--text-xs); }

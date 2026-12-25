@@ -1,3 +1,4 @@
+import { useConfirm } from '../../components/ui/confirmContext'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -49,9 +50,9 @@ export function SupplierDetailPage({ id: given }: { id?: string } = {}) {
   const settings = usePartySettings()
   const refresh = useRefreshParties()
   const remove = useAction()
-  const { current, role } = useShop()
+  const { current } = useShop()
   const shop = current?.shop_id ?? ''
-  const canEdit = can(role, 'products.edit')
+  const canEdit = can(current, 'suppliers.manage')
   const suppliers = useSuppliers()
   const supplier = suppliers.data?.find(s => s.uuid === id)
   const statement = useQuery({ queryKey: ['supplier-statement', shop, id], enabled: !!shop && !!id, queryFn: () => api.get<Statement>(`/v1/shops/${shop}/suppliers/${id}/statement`) })
@@ -64,8 +65,9 @@ export function SupplierDetailPage({ id: given }: { id?: string } = {}) {
   const today = todayInShop()
   const missing = suppliers.data && !supplier
 
+  const confirm = useConfirm()
   async function deleteParty() {
-    if (!supplier || !window.confirm(`Delete party?\n\n"${supplier.name}" is removed from your parties. Bills and purchases already made keep their details.`)) return
+    if (!supplier || !await confirm({ title: 'Delete this party?', body: `“${supplier.name}” is removed from your parties. Bills and purchases already made keep their details.`, action: 'Delete' })) return
     const done = await remove.run(async () => { await api.delete(`/v1/shops/${shop}/suppliers/${supplier.uuid}`); return true })
     if (done) {
       await refresh()
@@ -91,7 +93,7 @@ export function SupplierDetailPage({ id: given }: { id?: string } = {}) {
     {supplier && <>
       <PageHeader title={supplier.name} description={['Supplier', supplier.category].filter(Boolean).join(' · ')} actions={<>
         {canEdit && s && Number(s.balance_due) > 0 && <Button variant="primary" onClick={() => setPaying({ owed: s.balance_due })}>Pay supplier</Button>}
-        {canEdit && <Link className="button secondary" to={`/purchases/new?supplier=${supplier.uuid}`}>Record purchase</Link>}
+        {canEdit && <Link className="button secondary" to={`/purchases/new?supplier=${supplier.uuid}`}>New purchase</Link>}
         {canEdit && <Button onClick={() => setEditing(true)}>Edit</Button>}
         {canEdit && <Button variant="danger" disabled={remove.busy} onClick={() => void deleteParty()}>Delete</Button>}
       </>} />

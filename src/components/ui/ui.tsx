@@ -1,4 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Drawing, type ArtName } from './pictures'
 import { validityText } from './validity'
 
 export function Field({
@@ -47,11 +48,12 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
   )
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, art, children }: { title: string; /** The phone's drawing for a whole empty page. */ art?: ArtName; children?: ReactNode }) {
   return (
     <div className="empty">
+      {art && <Drawing kind="art" name={art} width={160} height={120} />}
       <h3>{title}</h3>
-      {children && <p>{children}</p>}
+      {children && <div>{children}</div>}
     </div>
   )
 }

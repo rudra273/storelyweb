@@ -13,7 +13,7 @@ import { can } from '../permissions'
 import { SupplierPayment } from '../products/suppliers/SupplierPayment'
 import { useShop } from '../shops/context'
 import { todayInShop } from './composer/draft'
-import { receiptMoney } from './composer/money'
+import { lessMoney, receiptMoney, signedMoney } from './composer/money'
 import { PaymentTermsDialog } from './PaymentTermsDialog'
 import { PurchaseReturnDialog } from './PurchaseReturnDialog'
 import { ReasonDialog } from './ReasonDialog'
@@ -26,7 +26,7 @@ export function PurchaseDetailPage() {
   const location = useLocation()
   const back = (location.state as { from?: string } | null)?.from ?? '/purchases'
   const query = useReceipt(id)
-  const { role } = useShop()
+  const { current } = useShop()
   const [paying, setPaying] = useState(false)
   const [returning, setReturning] = useState(false)
   const [reversing, setReversing] = useState(false)
@@ -44,28 +44,33 @@ export function PurchaseDetailPage() {
     {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
     {r && <>
       <PageHeader title={r.supplier_name ? `Purchase from ${r.supplier_name}` : 'Purchase with no supplier'} description={`Received ${day(r.purchase_date)}${r.invoice_number ? ` · Supplier invoice ${r.invoice_number}` : ''}`} actions={<>
-        {!r.reversed_at && r.supplier_uuid && can(role, 'products.edit') && Number(r.balance_due ?? '0') > 0 && <Button variant="primary" onClick={() => setPaying(true)}>Pay supplier</Button>}
-        {!r.reversed_at && can(role, 'products.edit') && hasReturnableItems && <Button onClick={() => setReturning(true)}>Return items</Button>}
+        {!r.reversed_at && r.supplier_uuid && can(current, 'purchases.manage') && Number(r.balance_due ?? '0') > 0 && <Button variant="primary" onClick={() => setPaying(true)}>Pay supplier</Button>}
+        {!r.reversed_at && can(current, 'purchases.manage') && hasReturnableItems && <Button onClick={() => setReturning(true)}>Return items</Button>}
         {r.supplier_uuid && <Link className="button secondary" to={`/parties/supplier/${r.supplier_uuid}`}>Supplier account</Link>}
-        {!r.reversed_at && can(role, 'products.edit') && <ActionMenu><button type="button" onClick={() => { setReturnsBlocked(false); setReversing(true) }}>Reverse purchase…</button></ActionMenu>}
+        {!r.reversed_at && can(current, 'purchases.manage') && <ActionMenu><button type="button" onClick={() => { setReturnsBlocked(false); setReversing(true) }}>Reverse purchase…</button></ActionMenu>}
       </>} />
-      {r.reversed_at && <Alert kind="info"><strong>This purchase was reversed on {day(r.reversed_at)}.</strong> Reason: {r.reversal_reason}. Its stock was taken back out and it is not counted in what you owe. {can(role, 'products.edit') && <Link to={`/purchases/new${r.supplier_uuid ? `?supplier=${r.supplier_uuid}` : ''}`}>Record the corrected purchase</Link>}</Alert>}
+      {r.reversed_at && <Alert kind="info"><strong>This purchase was reversed on {day(r.reversed_at)}.</strong> Reason: {r.reversal_reason}. Its stock was taken back out and it is not counted in what you owe. {can(current, 'purchases.manage') && <Link to={`/purchases/new${r.supplier_uuid ? `?supplier=${r.supplier_uuid}` : ''}`}>Record the corrected purchase</Link>}</Alert>}
       <div className="kpis purchase-kpis">
         <Kpi label={PURCHASE.total} value={r.total == null ? null : receiptMoney(r.total)} note={r.total == null ? 'Payment terms were not recorded' : undefined} />
         <Kpi label={PURCHASE.paid} value={r.total == null ? null : receiptMoney(r.paid_amount ?? '0')} />
         <Kpi label={PURCHASE.balance} value={r.balance_due == null ? null : receiptMoney(r.balance_due)} tone={late ? 'bad' : undefined} note={r.due_date ? `${late ? 'Overdue since' : 'Due'} ${day(r.due_date)}` : undefined} />
         <Kpi label="Payment" value={r.reversed_at ? 'Reversed' : paymentStatus(r.payment_status)} />
       </div>
-      {r.payment_status === 'not_recorded' && !r.reversed_at && <Alert kind="info">Payment is not recorded for this purchase, so it is not counted in what you owe the supplier. {!r.supplier_uuid ? 'It has no supplier, so what you owe cannot be recorded here. If you owe money for it, reverse it and record it again with the supplier.' : can(role, 'products.edit') && <button className="link" onClick={() => setTerms(true)}>Record payment terms</button>}</Alert>}
+      {r.payment_status === 'not_recorded' && !r.reversed_at && <Alert kind="info">Payment is not recorded for this purchase, so it is not counted in what you owe the supplier. {!r.supplier_uuid ? 'It has no supplier, so what you owe cannot be recorded here. If you owe money for it, reverse it and record it again with the supplier.' : can(current, 'purchases.manage') && <button className="link" onClick={() => setTerms(true)}>Record payment terms</button>}</Alert>}
       <section className="card" aria-label="Items received">
         <h2>Items received</h2>
         <div className="table-wrap"><table className="table">
           <thead><tr><th>Product</th><th className="num">Quantity</th><th className="num">Unit cost</th><th className="num">Amount</th><th className="hide-sm">Batch / expiry</th></tr></thead>
           <tbody>{r.items.map(line => <tr key={line.uuid}>
-            <td><Link to={`/products/${line.product_uuid}`}>{line.product_name}</Link></td>
+            <td><Link to={`/products/${line.product_uuid}`}>{line.product_name}</Link>{line.rate != null && <small className="stacked-note muted">{[
+              `Billed at ${receiptMoney(line.rate)}${line.pack_size != null ? ` per ${line.pack_name ?? 'pack'} of ${formatQty(line.pack_size)}` : ''}`,
+              line.gst_percent != null && `${line.rate_includes_tax ? 'with' : 'before'} ${formatQty(line.gst_percent)}% GST (${receiptMoney(line.line_tax ?? '0')})`,
+              Number(line.line_discount ?? '0') > 0 && `${receiptMoney(line.line_discount!)} off`,
+            ].filter(Boolean).join(', ')}</small>}</td>
             <td className="num">
               {formatQty(line.quantity)} {line.unit_name}
               {Number(line.returned_quantity ?? '0') > 0 && <small className="stacked-note muted">Returned {formatQty(line.returned_quantity)} {line.unit_name}</small>}
+              {Number(line.free_quantity ?? '0') > 0 && <small className="stacked-note muted">{formatQty(line.free_quantity)} {line.unit_name} free</small>}
             </td>
             <td className="num">{receiptMoney(line.unit_cost)}</td>
             <td className="num">{receiptMoney(line.amount)}</td>
@@ -80,7 +85,8 @@ export function PurchaseDetailPage() {
           {r.total != null && <>
             <dt>{PURCHASE.gst}</dt><dd>{receiptMoney(r.tax_amount ?? '0')}</dd>
             <dt>{PURCHASE.charges}</dt><dd>{receiptMoney(r.charges_amount ?? '0')}</dd>
-            <dt>{PURCHASE.discount}</dt><dd>−{receiptMoney(r.discount_amount ?? '0')}</dd>
+            <dt>{PURCHASE.discount}</dt><dd>{Number(r.discount_amount ?? '0') > 0 && '−'}{receiptMoney(r.discount_amount ?? '0')}</dd>
+            {Number(r.round_off ?? '0') !== 0 && <><dt>{PURCHASE.roundOff}</dt><dd>{signedMoney(r.round_off!)}</dd></>}
             <dt><strong>{PURCHASE.total}</strong></dt><dd><strong>{receiptMoney(r.total)}</strong></dd>
           </>}
           {Number(r.returned_total ?? '0') > 0 && <><dt>Returned</dt><dd>−{receiptMoney(r.returned_total!)}</dd></>}
@@ -93,6 +99,7 @@ export function PurchaseDetailPage() {
         <ul className="plain return-list">{returns.map(ret => <li key={ret.uuid} className="return-entry">
           <div>
             <strong>{ret.return_number}</strong> · {day(ret.return_date)} · <strong>{receiptMoney(ret.total)}</strong>
+            {Number(ret.discount_amount ?? '0') !== 0 && <> · {PURCHASE.returnDiscount} {lessMoney(ret.discount_amount)}</>}
             {' '}· Payable credit {receiptMoney(ret.payable_credit)}
             {Number(ret.refund_amount) > 0 && <> · Refund {receiptMoney(ret.refund_amount)}{ret.refund_method ? ` (${paymentMethod(ret.refund_method)})` : ''}</>}
           </div>
