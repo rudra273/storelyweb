@@ -9,6 +9,7 @@ import { AiNotice } from './AiNotice'
 import { analystProblem, askAnalyst, newChats, startChat, type Chat, type Chats, type Turn } from './analyst'
 import { offerBill } from './billHandoff'
 import { agreeNotice, noticeAgreed } from './notice'
+import { ReportAnswer, ReportDialog } from './ReportAnswer'
 import { ResultCard } from './ResultCard'
 import type { AccessV2, AnalystTool, ChatLocale } from './v3'
 
@@ -31,6 +32,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
   const [text, setText] = useState('')
   const [locale, setLocale] = useState<ChatLocale>('auto')
   const [waiting, setWaiting] = useState<string | null>(null)
+  const [reporting, setReporting] = useState<Turn | null>(null)
   const running = useRef<AbortController | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const stop = () => running.current?.abort()
@@ -110,7 +112,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
         </button></li>)}</ul>
       </div>}
       {chat.turns.map((turn, index) => <article key={turn.id} className="analyst-turn">
-        <p className="analyst-question" dir="auto">{turn.question}</p>
+        <p id={`question-${turn.id}`} className="analyst-question" dir="auto">{turn.question}</p>
         {turn.results
           // Only the last draft of an answer counts.
           .filter((r, i, all) => r.name !== 'propose_bill' || !all.slice(i + 1).some(x => x.name === 'propose_bill'))
@@ -124,6 +126,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
           </ResultCard>)}
         {turn.status === 'running' && <p className="loading" role="status">{turn.results.length ? 'Writing the answer…' : DOING[turn.tools?.[0] as AnalystTool] ?? 'Thinking…'}</p>}
         {turn.answer && <p className="analyst-answer" dir="auto">{turn.answer}</p>}
+        {turn.status === 'answered' && turn.answer && <ReportAnswer reported={!!turn.reported} describedBy={`question-${turn.id}`} onReport={() => setReporting(turn)} />}
         {turn.status === 'stopped' && <p className="muted">You stopped this answer.</p>}
         {turn.status === 'failed' && <Alert>{analystProblem(turn.error)} {index === chat.turns.length - 1 && !blocked && <button type="button" className="link" onClick={() => {
           update(c => ({ ...c, turns: c.turns.filter(t => t.id !== turn.id) }))
@@ -148,6 +151,11 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
       agreeNotice(state.userId, agents.notice_version)
       setWaiting(null)
       void ask(waiting)
+    }} />}
+    {reporting && <ReportDialog base={state.base} question={reporting.question} answer={reporting.answer!} onClose={() => setReporting(null)} onSent={() => {
+      // Closed first: the "Reported" mark can take the focus only when no dialog is open.
+      setReporting(null)
+      patch(reporting.id, { reported: true })
     }} />}
     </section>
   </div>

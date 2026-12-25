@@ -31,6 +31,7 @@ const PATHS: Record<string, string> = {
   check: 'm5 12.5 4.5 4.5L19 7.5',
   return: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2',
+  flag: 'M5 21V4h13l-2.5 4.5L18 13H5',
   close: 'M6 6l12 12M18 6 6 18',
 }
 

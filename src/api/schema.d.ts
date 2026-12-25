@@ -1450,6 +1450,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/ai/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Report
+         * @description Email a reported Analyst answer to the Storely team. Works when AI is stopped.
+         */
+        post: operations["ai_report_v1_shops__shop_id__ai_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/ai/sessions": {
         parameters: {
             query?: never;
@@ -3919,6 +3939,27 @@ export interface components {
              * @constant
              */
             v: 3;
+        };
+        /** AnswerReport */
+        AnswerReport: {
+            /** Answer */
+            answer: string;
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * Client
+             * @enum {string}
+             */
+            client: "android" | "web";
+            /** Note */
+            note?: string | null;
+            /** Question */
+            question: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "wrong" | "offensive" | "other";
         };
         /** AppControlIn */
         AppControlIn: {
@@ -13872,6 +13913,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["app__domains__ai__contracts__Answer"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_report_v1_shops__shop_id__ai_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

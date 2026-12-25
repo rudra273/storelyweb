@@ -1062,6 +1062,71 @@
     "title": "AnswerReply",
     "type": "object"
    },
+   "AnswerReport": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Answer",
+      "type": "string"
+     },
+     "app_version": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "client": {
+      "enum": [
+       "android",
+       "web"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "question": {
+      "maxLength": 2000,
+      "title": "Question",
+      "type": "string"
+     },
+     "reason": {
+      "enum": [
+       "wrong",
+       "offensive",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "client",
+     "reason",
+     "question",
+     "answer"
+    ],
+    "title": "AnswerReport",
+    "type": "object"
+   },
    "AppControlIn": {
     "additionalProperties": false,
     "properties": {
@@ -27738,6 +27803,52 @@
      }
     },
     "summary": "Ai Question",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/ai/reports": {
+   "post": {
+    "description": "Email a reported Analyst answer to the Storely team. Works when AI is stopped.",
+    "operationId": "ai_report_v1_shops__shop_id__ai_reports_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerReport"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Report",
     "tags": [
      "ai"
     ]

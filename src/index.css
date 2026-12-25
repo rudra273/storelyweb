@@ -549,6 +549,10 @@ a.ai-helper:hover { background: var(--surface-hover); }
 .analyst-turn > p { margin: 0; }
 .analyst-question { justify-self: end; max-width: 85%; padding: var(--space-2) var(--space-3); border-radius: 16px 16px 4px 16px; background: var(--accent-subtle); overflow-wrap: anywhere; white-space: pre-wrap; }
 .analyst-answer { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.6; }
+button.analyst-report { justify-self: start; min-height: 32px; text-decoration: none; }
+.analyst-report { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; }
+.analyst-report .nav-icon { width: 16px; height: 16px; color: inherit; }
+button.analyst-report:hover { color: var(--text); text-decoration: underline; }
 .analyst-end { scroll-margin-bottom: 13rem; }
 .analyst-form { position: sticky; bottom: 0; display: grid; gap: var(--space-2); padding: var(--space-3) 0; background: var(--bg); }
 .analyst-form .chip-row { margin: 0; } .analyst-form > small { text-align: center; }
