@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# written by the e2e scripts
+docs/screenshots/
