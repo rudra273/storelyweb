@@ -375,6 +375,446 @@
     "title": "AgeingCustomer",
     "type": "object"
    },
+   "AgentUse": {
+    "properties": {
+     "agent": {
+      "enum": [
+       "analyst",
+       "biller",
+       "stocker"
+      ],
+      "title": "Agent",
+      "type": "string"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "uses": {
+      "title": "Uses",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "agent",
+     "uses",
+     "failed"
+    ],
+    "title": "AgentUse",
+    "type": "object"
+   },
+   "AiBudgetIn": {
+    "additionalProperties": false,
+    "properties": {
+     "daily_limit": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Limit"
+     },
+     "expected_revision": {
+      "minimum": 0.0,
+      "title": "Expected Revision",
+      "type": "integer"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "daily_limit",
+     "reason",
+     "expected_revision"
+    ],
+    "title": "AiBudgetIn",
+    "type": "object"
+   },
+   "AiBudgetOut": {
+    "properties": {
+     "daily_limit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Limit"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "required": [
+     "revision",
+     "updated_at"
+    ],
+    "title": "AiBudgetOut",
+    "type": "object"
+   },
+   "AiDay": {
+    "properties": {
+     "analyst": {
+      "title": "Analyst",
+      "type": "integer"
+     },
+     "biller": {
+      "title": "Biller",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "stocker": {
+      "title": "Stocker",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "analyst",
+     "biller",
+     "stocker",
+     "failed"
+    ],
+    "title": "AiDay",
+    "type": "object"
+   },
+   "AiLimitsToday": {
+    "description": "`voice` counts spoken turns of older apps; today's app uses voice_seconds.",
+    "properties": {
+     "questions_max": {
+      "title": "Questions Max",
+      "type": "integer"
+     },
+     "questions_used": {
+      "title": "Questions Used",
+      "type": "integer"
+     },
+     "reads_max": {
+      "title": "Reads Max",
+      "type": "integer"
+     },
+     "reads_used": {
+      "title": "Reads Used",
+      "type": "integer"
+     },
+     "voice_max": {
+      "title": "Voice Max",
+      "type": "integer"
+     },
+     "voice_seconds_max": {
+      "title": "Voice Seconds Max",
+      "type": "integer"
+     },
+     "voice_seconds_used": {
+      "title": "Voice Seconds Used",
+      "type": "integer"
+     },
+     "voice_used": {
+      "title": "Voice Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "questions_used",
+     "questions_max",
+     "voice_used",
+     "voice_max",
+     "voice_seconds_used",
+     "voice_seconds_max",
+     "reads_used",
+     "reads_max"
+    ],
+    "title": "AiLimitsToday",
+    "type": "object"
+   },
+   "AiPricesIn": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_revision": {
+      "minimum": 0.0,
+      "title": "Expected Revision",
+      "type": "integer"
+     },
+     "prices": {
+      "items": {
+       "$ref": "#/components/schemas/ModelPrice-Input"
+      },
+      "maxItems": 50,
+      "title": "Prices",
+      "type": "array"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "prices",
+     "reason",
+     "expected_revision"
+    ],
+    "title": "AiPricesIn",
+    "type": "object"
+   },
+   "AiPricesOut": {
+    "properties": {
+     "prices": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ModelPrice-Output"
+      },
+      "title": "Prices",
+      "type": "array"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "required": [
+     "revision",
+     "updated_at"
+    ],
+    "title": "AiPricesOut",
+    "type": "object"
+   },
+   "AiShop": {
+    "properties": {
+     "analyst": {
+      "title": "Analyst",
+      "type": "integer"
+     },
+     "biller": {
+      "title": "Biller",
+      "type": "integer"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "shop_id": {
+      "title": "Shop Id",
+      "type": "string"
+     },
+     "stocker": {
+      "title": "Stocker",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "shop_id",
+     "name",
+     "plan",
+     "analyst",
+     "biller",
+     "stocker",
+     "failed",
+     "total"
+    ],
+    "title": "AiShop",
+    "type": "object"
+   },
+   "AiShopsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AiShop"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "AiShopsOut",
+    "type": "object"
+   },
+   "AiUsageOut": {
+    "properties": {
+     "budget": {
+      "$ref": "#/components/schemas/BudgetUse"
+     },
+     "by_agent": {
+      "items": {
+       "$ref": "#/components/schemas/AgentUse"
+      },
+      "title": "By Agent",
+      "type": "array"
+     },
+     "by_model": {
+      "items": {
+       "$ref": "#/components/schemas/ModelCost"
+      },
+      "title": "By Model",
+      "type": "array"
+     },
+     "cost": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost"
+     },
+     "cost_complete": {
+      "title": "Cost Complete",
+      "type": "boolean"
+     },
+     "daily": {
+      "items": {
+       "$ref": "#/components/schemas/AiDay"
+      },
+      "title": "Daily",
+      "type": "array"
+     },
+     "limits_today": {
+      "$ref": "#/components/schemas/AiLimitsToday"
+     },
+     "previous_cost": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Previous Cost"
+     },
+     "previous_uses": {
+      "title": "Previous Uses",
+      "type": "integer"
+     },
+     "recorded_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded From"
+     },
+     "shops_using": {
+      "title": "Shops Using",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "recorded_from",
+     "daily",
+     "previous_uses",
+     "shops_using",
+     "by_agent",
+     "by_model",
+     "cost",
+     "previous_cost",
+     "cost_complete",
+     "limits_today",
+     "budget"
+    ],
+    "title": "AiUsageOut",
+    "type": "object"
+   },
+   "AiUses": {
+    "properties": {
+     "analyst": {
+      "title": "Analyst",
+      "type": "integer"
+     },
+     "biller": {
+      "title": "Biller",
+      "type": "integer"
+     },
+     "stocker": {
+      "title": "Stocker",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "analyst",
+     "biller",
+     "stocker"
+    ],
+    "title": "AiUses",
+    "type": "object"
+   },
    "AnalystAccess": {
     "additionalProperties": false,
     "properties": {
@@ -622,6 +1062,250 @@
     "title": "AnswerReply",
     "type": "object"
    },
+   "AppControlIn": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_revision": {
+      "minimum": 0.0,
+      "title": "Expected Revision",
+      "type": "integer"
+     },
+     "latest_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Version"
+     },
+     "maintenance": {
+      "default": false,
+      "title": "Maintenance",
+      "type": "boolean"
+     },
+     "message_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message En",
+      "type": "string"
+     },
+     "message_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message Hi",
+      "type": "string"
+     },
+     "min_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Version"
+     },
+     "mode": {
+      "default": "none",
+      "enum": [
+       "none",
+       "ask",
+       "must"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "notice_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice En",
+      "type": "string"
+     },
+     "notice_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice Hi",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason",
+     "expected_revision"
+    ],
+    "title": "AppControlIn",
+    "type": "object"
+   },
+   "AppControlOut": {
+    "properties": {
+     "latest_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Version"
+     },
+     "maintenance": {
+      "default": false,
+      "title": "Maintenance",
+      "type": "boolean"
+     },
+     "message_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message En",
+      "type": "string"
+     },
+     "message_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message Hi",
+      "type": "string"
+     },
+     "min_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Version"
+     },
+     "mode": {
+      "default": "none",
+      "enum": [
+       "none",
+       "ask",
+       "must"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "notice_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice En",
+      "type": "string"
+     },
+     "notice_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice Hi",
+      "type": "string"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "required": [
+     "revision",
+     "updated_at"
+    ],
+    "title": "AppControlOut",
+    "type": "object"
+   },
+   "AppStatus": {
+    "description": "`ask`: offer the update below latest_version. `must`: require it below min_version.",
+    "properties": {
+     "latest_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Version"
+     },
+     "maintenance": {
+      "default": false,
+      "title": "Maintenance",
+      "type": "boolean"
+     },
+     "message_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message En",
+      "type": "string"
+     },
+     "message_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Message Hi",
+      "type": "string"
+     },
+     "min_version": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{1,4}(\\.\\d{1,4}){1,3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Version"
+     },
+     "mode": {
+      "default": "none",
+      "enum": [
+       "none",
+       "ask",
+       "must"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "notice_en": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice En",
+      "type": "string"
+     },
+     "notice_hi": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Notice Hi",
+      "type": "string"
+     }
+    },
+    "title": "AppStatus",
+    "type": "object"
+   },
    "Archive": {
     "additionalProperties": false,
     "properties": {
@@ -650,6 +1334,57 @@
      "type"
     ],
     "title": "AssignCodes",
+    "type": "object"
+   },
+   "Attention": {
+    "properties": {
+     "ai_enabled": {
+      "title": "Ai Enabled",
+      "type": "boolean"
+     },
+     "ai_limit_used_pct": {
+      "title": "Ai Limit Used Pct",
+      "type": "integer"
+     },
+     "errors_yesterday": {
+      "title": "Errors Yesterday",
+      "type": "integer"
+     },
+     "near_free_limit": {
+      "title": "Near Free Limit",
+      "type": "integer"
+     },
+     "oldest_request_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldest Request At"
+     },
+     "open_requests": {
+      "title": "Open Requests",
+      "type": "integer"
+     },
+     "premium_ending_7d": {
+      "title": "Premium Ending 7D",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "open_requests",
+     "oldest_request_at",
+     "premium_ending_7d",
+     "near_free_limit",
+     "ai_enabled",
+     "ai_limit_used_pct",
+     "errors_yesterday"
+    ],
+    "title": "Attention",
     "type": "object"
    },
    "AuditEventOut": {
@@ -721,6 +1456,95 @@
     "title": "AuditEventOut",
     "type": "object"
    },
+   "AuditItem": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "actor_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Email"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/Change"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AuditTarget"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "actor_email",
+     "action",
+     "target",
+     "reason",
+     "changes"
+    ],
+    "title": "AuditItem",
+    "type": "object"
+   },
+   "AuditOut": {
+    "properties": {
+     "actions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Actions",
+      "type": "array"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AuditItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "actions"
+    ],
+    "title": "AuditOut",
+    "type": "object"
+   },
    "AuditPageOut": {
     "properties": {
      "has_more": {
@@ -740,6 +1564,33 @@
      "has_more"
     ],
     "title": "AuditPageOut",
+    "type": "object"
+   },
+   "AuditTarget": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "user",
+       "shop"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "id",
+     "label"
+    ],
+    "title": "AuditTarget",
     "type": "object"
    },
    "BillDetail": {
@@ -1721,6 +2572,79 @@
      "seconds_left"
     ],
     "title": "BillerAccess",
+    "type": "object"
+   },
+   "Blocked": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "required": [
+     "at",
+     "reason"
+    ],
+    "title": "Blocked",
+    "type": "object"
+   },
+   "BudgetUse": {
+    "properties": {
+     "daily_limit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Limit"
+     },
+     "reached": {
+      "title": "Reached",
+      "type": "boolean"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "spent_complete": {
+      "title": "Spent Complete",
+      "type": "boolean"
+     },
+     "spent_today": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spent Today"
+     }
+    },
+    "required": [
+     "daily_limit",
+     "spent_today",
+     "spent_complete",
+     "reached",
+     "revision"
+    ],
+    "title": "BudgetUse",
     "type": "object"
    },
    "BulkExpected": {
@@ -3044,6 +3968,43 @@
     "title": "CategoryTotal",
     "type": "object"
    },
+   "Change": {
+    "properties": {
+     "after": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "After"
+     },
+     "before": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Before"
+     },
+     "field": {
+      "title": "Field",
+      "type": "string"
+     }
+    },
+    "required": [
+     "field",
+     "before",
+     "after"
+    ],
+    "title": "Change",
+    "type": "object"
+   },
    "ChangeEntry": {
     "properties": {
      "revision": {
@@ -3566,6 +4527,24 @@
      "percent"
     ],
     "title": "CommissionIn",
+    "type": "object"
+   },
+   "Compared": {
+    "properties": {
+     "current": {
+      "title": "Current",
+      "type": "integer"
+     },
+     "previous": {
+      "title": "Previous",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "current",
+     "previous"
+    ],
+    "title": "Compared",
     "type": "object"
    },
    "ContractFeatures": {
@@ -4471,6 +5450,209 @@
     "title": "DailyPoint",
     "type": "object"
    },
+   "DashboardAi": {
+    "properties": {
+     "cost": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost"
+     },
+     "cost_complete": {
+      "title": "Cost Complete",
+      "type": "boolean"
+     },
+     "previous_uses": {
+      "title": "Previous Uses",
+      "type": "integer"
+     },
+     "uses": {
+      "title": "Uses",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "uses",
+     "previous_uses",
+     "cost",
+     "cost_complete"
+    ],
+    "title": "DashboardAi",
+    "type": "object"
+   },
+   "DashboardDay": {
+    "properties": {
+     "active_people": {
+      "title": "Active People",
+      "type": "integer"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/AiUses"
+     },
+     "billing_shops": {
+      "title": "Billing Shops",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "new_accounts": {
+      "title": "New Accounts",
+      "type": "integer"
+     },
+     "new_shops": {
+      "title": "New Shops",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "active_people",
+     "new_accounts",
+     "new_shops",
+     "billing_shops",
+     "ai"
+    ],
+    "title": "DashboardDay",
+    "type": "object"
+   },
+   "DashboardOut": {
+    "properties": {
+     "active_people": {
+      "$ref": "#/components/schemas/Compared"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/DashboardAi"
+     },
+     "as_of": {
+      "format": "date-time",
+      "title": "As Of",
+      "type": "string"
+     },
+     "attention": {
+      "$ref": "#/components/schemas/Attention"
+     },
+     "billing_shops": {
+      "$ref": "#/components/schemas/Compared"
+     },
+     "daily": {
+      "items": {
+       "$ref": "#/components/schemas/DashboardDay"
+      },
+      "title": "Daily",
+      "type": "array"
+     },
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/FeatureUse"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "from": {
+      "format": "date",
+      "title": "From",
+      "type": "string"
+     },
+     "new_accounts": {
+      "$ref": "#/components/schemas/Compared"
+     },
+     "new_shops": {
+      "$ref": "#/components/schemas/Compared"
+     },
+     "premium_shops": {
+      "title": "Premium Shops",
+      "type": "integer"
+     },
+     "recorded_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded From"
+     },
+     "to": {
+      "format": "date",
+      "title": "To",
+      "type": "string"
+     },
+     "total_accounts": {
+      "title": "Total Accounts",
+      "type": "integer"
+     },
+     "total_shops": {
+      "title": "Total Shops",
+      "type": "integer"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/VersionUse"
+      },
+      "title": "Versions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "as_of",
+     "recorded_from",
+     "from",
+     "to",
+     "active_people",
+     "billing_shops",
+     "new_accounts",
+     "new_shops",
+     "premium_shops",
+     "total_shops",
+     "total_accounts",
+     "daily",
+     "ai",
+     "features",
+     "versions",
+     "attention"
+    ],
+    "title": "DashboardOut",
+    "type": "object"
+   },
+   "DatabaseOut": {
+    "properties": {
+     "connections": {
+      "title": "Connections",
+      "type": "integer"
+     },
+     "migration": {
+      "title": "Migration",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "size_bytes",
+     "connections",
+     "version",
+     "migration"
+    ],
+    "title": "DatabaseOut",
+    "type": "object"
+   },
    "DayBill": {
     "properties": {
      "balance_due": {
@@ -5249,6 +6431,30 @@
     "title": "EmailConfirmIn",
     "type": "object"
    },
+   "EmailDay": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "sent",
+     "failed"
+    ],
+    "title": "EmailDay",
+    "type": "object"
+   },
    "EmailIn": {
     "properties": {
      "email": {
@@ -5261,6 +6467,56 @@
      "email"
     ],
     "title": "EmailIn",
+    "type": "object"
+   },
+   "EndingPremium": {
+    "properties": {
+     "days_left": {
+      "title": "Days Left",
+      "type": "integer"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "ends_at": {
+      "format": "date-time",
+      "title": "Ends At",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "shop_names": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shop Names",
+      "type": "array"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "shop_names",
+     "ends_at",
+     "days_left"
+    ],
+    "title": "EndingPremium",
     "type": "object"
    },
    "EntitlementOut": {
@@ -5403,6 +6659,30 @@
      "web_access"
     ],
     "title": "EntitlementOut",
+    "type": "object"
+   },
+   "ErrorDay": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "server_errors": {
+      "title": "Server Errors",
+      "type": "integer"
+     },
+     "sync_refused": {
+      "title": "Sync Refused",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "server_errors",
+     "sync_refused"
+    ],
+    "title": "ErrorDay",
     "type": "object"
    },
    "Event": {
@@ -5933,6 +7213,32 @@
     "title": "ExtraDetail",
     "type": "object"
    },
+   "FeatureUse": {
+    "properties": {
+     "key": {
+      "enum": [
+       "bills",
+       "purchases",
+       "expenses",
+       "returns",
+       "staff",
+       "ai"
+      ],
+      "title": "Key",
+      "type": "string"
+     },
+     "shops": {
+      "title": "Shops",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "shops"
+    ],
+    "title": "FeatureUse",
+    "type": "object"
+   },
    "ForgotIn": {
     "properties": {
      "email": {
@@ -5963,6 +7269,95 @@
      "reset_id"
     ],
     "title": "ForgotOut",
+    "type": "object"
+   },
+   "FoundShop": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "owner_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Email"
+     },
+     "shop_id": {
+      "title": "Shop Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "shop_id",
+     "name",
+     "owner_email"
+    ],
+    "title": "FoundShop",
+    "type": "object"
+   },
+   "FoundUser": {
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email"
+    ],
+    "title": "FoundUser",
+    "type": "object"
+   },
+   "FreeLimitUse": {
+    "properties": {
+     "bills_max": {
+      "title": "Bills Max",
+      "type": "integer"
+     },
+     "bills_used": {
+      "title": "Bills Used",
+      "type": "integer"
+     },
+     "items_max": {
+      "title": "Items Max",
+      "type": "integer"
+     },
+     "items_used": {
+      "title": "Items Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items_used",
+     "items_max",
+     "bills_used",
+     "bills_max"
+    ],
+    "title": "FreeLimitUse",
     "type": "object"
    },
    "FreeLimits": {
@@ -6387,6 +7782,46 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "HealthOut": {
+    "properties": {
+     "database": {
+      "$ref": "#/components/schemas/DatabaseOut"
+     },
+     "email_daily": {
+      "items": {
+       "$ref": "#/components/schemas/EmailDay"
+      },
+      "title": "Email Daily",
+      "type": "array"
+     },
+     "errors_daily": {
+      "items": {
+       "$ref": "#/components/schemas/ErrorDay"
+      },
+      "title": "Errors Daily",
+      "type": "array"
+     },
+     "jobs": {
+      "$ref": "#/components/schemas/JobsOut"
+     },
+     "top_routes": {
+      "items": {
+       "$ref": "#/components/schemas/RouteErrors"
+      },
+      "title": "Top Routes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "errors_daily",
+     "top_routes",
+     "email_daily",
+     "jobs",
+     "database"
+    ],
+    "title": "HealthOut",
+    "type": "object"
+   },
    "HistoryRow": {
     "properties": {
      "action": {
@@ -6603,6 +8038,24 @@
      "name"
     ],
     "title": "ImportRow",
+    "type": "object"
+   },
+   "Income": {
+    "properties": {
+     "current_month": {
+      "title": "Current Month",
+      "type": "string"
+     },
+     "previous_month": {
+      "title": "Previous Month",
+      "type": "string"
+     }
+    },
+    "required": [
+     "current_month",
+     "previous_month"
+    ],
+    "title": "Income",
     "type": "object"
    },
    "InstallationIn": {
@@ -7972,6 +9425,37 @@
     "title": "JobOut",
     "type": "object"
    },
+   "JobsOut": {
+    "properties": {
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "oldest_waiting_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldest Waiting At"
+     },
+     "waiting": {
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "waiting",
+     "failed",
+     "oldest_waiting_at"
+    ],
+    "title": "JobsOut",
+    "type": "object"
+   },
    "KpiComparison": {
     "properties": {
      "direction": {
@@ -9155,6 +10639,51 @@
     "title": "MobileAccessOut",
     "type": "object"
    },
+   "ModelCost": {
+    "properties": {
+     "calls": {
+      "title": "Calls",
+      "type": "integer"
+     },
+     "cost": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost"
+     },
+     "input_tokens": {
+      "title": "Input Tokens",
+      "type": "integer"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "output_tokens": {
+      "title": "Output Tokens",
+      "type": "integer"
+     },
+     "unmeasured": {
+      "title": "Unmeasured",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "model",
+     "calls",
+     "unmeasured",
+     "input_tokens",
+     "output_tokens",
+     "cost"
+    ],
+    "title": "ModelCost",
+    "type": "object"
+   },
    "ModelOutput": {
     "additionalProperties": false,
     "properties": {
@@ -9178,6 +10707,74 @@
      "content"
     ],
     "title": "ModelOutput",
+    "type": "object"
+   },
+   "ModelPrice-Input": {
+    "additionalProperties": false,
+    "properties": {
+     "input_per_million": {
+      "anyOf": [
+       {
+        "maximum": 1000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Input Per Million"
+     },
+     "model": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$",
+      "title": "Model",
+      "type": "string"
+     },
+     "output_per_million": {
+      "anyOf": [
+       {
+        "maximum": 1000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Output Per Million"
+     }
+    },
+    "required": [
+     "model",
+     "input_per_million",
+     "output_per_million"
+    ],
+    "title": "ModelPrice",
+    "type": "object"
+   },
+   "ModelPrice-Output": {
+    "additionalProperties": false,
+    "properties": {
+     "input_per_million": {
+      "title": "Input Per Million",
+      "type": "string"
+     },
+     "model": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$",
+      "title": "Model",
+      "type": "string"
+     },
+     "output_per_million": {
+      "title": "Output Per Million",
+      "type": "string"
+     }
+    },
+    "required": [
+     "model",
+     "input_per_million",
+     "output_per_million"
+    ],
+    "title": "ModelPrice",
     "type": "object"
    },
    "ModelRoute": {
@@ -11690,6 +13287,84 @@
     "title": "NewReceiptProduct",
     "type": "object"
    },
+   "NoteIn": {
+    "additionalProperties": false,
+    "properties": {
+     "shop_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shop Id"
+     },
+     "text": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "NoteIn",
+    "type": "object"
+   },
+   "NoteOut": {
+    "properties": {
+     "author_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Author Email"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "text",
+     "created_at",
+     "author_email"
+    ],
+    "title": "NoteOut",
+    "type": "object"
+   },
    "NoteRow": {
     "properties": {
      "bill_number": {
@@ -12669,6 +14344,152 @@
     "title": "PaymentIn",
     "type": "object"
    },
+   "PaymentOut": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "upi",
+       "bank",
+       "cash",
+       "card",
+       "other"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "paid_on": {
+      "format": "date",
+      "title": "Paid On",
+      "type": "string"
+     },
+     "period_end": {
+      "format": "date",
+      "title": "Period End",
+      "type": "string"
+     },
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "recorded_by_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded By Email"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "void_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Void Reason"
+     },
+     "voided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voided At"
+     }
+    },
+    "required": [
+     "id",
+     "user_id",
+     "email",
+     "name",
+     "amount",
+     "method",
+     "paid_on",
+     "period_start",
+     "period_end",
+     "reference",
+     "reason",
+     "created_at",
+     "recorded_by_email",
+     "voided_at",
+     "void_reason"
+    ],
+    "title": "PaymentOut",
+    "type": "object"
+   },
    "PaymentRecorded": {
     "properties": {
      "uuid": {
@@ -12767,6 +14588,27 @@
      "received_at"
     ],
     "title": "PaymentRow",
+    "type": "object"
+   },
+   "PaymentsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PaymentOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "PaymentsOut",
     "type": "object"
    },
    "Photos": {
@@ -13199,9 +15041,283 @@
     "title": "PlatformRequestOut",
     "type": "object"
    },
+   "PlatformSearchOut": {
+    "properties": {
+     "shops": {
+      "items": {
+       "$ref": "#/components/schemas/FoundShop"
+      },
+      "title": "Shops",
+      "type": "array"
+     },
+     "users": {
+      "items": {
+       "$ref": "#/components/schemas/FoundUser"
+      },
+      "title": "Users",
+      "type": "array"
+     }
+    },
+    "required": [
+     "users",
+     "shops"
+    ],
+    "title": "PlatformSearchOut",
+    "type": "object"
+   },
+   "PlatformShopDetail": {
+    "properties": {
+     "active_days": {
+      "items": {
+       "format": "date",
+       "type": "string"
+      },
+      "title": "Active Days",
+      "type": "array"
+     },
+     "ai_30d": {
+      "$ref": "#/components/schemas/ShopAiUse"
+     },
+     "ai_uses_30d": {
+      "default": 0,
+      "title": "Ai Uses 30D",
+      "type": "integer"
+     },
+     "bill_count": {
+      "default": 0,
+      "title": "Bill Count",
+      "type": "integer"
+     },
+     "bills_30d": {
+      "title": "Bills 30D",
+      "type": "integer"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "device_count": {
+      "title": "Device Count",
+      "type": "integer"
+     },
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/ShopDevice"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "effective_status": {
+      "enum": [
+       "free",
+       "active",
+       "expired",
+       "suspended",
+       "scheduled"
+      ],
+      "title": "Effective Status",
+      "type": "string"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/AuditItem"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "item_count": {
+      "default": 0,
+      "title": "Item Count",
+      "type": "integer"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FreeLimitUse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteOut"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "owner_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Email"
+     },
+     "owner_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     },
+     "owner_user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner User Id"
+     },
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/ShopPerson"
+      },
+      "title": "People",
+      "type": "array"
+     },
+     "people_count": {
+      "default": 0,
+      "title": "People Count",
+      "type": "integer"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "purchases_count": {
+      "title": "Purchases Count",
+      "type": "integer"
+     },
+     "recorded_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded From"
+     },
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "shop_id": {
+      "title": "Shop Id",
+      "type": "string"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts At"
+     },
+     "status": {
+      "enum": [
+       "free",
+       "active",
+       "expired",
+       "suspended"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "shop_id",
+     "name",
+     "created_at",
+     "owner_user_id",
+     "owner_email",
+     "plan",
+     "status",
+     "effective_status",
+     "starts_at",
+     "ends_at",
+     "revision",
+     "device_count",
+     "last_sync_at",
+     "limits",
+     "bills_30d",
+     "purchases_count",
+     "active_days",
+     "recorded_from",
+     "people",
+     "devices",
+     "ai_30d",
+     "notes",
+     "history"
+    ],
+    "title": "PlatformShopDetail",
+    "type": "object"
+   },
    "PlatformShopOut": {
     "description": "A live shop with its owner; plan fields are the owner's account subscription.",
     "properties": {
+     "ai_uses_30d": {
+      "default": 0,
+      "title": "Ai Uses 30D",
+      "type": "integer"
+     },
+     "bill_count": {
+      "default": 0,
+      "title": "Bill Count",
+      "type": "integer"
+     },
      "created_at": {
       "format": "date-time",
       "title": "Created At",
@@ -13234,6 +15350,11 @@
       ],
       "title": "Ends At"
      },
+     "item_count": {
+      "default": 0,
+      "title": "Item Count",
+      "type": "integer"
+     },
      "last_sync_at": {
       "anyOf": [
        {
@@ -13261,6 +15382,17 @@
       ],
       "title": "Owner Email"
      },
+     "owner_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     },
      "owner_user_id": {
       "anyOf": [
        {
@@ -13272,6 +15404,11 @@
        }
       ],
       "title": "Owner User Id"
+     },
+     "people_count": {
+      "default": 0,
+      "title": "People Count",
+      "type": "integer"
      },
      "plan": {
       "enum": [
@@ -13351,6 +15488,296 @@
     "title": "PlatformShopsOut",
     "type": "object"
    },
+   "PlatformUserDetail": {
+    "properties": {
+     "active_days": {
+      "items": {
+       "format": "date",
+       "type": "string"
+      },
+      "title": "Active Days",
+      "type": "array"
+     },
+     "app_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "blocked": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Blocked"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/UserDevice"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "email_verified": {
+      "title": "Email Verified",
+      "type": "boolean"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/AuditItem"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "is_developer": {
+      "title": "Is Developer",
+      "type": "boolean"
+     },
+     "last_active_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Active At"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteOut"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "premium": {
+      "title": "Premium",
+      "type": "boolean"
+     },
+     "recorded_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded From"
+     },
+     "security_events": {
+      "items": {
+       "$ref": "#/components/schemas/SecurityEvent"
+      },
+      "title": "Security Events",
+      "type": "array"
+     },
+     "shop_count": {
+      "title": "Shop Count",
+      "type": "integer"
+     },
+     "shops": {
+      "items": {
+       "$ref": "#/components/schemas/UserShopDetail"
+      },
+      "title": "Shops",
+      "type": "array"
+     },
+     "sign_in": {
+      "items": {
+       "enum": [
+        "google",
+        "password"
+       ],
+       "type": "string"
+      },
+      "title": "Sign In",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "active",
+       "quiet",
+       "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "created_at",
+     "status",
+     "shops",
+     "shop_count",
+     "premium",
+     "last_active_at",
+     "app_version",
+     "email_verified",
+     "sign_in",
+     "is_developer",
+     "blocked",
+     "devices",
+     "active_days",
+     "recorded_from",
+     "security_events",
+     "notes",
+     "history"
+    ],
+    "title": "PlatformUserDetail",
+    "type": "object"
+   },
+   "PlatformUserOut": {
+    "properties": {
+     "app_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "last_active_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Active At"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "premium": {
+      "title": "Premium",
+      "type": "boolean"
+     },
+     "shop_count": {
+      "title": "Shop Count",
+      "type": "integer"
+     },
+     "shops": {
+      "items": {
+       "$ref": "#/components/schemas/UserShop"
+      },
+      "title": "Shops",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "active",
+       "quiet",
+       "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "created_at",
+     "status",
+     "shops",
+     "shop_count",
+     "premium",
+     "last_active_at",
+     "app_version"
+    ],
+    "title": "PlatformUserOut",
+    "type": "object"
+   },
+   "PlatformUsersOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PlatformUserOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "PlatformUsersOut",
+    "type": "object"
+   },
    "Policy": {
     "additionalProperties": false,
     "properties": {
@@ -13412,6 +15839,142 @@
      "available"
     ],
     "title": "Policy",
+    "type": "object"
+   },
+   "PremiumOut": {
+    "description": "Counts are accounts: Premium covers every shop its owner has.",
+    "properties": {
+     "active": {
+      "title": "Active",
+      "type": "integer"
+     },
+     "ended_30d": {
+      "title": "Ended 30D",
+      "type": "integer"
+     },
+     "ending": {
+      "items": {
+       "$ref": "#/components/schemas/EndingPremium"
+      },
+      "title": "Ending",
+      "type": "array"
+     },
+     "expired": {
+      "title": "Expired",
+      "type": "integer"
+     },
+     "income": {
+      "$ref": "#/components/schemas/Income"
+     },
+     "renewed_30d": {
+      "title": "Renewed 30D",
+      "type": "integer"
+     },
+     "scheduled": {
+      "title": "Scheduled",
+      "type": "integer"
+     },
+     "suspended": {
+      "title": "Suspended",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "active",
+     "scheduled",
+     "expired",
+     "suspended",
+     "ending",
+     "income",
+     "renewed_30d",
+     "ended_30d"
+    ],
+    "title": "PremiumOut",
+    "type": "object"
+   },
+   "PremiumPaymentIn": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "idempotency_key": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Idempotency Key",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "upi",
+       "bank",
+       "cash",
+       "card",
+       "other"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "paid_on": {
+      "format": "date",
+      "title": "Paid On",
+      "type": "string"
+     },
+     "period_end": {
+      "format": "date",
+      "title": "Period End",
+      "type": "string"
+     },
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "amount",
+     "method",
+     "paid_on",
+     "period_start",
+     "period_end",
+     "reason",
+     "idempotency_key"
+    ],
+    "title": "PremiumPaymentIn",
     "type": "object"
    },
    "Preview": {
@@ -15677,6 +18240,22 @@
     "title": "Quotas",
     "type": "object"
    },
+   "ReasonIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReasonIn",
+    "type": "object"
+   },
    "Receipt": {
     "additionalProperties": false,
     "properties": {
@@ -17445,6 +20024,50 @@
     "title": "Result",
     "type": "object"
    },
+   "Retention": {
+    "description": "People who joined in a week, and how many used Storely again 7-13 and 30-36 days\nafter joining. Null until everyone in the week has had that long.",
+    "properties": {
+     "new_people": {
+      "title": "New People",
+      "type": "integer"
+     },
+     "returned_30d": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Returned 30D"
+     },
+     "returned_7d": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Returned 7D"
+     },
+     "week_start": {
+      "format": "date",
+      "title": "Week Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "week_start",
+     "new_people",
+     "returned_7d",
+     "returned_30d"
+    ],
+    "title": "Retention",
+    "type": "object"
+   },
    "ReturnPreview": {
     "properties": {
      "can_return": {
@@ -17780,6 +20403,60 @@
     "title": "RoleOut",
     "type": "object"
    },
+   "RollbackIn": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_version": {
+      "minimum": 1.0,
+      "title": "Expected Version",
+      "type": "integer"
+     },
+     "reason": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "request_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Request Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expected_version",
+     "reason",
+     "request_key"
+    ],
+    "title": "RollbackIn",
+    "type": "object"
+   },
+   "RouteErrors": {
+    "description": "Status 0 means rows that sync refused.",
+    "properties": {
+     "calls": {
+      "title": "Calls",
+      "type": "integer"
+     },
+     "route": {
+      "title": "Route",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "route",
+     "status",
+     "calls"
+    ],
+    "title": "RouteErrors",
+    "type": "object"
+   },
    "Routes": {
     "additionalProperties": false,
     "properties": {
@@ -17867,6 +20544,25 @@
      "rows"
     ],
     "title": "Rows",
+    "type": "object"
+   },
+   "SecurityEvent": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "event": {
+      "title": "Event",
+      "type": "string"
+     }
+    },
+    "required": [
+     "event",
+     "created_at"
+    ],
+    "title": "SecurityEvent",
     "type": "object"
    },
    "Session": {
@@ -18207,6 +20903,52 @@
     "title": "SettlePreviewIn",
     "type": "object"
    },
+   "Setup": {
+    "properties": {
+     "made_first_bill_7d": {
+      "title": "Made First Bill 7D",
+      "type": "integer"
+     },
+     "new_accounts": {
+      "title": "New Accounts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "new_accounts",
+     "made_first_bill_7d"
+    ],
+    "title": "Setup",
+    "type": "object"
+   },
+   "ShopAiUse": {
+    "properties": {
+     "analyst": {
+      "title": "Analyst",
+      "type": "integer"
+     },
+     "biller": {
+      "title": "Biller",
+      "type": "integer"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "stocker": {
+      "title": "Stocker",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "analyst",
+     "biller",
+     "stocker",
+     "failed"
+    ],
+    "title": "ShopAiUse",
+    "type": "object"
+   },
    "ShopCreatedOut": {
     "properties": {
      "shop_id": {
@@ -18223,6 +20965,51 @@
      "status"
     ],
     "title": "ShopCreatedOut",
+    "type": "object"
+   },
+   "ShopDevice": {
+    "description": "A phone that makes bills. `label` is its bill number code, such as A.",
+    "properties": {
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "registered_at": {
+      "format": "date-time",
+      "title": "Registered At",
+      "type": "string"
+     },
+     "retired": {
+      "title": "Retired",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "label",
+     "registered_at",
+     "last_seen_at",
+     "retired"
+    ],
+    "title": "ShopDevice",
     "type": "object"
    },
    "ShopEventOut": {
@@ -18525,6 +21312,61 @@
      "permissions"
     ],
     "title": "ShopOut",
+    "type": "object"
+   },
+   "ShopPerson": {
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "jobs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Jobs",
+      "type": "array"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "active",
+       "quiet",
+       "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "role",
+     "jobs",
+     "status"
+    ],
+    "title": "ShopPerson",
     "type": "object"
    },
    "ShopStockLedgerPage": {
@@ -20336,6 +23178,153 @@
     "title": "UnitOut",
     "type": "object"
    },
+   "UsageDay": {
+    "properties": {
+     "android": {
+      "title": "Android",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "people": {
+      "title": "People",
+      "type": "integer"
+     },
+     "shops": {
+      "title": "Shops",
+      "type": "integer"
+     },
+     "web": {
+      "title": "Web",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "people",
+     "android",
+     "web",
+     "shops"
+    ],
+    "title": "UsageDay",
+    "type": "object"
+   },
+   "UsageOut": {
+    "properties": {
+     "daily": {
+      "items": {
+       "$ref": "#/components/schemas/UsageDay"
+      },
+      "title": "Daily",
+      "type": "array"
+     },
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/FeatureUse"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "monthly_people": {
+      "title": "Monthly People",
+      "type": "integer"
+     },
+     "recorded_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded From"
+     },
+     "retention": {
+      "items": {
+       "$ref": "#/components/schemas/Retention"
+      },
+      "title": "Retention",
+      "type": "array"
+     },
+     "setup": {
+      "$ref": "#/components/schemas/Setup"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/VersionUse"
+      },
+      "title": "Versions",
+      "type": "array"
+     },
+     "weekly_people": {
+      "title": "Weekly People",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "recorded_from",
+     "daily",
+     "weekly_people",
+     "monthly_people",
+     "retention",
+     "features",
+     "versions",
+     "setup"
+    ],
+    "title": "UsageOut",
+    "type": "object"
+   },
+   "UserDevice": {
+    "properties": {
+     "app_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "android",
+       "web"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "last_used_at": {
+      "format": "date-time",
+      "title": "Last Used At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "label",
+     "app_version",
+     "last_used_at"
+    ],
+    "title": "UserDevice",
+    "type": "object"
+   },
    "UserInput": {
     "additionalProperties": false,
     "properties": {
@@ -20359,6 +23348,69 @@
      "content"
     ],
     "title": "UserInput",
+    "type": "object"
+   },
+   "UserShop": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "shop_id": {
+      "title": "Shop Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "shop_id",
+     "name",
+     "role"
+    ],
+    "title": "UserShop",
+    "type": "object"
+   },
+   "UserShopDetail": {
+    "properties": {
+     "jobs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Jobs",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "plan": {
+      "enum": [
+       "free",
+       "premium"
+      ],
+      "title": "Plan",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "shop_id": {
+      "title": "Shop Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "shop_id",
+     "name",
+     "role",
+     "jobs",
+     "plan"
+    ],
+    "title": "UserShopDetail",
     "type": "object"
    },
    "ValidationError": {
@@ -20421,6 +23473,31 @@
      "code"
     ],
     "title": "VerifyIn",
+    "type": "object"
+   },
+   "VersionUse": {
+    "properties": {
+     "people": {
+      "title": "People",
+      "type": "integer"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "required": [
+     "version",
+     "people"
+    ],
+    "title": "VersionUse",
     "type": "object"
    },
    "WebActivationIn": {
@@ -21053,6 +24130,28 @@
     "summary": "Ready",
     "tags": [
      "health"
+    ]
+   }
+  },
+  "/v1/app/status": {
+   "get": {
+    "description": "No sign-in. Phones ask at most every few minutes.",
+    "operationId": "app_status_v1_app_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "App Status",
+    "tags": [
+     "app"
     ]
    }
   },
@@ -22512,6 +25611,67 @@
     ]
    }
   },
+  "/v1/platform/ai/budget": {
+   "get": {
+    "operationId": "budget_v1_platform_ai_budget_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiBudgetOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Budget",
+    "tags": [
+     "platform-ai"
+    ]
+   },
+   "put": {
+    "description": "Refuses new AI work for the day once the known estimated cost reaches the limit.",
+    "operationId": "set_budget_v1_platform_ai_budget_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiBudgetIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiBudgetOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Budget",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
   "/v1/platform/ai/overview": {
    "get": {
     "operationId": "ai_overview_v1_platform_ai_overview_get",
@@ -22636,6 +25796,180 @@
     ]
    }
   },
+  "/v1/platform/ai/prices": {
+   "get": {
+    "operationId": "prices_v1_platform_ai_prices_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiPricesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Prices",
+    "tags": [
+     "platform-ai"
+    ]
+   },
+   "put": {
+    "operationId": "set_prices_v1_platform_ai_prices_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiPricesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiPricesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Prices",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/rollback": {
+   "post": {
+    "description": "The settings before the current ones, published again as a new version.",
+    "operationId": "rollback_v1_platform_ai_rollback_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RollbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rollback",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/shops": {
+   "get": {
+    "operationId": "shops_v1_platform_ai_shops_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "enum": [
+        7,
+        30,
+        90
+       ],
+       "title": "Days",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiShopsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Shops",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
   "/v1/platform/ai/stop": {
    "post": {
     "operationId": "ai_stop_v1_platform_ai_stop_post",
@@ -22674,6 +26008,360 @@
     "summary": "Ai Stop",
     "tags": [
      "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/ai/usage": {
+   "get": {
+    "operationId": "usage_v1_platform_ai_usage_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "enum": [
+        7,
+        30,
+        90
+       ],
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiUsageOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage",
+    "tags": [
+     "platform-ai"
+    ]
+   }
+  },
+  "/v1/platform/app-control": {
+   "get": {
+    "operationId": "app_control_v1_platform_app_control_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppControlOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "App Control",
+    "tags": [
+     "platform"
+    ]
+   },
+   "put": {
+    "operationId": "set_app_control_v1_platform_app_control_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppControlIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppControlOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set App Control",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/audit": {
+   "get": {
+    "operationId": "audit_v1_platform_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Action"
+      }
+     },
+     {
+      "in": "query",
+      "name": "account_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Account Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "shop_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Shop Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuditOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Audit",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/dashboard": {
+   "get": {
+    "operationId": "dashboard_v1_platform_dashboard_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "enum": [
+        7,
+        30,
+        90
+       ],
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dashboard",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/export/{name}.csv": {
+   "get": {
+    "description": "At most 10,000 rows. Every export is in the audit list.",
+    "operationId": "export_v1_platform_export__name__csv_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "enum": [
+        "users",
+        "shops",
+        "payments"
+       ],
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Export",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/health": {
+   "get": {
+    "operationId": "health_v1_platform_health_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "enum": [
+        7,
+        30,
+        90
+       ],
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HealthOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "platform"
     ]
    }
   },
@@ -22785,6 +26473,306 @@
      }
     },
     "summary": "Kpis",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/notes": {
+   "post": {
+    "operationId": "add_note_v1_platform_notes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Note",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/notes/{note_id}": {
+   "delete": {
+    "operationId": "delete_note_v1_platform_notes__note_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Note",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/payments": {
+   "get": {
+    "operationId": "payments_v1_platform_payments_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "user_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "User Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Payments",
+    "tags": [
+     "platform"
+    ]
+   },
+   "post": {
+    "operationId": "record_payment_v1_platform_payments_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PremiumPaymentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Payment",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/payments/{payment_id}/void": {
+   "post": {
+    "operationId": "void_payment_v1_platform_payments__payment_id__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Payment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Payment",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/premium": {
+   "get": {
+    "operationId": "premium_v1_platform_premium_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "ending_days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "enum": [
+        7,
+        30
+       ],
+       "title": "Ending Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PremiumOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Premium",
     "tags": [
      "platform"
     ]
@@ -22928,6 +26916,50 @@
     ]
    }
   },
+  "/v1/platform/search": {
+   "get": {
+    "operationId": "search_v1_platform_search_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "minLength": 2,
+       "title": "Q",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformSearchOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Search",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
   "/v1/platform/shops": {
    "get": {
     "operationId": "shops_v1_platform_shops_get",
@@ -22955,7 +26987,8 @@
         "active",
         "expired",
         "suspended",
-        "scheduled"
+        "scheduled",
+        "near_limit"
        ],
        "title": "Status",
        "type": "string"
@@ -23009,6 +27042,385 @@
      }
     },
     "summary": "Shops",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/shops/{shop_id}": {
+   "get": {
+    "operationId": "shop_v1_platform_shops__shop_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformShopDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Shop",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/usage": {
+   "get": {
+    "operationId": "usage_v1_platform_usage_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "enum": [
+        7,
+        30,
+        90
+       ],
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UsageOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/users": {
+   "get": {
+    "operationId": "users_v1_platform_users_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "default": "",
+       "maxLength": 120,
+       "title": "Search",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "filter",
+      "required": false,
+      "schema": {
+       "default": "all",
+       "enum": [
+        "all",
+        "new",
+        "active",
+        "quiet",
+        "blocked",
+        "premium"
+       ],
+       "title": "Filter",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformUsersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Users",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/users/{user_id}": {
+   "get": {
+    "operationId": "user_v1_platform_users__user_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformUserDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "User",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/users/{user_id}/block": {
+   "post": {
+    "description": "Stops sign-in and ends every session. Shop data and other staff are not touched.",
+    "operationId": "block_v1_platform_users__user_id__block_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformUserDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Block",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/users/{user_id}/sign-out": {
+   "post": {
+    "operationId": "sign_out_v1_platform_users__user_id__sign_out_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformUserDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sign Out",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/v1/platform/users/{user_id}/unblock": {
+   "post": {
+    "operationId": "unblock_v1_platform_users__user_id__unblock_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformUserDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unblock",
     "tags": [
      "platform"
     ]

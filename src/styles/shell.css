@@ -1,4 +1,4 @@
-/* App shell: sidebar, top bar, account menu, and the signed-out / no-shop / developer frames. */
+/* App shell: sidebar, top bar, account menu, and the signed-out and no-shop frames. */
 
 /* ── Brand ── */
 .brand { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text); font-size: var(--text-md); font-weight: 600; text-decoration: none; flex-wrap: nowrap; }
@@ -67,7 +67,7 @@ button.shop-toggle:hover, .shop-toggle[aria-expanded='true'] { background: var(-
 /* ── Top bar: search left, account right ── */
 .topbar, .workspace-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); height: var(--topbar-h); padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); flex-shrink: 0; }
 .topbar-actions, .workspace-header-actions { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
-.topbar .appearance, .workspace-header .appearance, .platform-bar .appearance, .onboarding-account .appearance { margin-top: 0; }
+.topbar .appearance, .workspace-header .appearance, .onboarding-account .appearance { margin-top: 0; }
 
 .top-search { position: relative; flex: 0 1 28rem; min-width: 0; }
 .top-search form { position: relative; display: flex; align-items: center; }
@@ -146,16 +146,6 @@ button.shop-toggle:hover, .shop-toggle[aria-expanded='true'] { background: var(-
   .onboarding-content { padding: var(--space-5) var(--space-4); }
 }
 
-/* ── Developer console frame ── */
-.platform-shell { min-height: 100vh; }
-.platform-bar { display: flex; align-items: center; gap: var(--space-4); height: var(--topbar-h); padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--border); font-size: var(--text-sm); color: var(--text-muted); }
-.platform-bar .brand { margin-right: auto; }
-.platform-nav { display: flex; gap: var(--space-1); flex-wrap: wrap; padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--border); }
-.platform-nav a { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-2); margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
-.platform-nav a:hover { color: var(--text); }
-.platform-nav a.active { color: var(--text); border-bottom-color: var(--text); }
-.platform-main { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-8); }
-@media (max-width: 900px) { .platform-main { padding: var(--space-5) var(--space-4); } .platform-bar { height: auto; min-height: var(--topbar-h); flex-wrap: wrap; padding: var(--space-2) var(--space-4); } .platform-nav { padding: 0 var(--space-4); } }
 
 @media print {
   .sidebar, .no-print, .menu-toggle, .topbar, .workspace-header { display: none !important; }

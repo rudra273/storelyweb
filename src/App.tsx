@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { DirtyProvider } from './lib/DirtyProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { ConfirmProvider } from './components/ui/Confirm'
@@ -35,11 +35,17 @@ import { ShopProvider } from './shops/ShopProvider'
 import { NewBusinessPage } from './shops/Businesses'
 import { PlatformLayout, PlatformGate } from './platform/PlatformLayout'
 import { AssistPage } from './assist/AssistPage'
-import { AiManagement } from './platform/ai/AiManagement'
+import { PlatformAi } from './platform/ai/AiPage'
 import { PlatformOverview } from './platform/Overview'
 import { PlatformShops } from './platform/Shops'
-import { PlatformRequests } from './platform/Requests'
-import { PlatformHistory } from './platform/History'
+import { PlatformShop } from './platform/ShopPage'
+import { PlatformUsers } from './platform/Users'
+import { PlatformUser } from './platform/UserPage'
+import { PlatformPremium } from './platform/Premium'
+import { PlatformUsage } from './platform/Usage'
+import { PlatformHealth } from './platform/Health'
+import { PlatformAppControl } from './platform/AppControl'
+import { PlatformAudit } from './platform/Audit'
 import { RequirePaid, SubscriptionStatus } from './subscriptions/Status'
 import { RequireWritable } from './subscriptions/FreePlan'
 import { PremiumRequestPage } from './subscriptions/PremiumRequestPage'
@@ -60,6 +66,11 @@ function NotFound() {
       </div>
     </main>
   )
+}
+
+/** An old address, with whatever followed the question mark. */
+function MovedTo({ path }: { path: string }) {
+  return <Navigate to={path + useLocation().search} replace />
 }
 
 /** Needs a router and a QueryClientProvider around it (see main.tsx and the tests). */
@@ -87,10 +98,18 @@ export default function App() {
             <Route path="account" element={<Profile />} />
             <Route element={<PlatformGate />}>
               <Route index element={<PlatformOverview />} />
-              <Route path="ai" element={<AiManagement />} />
+              <Route path="users" element={<PlatformUsers />} />
+              <Route path="users/:id" element={<PlatformUser />} />
               <Route path="shops" element={<PlatformShops />} />
-              <Route path="requests" element={<PlatformRequests />} />
-              <Route path="history" element={<PlatformHistory />} />
+              <Route path="shops/:id" element={<PlatformShop />} />
+              <Route path="premium" element={<PlatformPremium />} />
+              <Route path="usage" element={<PlatformUsage />} />
+              <Route path="ai" element={<PlatformAi />} />
+              <Route path="health" element={<PlatformHealth />} />
+              <Route path="app" element={<PlatformAppControl />} />
+              <Route path="audit" element={<PlatformAudit />} />
+              <Route path="requests" element={<MovedTo path="/platform/premium" />} />
+              <Route path="history" element={<MovedTo path="/platform/audit" />} />
             </Route>
           </Route>
           <Route

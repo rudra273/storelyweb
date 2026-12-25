@@ -90,7 +90,7 @@ test('developer validates and explicitly publishes a versioned policy', async ()
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', { ...policy, daily_trials: 2 }),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, daily_trials: 2, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   fireEvent.change(await screen.findByLabelText(/Daily trials/), { target: { value: '2' } })
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Second trial' } })
   expect(screen.getByText(/Provider · Google Gemini · Configured/)).toBeVisible()
@@ -110,7 +110,7 @@ test('developer changes daily limits within bounds and sees usage by model', asy
       { day: '2026-12-21', questions: 0, free_questions: 0, voice: 0, models: [] }] }),
     ok('POST', '/v1/platform/ai/policy/validate', { ...policy, quotas }),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, quotas, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   expect(await screen.findByText(/12 of 200 questions/)).toHaveTextContent(/4 from Free shops.*2 of 30 voice turns/)
   expect(screen.getByText('30 (6 without tokens)')).toBeVisible()
   expect(screen.getByText('64,000')).toBeVisible()
@@ -186,15 +186,15 @@ test('emergency pause requires confirmation and ignores unrelated draft changes'
   const calls = fakeApi([...SIGNED_IN, developer,
     ok('GET', '/v1/platform/ai/overview', { tasks: 1, consumed: 0, reserved: 1, policy: { ...policy, enabled: true } }),
     ok('POST', '/v1/platform/ai/stop', { ...policy, version: 2 })])
-  renderApp('/platform/ai')
-  const stop = await screen.findByText('Pause all Assist')
+  renderApp('/platform/ai?tab=limits')
+  const stop = await screen.findByText('Stop AI for all shops')
   expect(stop).toBeDisabled()
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Incident' } })
   fireEvent.click(stop)
-  await answerConfirm(/Pause Assist/, 'Cancel')
+  await answerConfirm(/Stop Storely AI/, 'Cancel')
   expect(calls.some(c => c.path.endsWith('/stop'))).toBe(false)
   fireEvent.click(stop)
-  await answerConfirm(/Pause Assist/, 'Pause')
+  await answerConfirm(/Stop Storely AI/, 'Stop')
   await screen.findByText(/Version 2 accepted/)
   expect(calls.find(c => c.path.endsWith('/stop'))?.body).toEqual({ reason: 'Incident', expected_version: 1, request_key: expect.any(String) })
   expect(calls.some(c => c.path.includes('/policy/'))).toBe(false)
@@ -203,7 +203,7 @@ test('emergency pause requires confirmation and ignores unrelated draft changes'
 test('a conflict blocks publication and preserves the local draft for comparison', async () => {
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', { error: { code: 'conflict', message: 'Stale policy' } }, 409)])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   fireEvent.change(await screen.findByLabelText(/Daily trials/), { target: { value: '2' } })
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Second trial' } })
   fireEvent.click(screen.getByText('Validate changes'))
@@ -221,7 +221,7 @@ test('routing limits choices by task, clears duplicate fallback and requires val
   const calls = fakeApi([...SIGNED_IN, developer, overview,
     ok('POST', '/v1/platform/ai/policy/validate', (_: string, body: { routes: Policy['routes'] }) => ({ ...policy, routes: body.routes })),
     ok('POST', '/v1/platform/ai/policy/publish', { ...policy, routes: proposed, version: 2 })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   const primary = await screen.findByLabelText('Typed help primary model')
   const fallback = screen.getByLabelText('Typed help fallback model')
   expect(screen.getAllByText('Planned')).toHaveLength(3)
@@ -247,9 +247,9 @@ test('a missing model allowlist blocks publication and leaves the emergency paus
   fakeApi([...SIGNED_IN, developer, ok('GET', '/v1/platform/ai/overview', {
     tasks: 1, consumed: 0, reserved: 1, policy: { ...policy, enabled: true, model_options: {} },
   })])
-  renderApp('/platform/ai')
+  renderApp('/platform/ai?tab=limits')
   await screen.findByText(/Model routing is unavailable/)
   fireEvent.change(screen.getByLabelText(/Reason for change/), { target: { value: 'Missing configuration' } })
   expect(screen.getByText('Validate changes')).toBeDisabled()
-  expect(screen.getByText('Pause all Assist')).toBeEnabled()
+  expect(screen.getByText('Stop AI for all shops')).toBeEnabled()
 })
