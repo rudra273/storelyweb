@@ -412,9 +412,8 @@ A question that fails before any answer is not charged.
 hold the catalog. The page receives the outcome in `tool.call.match`, writes it to the open bill
 and sends `tool.result`, like the phone.
 
-**Out-of-stock items on the website:** the website refuses them when added by hand, so voice does
-not add them either. They go to the list on the bill as `needs_choice`, and the screen says why.
-The phone allows them by hand, so there voice adds them.
+**Out-of-stock items:** the phone and the website both bill them, by hand and by voice. Stock goes
+below zero, and the website says so on the screen.
 
 Every `propose_bill` call to the website carries `match`. `match.quantity` and
 `match.unit` are in the item's own unit when matched, else as said (no unit: empty). The phone never receives `match`.
@@ -445,11 +444,13 @@ The plan did not settle these. Change them here before building if they are wron
 - Editing a line by hand locks it against voice.
 - Items added by hand, prices and customer details are never sent to the live model.
 - One live session per user and shop. A new one ends the old one.
-- Out-of-stock items on the website are not added by voice (section 9).
+- Out-of-stock items are billed everywhere, with a warning on the website (section 9).
 
 **Changed 24 Dec 2026**, after the first four parts were built: `available` per agent, the 40-item
 start limit, `limit` in the `customer_dues` cases, `web_match` in the Biller cases, two new Biller
 cases, the locked quantity rule, out-of-stock items, who sends `tool_results`, grams and dozens, and pkt as packet.
+
+**Changed 26 Dec 2026:** the website no longer refuses out-of-stock items.
 Later the same day: `set_bill_customer`, for a name said without an item, and names in English
 letters.
 

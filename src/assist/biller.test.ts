@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { outOfStock } from '../billing/checkout/cart'
 import type { Product } from '../products/queries'
 import cases from './fixtures/v3/cases/biller.json'
 import matching from './fixtures/v3/cases/matching.json'
@@ -11,7 +10,6 @@ import { amountIn } from './units'
 import { fakeApi, ok } from '../test-utils'
 import type { Match } from './v3'
 
-// Everything is in stock unless a case lists it in `out_of_stock`.
 const products = shop.data.products.map(p => ({ ...p, unit_name: p.unit, quantity: '50' }) as unknown as Product)
 const byName = (name: string) => products.find(p => p.name === name)!
 const TICKET = 'A'.repeat(43)
@@ -33,7 +31,6 @@ class Bill implements BillerHost {
   readonly loading = new Map<string, () => void>()
   /** Products wait here until the test lets them go. */
   slow = false
-  sold: string[] = []
   saves = vi.fn()
   customer = vi.fn()
   added = vi.fn()
@@ -41,12 +38,10 @@ class Bill implements BillerHost {
   refused = vi.fn()
   product(uuid: string) {
     const found = products.find(p => p.uuid === uuid)!
-    const product = this.sold.includes(found.name) ? { ...found, quantity: '0' } : found
-    return this.slow ? new Promise<Product>(resolve => { this.loading.set(uuid, () => resolve(product)) }) : Promise.resolve(product)
+    return this.slow ? new Promise<Product>(resolve => { this.loading.set(uuid, () => resolve(found)) }) : Promise.resolve(found)
   }
   blocked() { return this.busy }
   change(uuid: string, delta: number, product?: Product) {
-    if (delta > 0 && product && outOfStock(product)) return false
     const line = this.lines.find(l => l.product.uuid === uuid)
     if (!line) { this.lines.push({ product: product ?? products.find(p => p.uuid === uuid)!, quantity: delta }); return true }
     line.quantity += delta
@@ -109,7 +104,6 @@ test.each(cases.cases.map(c => [c.id, c] as const))('%s', async (_, c) => {
   const bill = new Bill()
   for (const [name, quantity] of ('bill_before' in c ? c.bill_before : []) as [string, string][]) bill.change(byName(name).uuid, Number(quantity) * 1000, byName(name))
   bill.slow = 'match_finishes' in c
-  bill.sold = 'out_of_stock' in c ? c.out_of_stock as string[] : []
   const run = start(bill)
   await flush()
   let socket = Script.last

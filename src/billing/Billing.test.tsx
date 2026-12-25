@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import { focusManager } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { SIGNED_IN, fakeApi, ok, renderApp } from '../test-utils'
+import { SIGNED_IN, answerConfirm, fakeApi, ok, renderApp } from '../test-utils'
 
 import { installInvoiceLocks } from './checkout/invoiceLocksTestSupport'
 
@@ -153,9 +153,40 @@ test('an unfinished invoice survives leaving the page and can be discarded', asy
   expect(screen.getByText('Ravi')).toBeInTheDocument()
   expect(screen.getByText(/unfinished bill from/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Discard draft' }))
-  expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
+  await answerConfirm('Clear this bill?', 'Clear bill')
+  await waitFor(() => expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument())
+  expect(screen.queryByText(/unfinished bill from/)).not.toBeInTheDocument()
   expect(screen.getByText('Walk-in / Cash')).toBeInTheDocument()
   expect(Object.keys(localStorage).filter(k => k.startsWith('storely.draft.'))).toEqual([])
+})
+
+test('Clear bill asks first, then leaves an empty bill that is ready to use', async () => {
+  fakeApi([...SIGNED_IN, SHOP('staff'), ...CHECKOUT, ok('POST', '/v1/shops/s1/bills/preview', preview)])
+  const view = renderApp('/billing/new')
+  await screen.findByLabelText('Scan barcode or search items')
+  expect(screen.queryByRole('button', { name: 'Clear bill' })).not.toBeInTheDocument()
+  await addRice()
+  await userEvent.click(screen.getByLabelText('Paid in full'))
+  await userEvent.click(screen.getByRole('button', { name: 'Clear bill' }))
+  expect(await answerConfirm('Clear this bill?', 'Keep bill')).toContain('Saved bills are not affected.')
+  expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
+  expect(screen.getByLabelText('Paid in full')).toBeChecked()
+  await userEvent.click(screen.getByRole('button', { name: 'Clear bill' }))
+  await answerConfirm('Clear this bill?', 'Clear bill')
+  await waitFor(() => expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument())
+  expect(screen.queryByRole('button', { name: 'Clear bill' })).not.toBeInTheDocument()
+  expect(localStorage.getItem('storely.draft.bill.u1.s1')).toBeNull()
+  await addRice()
+  expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('1')
+  expect(screen.getByLabelText('Paid in full')).not.toBeChecked()
+  await userEvent.click(screen.getByRole('button', { name: 'Clear bill' }))
+  await answerConfirm('Clear this bill?', 'Clear bill')
+  await waitFor(() => expect(localStorage.getItem('storely.draft.bill.u1.s1')).toBeNull())
+  view.unmount()
+  renderApp('/billing/new')
+  await screen.findByLabelText('Scan barcode or search items')
+  expect(screen.queryByLabelText('Quantity for Rice')).not.toBeInTheDocument()
+  expect(screen.queryByText(/unfinished bill from/)).not.toBeInTheDocument()
 })
 
 test('a bill whose save was not confirmed comes back locked with the same retry key', async () => {
@@ -429,7 +460,7 @@ test('two products sharing a code is shown as a catalogue error', async () => {
   expect(screen.queryByLabelText(/^Quantity for/)).not.toBeInTheDocument()
 })
 
-test('asking for more than the stock shown warns on the line, and an out-of-stock product is not added', async () => {
+test('asking for more than the stock shown warns on the line, and an out-of-stock product is added with a warning', async () => {
   const tracked = { ...product, track_stock: true, quantity: '3', unit_name: 'kg' }
   const empty = { ...product, uuid: 'p2', name: 'Salt', barcode: '5555', track_stock: true, quantity: '0' }
   fakeApi([...SIGNED_IN, SHOP('staff'), ok('GET', /\/lookup\?code=8901$/, tracked), ok('GET', /\/lookup\?code=5555$/, empty), ok('GET', '/v1/shops/s1/categories', []), ok('POST', '/v1/shops/s1/bills/preview', preview)])
@@ -441,8 +472,12 @@ test('asking for more than the stock shown warns on the line, and an out-of-stoc
   await userEvent.type(qty, '5')
   expect(screen.getByText('Only 3 kg in stock.')).toBeInTheDocument()
   await scan('5555')
-  expect(await screen.findByText(/Salt is out of stock/)).toBeInTheDocument()
-  expect(screen.queryByLabelText('Quantity for Salt')).not.toBeInTheDocument()
+  expect(await screen.findByText('Salt is out of stock. It is on the bill; stock will go below zero.')).toHaveClass('scan-warn')
+  expect(screen.getByLabelText('Quantity for Salt')).toHaveValue('1')
+  expect(screen.getByText('Out of stock.')).toBeInTheDocument()
+  await scan('5555')
+  expect(await screen.findByText('Salt × 2. Out of stock.')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Generate bill/ })).toBeEnabled())
 })
 
 test('Enter on an empty scan box moves to payment, and cash received shows the change', async () => {
@@ -1107,6 +1142,7 @@ test('an uncertain invoice cannot be held as an editable clone', async () => {
   await userEvent.click(screen.getByRole('button', { name: /^Generate bill/ }))
   await screen.findByText(/Lost acknowledgement/)
   expect(screen.getByRole('button', { name: 'Hold bill' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Clear bill' })).toBeDisabled()
   expect(JSON.parse(localStorage.getItem('storely.draft.bill.u1.s1')!).held).toEqual([])
   expect(calls.filter(c => c.path === '/v1/shops/s1/bills')).toHaveLength(1)
 })
@@ -1230,7 +1266,7 @@ test('ambiguous code conflict shows an error status without offering barcode cre
   expect(screen.queryByLabelText(/^Quantity for/)).not.toBeInTheDocument()
 })
 
-test('zero-stock tracked product created from checkout closes editor, reports out-of-stock, and keeps existing cart and raw fields', async () => {
+test('zero-stock tracked product created from checkout closes editor, is added with a warning, and keeps existing cart and raw fields', async () => {
   const zeroStockProduct = { ...product, uuid: 'created-zero', name: 'Zero Salt', barcode: '000', selling_price: '12.00', quantity: '0', track_stock: true }
   fakeApi([
     ok('GET', '/v1/shops/s1/products/lookup?code=000', { error: { code: 'no_such_code', message: 'No such code' } }, 404),
@@ -1252,9 +1288,9 @@ test('zero-stock tracked product created from checkout closes editor, reports ou
   await userEvent.type(within(dialog).getByLabelText('Sales price (₹)'), '12')
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Create new item' })).not.toBeInTheDocument())
-  const status = await screen.findByText('Zero Salt is out of stock, so it cannot be sold. Receive stock first.')
-  expect(status).toHaveClass('scan-status', 'scan-error')
-  expect(screen.queryByLabelText('Quantity for Zero Salt')).not.toBeInTheDocument()
+  const status = await screen.findByText('Zero Salt is out of stock. It is on the bill; stock will go below zero.')
+  expect(status).toHaveClass('scan-status', 'scan-warn')
+  expect(screen.getByLabelText('Quantity for Zero Salt')).toHaveValue('1')
   expect(screen.queryByRole('button', { name: 'Create item with this barcode' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Quantity for Rice')).toHaveValue('2')
   expect(screen.getByLabelText('Quantity for Rice')).toBeEnabled()
@@ -1501,10 +1537,10 @@ for (const result of ['available', 'deleted', 'empty', 'wrong-identity'] as cons
     localStorage.setItem(key, JSON.stringify(draft))
     renderApp('/billing/new')
     await userEvent.click(await screen.findByRole('button', { name: 'Retry adding saved product' }))
-    if (result === 'available') {
+    if (result === 'available' || result === 'empty') {
       expect(await screen.findByLabelText('Quantity for Current Salt')).toHaveValue('1')
       const persisted = JSON.parse(localStorage.getItem(key)!).data
-      expect(persisted.items[1].product).toMatchObject({ uuid: ENTRY_PRODUCT.uuid, selling_price: '15.00', quantity: '2' })
+      expect(persisted.items[1].product).toMatchObject({ uuid: ENTRY_PRODUCT.uuid, selling_price: '15.00', quantity: latest.quantity })
       expect(persisted.pendingCatalogProduct).toBeNull()
     } else {
       await screen.findByText(/The product was saved in the catalogue, but it has not been added/)

@@ -502,6 +502,26 @@ a.ai-helper:hover { background: var(--surface-hover); }
 .analyst-turn > p { margin: 0; }
 .analyst-question { justify-self: end; max-width: 85%; padding: var(--space-2) var(--space-3); border-radius: 16px 16px 4px 16px; background: var(--accent-subtle); overflow-wrap: anywhere; white-space: pre-wrap; }
 .analyst-answer { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.6; }
+.analyst-reply { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+.analyst-reply > div { display: grid; gap: var(--space-3); min-width: 0; padding-top: 7px; }
+.analyst-reply p { margin: 0; } .analyst-reply .loading { padding: 0; }
+.analyst-face { flex-shrink: 0; overflow: visible; }
+.face-blink, .face-hop, .face-tilt { transform-box: fill-box; transform-origin: center; }
+.face-blink { animation: face-blink 6s infinite; }
+.face-float { animation: face-float 1.4s ease-in-out infinite; }
+.face-look { animation: face-look 1.4s ease-in-out infinite; }
+.face-hop { animation: face-hop 2.4s ease-in-out 2; }
+.face-wave { animation: face-wave .8s ease-in-out infinite; }
+.face-tilt { transform: rotate(7deg); animation: face-tilt 2.4s ease-in-out infinite; }
+@keyframes face-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes face-float { 50% { transform: translateY(-3px); } }
+@keyframes face-look { 0%, 100% { transform: translateX(-2.5px); } 50% { transform: translateX(2.5px); } }
+@keyframes face-hop { 0%, 60%, 100% { transform: none; } 10% { transform: scale(1.08, .9); } 28% { transform: translateY(-8px) scale(.96, 1.05); } 46% { transform: scale(1.05, .95); } }
+@keyframes face-wave { 50% { opacity: .25; } }
+@keyframes face-tilt { 50% { transform: rotate(11deg); } }
+/* Only the newest answer moves. */
+.analyst-turn:not(:last-of-type) .analyst-face g { animation: none; }
+@media (prefers-reduced-motion: reduce) { .analyst-face g { animation: none; } }
 button.analyst-report { justify-self: start; min-height: 32px; text-decoration: none; }
 .analyst-report { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; }
 .analyst-report .nav-icon { width: 16px; height: 16px; color: inherit; }

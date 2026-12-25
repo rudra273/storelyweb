@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { installInvoiceLocks } from '../billing/checkout/invoiceLocksTestSupport'
-import { ACTIVE_ENTITLEMENT, fakeApi, ok, renderApp, SIGNED_IN, type Route } from '../test-utils'
+import { ACTIVE_ENTITLEMENT, answerConfirm, fakeApi, ok, renderApp, SIGNED_IN, type Route } from '../test-utils'
 import { billerDevices, type LiveHandlers } from './billerLive'
 import messages from './fixtures/v3/cases/messages.json'
 import shopData from './fixtures/v3/cases/tools.json'
@@ -110,21 +110,49 @@ test('asks for the billing languages once, before the first voice bill', async (
   expect(localStorage.getItem('storely.ai-languages.u1')).toBe('or,hi')
 })
 
-test('an out-of-stock item is not added by voice or by choosing it, and the list says why', async () => {
+test('an out-of-stock item is added by voice and by choosing it, with a warning', async () => {
   open()
   await listen()
   await say(1, [found('namak', '2', 'p4'), found('aloo', '2', 'p3')])
-  expect(await screen.findByLabelText('Quantity for Potato')).toHaveValue('2')
-  const list = await screen.findByRole('region', { name: '1 item needs a choice' })
-  const why = 'Salt is out of stock. Receive stock first, or choose another item.'
-  expect(within(list).getByText(new RegExp(why))).toBeVisible()
-  await waitFor(() => expect(sent.at(-1)).toMatchObject({ result: { items: [{ ref: 'v1', status: 'needs_choice', name: 'namak' }, { ref: 'v2', status: 'added' }] } }))
+  expect(await screen.findByLabelText('Quantity for Salt')).toHaveValue('2')
+  expect(screen.getByLabelText('Quantity for Potato')).toHaveValue('2')
+  const why = 'Salt is out of stock. It is on the bill; stock will go below zero.'
+  expect(screen.getAllByText(why)).toHaveLength(1)
+  expect(screen.queryByRole('region', { name: /needs a choice/ })).toBeNull()
+  await waitFor(() => expect(sent.at(-1)).toMatchObject({ result: { items: [{ ref: 'v1', status: 'added', name: 'Salt' }, { ref: 'v2', status: 'added' }] } }))
   expect(JSON.stringify(sent)).not.toMatch(/stock/i)
-  fireEvent.click(within(list).getByRole('button', { name: 'Choose item: namak' }))
-  const dialog = await screen.findByRole('dialog')
-  fireEvent.click(within(dialog).getByText('Salt'))
-  expect(await within(dialog).findByText(why)).toBeVisible()
-  expect(screen.queryByLabelText('Quantity for Salt')).toBeNull()
+  await say(2, [{ ...item('namak', '1', 'kg'), status: 'needs_choice', options: [{ product_uuid: 'p4', name: 'Salt', unit: 'kg' }] } as never])
+  fireEvent.click(await screen.findByRole('button', { name: 'Choose item: namak' }))
+  fireEvent.click(within(await screen.findByRole('dialog')).getByText('Salt'))
+  await waitFor(() => expect(screen.getByLabelText('Quantity for Salt')).toHaveValue('3'))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.getAllByText(why)).toHaveLength(2)
+})
+
+test('clearing the bill ends voice billing, and an item still being looked up does not come back', async () => {
+  let load = () => {}
+  const first = open()
+  const other = globalThis.fetch
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
+    if (path.endsWith('/products/p5')) await new Promise<void>(resolve => { load = resolve })
+    return other(path, init)
+  })
+  await listen()
+  await say(1, [found('aloo', '2', 'p3')])
+  await screen.findByLabelText('Quantity for Potato')
+  await say(2, [found('sabun', '1', 'p5')])
+  fireEvent.click(screen.getByRole('button', { name: 'Clear bill' }))
+  await answerConfirm('Clear this bill?', 'Clear bill')
+  await waitFor(() => expect(screen.queryByLabelText('Quantity for Potato')).toBeNull())
+  expect(mic.stop).toHaveBeenCalled()
+  await act(async () => { load(); await Promise.resolve() })
+  expect(await screen.findByRole('button', { name: 'Start voice billing' })).toBeEnabled()
+  expect(screen.queryByLabelText(/^Quantity for/)).toBeNull()
+  expect(localStorage.getItem('storely.draft.bill.u1.s1')).toBeNull()
+  first.unmount()
+  open()
+  await screen.findByRole('button', { name: 'Start voice billing' })
+  expect(screen.queryByLabelText(/^Quantity for/)).toBeNull()
 })
 
 test('checkout first turns the mic off, then asks about unclear items, then saves', async () => {

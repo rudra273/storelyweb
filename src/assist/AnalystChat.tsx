@@ -6,6 +6,7 @@ import { NavIcon } from '../components/layout/NavIcon'
 import { Alert } from '../components/ui/ui'
 import { analystMessage, type useAssist } from './access'
 import { AiNotice } from './AiNotice'
+import { AnalystFace, type AnalystMood } from './AnalystFace'
 import { analystProblem, askAnalyst, newChats, startChat, type Chat, type Chats, type Turn } from './analyst'
 import { offerBill } from './billHandoff'
 import { agreeNotice, noticeAgreed } from './notice'
@@ -20,6 +21,13 @@ const DOING: Partial<Record<AnalystTool, string>> = {
 }
 
 const LANGUAGES: [ChatLocale, string][] = [['auto', 'Any language'], ['en', 'English'], ['hi', 'हिन्दी'], ['hinglish', 'Hinglish']]
+
+function moodOf(turn: Turn): AnalystMood {
+  if (turn.status === 'running') return turn.results.length ? 'writing' : 'thinking'
+  if (turn.status === 'answered') return 'happy'
+  const code = turn.status === 'failed' && turn.error instanceof ApiError ? turn.error.code : ''
+  return code === 'network' ? 'offline' : code === 'ai_daily_limit' || code === 'ai_capacity' ? 'limit' : 'ready'
+}
 
 /** Storely Analyst. The chats are held in the query cache, in this tab's memory: they survive a
  *  look at another page, and are gone on reload, sign-out or a change of shop, role or jobs. */
@@ -105,6 +113,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
     {helpers}
     <div className="analyst-log" role="log" aria-label="Conversation">
       {!chat.turns.length && <div className="ai-welcome">
+        <AnalystFace mood={blocked && agents.reason !== 'ai_unavailable' ? 'limit' : 'ready'} size={64} />
         <h2>Namaste! How can I help today?</h2>
         <p>I know {shopName}’s sales, stock, customers and bills.</p>
         <ul className="plain ai-suggestions">{suggestions.map(([icon, kind, question]) => <li key={question}><button type="button" aria-label={question} disabled={!!blocked} onClick={() => void ask(question)}>
@@ -124,6 +133,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
                 <small className="muted">Nothing is saved until you create the bill.</small>
               </div>)}
           </ResultCard>)}
+        <div className="analyst-reply"><AnalystFace mood={index === chat.turns.length - 1 ? moodOf(turn) : 'ready'} size={36} /><div>
         {turn.status === 'running' && <p className="loading" role="status">{turn.results.length ? 'Writing the answer…' : DOING[turn.tools?.[0] as AnalystTool] ?? 'Thinking…'}</p>}
         {turn.answer && <p className="analyst-answer" dir="auto">{turn.answer}</p>}
         {turn.status === 'answered' && turn.answer && <ReportAnswer reported={!!turn.reported} describedBy={`question-${turn.id}`} onReport={() => setReporting(turn)} />}
@@ -132,6 +142,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
           update(c => ({ ...c, turns: c.turns.filter(t => t.id !== turn.id) }))
           void ask(turn.question)
         }}>Try again</button>}</Alert>}
+        </div></div>
       </article>)}
       <div ref={end} className="analyst-end" />
     </div>
