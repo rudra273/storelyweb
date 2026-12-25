@@ -70,9 +70,10 @@ export function useAssist() {
   const agents = enabled && !refused && isV2(query.data) ? query.data : undefined
   const access = enabled && !query.error && query.data && !isV2(query.data) && query.data.contract_version === 1 && query.data.modes.includes('text') ? query.data : undefined
   // Free shops are read-only on the web: answers, but no bills.
-  const canBill = !readOnly && can(current, 'billing.create')
+  const billing = can(current, 'billing.create')
+  const canBill = !readOnly && billing
   return {
-    query, access, agents, canBill, reports: can(current, 'reports.view'), queryKey, base, shop, userId, who, readOnly, scope: JSON.stringify(queryKey), enabled,
+    query, access, agents, canBill, /** Their work includes billing, even where the web is read-only. */ billing, reports: can(current, 'reports.view'), queryKey, base, shop, userId, who, readOnly, scope: JSON.stringify(queryKey), enabled,
     bill: canBill && access?.features.includes('bill'),
     help: access?.features.includes('help'),
   }

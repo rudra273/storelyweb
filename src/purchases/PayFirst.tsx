@@ -20,10 +20,10 @@ const CARDS = 2
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
 
 /** Who to pay first: the longest overdue, then the nearest due date. Amounts are the server's own balances. */
-export function PayFirst({ suppliers, summary, dated, canPay }: { suppliers: Supplier[] | undefined; summary: PurchaseSummary | undefined; dated: boolean; canPay: boolean }) {
+export function PayFirst({ suppliers, only, summary, dated, canPay }: { suppliers: Supplier[] | undefined; /** The supplier the page is narrowed to, or ''. */ only: string; summary: PurchaseSummary | undefined; dated: boolean; canPay: boolean }) {
   const shop = useShop().current?.shop_id ?? ''
   const [paying, setPaying] = useState<Supplier | null>(null)
-  const owed = (suppliers ?? []).filter(x => Number(x.balance_due) > 0)
+  const owed = (suppliers ?? []).filter(x => Number(x.balance_due) > 0 && (!only || x.uuid === only))
   const open = useQuery({ queryKey: ['purchase-receipts', shop, 'open-dues'], enabled: !!shop && owed.length > 0,
     queryFn: () => api.get<Receipt[]>(`/v1/shops/${shop}/purchase-receipts?status=open&limit=${OPEN_LIMIT}`) })
   // The list is newest first, so once it is full an older due date could be missing: then only the server's overdue figure is used.

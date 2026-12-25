@@ -37,6 +37,8 @@ export const PURCHASE = {
   charges: 'Other charges',
   discount: 'Discount',
   roundOff: 'Round-off',
+  /** On a return: the goods' share of the bill's discount and round-off, as one amount. */
+  returnDiscount: 'Discount and round-off',
   total: 'Total payable',
   paid: 'Paid',
   balance: 'Balance due',

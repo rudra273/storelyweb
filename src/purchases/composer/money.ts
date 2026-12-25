@@ -12,3 +12,8 @@ export function receiptMoney(value: string): string {
 export function signedMoney(value: string): string {
   return value.startsWith('-') ? `−${receiptMoney(value.slice(1))}` : receiptMoney(value)
 }
+
+/** An amount taken off, such as a discount. One below zero is added instead. */
+export function lessMoney(value: string): string {
+  return signedMoney(value.startsWith('-') ? value.slice(1) : `-${value}`)
+}

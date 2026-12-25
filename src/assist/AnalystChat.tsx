@@ -87,7 +87,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
   // Each draft replaces the one before, so only the newest can be opened.
   const newestDraft = chat.turns.flatMap(t => t.results.filter(r => r.name === 'propose_bill').map(r => t.id + r.call_id)).at(-1)
   const suggestions = state.reports
-    ? [['trend', 'Sales', 'Aaj kitni sale hui?'], ['products', 'Stock', 'Which items are running low?'], ['expenses', 'Dues', 'Who owes me money?'], ['invoice', 'Make a bill', 'Ramesh ka bill: 2 kg chini']] as const
+    ? [['trend', 'Sales', 'Aaj kitni sale hui?'], ['products', 'Stock', 'Which items are running low?'], ['expenses', 'Dues', 'Who owes me money?'], ...(state.billing ? [['invoice', 'Make a bill', 'Ramesh ka bill: 2 kg chini'] as const] : [])] as const
     : [['products', 'Stock', 'Which items are running low?'], ['search', 'Items', 'Do we have potatoes in stock?']] as const
   const past = chats.list.filter(c => c.turns.length)
 
@@ -116,7 +116,7 @@ export function AnalystChat({ state, agents, helpers, shopName }: { state: Retur
           .filter((r, i, all) => r.name !== 'propose_bill' || !all.slice(i + 1).some(x => x.name === 'propose_bill'))
           .map(r => <ResultCard key={r.call_id} item={r}>
             {r.name === 'propose_bill' && turn.status === 'answered' && (!state.canBill
-              ? <p className="muted">Your web access is read-only. Make this bill in the Storely app.</p>
+              ? <p className="muted">{state.billing ? 'Your web access is read-only. Make this bill in the Storely app.' : 'Billing is not part of your work in this shop. The owner can allow it from Staff.'}</p>
               : turn.toolData[r.call_id] && turn.id + r.call_id === newestDraft && <div className="actions">
                 <button type="button" className="primary" onClick={() => openBill(turn, r.call_id, r.result.customer_name)}>Open in bill</button>
                 <small className="muted">Nothing is saved until you create the bill.</small>

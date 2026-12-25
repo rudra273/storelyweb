@@ -1,14 +1,17 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { ApiError } from '../api/client'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/toastContext'
 import { Alert, Field } from '../components/ui/ui'
 import { Button } from '../components/ui/workspace'
-import { useAction } from '../components/useAction'
-import { formatQty, paiseToDecimal, toPaise } from '../lib/money'
+import { describeError, useAction } from '../components/useAction'
+import { formatQty } from '../lib/money'
+import { useDebounced } from '../lib/useDebounced'
+import { PURCHASE } from '../lib/vocabulary'
 import type { Receipt } from './composer/contracts'
-import { todayInShop } from './composer/draft'
-import { receiptMoney } from './composer/money'
-import { useCreatePurchaseReturn, type PurchaseReturnInput } from './queries'
+import { todayInShop, validDate } from './composer/draft'
+import { lessMoney, receiptMoney } from './composer/money'
+import { useCreatePurchaseReturn, useReturnPreview, type PurchaseReturnInput, type PurchaseReturnPreviewInput } from './queries'
 import './purchases.css'
 
 type RefundMethod = NonNullable<PurchaseReturnInput['refund_method']>
@@ -30,15 +33,9 @@ function toScaled4(text: string): bigint | null {
   return BigInt(whole) * 10000n + BigInt(frac.padEnd(4, '0').slice(0, 4))
 }
 
-/** Exact half-up rounding of (qty4 * cost4) / 10^6 to paise (10^-2). */
-function lineAmountPaise(qty4: bigint, cost4: bigint): bigint {
-  const product = qty4 * cost4 // scaled by 10^8
-  return (product + 500000n) / 1000000n // scaled by 10^2 (paise)
-}
-
 /**
  * Record a partial or full purchase return (debit note) against a posted purchase.
- * Stock decreases, weighted average cost adjusts, and payables/refunds settle on the server.
+ * Every amount shown is the server's own preview of the return; nothing is worked out here.
  */
 export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; onClose: () => void }) {
   const createReturn = useCreatePurchaseReturn(receipt.uuid)
@@ -48,7 +45,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
     Object.fromEntries(receipt.items.map(i => [i.uuid, ''])),
   )
   const [returnDate, setReturnDate] = useState(todayInShop())
-  const [taxAmount, setTaxAmount] = useState('0.00')
+  const [taxAmount, setTaxAmount] = useState('')
   const [reason, setReason] = useState('')
   const [refundMethod, setRefundMethod] = useState<RefundMethod | ''>('')
   const [touched, setTouched] = useState(false)
@@ -63,7 +60,6 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
     const returned = item.returned_quantity ?? '0'
     const returnable = item.returnable_quantity ?? item.quantity
     const returnable4 = toScaled4(returnable) ?? 0n
-    const cost4 = toScaled4(item.unit_cost) ?? 0n
     let qty4 = 0n
     let lineError: string | null = null
     if (raw !== '') {
@@ -72,30 +68,30 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
       else if (parsed > returnable4) lineError = `Cannot exceed returnable quantity (${formatQty(returnable)}).`
       else qty4 = parsed
     }
-    const amountPaise = qty4 > 0n ? lineAmountPaise(qty4, cost4) : 0n
-    return { item, raw, returned, returnable, returnable4, qty4, amountPaise, lineError }
+    return { item, raw, returned, returnable, returnable4, qty4, lineError }
   })
 
   const selectedLines = lines.filter(l => l.qty4 > 0n)
   const hasLineErrors = lines.some(l => l.lineError !== null)
   const taxTrimmed = taxAmount.trim()
   const taxBad = taxTrimmed !== '' && !MONEY_RE.test(taxTrimmed)
-  const taxPaise = !taxBad && taxTrimmed !== '' ? (toPaise(taxTrimmed) ?? 0n) : 0n
+  const noItemsSelected = selectedLines.length === 0
+  const dateBad = !validDate(returnDate)
 
-  const subtotalPaise = selectedLines.reduce((sum, l) => sum + l.amountPaise, 0n)
-  const totalPaise = subtotalPaise + taxPaise
+  const figures: PurchaseReturnPreviewInput = {
+    return_date: returnDate,
+    // Left out, the server works out the GST of the goods returned.
+    ...(taxTrimmed === '' ? {} : { tax_amount: taxTrimmed }),
+    items: selectedLines.map(l => ({ purchase_item_uuid: l.item.uuid, quantity: l.raw })),
+  }
+  const previewBody = noItemsSelected || hasLineErrors || taxBad || dateBad ? null : JSON.stringify(figures)
+  const settledBody = useDebounced(previewBody, 250)
+  const review = useReturnPreview(receipt.uuid, settledBody)
+  const preview = previewBody !== null && settledBody === previewBody && !review.isFetching && !review.error ? review.data : undefined
 
   const notRecorded = receipt.payment_status === 'not_recorded'
-  const balanceDuePaise = (() => {
-    const p = toPaise(receipt.balance_due ?? '0')
-    return p !== null && p > 0n ? p : 0n
-  })()
-  const payableCreditPaise = notRecorded ? 0n : (totalPaise < balanceDuePaise ? totalPaise : balanceDuePaise)
-  const refundPaise = notRecorded ? 0n : totalPaise - payableCreditPaise
-  const needsRefundMethod = refundPaise > 0n
-
+  const needsRefundMethod = !!preview && Number(preview.refund_amount) > 0
   const reasonShort = reason.trim().length < 3
-  const noItemsSelected = selectedLines.length === 0
   const missingRefundMethod = needsRefundMethod && refundMethod === ''
 
   async function submit(event: FormEvent) {
@@ -103,22 +99,26 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
     setTouched(true)
     if (busy) return
     if (noItemsSelected) { setError('Enter a return quantity for at least one item.'); return }
-    if (hasLineErrors || taxBad || reasonShort || missingRefundMethod) return
+    if (hasLineErrors || taxBad || dateBad || !preview || reasonShort || missingRefundMethod) return
 
     const requestKey = requestKeyRef.current ?? crypto.randomUUID()
     requestKeyRef.current = requestKey
 
     const payload: PurchaseReturnInput = {
       request_key: requestKey,
+      ...figures,
       return_date: returnDate,
       reason: reason.trim(),
-      tax_amount: taxTrimmed === '' ? '0.00' : taxTrimmed,
       refund_method: needsRefundMethod ? (refundMethod as RefundMethod) : null,
-      items: selectedLines.map(l => ({ purchase_item_uuid: l.item.uuid, quantity: l.raw })),
     }
 
     const done = await run(async () => {
-      await createReturn.mutateAsync(payload)
+      try { await createReturn.mutateAsync(payload) }
+      catch (failure) {
+        // A refusal can mean the purchase changed meanwhile. An unclear result keeps the preview, so the same return can be sent again.
+        if (failure instanceof ApiError && failure.status >= 400 && failure.status < 500 && failure.status !== 408) void review.refetch()
+        throw failure
+      }
       return true
     })
     if (done) {
@@ -143,7 +143,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
               </tr>
             </thead>
             <tbody>
-              {lines.map(({ item, raw, returned, returnable, returnable4, amountPaise, lineError }) => (
+              {lines.map(({ item, raw, returned, returnable, returnable4, qty4, lineError }) => (
                 <tr key={item.uuid}>
                   <td>
                     {item.product_name}
@@ -167,7 +167,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
                     />
                     {lineError && <small className="field-error stacked-note" role="alert">{lineError}</small>}
                   </td>
-                  <td className="num nowrap">{receiptMoney(paiseToDecimal(amountPaise))}</td>
+                  <td className="num nowrap">{qty4 > 0n ? receiptMoney(preview?.items.find(i => i.purchase_item_uuid === item.uuid)?.amount ?? '') : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -182,13 +182,15 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
             max={todayInShop()}
             value={returnDate}
             required
+            error={dateBad ? 'Choose a return date.' : undefined}
             onChange={e => { resetKey(); setReturnDate(e.target.value) }}
           />
           <Field
-            label="Tax adjustment (₹)"
+            label="GST (₹)"
             inputMode="decimal"
             value={taxAmount}
             aria-invalid={taxBad ? true : undefined}
+            hint={taxTrimmed === '' && preview ? `Blank uses the GST of these items: ${receiptMoney(preview.tax_amount)}` : 'Blank uses the GST of the items returned.'}
             onChange={e => { resetKey(); setTaxAmount(e.target.value) }}
           />
           {needsRefundMethod && (
@@ -208,7 +210,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
             </div>
           )}
         </div>
-        {taxBad && <small className="field-error" role="alert">Enter a valid tax amount (up to 2 decimal places).</small>}
+        {taxBad && <small className="field-error" role="alert">Enter a valid GST amount (up to 2 decimal places).</small>}
 
         <div className="field">
           <label htmlFor="return-reason" className="required-label">Reason for return</label>
@@ -225,13 +227,17 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
       </fieldset>
 
       <section className="card pw-review" aria-live="polite" aria-label="Return summary">
-        <dl className="pw-totals">
-          <dt>Items subtotal</dt><dd>{receiptMoney(paiseToDecimal(subtotalPaise))}</dd>
-          {taxPaise > 0n && <><dt>Tax adjustment</dt><dd>{receiptMoney(paiseToDecimal(taxPaise))}</dd></>}
-          <dt className="pw-grand">Return total</dt><dd className="pw-grand"><strong>{receiptMoney(paiseToDecimal(totalPaise))}</strong></dd>
-          <dt>Payable credit</dt><dd>{receiptMoney(paiseToDecimal(payableCreditPaise))}</dd>
-          {refundPaise > 0n && <><dt>Supplier refund</dt><dd><strong>{receiptMoney(paiseToDecimal(refundPaise))}</strong></dd></>}
-        </dl>
+        {previewBody === null ? <p className="muted">{noItemsSelected && !hasLineErrors ? 'Enter a return quantity to see the total.' : 'Fix the highlighted details to see the total.'}</p>
+          : preview ? <dl className="pw-totals">
+            <dt>Items subtotal</dt><dd>{receiptMoney(preview.subtotal)}</dd>
+            {Number(preview.tax_amount) > 0 && <><dt>{PURCHASE.gst}</dt><dd>{receiptMoney(preview.tax_amount)}</dd></>}
+            {Number(preview.discount_amount) !== 0 && <><dt>{PURCHASE.returnDiscount}</dt><dd>{lessMoney(preview.discount_amount)}</dd></>}
+            <dt className="pw-grand">Return total</dt><dd className="pw-grand"><strong>{receiptMoney(preview.total)}</strong></dd>
+            <dt>Payable credit</dt><dd>{receiptMoney(preview.payable_credit)}</dd>
+            {needsRefundMethod && <><dt>Supplier refund</dt><dd><strong>{receiptMoney(preview.refund_amount)}</strong></dd></>}
+          </dl>
+          : review.error && settledBody === previewBody && !review.isFetching ? <Alert>{describeError(review.error)} <button type="button" className="link" onClick={() => void review.refetch()}>Try again</button></Alert>
+          : <p className="muted">Calculating the total…</p>}
         {notRecorded && (
           <p className="muted pw-note">Payment is not recorded for this purchase yet. The return will be taken off what you owe when you record it.</p>
         )}
@@ -240,7 +246,7 @@ export function PurchaseReturnDialog({ receipt, onClose }: { receipt: Receipt; o
       {error && <Alert>{error}</Alert>}
       <div className="actions">
         <Button disabled={busy} onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={busy}>{busy ? 'Recording…' : 'Record return'}</Button>
+        <Button type="submit" variant="primary" disabled={busy || (previewBody !== null && !preview)}>{busy ? 'Recording…' : 'Record return'}</Button>
       </div>
     </form>
   </Modal>

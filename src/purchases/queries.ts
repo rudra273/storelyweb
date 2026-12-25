@@ -7,6 +7,8 @@ import type { ImportPreview, Receipt, ReceiptInput } from './composer/contracts'
 export type PurchaseSummary = components['schemas']['PurchaseSummary']
 export type PurchaseReturn = components['schemas']['PurchaseReturnOut']
 export type PurchaseReturnInput = components['schemas']['PurchaseReturnIn']
+export type PurchaseReturnPreview = components['schemas']['PurchaseReturnPreview']
+export type PurchaseReturnPreviewInput = components['schemas']['PurchaseReturnPreviewIn']
 export const RECEIPT_PAGE_SIZE = 25
 
 /** What narrows the purchase list. The same filters narrow the summary, so the two always agree. */
@@ -78,6 +80,15 @@ export function useReversePurchase(id: string) {
       for (const key of [...PURCHASE_VIEWS, 'products', 'product', 'report']) void client.invalidateQueries({ queryKey: [key, shop] })
     },
   })
+}
+
+/** What a return would come to; the server saves nothing. `body` is the JSON to price, or null while the form is incomplete. */
+export function useReturnPreview(purchaseId: string, body: string | null) {
+  const shop = useShop().current?.shop_id ?? ''
+  return useQuery({ queryKey: ['purchase-return-preview', shop, purchaseId, body], enabled: !!shop && body !== null,
+    // Always asked afresh when the figures change, never behind the person's back: after an unclear save it would refuse the goods as already returned.
+    retry: false, staleTime: 0, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false,
+    queryFn: () => api.post<PurchaseReturnPreview>(`/v1/shops/${shop}/purchase-receipts/${purchaseId}/returns/preview`, JSON.parse(body!)) })
 }
 
 /** Records a partial or full purchase return (debit note): stock decreases and payables adjust. */

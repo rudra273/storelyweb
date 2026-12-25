@@ -301,3 +301,15 @@ test('the dashboard offers Biller only where the server does and bills can be ma
     view.unmount()
   }
 })
+
+test('staff are told the real reason they cannot open a draft bill, and are offered only their own work', async () => {
+  const staff = ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Asha Stores', role: 'staff', permissions: ['reports'] }])
+  fakeApi([...SIGNED_IN, staff, ok('GET', root + '/access?v=2', access), answering(draftReplies)])
+  renderApp('/assist')
+  expect(await screen.findByRole('button', { name: 'Who owes me money?' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: /Ramesh ka bill/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /supplier|purchase/i })).toBeNull()
+  await ask('bill')
+  expect(await screen.findByText(/Billing is not part of your work in this shop/)).toBeVisible()
+  expect(screen.queryByText(/read-only/)).toBeNull()
+})

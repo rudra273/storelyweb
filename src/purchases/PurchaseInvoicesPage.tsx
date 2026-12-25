@@ -49,7 +49,7 @@ export function PurchaseInvoicesPage() {
 
   return <div className="purchases-page">
     <PageHeader title="Purchases" actions={canRecord && <Link className="button primary" to="/purchases/new">New purchase</Link>} />
-    {page === 0 && <PayFirst canPay={canRecord} summary={s} suppliers={suppliers.data} dated={!!(filters.from || filters.to)} />}
+    {page === 0 && <PayFirst canPay={canRecord} summary={s} suppliers={suppliers.data} only={filters.supplier} dated={!!(filters.from || filters.to)} />}
     {summary.error && <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />}
     {s && s.unrecorded_purchases > 0 && <Alert kind="info">{s.unrecorded_purchases} purchase{s.unrecorded_purchases === 1 ? ' has' : 's have'} no payment terms recorded ({receiptMoney(s.unrecorded_stock_cost)} of stock). {s.unrecorded_purchases === 1 ? 'It is' : 'They are'} not counted in what you owe. <button className="link" onClick={() => change({ status: 'not_recorded', overdue: '' })}>Show {s.unrecorded_purchases === 1 ? 'it' : 'them'}</button></Alert>}
     <div className="list-filters" role="search" aria-label="Filter purchases">

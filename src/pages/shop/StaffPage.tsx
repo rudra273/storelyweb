@@ -115,7 +115,8 @@ function Staff({ shop, owner }: { shop: string; owner: boolean }) {
       </div>
       {person && <PersonPanel key={person.user_id} base={base} member={person} owner={owner} jobs={draft ?? jobsOf(person)} dirty={dirty} onJobs={setDraft}
         onClose={() => void leave(() => setSelected(null))}
-        onChanged={async (message, gone) => { toast(message); await reload(); setDraft(null); if (gone) setSelected(null) }} />}
+        // Someone else may be open by the time a save ends: only what was saved is cleared.
+        onChanged={async (message, gone) => { toast(message); await reload(); setDraft(now => now === draft ? null : now); if (gone) setSelected(now => now === person.user_id ? null : now) }} />}
     </div>
     {adding && <AddStaff base={base} owner={owner} onClose={() => setAdding(false)} onSent={email => { setAdding(false); toast(`Invitation saved for ${email}`); void reload() }} />}
   </div>

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import { amountInCents, centsText, draftError, draftKey, lineAmounts, newDraft, readDraft, subtotal, suggestedCost, todayInShop, toInput, toPreview, type DraftLine } from './draft'
+import { amountInCents, centsText, draftError, draftKey, itemGst, lineAmounts, newDraft, readDraft, subtotal, suggestedCost, todayInShop, toInput, toPreview, type DraftLine } from './draft'
 
 afterEach(() => localStorage.clear())
 const line = (changes: Partial<DraftLine> = {}): DraftLine => ({ id: 'line1', product_uuid: 'p1', name: 'Tea', unit: 'kg', quantity: '2.5', unit_cost: '1.2345', batch_no: '', expiry_date: '', ...changes })
@@ -76,4 +76,21 @@ test('a plain purchase is sent as it was before', () => {
   expect(body.items[0]).toEqual({ product_uuid: 'p1', quantity: '2.5', unit_cost: '1.2345', batch_no: null, expiry_date: null })
   expect(body).not.toHaveProperty('round_off')
   expect(body).not.toHaveProperty('file_keys')
+})
+
+test('a typed cost is before GST in a registered shop and with it in others', () => {
+  expect(itemGst('18', false, true)).toEqual({ gst_percent: '18', rate_includes_tax: false })
+  expect(itemGst('18', false, false)).toEqual({ gst_percent: '18', rate_includes_tax: true })
+  expect(itemGst('18', true, undefined)).toEqual({ gst_percent: '18', rate_includes_tax: true })
+  for (const none of ['', '0', null, undefined]) expect(itemGst(none, false, true)).toEqual({})
+})
+
+test('a due date that is not on screen neither blocks saving nor is sent', () => {
+  const draft = { ...newDraft(), supplier_uuid: 's1', items: [line()], record_payment_terms: true, due_date: '2020-01-01' }
+  for (const payment_choice of ['unpaid', 'partial'] as const) expect(draftError({ ...draft, payment_choice, paid_now: '1' })).toContain('due date')
+  expect(draftError({ ...draft, payment_choice: 'paid' })).toBeNull()
+  expect(toInput({ ...draft, payment_choice: 'paid' }).due_date).toBeNull()
+  expect(draftError({ ...draft, payment_choice: 'not_recorded', record_payment_terms: false })).toBeNull()
+  expect(toInput({ ...draft, payment_choice: 'not_recorded', record_payment_terms: false })).not.toHaveProperty('due_date')
+  expect(toInput({ ...draft, payment_choice: 'unpaid', due_date: '2099-01-01' }).due_date).toBe('2099-01-01')
 })

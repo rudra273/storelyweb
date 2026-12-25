@@ -1,8 +1,13 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { BrowserRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from '../App'
+import { clearAccessToken } from '../api/client'
 import { answerConfirm, fakeApi, ok, renderApp, SIGNED_IN } from '../test-utils'
-import { draftKey } from './composer/draft'
+import { draftKey, newDraft, toInput, type DraftLine, type PurchaseDraft } from './composer/draft'
 
 import { installInvoiceLocks } from '../billing/checkout/invoiceLocksTestSupport'
 
@@ -167,6 +172,13 @@ test('with too many open purchases to be sure of the dates, only the server\'s o
   expect(screen.queryByText(/Due 31 Dec 2099/)).not.toBeInTheDocument()
 })
 
+test('with a supplier chosen, the cards are only for that supplier, as the heading is', async () => {
+  payFirst('owner', [])
+  renderApp('/purchases?supplier=sup2')
+  expect(await screen.findByRole('region', { name: 'Kalinga Foods' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Shree Traders' })).not.toBeInTheDocument()
+})
+
 test('purchase filters live in the address and can be cleared', async () => {
   const calls = setup(); renderApp('/purchases?status=paid&supplier=sup1')
   await waitFor(() => expect(calls.some(c => /purchase-receipts\?.*status=paid/.test(c.path) && /supplier=sup1/.test(c.path))).toBe(true))
@@ -207,6 +219,74 @@ test('restock preselects the product and staff have no purchase entry', async ()
   await screen.findByRole('button', { name: 'Rice' })
   expect(screen.queryByRole('button', { name: 'New purchase' })).not.toBeInTheDocument()
   expect(calls.some(c => c.path.includes('/purchase-receipts'))).toBe(false)
+})
+
+/** A saved draft holding these lines, as an earlier visit left it. */
+function saveDraft(items: Partial<DraftLine>[], change: Partial<PurchaseDraft> = {}) {
+  const draft = { ...newDraft(), items: items.map((item, i) => ({ id: `d${i}`, product_uuid: `x${i}`, name: `Dal ${i}`, unit: 'kg', quantity: '1', unit_cost: '5', batch_no: '', expiry_date: '', ...item })), ...change }
+  localStorage.setItem(draftKey('u1', 's1'), JSON.stringify(draft))
+  return draft
+}
+const savedDraft = () => JSON.parse(localStorage.getItem(draftKey('u1', 's1')) ?? 'null') as PurchaseDraft
+/** The app on the real address bar, in StrictMode as in production, so a second render is a reload. */
+function renderAtAddress() {
+  clearAccessToken()
+  return render(<StrictMode><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><BrowserRouter><App /></BrowserRouter></QueryClientProvider></StrictMode>)
+}
+
+test('restock adds to the draft already there, once, and a reload does not bring back a removed item', async () => {
+  setup(); saveDraft([{}])
+  window.history.pushState(null, '', '/purchases/new?product=p1&supplier=')
+  let view = renderAtAddress()
+  const cost = await screen.findByLabelText('Unit cost (₹) · item 2')
+  expect(cost).toHaveValue('18')
+  expect(screen.getByLabelText('Quantity · item 2')).toHaveFocus()
+  expect(screen.getByText(/Continuing your saved draft \(2 items\)/)).toBeInTheDocument()
+  await waitFor(() => expect(window.location.search).not.toContain('product'))
+  expect(savedDraft().items.map(l => l.name)).toEqual(['Dal 0', 'Rice'])
+  view.unmount(); view = renderAtAddress()
+  expect(await screen.findByLabelText('Quantity · item 2')).toBeInTheDocument()
+  expect(savedDraft().items).toHaveLength(2)
+  await userEvent.click(screen.getByRole('button', { name: 'Remove item 2' }))
+  view.unmount(); view = renderAtAddress()
+  expect(await screen.findByLabelText('Quantity · item 1')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Quantity · item 2')).not.toBeInTheDocument()
+  view.unmount(); window.history.replaceState(null, '', '/')
+})
+
+test('restock of an item already on the draft goes to it', async () => {
+  setup(); saveDraft([{}, { product_uuid: 'p1', name: 'Rice', quantity: '7' }]); renderApp('/purchases/new?product=p1')
+  expect(await screen.findByText(/Rice is already on this draft/)).toBeInTheDocument()
+  expect(screen.getByLabelText('Quantity · item 2')).toHaveFocus()
+  expect(screen.getByLabelText('Quantity · item 2')).toHaveValue('7')
+  expect(savedDraft().items).toHaveLength(2)
+})
+
+test('restock leaves a full draft and one waiting for its retry alone, and says so', async () => {
+  setup(); saveDraft(Array.from({ length: 200 }, () => ({})))
+  const full = localStorage.getItem(draftKey('u1', 's1'))
+  const view = renderApp('/purchases/new?product=p1')
+  expect(await screen.findByText(/Rice was not added: a purchase holds up to 200 items/)).toBeInTheDocument()
+  expect(localStorage.getItem(draftKey('u1', 's1'))).toBe(full)
+  view.unmount()
+  const draft = saveDraft([{}])
+  saveDraft([{}], { request_key: draft.request_key, submitted: toInput(draft) })
+  const waiting = localStorage.getItem(draftKey('u1', 's1'))
+  renderApp('/purchases/new?product=p1')
+  expect(await screen.findByText(/Rice was not added, because an earlier purchase/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Retry purchase' })).toBeEnabled()
+  expect(localStorage.getItem(draftKey('u1', 's1'))).toBe(waiting)
+})
+
+test('a GST rate the server refuses is caught on the new product itself', async () => {
+  setup(); renderApp('/purchases/new'); await openPurchase()
+  await userEvent.click(screen.getByRole('button', { name: 'New product' }))
+  const dialog = screen.getByRole('dialog', { name: 'New product for purchase' })
+  fireEvent.change(within(dialog).getByLabelText('New product name'), { target: { value: 'Ghee' } })
+  fireEvent.change(within(dialog).getByLabelText('New product unit cost (₹)'), { target: { value: '100' } })
+  fireEvent.change(within(dialog).getByLabelText('GST %'), { target: { value: '15' } })
+  await userEvent.click(within(dialog).getByRole('button', { name: /Add|Stage/ }))
+  expect(within(dialog).getByText('GST % must be one of 0, 0.25, 3, 5, 12, 18, 28, 40.')).toBeInTheDocument()
 })
 
 test('storage failure blocks posting until the draft can be saved', async () => {
@@ -283,6 +363,38 @@ test('editing a new product updates its identity on all staged lots', async () =
   const stored = JSON.parse(localStorage.getItem(draftKey('u1', 's1'))!)
   expect(stored.items.map((line: { new_product: { name: string } }) => line.new_product.name)).toEqual(['Assam Tea', 'Assam Tea'])
   expect(stored.items[0].new_product.client_key).toBe(stored.items[1].new_product.client_key)
+})
+
+test('GST typed on a new product is added to the bill and follows a change to it', async () => {
+  setup(); renderApp('/purchases/new'); await openPurchase()
+  const page = () => screen.getByLabelText('GST amount (₹)').closest('form')!
+  await userEvent.click(screen.getByRole('button', { name: 'New product' }))
+  await userEvent.type(screen.getByLabelText('New product name'), 'Tea')
+  await userEvent.type(screen.getByLabelText('New product unit cost (₹)'), '1000')
+  await userEvent.type(screen.getByLabelText('GST %'), '18')
+  await userEvent.click(screen.getByRole('button', { name: 'Stage product' }))
+  expect(page()).toHaveTextContent('GST of the items: ₹180.00')
+  await userEvent.click(screen.getByRole('button', { name: 'Edit new product 1' }))
+  await userEvent.clear(screen.getByLabelText('GST %'))
+  await userEvent.type(screen.getByLabelText('GST %'), '5')
+  await userEvent.click(screen.getByRole('button', { name: 'Update staged product' }))
+  expect(page()).toHaveTextContent('GST of the items: ₹50.00')
+  await userEvent.click(screen.getByRole('button', { name: 'Edit new product 1' }))
+  await userEvent.clear(screen.getByLabelText('GST %'))
+  await userEvent.click(screen.getByRole('button', { name: 'Update staged product' }))
+  expect(JSON.parse(localStorage.getItem(draftKey('u1', 's1'))!).items[0].gst_percent).toBeUndefined()
+})
+
+test.each([['new', '18'], ['p1', '5']])('an imported row chosen as %s carries that item\'s GST', async (choice, gst) => {
+  const preview = importFixture(), row = preview.rows[0]!
+  Object.assign(row.item!.new_product!, { gst_percent: '18' }); Object.assign(row.candidates[0]!, { gst_percent: '5' })
+  setup(); mockImportPreview(preview); renderApp('/purchases/new'); await openPurchase()
+  await userEvent.click(screen.getByRole('button', { name: 'Import purchase file' }))
+  await userEvent.upload(screen.getByLabelText('Purchase CSV or Excel file'), new File(['preview fixture'], 'purchase.csv', { type: 'text/csv' }))
+  await userEvent.selectOptions(await screen.findByLabelText('Match row 2'), choice)
+  await userEvent.click(screen.getByLabelText('Exclude row 3'))
+  await userEvent.click(screen.getByRole('button', { name: 'Stage 1 purchase items' }))
+  expect(JSON.parse(localStorage.getItem(draftKey('u1', 's1'))!).items[0]).toMatchObject({ unit_cost: '15', gst_percent: gst })
 })
 
 function importFixture(duplicate = false) {
@@ -618,7 +730,45 @@ test('the workspace and the purchase use the same words, and say what goes into 
   expect(calls.some(c => c.path.endsWith('/preview'))).toBe(true)
 })
 
-test('PurchaseReturnDialog computes live credit and refund, requires refund_method when refund > 0, and posts the return', async () => {
+const returnPreview = (changes: object = {}) => ok('POST', `${BASE}/purchase-receipts/receipt1/returns/preview`, { subtotal: '18.00', tax_amount: '0.00', discount_amount: '0.00', total: '18.00', payable_credit: '0.00', refund_amount: '0.00', items: [{ purchase_item_uuid: 'l1', amount: '18.00' }], ...changes })
+test('a return shows the GST and discount the server worked out, and sends a typed GST', async () => {
+  const calls = fakeApi([
+    ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]), ok('GET', `${BASE}/purchase-receipts/receipt1`, LIVE),
+    returnPreview({ tax_amount: '3.24', discount_amount: '1.50', total: '19.74', payable_credit: '19.74' }),
+  ])
+  renderApp('/purchases/receipt1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Return items' }))
+  const dialog = screen.getByRole('dialog', { name: 'Return items (Debit note)' })
+  expect(within(dialog).getByLabelText('GST (₹)')).toHaveValue('')
+  await userEvent.type(within(dialog).getByLabelText('Return quantity for Rice'), '1')
+  // Nothing can be saved on figures that are not there yet.
+  expect(within(dialog).getByRole('button', { name: 'Record return' })).toBeDisabled()
+  expect(await within(dialog).findByText('−₹1.50')).toBeInTheDocument()
+  expect(within(dialog).getByText('Blank uses the GST of these items: ₹3.24')).toBeInTheDocument()
+  expect(within(dialog).queryByLabelText('Refund method')).not.toBeInTheDocument()
+  await userEvent.type(within(dialog).getByLabelText('GST (₹)'), '2')
+  await waitFor(() => expect(calls.filter(c => c.path.endsWith('/returns/preview')).at(-1)?.body).toMatchObject({ tax_amount: '2', items: [{ purchase_item_uuid: 'l1', quantity: '1' }] }))
+})
+test('a return preview that fails says why, blocks saving and can be tried again', async () => {
+  let down = true
+  fakeApi([
+    ...SIGNED_IN, ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]), ok('GET', `${BASE}/purchase-receipts/receipt1`, LIVE),
+    { ...returnPreview(), body: () => { if (down) throw new TypeError('down'); return returnPreview({ discount_amount: '-0.02', total: '18.02' }).body } },
+  ])
+  renderApp('/purchases/receipt1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Return items' }))
+  const dialog = screen.getByRole('dialog', { name: 'Return items (Debit note)' })
+  await userEvent.type(within(dialog).getByLabelText('Return quantity for Rice'), '1')
+  const again = await within(dialog).findByRole('button', { name: 'Try again' })
+  expect(within(dialog).getByRole('button', { name: 'Record return' })).toBeDisabled()
+  down = false
+  await userEvent.click(again)
+  // Round-off can make it slightly negative: then it is added.
+  expect(await within(dialog).findByText('₹0.02')).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Record return' })).toBeEnabled()
+})
+
+test('PurchaseReturnDialog shows the server\'s credit and refund, requires refund_method when refund > 0, and posts the return', async () => {
   const partialPaid = {
     ...LIVE,
     total: '36.00',
@@ -631,6 +781,7 @@ test('PurchaseReturnDialog computes live credit and refund, requires refund_meth
     ...SIGNED_IN,
     ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', `${BASE}/purchase-receipts/receipt1`, partialPaid),
+    returnPreview({ payable_credit: '10.00', refund_amount: '8.00' }),
     ok('POST', `${BASE}/purchase-receipts/receipt1/returns`, {
       uuid: 'ret1', purchase_uuid: 'receipt1', supplier_uuid: 'sup1', supplier_name: 'Alpha',
       return_number: 'DN/2627/0001', return_date: '2026-10-05', reason: 'Damaged pack',
@@ -644,7 +795,7 @@ test('PurchaseReturnDialog computes live credit and refund, requires refund_meth
   const dialog = screen.getByRole('dialog', { name: 'Return items (Debit note)' })
   await userEvent.type(within(dialog).getByLabelText('Return quantity for Rice'), '1')
   const summary = within(dialog).getByRole('region', { name: 'Return summary' })
-  expect(within(summary).getByText('₹18.00', { selector: 'strong' })).toBeInTheDocument()
+  expect(await within(summary).findByText('₹18.00', { selector: 'strong' })).toBeInTheDocument()
   expect(within(summary).getByText('₹10.00')).toBeInTheDocument()
   expect(within(summary).getByText('₹8.00', { selector: 'strong' })).toBeInTheDocument()
 
@@ -652,6 +803,7 @@ test('PurchaseReturnDialog computes live credit and refund, requires refund_meth
   await userEvent.type(within(dialog).getByLabelText('Reason for return'), 'Damaged pack')
 
   // Refund > 0 requires refund method
+  await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Record return' })).toBeEnabled())
   await userEvent.click(within(dialog).getByRole('button', { name: 'Record return' }))
   expect(await within(dialog).findByText(/Select how the supplier refunded/)).toBeInTheDocument()
   expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/returns'))).toBe(false)
@@ -662,10 +814,11 @@ test('PurchaseReturnDialog computes live credit and refund, requires refund_meth
   await waitFor(() => expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/returns'))?.body).toMatchObject({
     return_date: '2026-10-05',
     reason: 'Damaged pack',
-    tax_amount: '0.00',
     refund_method: 'upi',
     items: [{ purchase_item_uuid: 'l1', quantity: '1' }],
   }))
+  // A blank GST is left out, so the server works it out.
+  expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/returns'))?.body).not.toHaveProperty('tax_amount')
   expect(typeof (calls.find(c => c.method === 'POST' && c.path.endsWith('/returns'))?.body as { request_key?: string } | undefined)?.request_key).toBe('string')
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Return items (Debit note)' })).not.toBeInTheDocument())
 })
@@ -675,12 +828,14 @@ test('PurchaseReturnDialog says a return before payment is recorded comes off wh
     ...SIGNED_IN,
     ok('GET', '/v1/shops', [{ shop_id: 's1', name: 'Shop', role: 'owner' }]),
     ok('GET', `${BASE}/purchase-receipts/receipt1`, RECEIPT),
+    returnPreview(),
   ])
   renderApp('/purchases/receipt1')
   await userEvent.click(await screen.findByRole('button', { name: 'Return items' }))
   const dialog = screen.getByRole('dialog', { name: 'Return items (Debit note)' })
   await userEvent.type(within(dialog).getByLabelText('Return quantity for Rice'), '1')
   expect(within(dialog).getByText(/taken off what you owe when you record it/)).toBeInTheDocument()
+  expect(await within(dialog).findByText('Return total')).toBeInTheDocument()
   expect(within(dialog).queryByLabelText('Refund method')).not.toBeInTheDocument()
 })
 
@@ -693,7 +848,7 @@ test('PurchaseDetailPage displays Returns / Debit notes, returned quantities, an
     returns: [{
       uuid: 'ret1', purchase_uuid: 'receipt1', supplier_uuid: 'sup1', supplier_name: 'Alpha',
       return_number: 'DN/2627/0001', return_date: '2026-10-05', reason: 'Damaged bag',
-      subtotal: '18.00', tax_amount: '0.00', total: '18.00', payable_credit: '10.00',
+      subtotal: '18.00', tax_amount: '0.00', discount_amount: '1.50', total: '18.00', payable_credit: '10.00',
       refund_amount: '8.00', refund_method: 'cash', created_at: '2026-10-05T10:00:00Z',
       items: [{ uuid: 'ri1', purchase_item_uuid: 'l1', product_uuid: 'p1', product_name: 'Rice', unit_name: 'kg', quantity: '1', unit_cost: '18', amount: '18.00', movement_uuid: 'm2' }],
     }],
@@ -713,6 +868,7 @@ test('PurchaseDetailPage displays Returns / Debit notes, returned quantities, an
   const returnsSection = screen.getByRole('region', { name: 'Returns / Debit notes' })
   expect(within(returnsSection).getByText('DN/2627/0001')).toBeInTheDocument()
   expect(within(returnsSection).getByText(/Reason: Damaged bag/)).toBeInTheDocument()
+  expect(within(returnsSection).getByText(/Discount and round-off −₹1\.50/)).toBeInTheDocument()
   expect(within(returnsSection).getByText(/Payable credit ₹10\.00/)).toBeInTheDocument()
   expect(within(returnsSection).getByText(/Refund ₹8\.00 \(Cash\)/)).toBeInTheDocument()
   expect(within(returnsSection).getByText(/Rice — 1 kg \(₹18\.00\)/)).toBeInTheDocument()

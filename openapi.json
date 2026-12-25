@@ -2192,6 +2192,17 @@
    },
    "Candidate": {
     "properties": {
+     "gst_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -4517,6 +4528,10 @@
       "title": "Bills",
       "type": "array"
      },
+     "came_in": {
+      "title": "Came In",
+      "type": "string"
+     },
      "cash_expenses": {
       "title": "Cash Expenses",
       "type": "string"
@@ -4544,6 +4559,10 @@
       "title": "Net Cash",
       "type": "string"
      },
+     "paid_to_suppliers": {
+      "title": "Paid To Suppliers",
+      "type": "string"
+     },
      "payments_by_method": {
       "items": {
        "$ref": "#/components/schemas/MethodAmount"
@@ -4555,8 +4574,27 @@
       "title": "Sales",
       "type": "string"
      },
+     "supplier_money": {
+      "items": {
+       "$ref": "#/components/schemas/DaySupplierMoney"
+      },
+      "title": "Supplier Money",
+      "type": "array"
+     },
+     "supplier_money_included": {
+      "title": "Supplier Money Included",
+      "type": "boolean"
+     },
+     "supplier_refunds": {
+      "title": "Supplier Refunds",
+      "type": "string"
+     },
      "total_expenses": {
       "title": "Total Expenses",
+      "type": "string"
+     },
+     "went_out": {
+      "title": "Went Out",
       "type": "string"
      }
     },
@@ -4570,6 +4608,12 @@
      "cash_received",
      "cash_expenses",
      "total_expenses",
+     "supplier_money_included",
+     "supplier_money",
+     "paid_to_suppliers",
+     "supplier_refunds",
+     "came_in",
+     "went_out",
      "net_cash"
     ],
     "title": "DayBook",
@@ -4613,6 +4657,62 @@
      "notes"
     ],
     "title": "DayExpense",
+    "type": "object"
+   },
+   "DaySupplierMoney": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "payment",
+       "refund"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "payment_method": {
+      "title": "Payment Method",
+      "type": "string"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "supplier_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Name"
+     },
+     "uuid": {
+      "title": "Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uuid",
+     "kind",
+     "supplier_name",
+     "reference",
+     "amount",
+     "payment_method"
+    ],
+    "title": "DaySupplierMoney",
     "type": "object"
    },
    "DayUsage": {
@@ -14855,17 +14955,19 @@
        },
        {
         "type": "string"
+       },
+       {
+        "type": "null"
        }
       ],
-      "default": "0",
       "title": "Tax Amount"
      }
     },
     "required": [
-     "request_key",
      "return_date",
-     "reason",
-     "items"
+     "items",
+     "request_key",
+     "reason"
     ],
     "title": "PurchaseReturnIn",
     "type": "object"
@@ -14965,6 +15067,10 @@
       "title": "Created At",
       "type": "string"
      },
+     "discount_amount": {
+      "title": "Discount Amount",
+      "type": "string"
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/PurchaseReturnItemOut"
@@ -15057,6 +15163,7 @@
      "reason",
      "subtotal",
      "tax_amount",
+     "discount_amount",
      "total",
      "payable_credit",
      "refund_amount",
@@ -15065,6 +15172,117 @@
      "items"
     ],
     "title": "PurchaseReturnOut",
+    "type": "object"
+   },
+   "PurchaseReturnPreview": {
+    "properties": {
+     "discount_amount": {
+      "title": "Discount Amount",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PurchaseReturnPreviewItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "payable_credit": {
+      "title": "Payable Credit",
+      "type": "string"
+     },
+     "refund_amount": {
+      "title": "Refund Amount",
+      "type": "string"
+     },
+     "subtotal": {
+      "title": "Subtotal",
+      "type": "string"
+     },
+     "tax_amount": {
+      "title": "Tax Amount",
+      "type": "string"
+     },
+     "total": {
+      "title": "Total",
+      "type": "string"
+     }
+    },
+    "required": [
+     "subtotal",
+     "tax_amount",
+     "discount_amount",
+     "total",
+     "payable_credit",
+     "refund_amount",
+     "items"
+    ],
+    "title": "PurchaseReturnPreview",
+    "type": "object"
+   },
+   "PurchaseReturnPreviewIn": {
+    "additionalProperties": false,
+    "description": "What a return would come to before it is saved.",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PurchaseReturnItemIn"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     },
+     "return_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Return Date"
+     },
+     "tax_amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tax Amount"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "PurchaseReturnPreviewIn",
+    "type": "object"
+   },
+   "PurchaseReturnPreviewItem": {
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "purchase_item_uuid": {
+      "title": "Purchase Item Uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "purchase_item_uuid",
+     "amount"
+    ],
+    "title": "PurchaseReturnPreviewItem",
     "type": "object"
    },
    "PurchaseRow": {
@@ -20774,7 +20992,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -20798,7 +21016,7 @@
          "additionalProperties": {
           "type": "string"
          },
-         "title": "Response Health Health Head",
+         "title": "Response Health Health Get",
          "type": "object"
         }
        }
@@ -29964,6 +30182,69 @@
      }
     },
     "summary": "Create Purchase Return",
+    "tags": [
+     "catalog",
+     "purchases"
+    ]
+   }
+  },
+  "/v1/shops/{shop_id}/purchase-receipts/{receipt_id}/returns/preview": {
+   "post": {
+    "description": "What a return would come to. Nothing is saved.",
+    "operationId": "preview_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_preview_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "shop_id",
+      "required": true,
+      "schema": {
+       "title": "Shop Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "receipt_id",
+      "required": true,
+      "schema": {
+       "title": "Receipt Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PurchaseReturnPreviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PurchaseReturnPreview"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Purchase Return",
     "tags": [
      "catalog",
      "purchases"

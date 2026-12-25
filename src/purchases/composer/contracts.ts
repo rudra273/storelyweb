@@ -71,6 +71,6 @@ export interface Receipt extends Partial<Pick<components['schemas']['ReceiptOut'
   items: ReceiptLine[]
 }
 
-export interface ImportCandidate { uuid: string; name: string; unit_name: string | null; unit_compatible?: boolean; purchase_tax_mode?: string | null }
+export interface ImportCandidate { uuid: string; name: string; unit_name: string | null; unit_compatible?: boolean; purchase_tax_mode?: string | null; gst_percent?: string | null }
 export interface ImportPreviewRow { number: number; name: string; item: ReceiptItemInput | null; candidates: ImportCandidate[]; requires_choice: boolean; identifier_conflict?: boolean; error: string | null }
 export interface ImportPreview { fingerprint: string; file_key?: string; possible_duplicate: boolean; rows: ImportPreviewRow[]; warnings: string[] }

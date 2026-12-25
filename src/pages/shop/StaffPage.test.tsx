@@ -162,3 +162,24 @@ test('people and invitations fail and retry apart from each other', async () => 
   await userEvent.click(retry)
   await waitFor(() => expect(calls.filter(c => c.path === `${base}/invites`).length).toBeGreaterThan(before))
 })
+
+test('a save that ends after someone else is opened keeps the ticks made for them', async () => {
+  const people = [...PEOPLE, member('ravi', 'Ravi Das', 'staff', ['billing'])]
+  setup({ people, routes: [ok('PATCH', `${base}/members/imran`, { status: 'ok' })] })
+  await open(/Imran Khan/)
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Reports' }))
+  const answer = globalThis.fetch
+  let finish = () => {}
+  const held = new Promise<void>(resolve => { finish = resolve })
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit) => { if (init.method === 'PATCH') await held; return answer(path, init) })
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await open(/Ravi Das/)
+  await answerConfirm('Discard changes?', 'Discard')
+  const panel = await screen.findByRole('complementary', { name: 'Ravi Das' })
+  await userEvent.click(within(panel).getByRole('checkbox', { name: 'Expenses' }))
+  finish()
+  expect(await screen.findByText('Saved what Imran Khan can do')).toBeVisible()
+  await new Promise(resolve => setTimeout(resolve, 50))
+  expect(within(panel).getByRole('checkbox', { name: 'Expenses' })).toBeChecked()
+  expect(within(panel).getByRole('button', { name: 'Save' })).toBeEnabled()
+})

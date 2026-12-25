@@ -54,7 +54,7 @@ export function Overview() {
               </div>
               <div className="kpis">
                 <Tile label="To collect" value={formatMoney(k.unpaid_total)} tone={k.unpaid_count ? 'bad' : undefined} note={old && Number(old) > 0 ? `${formatMoney(old)} older than 30 days` : `${k.unpaid_count} unpaid bill${k.unpaid_count === 1 ? '' : 's'}, all time`} noteTone={old && Number(old) > 0 ? 'bad' : undefined} to="/reports/receivables" />
-                {seeOwed && <Tile label="To pay" value={owed.data ? formatMoney(owed.data.payable) : null} tone={owed.data && Number(owed.data.payable) > 0 ? 'info' : undefined} note={owed.data ? `${owed.data.suppliers_owed} supplier${owed.data.suppliers_owed === 1 ? '' : 's'}` : undefined} to="/reports/supplier-dues" />}
+                {seeOwed && <Tile label="To pay" value={owed.data ? formatMoney(owed.data.payable) : null} tone={owed.data && Number(owed.data.payable) > 0 ? 'info' : undefined} note={owed.data ? `${owed.data.suppliers_owed} supplier${owed.data.suppliers_owed === 1 ? '' : 's'}` : owed.error ? 'Could not be loaded' : undefined} noteTone={owed.error && !owed.data ? 'bad' : undefined} to="/reports/supplier-dues" />}
                 <Tile label="Low stock items" value={formatQty(String(k.low_stock_count))} note={k.out_of_stock_count ? `${k.out_of_stock_count} sold out` : 'None sold out'} noteTone={k.out_of_stock_count ? 'bad' : undefined} to="/products?low=1" />
                 <Tile label="Average bill" value={formatMoney(k.average_order_value)} note={bills(k.invoices)} />
               </div>

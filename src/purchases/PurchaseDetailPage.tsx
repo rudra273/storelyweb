@@ -13,7 +13,7 @@ import { can } from '../permissions'
 import { SupplierPayment } from '../products/suppliers/SupplierPayment'
 import { useShop } from '../shops/context'
 import { todayInShop } from './composer/draft'
-import { receiptMoney, signedMoney } from './composer/money'
+import { lessMoney, receiptMoney, signedMoney } from './composer/money'
 import { PaymentTermsDialog } from './PaymentTermsDialog'
 import { PurchaseReturnDialog } from './PurchaseReturnDialog'
 import { ReasonDialog } from './ReasonDialog'
@@ -99,6 +99,7 @@ export function PurchaseDetailPage() {
         <ul className="plain return-list">{returns.map(ret => <li key={ret.uuid} className="return-entry">
           <div>
             <strong>{ret.return_number}</strong> · {day(ret.return_date)} · <strong>{receiptMoney(ret.total)}</strong>
+            {Number(ret.discount_amount ?? '0') !== 0 && <> · {PURCHASE.returnDiscount} {lessMoney(ret.discount_amount)}</>}
             {' '}· Payable credit {receiptMoney(ret.payable_credit)}
             {Number(ret.refund_amount) > 0 && <> · Refund {receiptMoney(ret.refund_amount)}{ret.refund_method ? ` (${paymentMethod(ret.refund_method)})` : ''}</>}
           </div>

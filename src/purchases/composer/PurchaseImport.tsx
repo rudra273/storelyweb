@@ -5,10 +5,10 @@ import { Button } from '../../components/ui/workspace'
 import { useShop } from '../../shops/context'
 import { describeError } from '../../components/useAction'
 import { previewPurchaseImport } from '../queries'
-import { type DraftLine } from './draft'
+import { itemGst, type DraftLine } from './draft'
 import type { ImportPreview, ImportPreviewRow, ReceiptItemInput } from './contracts'
 
-export function PurchaseImport({ supplier, existingKeys, available, onClose, onStage }: { supplier: string; existingKeys: string[]; available: number; onClose: () => void; onStage: (lines: DraftLine[], allowDuplicate: boolean, fileKey?: string) => void }) {
+export function PurchaseImport({ supplier, registered, existingKeys, available, onClose, onStage }: { supplier: string; registered?: boolean; existingKeys: string[]; available: number; onClose: () => void; onStage: (lines: DraftLine[], allowDuplicate: boolean, fileKey?: string) => void }) {
   const shop = useShop().current?.shop_id ?? ''
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [choices, setChoices] = useState<Record<number, string>>({})
@@ -43,7 +43,8 @@ export function PurchaseImport({ supplier, existingKeys, available, onClose, onS
     const lines = included.map(row => {
       const item = resolved(row)!
       const candidate = row.candidates.find(c => c.uuid === item.product_uuid)
-      return { id: crypto.randomUUID(), product_uuid: item.product_uuid ?? '', name: candidate?.name ?? item.new_product?.name ?? row.name, unit: candidate?.unit_name ?? item.new_product?.unit_name ?? null, quantity: item.quantity, unit_cost: item.unit_cost, batch_no: item.batch_no ?? '', expiry_date: item.expiry_date ?? '', ...(item.new_product ? { new_product: item.new_product } : {}), import_key: preview.fingerprint, import_row_number: row.number, supplier_item_name: row.name, ...(candidate?.purchase_tax_mode === 'inclusive' ? { cost_includes_tax: true } : {}) }
+      const inclusive = candidate?.purchase_tax_mode === 'inclusive'
+      return { id: crypto.randomUUID(), product_uuid: item.product_uuid ?? '', name: candidate?.name ?? item.new_product?.name ?? row.name, unit: candidate?.unit_name ?? item.new_product?.unit_name ?? null, quantity: item.quantity, unit_cost: item.unit_cost, batch_no: item.batch_no ?? '', expiry_date: item.expiry_date ?? '', ...(item.new_product ? { new_product: item.new_product } : {}), import_key: preview.fingerprint, import_row_number: row.number, supplier_item_name: row.name, ...itemGst(candidate ? candidate.gst_percent : item.new_product?.gst_percent, inclusive, registered), ...(inclusive ? { cost_includes_tax: true } : {}) }
     })
     onStage(lines, allowDuplicate, preview.file_key)
   }

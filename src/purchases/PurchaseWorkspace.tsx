@@ -46,31 +46,53 @@ function productLine(product: Product, registered?: boolean): DraftLine {
   }
 }
 
-/** Opens a purchase, filling in a product when sent here from Restock (`?product=`). A fresh visit starts from the saved draft. */
+/** What became of the product Restock sent: added, already on the draft, or left out because the draft is full or waits to be sent again. */
+interface Restock { name: string; result: 'added' | 'present' | 'full' | 'waiting'; line?: string }
+function restock(draft: PurchaseDraft, product: Product): [PurchaseDraft, Restock] {
+  const { name } = product
+  if (draft.submitted) return [draft, { name, result: 'waiting' }]
+  const present = draft.items.find(line => line.product_uuid === product.uuid)
+  if (present) return [draft, { name, result: 'present', line: present.id }]
+  if (draft.items.length >= MAX_LINES) return [draft, { name, result: 'full' }]
+  const line = productLine(product)
+  return [{ ...draft, items: [...draft.items, line] }, { name, result: 'added', line: line.id }]
+}
+
+/** Opens a purchase, adding a product to the draft when sent here from Restock (`?product=`). A fresh visit starts from the saved draft. */
 export function PurchaseWorkspacePage() {
   const [params] = useSearchParams()
   const location = useLocation()
+  const navigate = useNavigate()
+  // Taking the product out of the address keeps this visit's form; every other move opens it afresh.
+  const visit = (location.state as { visit?: string } | null)?.visit ?? location.key
   const productId = params.get('product') ?? ''
   const product = useProduct(productId || undefined)
   if (productId && product.isPending) return <Loading label="Opening purchase…" />
-  return <PurchaseWorkspace key={location.key} initialProduct={product.data?.product} productMissing={!!productId && !product.data} initialSupplier={params.get('supplier') ?? ''} />
+  // Once the product is on the saved draft its address is done, so reload and Back do not add it again.
+  function restocked() {
+    const rest = new URLSearchParams(params)
+    rest.delete('product')
+    void navigate({ search: rest.toString() }, { replace: true, state: { visit } })
+  }
+  return <PurchaseWorkspace key={visit} onRestocked={restocked} initialProduct={product.data?.product} productMissing={!!productId && !product.data} initialSupplier={params.get('supplier') ?? ''} />
 }
 
-function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: { initialProduct?: Product; productMissing: boolean; initialSupplier: string }) {
+function PurchaseWorkspace({ initialProduct, onRestocked, productMissing, initialSupplier }: { initialProduct?: Product; onRestocked: () => void; productMissing: boolean; initialSupplier: string }) {
   const { user } = useAuth()
   const { current } = useShop()
   const navigate = useNavigate()
   const key = draftKey(user?.id ?? '', current?.shop_id ?? '')
   const [loaded] = useState(() => readDraft(key))
-  const resumed = !initialProduct && !loaded.error && loaded.draft.items.length > 0
-  const [draft, setDraft] = useState<PurchaseDraft>(() => {
-    const fresh = !loaded.error && !loaded.draft.items.length && !loaded.draft.submitted
+  const resumed = !loaded.error && loaded.draft.items.length > 0
+  const [[opened, sent]] = useState<[PurchaseDraft, Restock?]>(() => {
     let start = loaded.draft
-    if (fresh && initialProduct?.track_stock) start = { ...start, items: [productLine(initialProduct)] }
+    let sent: Restock | undefined
+    if (!loaded.error && initialProduct?.track_stock) [start, sent] = restock(start, initialProduct)
     // Arriving from a supplier's page: the supplier is chosen, unless there is already a draft for someone else.
     if (initialSupplier && !loaded.error && !loaded.draft.submitted && !loaded.draft.supplier_uuid) start = { ...start, supplier_uuid: initialSupplier }
-    return start
+    return [start, sent]
   })
+  const [draft, setDraft] = useState(opened)
   const draftRef = useRef(draft)
   const lastStored = useRef(loaded.serialized)
   const [storageError, setStorageError] = useState(loaded.error)
@@ -90,7 +112,7 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
   const products = useProducts({ q: query, category: '', low: false, expiring: false, noCode: false, out: false, sort: 'name', dir: 'asc', page })
   const save = useConfirmReceipt()
   const sending = useRef(false)
-  const focusLine = useRef<string | null>(null)
+  const focusLine = useRef<string | null>(sent?.line ?? null)
   const [busy, setBusy] = useState(false)
   const locked = busy || !!draft.submitted || conflict || !!loaded.error && !!storageError
   const shopId = current?.shop_id ?? ''
@@ -113,6 +135,8 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
     persist(next)
     setError(null)
   }
+  // If the draft cannot be saved the address keeps the product, so it is not lost with the page.
+  useEffect(() => { if (sent?.line && persist(draftRef.current)) onRestocked() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   function addProduct(product: Product) {
     const line = productLine(product, registered)
     focusLine.current = line.id
@@ -247,6 +271,9 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
     <PageHeader title="New purchase" description="Stock you have received from a supplier. Your draft is kept on this browser, so you can leave and come back." />
     {productMissing && <Alert kind="info">That product could not be opened, so nothing was filled in. Search for it below.</Alert>}
     {resumed && draft.items.length > 0 && !draft.submitted && <Alert kind="info">Continuing your saved draft ({draft.items.length} item{draft.items.length === 1 ? '' : 's'}). <button type="button" className="link" onClick={discard}>Start over</button></Alert>}
+    {sent?.result === 'present' && draft.items.some(line => line.id === sent.line) && <Alert kind="info">{sent.name} is already on this draft. Change its quantity below.</Alert>}
+    {sent?.result === 'full' && <Alert kind="info">{sent.name} was not added: a purchase holds up to {MAX_LINES} items. Save this one, then restock it.</Alert>}
+    {sent?.result === 'waiting' && <Alert kind="info">{sent.name} was not added, because an earlier purchase is still waiting to be saved. Finish that one, then restock it.</Alert>}
     {conflict && <Alert>This draft changed in another tab. Reload this page to load the latest version.</Alert>}
     {storageError && <Alert>{storageError} {!loaded.error && <Button onClick={() => persist(draftRef.current)}>Retry saving draft</Button>}</Alert>}
     {duplicateImport && !draft.submitted && draft.items.some(line => line.import_key) && <label className="check"><input type="checkbox" checked={!!draft.allow_duplicate_import_keys?.length} onChange={e => change({ ...draftRef.current, allow_duplicate_import_keys: e.target.checked ? [...new Set(draft.items.flatMap(line => line.import_key ? [line.import_key] : []))] : [] })} />I reviewed the file history and intend to import these quantities again</label>}
@@ -368,13 +395,13 @@ function PurchaseWorkspace({ initialProduct, productMissing, initialSupplier }: 
         </section>
       </aside>
     </form>
-    {productEditor && <NewProductDraft line={productEditor === 'new' ? undefined : productEditor} onClose={() => setProductEditor(null)} onStage={line => {
+    {productEditor && <NewProductDraft registered={registered} line={productEditor === 'new' ? undefined : productEditor} onClose={() => setProductEditor(null)} onStage={line => {
       const active = draftRef.current
-      const items = productEditor === 'new' ? [...active.items, line] : active.items.map(item => item.id === line.id ? line : item.new_product?.client_key === line.new_product?.client_key ? { ...item, new_product: line.new_product, name: line.name, unit: line.unit } : item)
+      const items = productEditor === 'new' ? [...active.items, line] : active.items.map(item => item.id === line.id ? line : item.new_product?.client_key === line.new_product?.client_key ? { ...item, ...(item.new_product?.gst_percent === line.new_product?.gst_percent ? {} : { gst_percent: line.gst_percent, rate_includes_tax: line.rate_includes_tax }), new_product: line.new_product, name: line.name, unit: line.unit } : item)
       if (items.length <= MAX_LINES) { change({ ...active, items }); focusLine.current = line.id; setProductEditor(null) }
     }} />}
     {detailing && <LineDetails line={detailing} onClose={() => setDetailing(null)} onSave={line => { updateLine(line.id, line); setDetailing(null) }} />}
-    {importing && <PurchaseImport supplier={draft.supplier_uuid} existingKeys={draft.items.flatMap(line => line.import_key ? [line.import_key] : [])} available={MAX_LINES - draft.items.length} onClose={() => setImporting(false)} onStage={(lines, allowDuplicate, fileKey) => {
+    {importing && <PurchaseImport registered={registered} supplier={draft.supplier_uuid} existingKeys={draft.items.flatMap(line => line.import_key ? [line.import_key] : [])} available={MAX_LINES - draft.items.length} onClose={() => setImporting(false)} onStage={(lines, allowDuplicate, fileKey) => {
       const active = draftRef.current
       if (active.items.length + lines.length <= MAX_LINES) { change({ ...active, items: [...active.items, ...lines], ...(fileKey ? { file_keys: [...new Set([...(active.file_keys ?? []), fileKey])] } : {}), allow_duplicate_import_keys: [...new Set([...(active.allow_duplicate_import_keys ?? []), ...lines.flatMap(line => allowDuplicate && line.import_key ? [line.import_key] : [])])] }); setImporting(false) }
     }} />}

@@ -2619,6 +2619,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/shops/{shop_id}/purchase-receipts/{receipt_id}/returns/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Purchase Return
+         * @description What a return would come to. Nothing is saved.
+         */
+        post: operations["preview_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/shops/{shop_id}/purchase-receipts/{receipt_id}/reverse": {
         parameters: {
             query?: never;
@@ -3812,6 +3832,8 @@ export interface components {
         };
         /** Candidate */
         Candidate: {
+            /** Gst Percent */
+            gst_percent?: string | null;
             /** Name */
             name: string;
             /** Purchase Tax Mode */
@@ -4485,6 +4507,8 @@ export interface components {
         DayBook: {
             /** Bills */
             bills: components["schemas"]["DayBill"][];
+            /** Came In */
+            came_in: string;
             /** Cash Expenses */
             cash_expenses: string;
             /** Cash Received */
@@ -4497,12 +4521,22 @@ export interface components {
             expenses: components["schemas"]["DayExpense"][];
             /** Net Cash */
             net_cash: string;
+            /** Paid To Suppliers */
+            paid_to_suppliers: string;
             /** Payments By Method */
             payments_by_method: components["schemas"]["MethodAmount"][];
             /** Sales */
             sales: string;
+            /** Supplier Money */
+            supplier_money: components["schemas"]["DaySupplierMoney"][];
+            /** Supplier Money Included */
+            supplier_money_included: boolean;
+            /** Supplier Refunds */
+            supplier_refunds: string;
             /** Total Expenses */
             total_expenses: string;
+            /** Went Out */
+            went_out: string;
         };
         /** DayExpense */
         DayExpense: {
@@ -4514,6 +4548,24 @@ export interface components {
             notes: string | null;
             /** Payment Method */
             payment_method: string;
+            /** Uuid */
+            uuid: string;
+        };
+        /** DaySupplierMoney */
+        DaySupplierMoney: {
+            /** Amount */
+            amount: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "payment" | "refund";
+            /** Payment Method */
+            payment_method: string;
+            /** Reference */
+            reference: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
             /** Uuid */
             uuid: string;
         };
@@ -7700,11 +7752,8 @@ export interface components {
              * Format: date
              */
             return_date: string;
-            /**
-             * Tax Amount
-             * @default 0
-             */
-            tax_amount: number | string;
+            /** Tax Amount */
+            tax_amount?: number | string | null;
         };
         /** PurchaseReturnItemIn */
         PurchaseReturnItemIn: {
@@ -7738,6 +7787,8 @@ export interface components {
         PurchaseReturnOut: {
             /** Created At */
             created_at: string;
+            /** Discount Amount */
+            discount_amount: string;
             /** Items */
             items: components["schemas"]["PurchaseReturnItemOut"][];
             /** Payable Credit */
@@ -7769,6 +7820,42 @@ export interface components {
             total: string;
             /** Uuid */
             uuid: string;
+        };
+        /** PurchaseReturnPreview */
+        PurchaseReturnPreview: {
+            /** Discount Amount */
+            discount_amount: string;
+            /** Items */
+            items: components["schemas"]["PurchaseReturnPreviewItem"][];
+            /** Payable Credit */
+            payable_credit: string;
+            /** Refund Amount */
+            refund_amount: string;
+            /** Subtotal */
+            subtotal: string;
+            /** Tax Amount */
+            tax_amount: string;
+            /** Total */
+            total: string;
+        };
+        /**
+         * PurchaseReturnPreviewIn
+         * @description What a return would come to before it is saved.
+         */
+        PurchaseReturnPreviewIn: {
+            /** Items */
+            items: components["schemas"]["PurchaseReturnItemIn"][];
+            /** Return Date */
+            return_date?: string | null;
+            /** Tax Amount */
+            tax_amount?: number | string | null;
+        };
+        /** PurchaseReturnPreviewItem */
+        PurchaseReturnPreviewItem: {
+            /** Amount */
+            amount: string;
+            /** Purchase Item Uuid */
+            purchase_item_uuid: string;
         };
         /** PurchaseRow */
         PurchaseRow: {
@@ -15047,6 +15134,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseReturnOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_purchase_return_v1_shops__shop_id__purchase_receipts__receipt_id__returns_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shop_id: string;
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseReturnPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturnPreview"];
                 };
             };
             /** @description Validation Error */

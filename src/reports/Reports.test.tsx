@@ -74,14 +74,17 @@ test('the day book lists the bills and the cash drawer change', async () => {
       bills: [{ uuid: 'b1', bill_number: 'INV-1', customer_name: 'Ravi', document_type: 'invoice', total_amount: '105.00', paid_amount: '105.00', balance_due: '0.00', created_at: 'x' },
               { uuid: 'b3', bill_number: 'CN-1', customer_name: 'Ravi', document_type: 'credit_note', total_amount: '-52.50', paid_amount: '0.00', balance_due: '0.00', created_at: 'y' }],
       payments_by_method: [{ method: 'cash', amount: '105.00' }], expenses: [{ uuid: 'e1', category: 'Rent', amount: '500.00', payment_method: 'cash', notes: null }],
-      sales: '52.50', collected: '105.00', cash_received: '105.00', cash_expenses: '500.00', total_expenses: '500.00', net_cash: '-395.00',
+      sales: '52.50', collected: '105.00', cash_received: '105.00', cash_expenses: '500.00', total_expenses: '500.00', net_cash: '-595.00', supplier_money_included: true, supplier_money: [{ uuid: 'p1', kind: 'payment', supplier_name: 'Mehta Traders', reference: null, amount: '200.00', payment_method: 'cash' }], paid_to_suppliers: '200.00', supplier_refunds: '0.00', came_in: '105.00', went_out: '700.00',
     }),
   ])
   renderApp('/reports/day-book?day=2026-10-01')
   expect(await screen.findByText('INV-1')).toBeInTheDocument()
   expect(screen.getByText('return')).toBeInTheDocument()
-  expect(screen.getByText('-₹395.00')).toBeInTheDocument()
+  expect(screen.getByText('-₹595.00')).toBeInTheDocument()
   expect(screen.getByText('Rent')).toBeInTheDocument()
+  expect(screen.getByText('Mehta Traders')).toBeInTheDocument()
+  expect(screen.getByText('Paid to suppliers')).toBeInTheDocument()
+  expect(screen.queryByText(/Money paid to suppliers is not counted here/)).not.toBeInTheDocument()
 })
 
 test('staff do not get the reports menu entry or the page', async () => {
@@ -176,7 +179,7 @@ test('day book bills and receivables ageing link directly to the underlying invo
       bills: [{ uuid: 'b1', bill_number: 'INV-1', customer_name: 'Ravi', document_type: 'invoice', total_amount: '105.00', paid_amount: '105.00', balance_due: '0.00', created_at: 'x' }],
       payments_by_method: [],
       expenses: [{ uuid: 'e1', category: 'Rent', amount: '500.00', payment_method: 'cash', notes: null }],
-      sales: '105.00', collected: '105.00', cash_received: '105.00', cash_expenses: '500.00', total_expenses: '500.00', net_cash: '-395.00',
+      sales: '105.00', collected: '105.00', cash_received: '105.00', cash_expenses: '500.00', total_expenses: '500.00', net_cash: '-395.00', supplier_money_included: false, supplier_money: [], paid_to_suppliers: '0.00', supplier_refunds: '0.00', came_in: '105.00', went_out: '500.00',
     }),
     ok('GET', /^\/v1\/shops\/s1\/reports\/receivables-ageing\?as_of=2026-10-25/, {
       as_of: '2026-10-25',
@@ -191,6 +194,8 @@ test('day book bills and receivables ageing link directly to the underlying invo
   ])
   renderApp('/reports/day-book?day=2026-10-01')
   expect(await screen.findByRole('link', { name: 'INV-1' })).toHaveAttribute('href', '/billing/b1')
+  expect(screen.getByText(/Money paid to suppliers is not counted here/)).toBeInTheDocument()
+  expect(screen.queryByText('Paid to suppliers')).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Rent' })).toHaveAttribute('href', '/expenses?start=2026-10-01&end=2026-10-01&category=Rent')
   expect(screen.getByText(/net movement, not opening or counted closing cash/)).toBeInTheDocument()
 
@@ -230,4 +235,11 @@ test('supplier dues lists only who is owed, late ones first', async () => {
   expect(link).toHaveAttribute('href', '/parties/supplier/v2')
   expect(within(screen.getByRole('table')).getAllByRole('link').map(a => a.textContent)).toEqual(['Shree Traders', 'Kalinga Foods'])
   expect(await screen.findByText('₹24,000.00')).toBeInTheDocument()
+})
+
+test('To pay says when it could not be loaded', async () => {
+  fakeApi([...SIGNED_IN, SHOP('owner'), ok('GET', REPORT, KPIS), ok('GET', /purchase-receipts\/summary/, { error: { code: 'internal_error', message: 'x' } }, 500)])
+  renderApp('/reports')
+  const tile = (await screen.findByRole('link', { name: 'To pay' })).closest('.kpi')!
+  await waitFor(() => expect(tile).toHaveTextContent('Could not be loaded'))
 })

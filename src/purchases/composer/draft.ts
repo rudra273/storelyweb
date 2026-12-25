@@ -1,3 +1,4 @@
+import { GST_RATE_PROBLEM, isGstRate } from '../../lib/tax'
 import type { BilledFields, NewReceiptProduct, ReceiptInput, ReceiptItemInput } from './contracts'
 
 export interface DraftLine {
@@ -136,6 +137,11 @@ export function suggestedCost(cost: string, gst: string | undefined, costInclude
   const factor = 10000n + scaled4(gst) / 100n
   return { unit_cost: fourText(withTax ? divide(value * factor, 10000n) : divide(value * 10000n, factor)), rate_includes_tax: withTax }
 }
+/** The GST a typed or imported cost starts with: before GST when the shop is registered, with it when not. */
+export function itemGst(gst: string | null | undefined, costIncludesTax: boolean, registered: boolean | undefined): Pick<DraftLine, 'gst_percent' | 'rate_includes_tax'> {
+  const percent = gst?.trim()
+  return percent && Number(percent) > 0 ? { gst_percent: percent, rate_includes_tax: registered === undefined ? costIncludesTax : !registered } : {}
+}
 /** How far this bill's cost is from the item's cost before it. Null when it is the same or unknown. */
 export function costChange(line: DraftLine): { up: boolean; percent: string } | null {
   const cost = Number(lineAmounts(line)?.unit_cost ?? NaN), last = Number(line.last_cost ?? NaN)
@@ -191,6 +197,11 @@ export function subtotal(draft: PurchaseDraft): string | null {
 export function validDate(value: string): boolean {
   return value >= '0001-01-01' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
 }
+/** The due date as shown: the field is there only when something stays owed. A date typed before choosing Paid in full is kept, not used. */
+function dueDate(draft: PurchaseDraft): string {
+  const choice = draft.payment_choice ?? (draft.record_payment_terms ? 'unpaid' : 'not_recorded')
+  return choice === 'unpaid' || choice === 'partial' ? draft.due_date ?? '' : ''
+}
 export function draftError(draft: PurchaseDraft): string | null {
   if (!validDate(draft.purchase_date) || draft.purchase_date > todayInShop()) return 'Choose a valid receipt date up to today.'
   if (new Set(draft.items.flatMap(line => line.import_key ? [line.import_key] : [])).size > 20) return 'A purchase supports up to 20 source files.'
@@ -201,7 +212,8 @@ export function draftError(draft: PurchaseDraft): string | null {
     if (draft[field] && !/^\d{1,12}(\.\d{1,2})?$/.test(draft[field]!)) return 'Enter tax, charges and discount with up to two decimal places.'
   }
   if ((draft.record_payment_terms || draft.payment_choice && draft.payment_choice !== 'not_recorded') && !draft.supplier_uuid) return 'Choose a supplier to record payment terms.'
-  if (draft.due_date && (!validDate(draft.due_date) || draft.due_date < draft.purchase_date)) return 'Choose a due date on or after the purchase date.'
+  const due = dueDate(draft)
+  if (due && (!validDate(due) || due < draft.purchase_date)) return 'Choose a due date on or after the purchase date.'
   if (!draft.items.length) return 'Add at least one product.'
   for (const [index, line] of draft.items.entries()) {
     if (amountInCents(line.quantity, line.unit_cost) === null) return `Item ${index + 1}: enter a positive quantity and a non-negative unit cost with up to four decimal places.`
@@ -213,6 +225,7 @@ export function draftError(draft: PurchaseDraft): string | null {
   }
   for (const value of draft.items.filter(item => item.new_product).map(item => item.new_product!)) {
     if (!value.name.trim() || value.name.length > 200) return 'New products need a name up to 200 characters.'
+    if (value.gst_percent && !isGstRate(value.gst_percent)) return `${value.name}: ${GST_RATE_PROBLEM}`
     for (const field of ['selling_price', 'reorder_level', 'mrp_price'] as const) {
       if (value[field] != null && amountInCents('1', value[field]!) === null) return 'Check the new product prices and reorder level.'
     }
@@ -228,7 +241,7 @@ export function toInput(draft: PurchaseDraft): ReceiptInput {
     ...(draft.discount_amount ? { discount_amount: draft.discount_amount } : {}),
     ...(draft.payment_choice === 'paid' ? { paid_in_full: true, payment_method: draft.payment_method ?? 'cash' } : {}),
     ...(draft.payment_choice === 'partial' ? { paid_now: draft.paid_now, payment_method: draft.payment_method ?? 'cash' } : {}),
-    ...(draft.record_payment_terms || draft.payment_choice === 'unpaid' ? { record_payment_terms: true, due_date: draft.due_date || null } : {}),
+    ...(draft.record_payment_terms || draft.payment_choice === 'unpaid' ? { record_payment_terms: true, due_date: dueDate(draft) || null } : {}),
     supplier_uuid: draft.supplier_uuid || null, invoice_number: draft.invoice_number.trim() || null, notes: draft.notes.trim() || null,
     ...(draft.items.some(line => line.import_key) ? { import_keys: [...new Set(draft.items.flatMap(line => line.import_key ? [line.import_key] : []))].sort(), allow_duplicate_import_keys: draft.allow_duplicate_import_keys?.filter(key => draft.items.some(line => line.import_key === key)) ?? [] } : {}),
     ...(draft.file_keys?.length && draft.items.some(line => line.import_key) ? { file_keys: draft.file_keys } : {}),
